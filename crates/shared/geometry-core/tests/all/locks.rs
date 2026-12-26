@@ -18,7 +18,7 @@ use kentos_geometry_core::tools::locks::{
     Direction, LockText, Locks, constrain_locked, deflected, direction_of, edge_direction,
     lock_point, parse_lock_text, square_corner,
 };
-use kentos_geometry_core::tools::point_input::{AngleFrom, Angles};
+use kentos_geometry_core::tools::point_input::Angles;
 use serde_json::{Value, json};
 
 const POINT: f64 = 1e-8;
@@ -54,11 +54,6 @@ fn opt_num(v: &Value) -> Option<f64> {
 
 fn angles(case: &Value) -> Angles {
     Angles {
-        from: if case["fromNorth"].as_bool().expect("fromNorth") {
-            AngleFrom::North
-        } else {
-            AngleFrom::East
-        },
         grads: case["grads"].as_bool().expect("grads"),
     }
 }
@@ -180,10 +175,7 @@ fn the_directions_of_angles_and_deflections() {
         let name = case["name"].as_str().expect("name");
         let got = direction_of(num(&case["angle"]), angles(case));
         same(name, Some(got), &case["expect"], UNIT);
-        let op = called(
-            "lockDirection",
-            json!([case["angle"], case["fromNorth"], case["grads"]]),
-        );
+        let op = called("lockDirection", json!([case["angle"], case["grads"]]));
         assert_eq!(op, Some(got), "{name}: the op");
     }
     for case in file["deflected"].as_array().expect("cases") {
@@ -193,13 +185,7 @@ fn the_directions_of_angles_and_deflections() {
         same(name, got, &case["expect"], UNIT);
         let op = called(
             "lockDeflected",
-            json!([
-                wire(prev),
-                wire(from),
-                case["angle"],
-                case["fromNorth"],
-                case["grads"]
-            ]),
+            json!([wire(prev), wire(from), case["angle"], case["grads"]]),
         );
         assert_eq!(op, got, "{name}: the op");
     }

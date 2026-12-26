@@ -382,10 +382,6 @@ impl App {
                 // Metin dosyası yerleştir's file: the dialog opens after the update (text_file.rs).
                 ViewChange::OpenTextFile => self.asked.push(Ask::TextFile),
                 ViewChange::OpenImageFile => self.asked.push(Ask::ImageFile),
-                // A command the tool asks for.
-                ViewChange::Command(id) => self.asked.push(Ask::Command(id)),
-                // Köşelere koordinat yaz's schedule hangs from the cursor (docs/adr/0185 §1).
-                ViewChange::PlaceTable(table, label) => self.place_table(*table, label),
                 // Bilgi's card moves to the object clicked, or closes (info_card.rs, docs/adr/0225 §5).
                 ViewChange::InfoCard(card) => {
                     if card.is_none() {

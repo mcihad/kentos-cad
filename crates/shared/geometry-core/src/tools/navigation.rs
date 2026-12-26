@@ -14,8 +14,6 @@ pub const MARGIN: f64 = 8.0;
 pub const GAP: f64 = 8.0;
 /// How near the pointer comes before the magnifier moves to the other side.
 pub const NEAR: f64 = 16.0;
-/// Room under a GIS project's grid north at the top right.
-pub const NORTH: f64 = 52.0;
 /// The overview's picture, logical pixels.
 pub const OVERVIEW: (f64, f64) = (240.0, 160.0);
 /// The magnifier's picture.
@@ -84,17 +82,12 @@ impl Cards {
 }
 
 /// Where the cards stand (§4): the overview at the top left; the magnifier
-/// at the top right (under a GIS project's grid north), or at the left under
-/// the overview, beside it when the area is too low.
-pub fn cards(area: (f64, f64), header: f64, gis: bool, overview: bool) -> Cards {
+/// at the top right, or at the left under the overview, beside it when the
+/// area is too low.
+pub fn cards(area: (f64, f64), header: f64, overview: bool) -> Cards {
     let (w, h) = area;
     let lens = (LENS.0 + 2.0, header + LENS.1 + 2.0);
-    let right = card(
-        w - MARGIN - lens.0,
-        MARGIN + if gis { NORTH } else { 0.0 },
-        LENS,
-        header,
-    );
+    let right = card(w - MARGIN - lens.0, MARGIN, LENS, header);
     let left = if overview {
         let below = MARGIN + header + OVERVIEW.1 + 2.0 + GAP;
         if below + lens.1 <= h - MARGIN {
@@ -145,12 +138,11 @@ fn shifted(c: Card, dx: f64, dy: f64) -> Card {
 pub fn cards_moved(
     area: (f64, f64),
     header: f64,
-    gis: bool,
     overview: bool,
     overview_by: (f64, f64),
     lens_by: (f64, f64),
 ) -> Cards {
-    let placed = cards(area, header, gis, overview);
+    let placed = cards(area, header, overview);
     let right = moved(placed.right, lens_by, area);
     let left = if lens_by == (0.0, 0.0) {
         placed.left
@@ -164,7 +156,7 @@ pub fn cards_moved(
     }
 }
 
-/// [`next_side`] by the magnifier's picture (docs/adr/9370): the pointer on or near its picture sends it to the other
+/// The magnifier's side once the pointer is at `pointer` (docs/adr/9370): the pointer on or near its picture sends it to the other
 /// side, the pointer on its title row (to drag it) leaves it where it is.
 pub fn next_side_by_picture(cards: &Cards, side: Side, pointer: (f64, f64)) -> Side {
     let flees = |c: &Card| {
@@ -192,17 +184,6 @@ fn near(r: &Rect, p: (f64, f64)) -> bool {
         && p.0 <= r[0] + r[2] + NEAR
         && r[1] - NEAR <= p.1
         && p.1 <= r[1] + r[3] + NEAR
-}
-
-/// The magnifier's side once the pointer is at `pointer`: the other side when
-/// the pointer nears its card, unless it is as near the other side's.
-pub fn next_side(cards: &Cards, side: Side, pointer: (f64, f64)) -> Side {
-    let other = side.other();
-    if near(&cards.lens(side).card, pointer) && !near(&cards.lens(other).card, pointer) {
-        other
-    } else {
-        side
-    }
 }
 
 /// The extent in the overview's picture: its centre on the picture's and `k`

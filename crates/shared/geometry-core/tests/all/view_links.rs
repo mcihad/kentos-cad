@@ -2,7 +2,8 @@
 //! `fixtures/views/v1/links.json` (written by scripts/fixtures/view_link_cases.py from the ADR): the same IEEE
 //! double operations, so the numbers are equal.
 
-use kentos_geometry_core::tools::view_link::{Frame, Link, follow, screen_scale};
+use kentos_geometry_core::scale::denominator;
+use kentos_geometry_core::tools::view_link::{Frame, Link, follow};
 use kentos_geometry_core::vec2::Vec2;
 use serde_json::Value;
 
@@ -29,13 +30,22 @@ fn frame(v: &Value) -> Frame {
     }
 }
 
+fn link(v: &Value) -> Link {
+    match v.as_str().expect("link") {
+        "off" => Link::Off,
+        "centre" => Link::Centre,
+        "centreScale" => Link::CentreScale,
+        other => panic!("{other}: no such link"),
+    }
+}
+
 #[test]
 fn the_other_view_follows_as_the_link_says() {
     let file = cases();
     let list = file["follow"].as_array().expect("cases");
     assert!(list.len() >= 9);
     for c in list {
-        let link = Link::from_key(c["link"].as_str().expect("link")).expect("a link");
+        let link = link(&c["link"]);
         let got = follow(link, frame(&c["active"]), frame(&c["other"]));
         assert_eq!(got, frame(&c["expect"]), "{}", c["link"]);
     }
@@ -45,7 +55,7 @@ fn the_other_view_follows_as_the_link_says() {
 fn the_screen_scale_is_one_over_the_scale_in_metres_per_pixel() {
     let file = cases();
     for c in file["scale"].as_array().expect("cases") {
-        let got = screen_scale(num(&c["scale"]));
+        let got = denominator(num(&c["scale"]));
         assert_eq!(got, num(&c["expect"]), "{}", c["scale"]);
         if let Some(n) = c.get("n") {
             assert!((got - num(n)).abs() < 1e-9 * num(n), "1:{n}");

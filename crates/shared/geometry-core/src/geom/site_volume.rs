@@ -55,14 +55,14 @@ pub fn earthwork(graded: &[Triangle], natural: &[Triangle], zone: &Zone) -> Volu
         }
         let at = |i: usize| ([piece[i].0[0] - o[0], piece[i].0[1] - o[1]], piece[i].1);
         for i in 1..piece.len().saturating_sub(1) {
-            add(&mut out, [at(0), at(i), at(i + 1)], &rings);
+            add_triangle(&mut out, [at(0), at(i), at(i + 1)], &rings);
         }
     });
     out
 }
 
 /// Adds the part of the zone's `rings` inside the triangle `t`, `d` linear over it.
-fn add(out: &mut Volumes, t: [Corner; 3], rings: &[Vec<P>]) {
+fn add_triangle(out: &mut Volumes, t: [Corner; 3], rings: &[Vec<P>]) {
     let [a, b, c] = t;
     let det = cross_at(a.0, b.0, c.0);
     if det <= 0.0 {

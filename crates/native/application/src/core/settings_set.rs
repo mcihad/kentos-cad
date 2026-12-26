@@ -206,7 +206,6 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
         || input.heights.is_some()
         || input.standard_docs.is_some()
         || input.coordinate_epoch.is_some()
-        || input.refraction.is_some()
         || input.tool_layers.is_some()
         || input.pens.is_some()
         || input.working_elevation.is_some();
@@ -315,17 +314,6 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
             codes::INVALID_EPOCH,
             format!("Epok: {why}; 0 epoku kaldırır."),
             "coordinateEpoch",
-        ));
-    }
-    // k within [−1, 1].
-    if let Some(k) = input
-        .refraction
-        .filter(|k| !kentos_commands::SurveySettings::refraction_holds(*k))
-    {
-        return Err(fail(
-            codes::INVALID_REFRACTION,
-            format!("Kırılma katsayısı k −1 ile 1 arasında olmalı; {k} verildi."),
-            "refraction",
         ));
     }
     // UR-003: each tool once, each layer one the drawing has.
@@ -463,12 +451,6 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     }
     if let Some(e) = input.coordinate_epoch {
         s.coordinate_epoch = (e != 0.0).then_some(e);
-    }
-    // the project's k (the default 0.13 is not written: the settings' own rule).
-    if let Some(k) = input.refraction {
-        let mut survey = s.survey.clone().unwrap_or_default();
-        survey.refraction = Some(k);
-        s.survey = Some(survey);
     }
     // UR-003: the tools' layers, whole.
     if let Some(list) = &input.tool_layers {
@@ -746,11 +728,6 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
         "coordinateEpoch",
     );
     key(before.standard_docs != after.standard_docs, "standardDocs");
-    key(
-        before.survey.clone().unwrap_or_default().refraction()
-            != after.survey.clone().unwrap_or_default().refraction(),
-        "refraction",
-    );
     key(before.tool_layers != after.tool_layers, "toolLayers");
     key(before.pens != after.pens, "pens");
     key(

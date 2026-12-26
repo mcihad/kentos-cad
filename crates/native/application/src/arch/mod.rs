@@ -54,12 +54,12 @@ pub mod form_host;
 pub mod ifc_compare;
 pub mod ifc_facts;
 // Bir IFC dosyasını okuyup anlatır: görüntüleyicinin okuma yüzü (docs/adr/8073 §6).
+pub(crate) mod edge_bonds;
 pub(crate) mod grid_refs;
 pub mod ifc_inspect;
 pub mod joinery_audit;
 pub mod legends;
 pub mod levels_assign;
-pub(crate) mod map_bonds;
 pub mod material_quantities;
 pub mod materials_edit;
 pub mod modules_edit;

@@ -122,14 +122,6 @@ pub enum ViewChange {
     /// Resim ekle's picture ([`crate::image_insert`], docs/adr/0192 §5): the
     /// host picks a PNG or JPEG and gives it back read with [`Tool::image_given`].
     OpenImageFile,
-    /// A table to place from the cursor, its top left corner at the origin
-    /// (Köşelere koordinat yaz's Çizelge, docs/adr/0185 §1): the host runs
-    /// Tablo ekle's placement ([`crate::table_place::TablePlace`]) with it
-    /// under this name.
-    PlaceTable(Box<kentos_commands::EntityGeometry>, &'static str),
-    /// A command the host runs for the tool, as a click on its button would
-    /// (Ağ analizi's tools open Ağlar with G).
-    Command(&'static str),
     /// Bilgi's card (docs/adr/0225 §5): the object it shows and the drawing's
     /// point it was clicked at, or none (closed).
     InfoCard(Option<(kentos_domain::Slot, Vec2)>),
@@ -879,11 +871,7 @@ pub enum MarkerShape {
     /// The right angle at a perpendicular's foot: an 8 px square corner, 1
     /// px, its sides towards these world points (docs/adr/0057).
     RightAngle { along: Vec2, up: Vec2 },
-    /// A filled disc of this radius (Şebeke izleme's starts).
-    Dot(f32),
-    /// A filled 8 px disc with its number in the background's colour (En kısa yol's stops).
-    Numbered(u32),
-    /// A filled square this far from its centre (Şebeke izleme's valves to close).
+    /// A filled square this far from its centre (a grip to drag).
     Square(f32),
 }
 
@@ -907,16 +895,6 @@ pub trait Tool {
     /// write. It ends unless it says otherwise.
     fn answered(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
-    }
-
-    /// İşlemler › Geçmiş's Yeniden aç on a run this tool recorded with [`ViewChange::Ran`]: its settings
-    /// and inputs given back; false when the tool records no runs.
-    fn reopen(
-        &mut self,
-        _values: &std::collections::BTreeMap<String, serde_json::Value>,
-        _cx: &mut Context<'_>,
-    ) -> bool {
-        false
     }
 
     fn activate(&mut self, _cx: &mut Context<'_>) -> Flow {

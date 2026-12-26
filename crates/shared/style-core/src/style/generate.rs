@@ -12,9 +12,9 @@ use kentos_geometry_core::coords::Coords;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::offset::offset_path;
+use kentos_geometry_core::ops::area_tools::buffer::{Side, buffer};
+use kentos_geometry_core::ops::area_tools::{Class, Run};
 use kentos_geometry_core::ops::generate::bounding::convex_hull;
-use kentos_geometry_core::ops::geoprocess::buffer::{Side, buffer};
-use kentos_geometry_core::ops::geoprocess::{Class, Run};
 use kentos_num::{PI, TAU, acos, atan, atan2, cos, hypot, maximum, minimum, round_half_up, sin};
 
 use super::compile::{Env, Geom, to_world};

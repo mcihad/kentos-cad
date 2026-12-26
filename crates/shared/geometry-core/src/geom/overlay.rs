@@ -638,7 +638,7 @@ impl Cores {
     }
 }
 
-/// The union of buffers: `pieces` are each the points within `r` of one of `cores` (as `geoprocess::buffer` makes
+/// The union of buffers: `pieces` are each the points within `r` of one of `cores` (as `area_tools::buffer` makes
 /// them), so the union's inside is “within `r` of a core”, asked of the cores near a point instead of counted along a
 /// ray across the whole layout (n^1.5 on a city's streets). The pieces' edges are taken one by one, and a straight
 /// one within a single other core's distance (by more than TOL at both ends: inside that convex buffer) cannot bound

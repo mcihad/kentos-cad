@@ -10,7 +10,6 @@ use crate::entity::Shape;
 use crate::geom::arc::{ArcGeom, Circle, arc_end, norm_angle, point_on_circle};
 use crate::geom::bulge::{bulge_at, bulge_of_sweep, segment_tangent};
 use crate::geom::ellipse::{EllipseGeom, param_at_polar};
-use crate::geom::shapes::regular_polygon;
 use crate::geometry::dist;
 use crate::op;
 use crate::vec2::Vec2;
@@ -21,17 +20,6 @@ const DEG: f64 = PI / 180.0;
 /// Direction angle from a to b (radians, CCW from east): rectangle rotation, rotation reference.
 pub fn direction_angle(a: Vec2, b: Vec2) -> f64 {
     atan2(b.y - a.y, b.x - a.x)
-}
-
-/// Regular polygon for a typed radius: the bottom edge horizontal, so the
-/// edge middle sits straight below the centre.
-pub fn regular_polygon_radius(c: Vec2, sides: f64, r: f64, inscribed: bool) -> Option<Vec<Vec2>> {
-    let mode = if inscribed {
-        "inscribed"
-    } else {
-        "circumscribed"
-    };
-    regular_polygon(c, sides, regular_radius_point(c, sides, r, inscribed), mode)
 }
 
 /// The point a typed radius gives a regular polygon about `c`, its bottom edge horizontal: the first corner
@@ -141,11 +129,6 @@ pub fn start_tangent(e: &Shape) -> Option<EndTangent> {
     }
 }
 
-/// Unit direction of a typed angle in degrees (arc start direction).
-pub fn deg_direction(deg: f64) -> Vec2 {
-    Vec2::new(cos((deg * PI) / 180.0), sin((deg * PI) / 180.0))
-}
-
 /// Circle on a diameter (2N).
 pub fn circle_on_diameter(a: Vec2, b: Vec2) -> Circle {
     Circle {
@@ -160,13 +143,6 @@ pub fn ellipse_param_toward(g: &EllipseGeom, p: Vec2) -> f64 {
         g,
         atan2(p.y - g.c.y, p.x - g.c.x) - atan2(g.major.y, g.major.x),
     )
-}
-
-/// The other half-axis for a rotation angle (degrees): the first axis seen
-/// tilted, ratio = cos(angle).
-pub fn ellipse_rotation_half(p0: Vec2, p1: Vec2, from_center: bool, angle: f64) -> f64 {
-    let a = dist(p0, p1) / (if from_center { 1.0 } else { 2.0 });
-    a * cos(angle * DEG)
 }
 
 /// Unit vector from a towards b; None when they (nearly) coincide.
@@ -346,30 +322,14 @@ pub fn donut_rings(c: Vec2, inner: f64, outer: f64) -> Donut {
 
 pub(crate) static OPS: &[Op] = &[
     op!("directionAngle", |a: Vec2, b: Vec2| direction_angle(a, b)),
-    op!(
-        "regularPolygonRadius",
-        |c: Vec2, sides: f64, r: f64, inscribed: bool| regular_polygon_radius(
-            c, sides, r, inscribed
-        )
-    ),
     op!("endTangent", |e: Shape| end_tangent(&e)),
     op!("startTangent", |e: Shape| start_tangent(&e)),
-    op!("degDirection", |deg: f64| deg_direction(deg)),
     op!("circleOnDiameter", |a: Vec2, b: Vec2| circle_on_diameter(
         a, b
     )),
     op!("ellipseParamToward", |g: EllipseGeom, p: Vec2| {
         ellipse_param_toward(&g, p)
     }),
-    op!(
-        "ellipseRotationHalf",
-        |p0: Vec2, p1: Vec2, from_center: bool, angle: f64| ellipse_rotation_half(
-            p0,
-            p1,
-            from_center,
-            angle
-        )
-    ),
     op!("unitToward", |a: Vec2, b: Vec2| unit_toward(a, b)),
     op!("xlineDirection", |mode: String,
                            pts: Vec<Vec2>,

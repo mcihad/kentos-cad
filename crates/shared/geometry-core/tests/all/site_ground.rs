@@ -108,11 +108,7 @@ fn a_garden_s_earthwork_is_the_reference_s() {
             holes: zone.holes.clone(),
         };
         for zone in [zone, turned] {
-            let got = earthwork(
-                &triangles(&c["graded"]),
-                &triangles(&c["natural"]),
-                &zone,
-            );
+            let got = earthwork(&triangles(&c["graded"]), &triangles(&c["natural"]), &zone);
             near(got.cut, n(&c["cut"]), &format!("{name}: cut"));
             near(got.fill, n(&c["fill"]), &format!("{name}: fill"));
             near(got.covered, n(&c["covered"]), &format!("{name}: covered"));

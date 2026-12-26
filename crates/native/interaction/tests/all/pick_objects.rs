@@ -44,35 +44,6 @@ fn a_click_outside_every_area_takes_nothing() {
     assert!(b.selected().is_empty());
 }
 
-/// A form's list from a layer: one click takes one object of that layer, past
-/// whatever else lies under the pointer, and ends the pick; another layer's object is not taken.
-#[test]
-fn a_pick_on_a_layer_takes_one_object_of_it() {
-    let mut b = Bench::on(OBJECTS);
-    b.draft.snap = false;
-    b.start("point");
-    b.click(-18.0, 9.0);
-    b.confirm();
-    let parcel = b
-        .doc
-        .get(kentos_domain::Slot(4))
-        .expect("the parcel")
-        .base()
-        .layer_id
-        .clone();
-    b.run(|s, _| s.run(Box::new(PickObjects::on_layer("Parsel", parcel))));
-    b.click(30.0, 30.0);
-    assert!(b.selected().is_empty());
-    assert!(b.views.is_empty(), "still picking");
-    // On the spot height: it is of another layer, the parcel under it is taken.
-    b.click(-18.0, 9.0);
-    assert_eq!(b.selected(), [4]);
-    assert!(matches!(
-        b.views.last(),
-        Some(kentos_interaction::ViewChange::PickedObjects(true))
-    ));
-}
-
 /// The test drawing with Otomatik seçim off: the active layer is Çizim, the parcel is on Parsel.
 fn auto_select_off() -> Bench {
     let mut b = Bench::on(OBJECTS);
@@ -173,19 +144,5 @@ fn a_click_that_takes_nothing_says_why() {
     assert_eq!(
         b.said(before).last().map(|l| l.1),
         Some("Seçim süzgeci tıklanan nesneyi (Kapalı alan) dışarıda bıraktı.")
-    );
-
-    // A form's list from the Çizim layer: the parcel is of another.
-    let mut b = Bench::on(OBJECTS);
-    b.draft.snap = false;
-    b.run(|s, _| s.run(Box::new(PickObjects::on_layer("Parsel", "cizim"))));
-    let before = b.log.len();
-    b.click(-18.0, 9.0);
-    assert!(b.selected().is_empty());
-    assert_eq!(
-        b.said(before).last().map(|l| l.1),
-        Some(
-            "Parsel: yalnız “Çizim” katmanının nesneleri alınır; tıklanan nesne (Kapalı alan) başka katmanda."
-        )
     );
 }

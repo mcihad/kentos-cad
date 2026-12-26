@@ -125,18 +125,6 @@ pub fn subtract_areas(from: &[Area], cutters: &[Area]) -> Vec<Area> {
     )
 }
 
-/// [`subtract_areas`] where the cutters give the Zs: a vertex on a cutter's edge (a crossing, a cutter's corner) takes
-/// the cutter's Z there; where the cutters have none, `from`'s edge gives its own (docs/adr/9407 decision 50).
-pub fn subtract_areas_on_cutters(from: &[Area], cutters: &[Area]) -> Vec<Area> {
-    if cutters.is_empty() {
-        return from.to_vec();
-    }
-    overlay(
-        &[area_source(cutters), area_source(from)],
-        Rule::LastNotOthers,
-    )
-}
-
 /// The area cut along lines (a line has to cross the area, or meet another line, to cut).
 pub fn split_area(a: &Area, cut: &Source) -> Vec<Area> {
     let cut = Source {
@@ -252,14 +240,6 @@ impl FaceIndex {
                 },
             })
             .collect()
-    }
-
-    /// The smallest bounded face whose outer ring holds `p`: its place in
-    /// [`FaceIndex::faces`]' order.
-    pub fn smallest_at(&self, p: Vec2) -> Option<usize> {
-        self.outers
-            .iter()
-            .position(|&o| in_box(&self.rings[o], p) && self.rings[o].contains(p))
     }
 
     /// The outline of the line work round `p` (docs/adr/0722 §2): the outer boundary of the outermost closed group

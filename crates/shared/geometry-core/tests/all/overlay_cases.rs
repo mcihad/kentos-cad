@@ -7,10 +7,9 @@
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arrangement::Area;
-use kentos_geometry_core::ops::geoprocess::validity::problems;
-use kentos_geometry_core::ops::geoprocess::{
-    areas_measure, intersect_all, subtract_all, union_all,
-};
+use kentos_geometry_core::geom::region::net_area;
+use kentos_geometry_core::ops::area_tools::validity::problems;
+use kentos_geometry_core::ops::area_tools::{intersect_all, subtract_all, union_all};
 use serde_json::Value;
 
 fn fixture() -> Value {
@@ -31,6 +30,11 @@ fn areas(v: &Value) -> Vec<Area> {
         .iter()
         .map(|a| Area::from_json(&Json::parse(&a.to_string()).expect("JSON")).expect("an area"))
         .collect()
+}
+
+/// The areas' net area (m²).
+fn areas_measure(areas: &[Area]) -> f64 {
+    areas.iter().map(net_area).sum()
 }
 
 /// The result's areas and holes, as the reference counts them.

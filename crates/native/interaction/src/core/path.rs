@@ -126,8 +126,6 @@ pub const MEASURE_LABEL: &str = "Mesafe ölç";
 /// Alan hesapla: `tool.area`.
 pub const AREA_ID: &str = "area";
 pub const AREA_LABEL: &str = "Alan hesapla";
-/// The layer parcels go on and are numbered by.
-pub const PARCEL_LAYER: &str = "parsel";
 /// Alan olarak çiz's undo step (docs/adr/0141).
 pub const DRAW_AREA_LABEL: &str = "Alan olarak çiz";
 /// Maske's id: its command is `tool.wipeout` (docs/adr/0310 §5).

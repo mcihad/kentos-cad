@@ -344,7 +344,7 @@ pub(crate) struct Features {
     pub(crate) parcel_register: bool,
     /// Schema 250: a zoning plan's kept symbol choices and plan change drafts.
     pub(crate) zoning_drafts: bool,
-    /// Schema 208: a constraint naming a boundary edge, a map bond (docs/adr/2580).
+    /// Schema 208: a constraint naming a boundary edge (docs/adr/2580).
     pub(crate) boundary_bonds: bool,
     /// Schema 217 (docs/adr/8012): the project's plan cut height.
     pub(crate) plan_cut: bool,

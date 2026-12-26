@@ -25,7 +25,6 @@ pub mod label_memo;
 pub mod labels;
 pub mod legible;
 pub mod overview;
-mod pack;
 mod param_grips;
 pub mod pick;
 pub mod polygon;
@@ -37,8 +36,6 @@ pub mod tools;
 mod wall_joins;
 #[cfg(test)]
 mod walls;
-
-pub use pack::{Packer, array_packed_objects, transform_packed_objects};
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -419,9 +416,8 @@ impl Store {
     }
 
     /// Adds or replaces objects in order, as `put` does one by one, then
-    /// builds the tree again when enough changed (as `put_json` and
-    /// `put_packed` do): how a host that holds typed objects follows its
-    /// document (the desktop, docs/adr/0029); the page sends packed numbers.
+    /// builds the tree again when enough changed (as `put_json` does): how a host
+    /// that holds typed objects follows its document (docs/adr/0029).
     pub fn put_many<'a>(
         &mut self,
         items: impl IntoIterator<Item = (f64, &'a str, bool, Shape)>,
@@ -438,7 +434,7 @@ impl Store {
     }
 
     /// Adds or replaces one object. The tree is not built again here: a host
-    /// putting many objects calls `put_many` (or a packed form), which does.
+    /// putting many objects calls `put_many`, which does.
     pub fn put(&mut self, id: f64, layer_id: &str, label: bool, shape: Shape) {
         let expansion = self.expansion_of(id, &shape);
         self.put_expanded(id, layer_id, label, shape, expansion);

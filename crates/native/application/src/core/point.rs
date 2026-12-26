@@ -124,7 +124,7 @@ pub(crate) fn name_text_at(
         std::f64::consts::FRAC_1_SQRT_2,
         std::f64::consts::FRAC_1_SQRT_2,
     );
-    let at = kentos_geometry_core::processing::numbering::corner_text_at(
+    let at = kentos_geometry_core::ops::point_name::corner_text_at(
         kentos_geometry_core::vec2::Vec2::new(p.x, p.y),
         out,
         name,

@@ -66,7 +66,6 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 ///   the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its
 ///   file); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
 /// - `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.
-/// - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].
 /// - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
 ///   away and the tools draw on the active layer (usage review UR-003).
 /// - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
@@ -91,7 +90,7 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
 /// (`srid` not 0 and not in the registry), `invalid_arch`
 /// (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
-/// view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
+/// view without levels), `invalid_heights`, `invalid_epoch`, `invalid_tool_layers` (a tool twice,
 /// a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`);
 /// `unit_needs_local`
@@ -149,11 +148,6 @@ pub struct SettingsSet {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
     pub coordinate_epoch: Option<f64>,
-    /// The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
-    /// written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub refraction: Option<f64>,
     /// The layer each annotation tool draws on (usage review UR-003), whole; empty: the active layer for all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tool_layers: Option<Vec<crate::ToolLayer>>,

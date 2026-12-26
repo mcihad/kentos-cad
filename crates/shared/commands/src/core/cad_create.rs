@@ -3,8 +3,7 @@
 //! whose objects have no command of their own write through
 //! `cad.entities.create` on the web and on the
 //! desktop (`crates/native/application`): Elips, Eğri, Yardımcı çizgi, Işın,
-//! Halka, Paralel çizgi, Dik in, Dik çık and Böl; so do the Hesap windows'
-//! “Çizime ekle” (Poligon hesabı, Kutupsal alım, Önden and Geriden kestirme).
+//! Halka, Paralel çizgi, Dik in, Dik çık and Böl.
 //! Both pass the shared cases in `fixtures/commands/v1`.
 //!
 //! The geometry is given, not computed here: the tools compute it with the

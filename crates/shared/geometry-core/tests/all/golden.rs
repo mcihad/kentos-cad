@@ -5,9 +5,11 @@
 #![allow(clippy::disallowed_methods)]
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::coords::Coords;
+use kentos_geometry_core::entity::{Shape, entity_area, entity_length};
+use kentos_geometry_core::geom::arrangement::Ring as BulgeRing;
 use kentos_geometry_core::geom::bulge::{bulge_arc, bulge_path_length, bulge_ring_area};
 use kentos_geometry_core::geometry::{point_in_polygon, signed_area};
-use kentos_geometry_core::measure::{Ring, polygon_area, polygon_perimeter};
 use serde_json::{Value, json};
 
 const FILE: &str = concat!(
@@ -28,15 +30,30 @@ fn bulges(v: &Value) -> Option<Vec<f64>> {
         .map(|a| a.iter().map(|b| b.as_f64().expect("bulge")).collect())
 }
 
+type Ring = (Vec<Vec2>, Option<Vec<f64>>);
+
 fn ring(v: &Value) -> Ring {
-    Ring {
-        pts: pts(&v["pts"]),
-        bulges: bulges(&v["bulges"]),
-    }
+    (pts(&v["pts"]), bulges(&v["bulges"]))
 }
 
 fn rings(v: &Value) -> Vec<Ring> {
     v.as_array().expect("holes").iter().map(ring).collect()
+}
+
+fn polygon((pts, bulges): Ring, holes: Vec<Ring>) -> Shape {
+    let holes: Vec<BulgeRing> = holes
+        .into_iter()
+        .map(|(pts, bulges)| BulgeRing {
+            pts: Coords::plane(pts),
+            bulges,
+        })
+        .collect();
+    Shape::Polygon {
+        pts: Coords::plane(pts),
+        bulges,
+        holes: (!holes.is_empty()).then_some(holes),
+        parts: None,
+    }
 }
 
 /// What the Rust core computes for a case, in the fixture's JSON shape.
@@ -63,14 +80,14 @@ fn run(op: &str, input: &Value) -> Value {
         )),
         "signedArea" => json!(signed_area(&pts(&input["pts"]))),
         "pointInPolygon" => json!(point_in_polygon(vec2(&input["p"]), &pts(&input["pts"]))),
-        "polygonArea" => json!(polygon_area(
-            &ring(&input["outer"]),
-            &rings(&input["holes"])
-        )),
-        "polygonPerimeter" => json!(polygon_perimeter(
-            &ring(&input["outer"]),
-            &rings(&input["holes"])
-        )),
+        "polygonArea" => json!(entity_area(&polygon(
+            ring(&input["outer"]),
+            rings(&input["holes"])
+        ))),
+        "polygonPerimeter" => json!(entity_length(&polygon(
+            ring(&input["outer"]),
+            rings(&input["holes"])
+        ))),
         other => panic!("unknown golden op {other}"),
     }
 }
@@ -156,14 +173,16 @@ fn geometry_stays_within_the_independent_reference_bounds() {
             .parse::<f64>()
             .expect("number")
     };
-    let ring_of = |v: &Value| Ring {
-        pts: v["pts"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|p| Vec2::new(num(&p[0]), num(&p[1])))
-            .collect(),
-        bulges: v["bulges"].as_array().map(|b| b.iter().map(num).collect()),
+    let ring_of = |v: &Value| -> Ring {
+        (
+            v["pts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| Vec2::new(num(&p[0]), num(&p[1])))
+                .collect(),
+            v["bulges"].as_array().map(|b| b.iter().map(num).collect()),
+        )
     };
     for c in file["cases"].as_array().unwrap() {
         let outer = ring_of(&c["input"]["outer"]);
@@ -173,11 +192,13 @@ fn geometry_stays_within_the_independent_reference_bounds() {
             .iter()
             .map(ring_of)
             .collect();
+        let shape = polygon(outer, holes);
         let got = match c["op"].as_str().unwrap() {
-            "polygonArea" => polygon_area(&outer, &holes),
-            "polygonPerimeter" => polygon_perimeter(&outer, &holes),
+            "polygonArea" => entity_area(&shape),
+            "polygonPerimeter" => entity_length(&shape),
             other => panic!("unknown op {other}"),
-        };
+        }
+        .expect("a measure");
         let err = (got - num(&c["expected"])).abs();
         assert!(
             err <= num(&c["bound"]),

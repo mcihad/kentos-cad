@@ -15,8 +15,6 @@ codes! {
     // ── Settings and tables ─────────────────────────────────────────────
     /// `remove` without an id.
     NO_ID = "no_id", Failed, false, "Silmek için kimlik verilmedi.";
-    /// A refraction coefficient outside [−1, 1].
-    INVALID_REFRACTION = "invalid_refraction", Failed, false, "Kırılma katsayısı k −1 ile 1 arasında olmalı (öntanımlı 0,13).";
     /// A project's tool layers that do not hold (usage review UR-003): a tool twice, a layer the drawing has not, a group.
     INVALID_TOOL_LAYERS = "invalid_tool_layers", Failed, false, "Araç katmanları geçersiz: bir araç iki kez ya da çizimde olmayan bir katman.";
     /// A project's pens that do not hold (docs/adr/9369): a name empty or twice, a weight not from 0 to 100 mm or twice.

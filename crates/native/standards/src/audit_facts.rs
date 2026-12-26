@@ -31,8 +31,8 @@ use kentos_extensions::audit_facts::{
 };
 use kentos_geometry_core::geom::arrangement::edge_len;
 use kentos_geometry_core::geom::region::net_area;
-use kentos_geometry_core::ops::geoprocess::{Class, class_of};
-use kentos_geometry_core::ops::topology_rules::{Kind, Objects, Rule, check};
+use kentos_geometry_core::ops::area_tools::{Class, class_of};
+use kentos_geometry_core::ops::layer_check::{Kind, Objects, Rule, check};
 use kentos_native_application::geometry::shape;
 
 /// The most objects measured: past it the facts are cut (`cut`). Every caller passes this one, so

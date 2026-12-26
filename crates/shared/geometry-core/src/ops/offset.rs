@@ -142,7 +142,7 @@ fn offset_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
 
 /// A multi-part polyline's parallel (docs/adr/0174): every part offset by
 /// the same distance to the same side of its direction (left or right of
-/// travel, as GIS offsets a multi-part line), the side `through`
+/// travel), the side `through`
 /// is on of the nearest edge.
 fn offset_path_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
     let d = f64::from(bulged_side(e, through)) * distance;

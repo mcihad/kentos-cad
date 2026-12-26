@@ -11,8 +11,8 @@
 use kentos_commands::{AttributeDefinition, TextAlign, Vec2};
 use kentos_interaction::{fixed, trim_white};
 
+use crate::entry_grid::Col;
 use crate::numbers::read_number;
-use crate::survey_calc::grid::Col;
 
 /// The cells of a row, by column.
 pub const TAG: usize = 0;

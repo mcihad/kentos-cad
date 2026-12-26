@@ -16,8 +16,7 @@
 //! The slice is one closed area, its ring the centre, the arc's start and end
 //! with the arc as the middle edge, written by `cad.sector.create` (docs/adr/0622
 //! §9): one undo step, “Ekle”. The preview is the command's ring
-//! (`shapes::sector_ring`); with Çakışma or Topoloji changing the area it is
-//! written as any area is (`points::write_area_by`).
+//! (`shapes::sector_ring`).
 
 use kentos_commands::SectorCreate;
 use kentos_geometry_core::entity::Shape;

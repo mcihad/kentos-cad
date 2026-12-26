@@ -6,9 +6,7 @@
 //! neighbour's circle, a convex hull, Euler's count; then `locate` against
 //! the plain answer.
 
-use kentos_geometry_core::geom::delaunay::{
-    Delaunay, Located, NONE, TOO_FEW, next, triangulate,
-};
+use kentos_geometry_core::geom::delaunay::{Delaunay, Located, NONE, TOO_FEW, next, triangulate};
 use kentos_geometry_core::predicates::{incircle, orient2d};
 use kentos_geometry_core::vec2::Vec2;
 use kentos_num::{cos, round_half_up, sin};

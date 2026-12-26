@@ -34,7 +34,7 @@ use crate::entity::{Entity, Part, Shape};
 use crate::geom::arc::{ArcGeom, arc_end, arc_start, norm_angle, point_on_circle, sweep};
 use crate::geom::arrangement::Ring;
 use crate::geom::bulge::{bulge_arc, bulge_at, segment_mid};
-use crate::geom::ellipse::{EllipseGeom, ellipse_length, ellipse_point, param_of_point};
+use crate::geom::ellipse::{EllipseGeom, ellipse_point, param_of_point};
 use crate::geom::intersect::closest_on_edge;
 use crate::ops::edges::entity_edges;
 use crate::store::snap::SnapKind;
@@ -1333,145 +1333,6 @@ pub fn edge_line(e: &Entity, place: Place) -> Option<(Vec2, Vec2)> {
     }
 }
 
-// ---- ranges (docs/adr/0263 §2) -----------------------------------------------------------------------------------
-
-/// The length of a piece of an edge, from fraction `t0` to `t1`.
-fn edge_piece(a: Vec2, b: Vec2, k: f64, t0: f64, t1: f64) -> f64 {
-    match edge_arc(a, b, k) {
-        Some((_, r, _, sw)) => r * sw.abs() * (t1 - t0),
-        None => hypot(b.x - a.x, b.y - a.y) * (t1 - t0),
-    }
-}
-
-/// The length of an ellipse's curve between parameters `s0` and `s1` (`s0 < s1`).
-fn ellipse_piece(c: Vec2, major: Vec2, ratio: f64, s0: f64, s1: f64) -> f64 {
-    ellipse_length(&EllipseGeom {
-        c,
-        major,
-        ratio,
-        t0: s0,
-        t1: s1,
-    })
-}
-
-/// The length of the range from `from` to `to`, two `along` places of `e` on one part and ring, in the object's
-/// direction; around a closed ring, a circle or a whole ellipse when `to` comes first; none when the places are not
-/// such or `to` comes first on an open one.
-pub fn range_length(e: &Entity, from: Place, to: Place) -> Option<f64> {
-    let (
-        Place::Along {
-            part,
-            ring,
-            index: i0,
-            t: t0,
-        },
-        Place::Along {
-            part: p1,
-            ring: r1,
-            index: i1,
-            t: t1,
-        },
-    ) = (from, to)
-    else {
-        return None;
-    };
-    point(e, from)?;
-    point(e, to)?;
-    if (part, ring) != (p1, r1) {
-        return None;
-    }
-    let behind = (i1, t1) < (i0, t0);
-    match &e.shape {
-        Shape::Line { a, b, .. } => (!behind).then(|| hypot(b.x - a.x, b.y - a.y) * (t1 - t0)),
-        Shape::Arc { r, a0, a1, .. } => (!behind).then(|| r * sweep(*a0, *a1) * (t1 - t0)),
-        Shape::Nurbs { closed, .. } => {
-            let c = crate::geom::nurbs::of(&e.shape)?;
-            let (lo, hi) = c.domain();
-            let a = lo + t0 * (hi - lo);
-            let b = lo + t1 * (hi - lo);
-            if behind {
-                closed.then(|| c.length_between(a, hi) + c.length_between(lo, b))
-            } else {
-                Some(c.length_between(a, b))
-            }
-        }
-        Shape::Circle { r, .. } => {
-            let d = t1 - t0;
-            Some(r * TAU * if d >= 0.0 { d } else { d + 1.0 })
-        }
-        Shape::Ellipse {
-            c,
-            major,
-            ratio,
-            t0: e0,
-            t1: e1,
-            ..
-        } => {
-            let sw = sweep(*e0, *e1);
-            if sw >= TAU {
-                let d = t1 - t0;
-                let s0 = e0 + t0 * TAU;
-                Some(ellipse_piece(
-                    *c,
-                    *major,
-                    *ratio,
-                    s0,
-                    s0 + (if d >= 0.0 { d } else { d + 1.0 }) * TAU,
-                ))
-            } else {
-                (!behind).then(|| ellipse_piece(*c, *major, *ratio, e0 + t0 * sw, e0 + t1 * sw))
-            }
-        }
-        shape => {
-            let r = ring_of(shape, part, ring)?;
-            let n = r.pts.len();
-            if behind && !r.closed {
-                return None;
-            }
-            let edges = if r.closed { n } else { n - 1 };
-            let (mut i, mut t, mut wrapped, mut total) = (i0, t0, behind, 0.0);
-            loop {
-                let last = i == i1 && !wrapped;
-                let end = if last { t1 } else { 1.0 };
-                total += edge_piece(r.pts[i], r.pts[(i + 1) % n], bulge_at(r.bulges, i), t, end);
-                if last {
-                    return Some(total);
-                }
-                i = (i + 1) % edges;
-                t = 0.0;
-                if i == 0 {
-                    wrapped = false;
-                }
-            }
-        }
-    }
-}
-
-/// Where a range went: both ends followed; one broken breaks it; ends on different rings break it (`VertexGone`).
-pub fn follow_range(
-    from: Place,
-    to: Place,
-    before: &Entity,
-    after: Option<&Entity>,
-) -> Result<(Place, Place), Reason> {
-    let a = match follow(from, before, after) {
-        Followed::At(p, _) => p,
-        Followed::Broken(r) => return Err(r),
-    };
-    let b = match follow(to, before, after) {
-        Followed::At(p, _) => p,
-        Followed::Broken(r) => return Err(r),
-    };
-    let ring = |p: Place| match p {
-        Place::Along { part, ring, .. } => Some((part, ring)),
-        _ => None,
-    };
-    if ring(a) != ring(b) {
-        return Err(Reason::VertexGone);
-    }
-    Ok((a, b))
-}
-
 // ---- pieces inside blocks (docs/adr/0263 §3) ---------------------------------------------------------------------
 
 /// The piece a block path names in an insert, as an object of its own.
@@ -1484,19 +1345,10 @@ pub fn point_in(blocks: &Blocks, insert: &Entity, path: &[u32], place: Place) ->
     point(&piece(blocks, insert, path)?, place)
 }
 
-/// Where a place on a piece inside an insert went: the insert gone, or no longer an insert, breaks it; the piece
-/// gone from the new insert (or its new definition) breaks it (`PieceGone`); else the piece's place follows by
-/// [`follow`]. `before` and `after` each carry the definitions of their moment.
-pub fn follow_in(
-    place: Place,
-    path: &[u32],
-    before: (&Blocks, &Entity),
-    after: Option<(&Blocks, &Entity)>,
-) -> Followed {
-    follow_path(place, path, before, after).0
-}
-
-/// [`follow_in`], and the path the piece has after (docs/adr/0315 §1): each step found again by the object's local
+/// Where a place on a piece inside an insert went: the insert gone, or no longer an insert, breaks it; the piece gone
+/// from the new insert (or its new definition) breaks it (`PieceGone`); else the piece's place follows by [`follow`].
+/// `before` and `after` each carry the definitions of their moment. With it the path the piece has after (docs/adr/0315
+/// §1): each step found again by the object's local
 /// id, which a definition keeps through its edits (an object added before it, or one removed, moves its place).
 pub fn follow_path(
     place: Place,

@@ -26,8 +26,8 @@ use crate::app::{App, Message};
 use crate::attribute_table::{self as table, COLUMNS, Extent, Row};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
+use crate::entry_grid::{self as grid, Owner, Table};
 use crate::exchange::words::{self, Kind};
-use crate::survey_calc::grid::{self, Owner, Table};
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
@@ -281,7 +281,7 @@ impl Window {
 }
 
 /// ↑ (`up`) or ↓ with the window open: the focused field is found, then the
-/// table moves the keyboard (`grid::arrow`).
+/// table moves the keyboard (`entry_grid::arrow`).
 pub(crate) fn arrow(up: bool) -> Task<Message> {
     use iced::advanced::widget::{operate, operation::focusable::find_focused};
     operate(find_focused()).map(move |from| msg(Event::Arrow(up, from)))

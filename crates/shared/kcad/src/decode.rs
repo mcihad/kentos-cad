@@ -989,17 +989,17 @@ fn constraints(
             "aks kısıtları şema 243'ten önce yazılmaz",
         ));
     }
-    // Schema 208 (docs/adr/2580): a boundary edge, a map bond's, only from it on.
+    // Schema 208 (docs/adr/2580): a boundary edge, only from it on.
     if !boundaries
         && set
             .constraints
             .iter()
-            .any(|c| kentos_contracts::rule_is_map_bond(&c.rule))
+            .any(|c| kentos_contracts::rule_is_edge_bond(&c.rule))
     {
         return Err(r.fail_at(
             Code::BadValue,
             at,
-            "sınır kenarı kısıtları (harita bağları) şema 208'den önce yazılmaz",
+            "sınır kenarı kısıtları şema 208'den önce yazılmaz",
         ));
     }
     // Schema 137 (docs/adr/0770): a wall's line or an opening's jamb only from it on.

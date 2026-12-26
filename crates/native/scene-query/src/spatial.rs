@@ -11,7 +11,7 @@
 //!   that no longer reaches back (or another drawing) reads everything again.
 //! - **Directly.** An object becomes the store's shape in one place,
 //!   [`record`], with no JSON on the way; the shared cases in
-//!   `fixtures/store-records/v1` hold it to the records the web packs.
+//!   `fixtures/store-records/v1` hold it to the core's own reading of the object.
 //!
 //! - **Layers as the web gives them.** Every node of the layer tree with
 //!   its visibility and lock resolved through the groups above it, interior
@@ -1159,7 +1159,7 @@ pub fn slot(id: f64) -> Option<Slot> {
 /// has a label, and its geometry. The one conversion of the desktop's
 /// objects into the store's shapes (`crate::geometry`,
 /// which the transform command shares); `fixtures/store-records/v1` holds
-/// it to what the web packs for the same object.
+/// it to the core's own reading of the same object.
 pub fn record(entity: &Entity) -> (f64, &str, bool, Shape) {
     let base = entity.base();
     let label = base.label.as_deref().is_some_and(|l| !l.is_empty());

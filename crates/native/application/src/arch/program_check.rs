@@ -24,8 +24,8 @@ use kentos_geometry_core::display::fixed;
 use kentos_geometry_core::geom::arrangement::Area;
 use kentos_geometry_core::geom::intersect::{Edge, closest_on_edge};
 use kentos_geometry_core::geom::region::{inside_area, intersect_areas, net_area, ring_edges};
-use kentos_geometry_core::ops::geoprocess::Class;
-use kentos_geometry_core::ops::geoprocess::buffer::{Side, buffer};
+use kentos_geometry_core::ops::area_tools::Class;
+use kentos_geometry_core::ops::area_tools::buffer::{Side, buffer};
 use serde_json::json;
 
 use crate::ExecutionContext;

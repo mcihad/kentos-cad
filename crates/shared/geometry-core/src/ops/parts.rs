@@ -9,38 +9,6 @@ use crate::geom::arrangement::Area;
 use crate::geom::region::net_area;
 use crate::op;
 use crate::ops::areas::{areas_of_entity, polygon_of_area};
-use crate::ops::grips::grip_part;
-
-/// Where a grip is: its part (0: the area's own fields) and its index there.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct GripPart {
-    pub part: usize,
-    pub index: usize,
-}
-
-crate::json_struct!(GripPart { part, index });
-
-/// The part grip `index` is on, and its index within that part.
-pub fn grip_part_of(e: &Shape, index: usize) -> Option<GripPart> {
-    grip_part(e, index).map(|(part, index)| GripPart { part, index })
-}
-
-/// Each part of an area as an area of its own (the entity's other fields
-/// kept); anything else as itself.
-pub fn split_parts(e: &Entity) -> Vec<Entity> {
-    area_parts(&e.shape)
-        .iter()
-        .map(|part| e.with(part.clone()))
-        .collect()
-}
-
-/// The areas as one, their parts in order, with the first entity's other
-/// fields; none when one of them is not an area.
-pub fn joined_parts(entities: &[Entity]) -> Option<Entity> {
-    let first = entities.first()?;
-    let shapes: Vec<Shape> = entities.iter().map(|e| e.shape.clone()).collect();
-    Some(first.with(join_parts(&shapes)?))
-}
 
 /// Areas as one multi-part area, its parts from the largest to the
 /// smallest (a command's order, docs/adr/0143); one area is a plain area,
@@ -94,11 +62,6 @@ pub fn polyline_of_pieces(pieces: &[Shape]) -> Option<Shape> {
 }
 
 pub(crate) static OPS: &[Op] = &[
-    op!("gripPart", |e: Entity, index: usize| grip_part_of(
-        &e.shape, index
-    )),
-    op!("splitParts", |e: Entity| split_parts(&e)),
-    op!("joinParts", |entities: Vec<Entity>| joined_parts(&entities)),
     op!("areasOfEntity", |e: Entity| areas_of_entity(&e.shape)),
     op!("oneArea", |areas: Vec<Area>| one_area(&areas)),
 ];
@@ -196,9 +159,6 @@ mod tests {
         let s = two();
         // First part: 4 vertices, 4 mids, 4 hole vertices; then the part: 4 and 4.
         assert_eq!(entity_grips(&s).len(), 12 + 8);
-        assert_eq!(grip_part_of(&s, 11), Some(GripPart { part: 0, index: 11 }));
-        assert_eq!(grip_part_of(&s, 12), Some(GripPart { part: 1, index: 0 }));
-        assert_eq!(grip_part_of(&s, 20), None);
         assert_eq!(
             mid_grip_segment(&s, 16),
             Some(0),
@@ -217,10 +177,10 @@ mod tests {
     }
 
     #[test]
-    fn the_store_draws_picks_snaps_and_packs_every_part() {
+    fn the_store_draws_picks_and_snaps_every_part() {
+        use crate::store::Store;
         use crate::store::draw::{FILL, FILLS};
         use crate::store::snap::SnapKind;
-        use crate::store::{Packer, Store};
         let mut store = Store::new();
         store.put(1.0, "a", false, two());
         // One record, two parts: the first part's ring and hole, the second's ring.
@@ -245,13 +205,6 @@ mod tests {
         assert_eq!(store.in_rect(&r(19.0, 25.0), true), vec![1.0]);
         assert!(store.in_rect(&r(19.0, 25.0), false).is_empty());
         assert_eq!(store.in_rect(&r(-1.0, 25.0), false), vec![1.0]);
-        // Packed and read back as it was (kind 13).
-        let mut out = Packer::default();
-        out.object(1.0, "a", false, &two());
-        assert_eq!(out.nums[3], 13.0);
-        let mut back = Store::new();
-        back.put_packed(&out.nums, &out.strings).expect("reads");
-        assert_eq!(back.get(1.0).map(|it| &it.shape), Some(&two()));
     }
 
     #[test]
@@ -306,22 +259,6 @@ mod tests {
         };
         assert_eq!(pts.len(), 4);
         assert!(crate::geometry::signed_area(pts) < 0.0);
-    }
-
-    #[test]
-    fn parts_split_into_areas_and_join_back() {
-        let e = Entity::new(two());
-        let split = split_parts(&e);
-        assert_eq!(split.len(), 2);
-        assert!(
-            split
-                .iter()
-                .all(|p| !crate::entity::is_multi_part(&p.shape))
-        );
-        let joined = joined_parts(&split).expect("joins");
-        assert_eq!(joined.shape, e.shape);
-        // A one-part area is itself.
-        assert_eq!(split_parts(&split[1]), vec![split[1].clone()]);
     }
 
     #[test]

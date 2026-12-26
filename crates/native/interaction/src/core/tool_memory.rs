@@ -352,9 +352,6 @@ pub struct Memory {
     pub symbol_place: crate::symbol_place::Kept,
     /// Nokta's Kot: the next points' elevation, metres (docs/adr/0152 §2).
     pub point_z: Option<f64>,
-    /// Nokta hesapla's Km ve sapma: the route's first km, metres
-    /// (`PointCalcTool.kmStart`; docs/adr/0188 §2).
-    pub calc_km_start: f64,
     /// Resim ekle's Bağlı and Resmi kırp's Çokgen (docs/adr/0192 §5).
     pub image_linked: bool,
     pub image_clip_polygon: bool,
@@ -576,7 +573,6 @@ impl Default for Memory {
             symbol_place: crate::symbol_place::Kept::default(),
             block_to_wall: false,
             point_z: None,
-            calc_km_start: 0.0,
             image_linked: false,
             image_clip_polygon: false,
             view_crop: None,

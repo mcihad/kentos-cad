@@ -425,12 +425,12 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     }) {
         return Some(crate::SCHEMA_WITH_DRAWING_PROVENANCE);
     }
-    // Schema 208 (docs/adr/2580): a constraint naming a boundary edge, a map bond.
+    // Schema 208 (docs/adr/2580): a constraint naming a boundary edge.
     if doc
         .constraints
         .constraints
         .iter()
-        .any(|c| kentos_contracts::rule_is_map_bond(&c.rule))
+        .any(|c| kentos_contracts::rule_is_edge_bond(&c.rule))
     {
         return Some(crate::SCHEMA_WITH_BOUNDARY_BONDS);
     }

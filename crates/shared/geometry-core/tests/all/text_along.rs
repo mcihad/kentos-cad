@@ -347,28 +347,3 @@ fn duzlestir_and_dogrultuya_dondur() {
         );
     }
 }
-
-#[test]
-fn a_curved_text_survives_the_packed_store() {
-    let data = cases();
-    let t = &data["layout"][3]["text"];
-    let mut store = kentos_geometry_core::store::Store::new();
-    let mut v = t.clone();
-    v["kind"] = json!("text");
-    v["id"] = json!(1);
-    v["layerId"] = json!("yazi");
-    store.put_json(&json!([v]).to_string()).expect("the text");
-    // Moved 5 m east, packed and read back: the curve rides in its frame, unchanged.
-    let packed = store.transform_packed(&[1.0], &[[1.0, 0.0, 0.0, 1.0, 5.0, 0.0]]);
-    let mut back = kentos_geometry_core::store::Store::new();
-    back.put_packed(&packed.nums, &packed.strings)
-        .expect("the pack");
-    let Some(Shape::Text { p, path, .. }) = back.get(1.0).map(|it| it.shape.clone()) else {
-        panic!("the text came back");
-    };
-    assert_eq!(p, Vec2::new(5.0, 0.0));
-    let Shape::Text { path: was, .. } = shape(t) else {
-        unreachable!()
-    };
-    assert_eq!(path, was);
-}

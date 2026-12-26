@@ -756,12 +756,8 @@ pub(super) fn post_piece(walk: &Walk, spec: &StairSpec, out: &mut Vec<Piece>) {
 
 /// What a stair shows on the plan of the level above its own (docs/adr/0724 §4): its part past its cut line, the cut
 /// line, its risers, landings' edges and railings past the cut, its end, the arrow from the cut up and its centre
-/// post; nothing for one without a cut (it does not reach the plan's cut plane).
-pub fn stair_upper_pieces(pts: &[Vec2], spec: &StairSpec, scale: f64) -> Vec<Piece> {
-    stair_upper_pieces_at(pts, spec, scale, Level::Whole)
-}
-
-/// [`stair_upper_pieces`] at `level`: beyond 1:150 without its railings (docs/adr/8011).
+/// post; nothing for one without a cut (it does not reach the plan's cut plane). At `level`: beyond 1:150 without its
+/// railings (docs/adr/8011).
 pub(super) fn stair_upper_pieces_at(
     pts: &[Vec2],
     spec: &StairSpec,

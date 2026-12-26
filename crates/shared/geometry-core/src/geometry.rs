@@ -204,7 +204,7 @@ pub fn angle_deg(a: Vec2, b: Vec2) -> f64 {
     (atan2(b.y - a.y, b.x - a.x) * 180.0) / PI
 }
 
-/// Surveying bearing (semt) in grads, clockwise from grid north.
+/// Bearing (semt) in grads, clockwise from north.
 pub fn bearing_grad(a: Vec2, b: Vec2) -> f64 {
     let g = (atan2(b.x - a.x, b.y - a.y) * 200.0) / PI;
     (g + 400.0) % 400.0

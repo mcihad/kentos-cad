@@ -284,16 +284,6 @@ pub fn reverse_bulge_path(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool) ->
     }
 }
 
-/// Drops zero-length segments, keeping the surviving segment's bulge;
-/// bulges only when one is an arc.
-pub fn clean_bulge_path(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool, tol: f64) -> BulgePath {
-    let (kept, bulges) = clean_bulge_kept(pts, bulges, closed, tol);
-    BulgePath {
-        pts: kept.iter().map(|&i| pts[i]).collect(),
-        bulges,
-    }
-}
-
 /// A path's vertices cleaned as [`clean_bulge_path`] cleans them, each kept one with its Z (docs/adr/9407 §3), and
 /// their bulges.
 pub fn clean_bulge_coords(
@@ -423,15 +413,6 @@ pub(crate) static OPS: &[Op] = &[
     op!(
         "reverseBulgePath",
         |pts: Vec<Vec2>, b: Bulges, closed: bool| reverse_bulge_path(&pts, b.as_deref(), closed)
-    ),
-    op!(
-        "cleanBulgePath",
-        |pts: Vec<Vec2>, b: Bulges, closed: bool, tol: Option<f64>| clean_bulge_path(
-            &pts,
-            b.as_deref(),
-            closed,
-            tol.unwrap_or(1e-9)
-        )
     ),
 ];
 

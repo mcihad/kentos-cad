@@ -28,11 +28,6 @@ pub fn on_arc(theta: f64, a0: f64, sw: f64, eps: f64) -> bool {
 
 pub const ON_ARC_EPS: f64 = 1e-9;
 
-/// Position of θ along the arc as 0..1.
-pub fn arc_param(theta: f64, a0: f64, sw: f64) -> f64 {
-    norm_angle(theta - a0) / sw
-}
-
 pub fn point_on_circle(c: Vec2, r: f64, a: f64) -> Vec2 {
     Vec2::new(c.x + cos(a) * r, c.y + sin(a) * r)
 }
@@ -143,9 +138,6 @@ pub(crate) static OPS: &[Op] = &[
     op!("onArc", |theta: f64, a0: f64, sw: f64, eps: Option<f64>| {
         on_arc(theta, a0, sw, eps.unwrap_or(ON_ARC_EPS))
     }),
-    op!("arcParam", |theta: f64, a0: f64, sw: f64| arc_param(
-        theta, a0, sw
-    )),
     op!("pointOnCircle", |c: Vec2, r: f64, a: f64| {
         point_on_circle(c, r, a)
     }),

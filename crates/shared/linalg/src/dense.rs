@@ -1,17 +1,14 @@
-//! Dense square systems (docs/adr/9406 §2): a matrix row by row in one `Vec`, its Cholesky factor (solve, inverse)
-//! and its LU factors with partial pivoting, factored once and solved for any number of right sides.
+//! Dense square systems (docs/adr/9406 §2): a matrix row by row in one `Vec` and its Cholesky factor (solve, inverse),
+//! factored once and solved for any number of right sides.
 //!
 //! Each is IEEE 754 arithmetic in the order written here, so its answer is the same double on every platform and an
 //! independent reference (`fixtures/linalg/v1/dense.json`) takes the same steps. A Cholesky factor subtracts each
-//! product from its entry in turn, and so do its substitutions (the survey adjustment's, the GNSS sessions', the point
-//! cloud network's order). LU takes the last of equal pivots, leaves a row whose multiplier is zero as it is and
-//! subtracts a row's products in column order (the georeference's and the profile proposal's). The loops run over
-//! slices, so the hot ones (a Kriging cell's solve) carry no bounds checks. Whether a pivot is too small is the
-//! caller's rule, named: [`Definite`] for a Cholesky factor, [`Pivot`] for LU.
+//! product from its entry in turn, and so do its substitutions. The loops run over slices, so the hot ones carry no
+//! bounds checks. Whether a pivot is too small is the caller's rule, named: [`Definite`].
 
 use std::ops::{Index, IndexMut};
 
-use crate::small::{Pivot, largest_size, pivot_row};
+use crate::small::largest_size;
 
 /// A square matrix, row by row in one `Vec`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -255,87 +252,6 @@ impl Cholesky {
     }
 }
 
-/// The LU factors of a square matrix with partial pivoting, in place: L (unit, below the diagonal) and U, and the
-/// rows' order. Factored once, solved for any number of right sides.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Lu {
-    n: usize,
-    lu: Vec<f64>,
-    piv: Vec<usize>,
-}
-
-impl Lu {
-    /// The factors of `a` (its storage reused), or none when a pivot is not above `pivot`'s threshold.
-    ///
-    /// In each column the pivot is the entry largest by size at or below the diagonal, the last of equal ones (a NaN
-    /// counts as the largest and is refused), and the rows swap whole. A row whose multiplier is zero is left as it
-    /// is, as exact arithmetic leaves it.
-    pub fn factor(a: Dense, pivot: Pivot) -> Option<Lu> {
-        let Dense { n, a: mut lu } = a;
-        let least = pivot.threshold_of(&lu, n);
-        let mut piv: Vec<usize> = (0..n).collect();
-        for k in 0..n {
-            let p = pivot_row(k, n, |r| lu[r * n + k].abs());
-            if !(lu[p * n + k].abs() > least) {
-                return None;
-            }
-            if p != k {
-                let (top, bottom) = lu.split_at_mut(p * n);
-                top[k * n..(k + 1) * n].swap_with_slice(&mut bottom[..n]);
-                piv.swap(k, p);
-            }
-            let (top, bottom) = lu.split_at_mut((k + 1) * n);
-            let pivot_row = &top[k * n..];
-            let d = pivot_row[k];
-            let right = &pivot_row[k + 1..];
-            for row in bottom.chunks_exact_mut(n) {
-                let f = row[k] / d;
-                row[k] = f;
-                if f != 0.0 {
-                    for (x, y) in row[k + 1..].iter_mut().zip(right) {
-                        *x -= f * y;
-                    }
-                }
-            }
-        }
-        Some(Lu { n, lu, piv })
-    }
-
-    pub fn size(&self) -> usize {
-        self.n
-    }
-
-    /// `b` overwritten by x with A·x = b (`tmp` reused): b in the rows' order, then forward with L (a zero multiplier
-    /// skipped, as elimination skips it) and back with U, each row's products subtracted in column order. A value
-    /// that is not finite is left for the caller to read.
-    ///
-    /// A skipped product is subtracted as +0, which leaves every value as it is (−0 too), so the loop has no branch.
-    pub fn solve(&self, b: &mut [f64], tmp: &mut Vec<f64>) {
-        let n = self.n;
-        if n == 0 {
-            return;
-        }
-        tmp.clear();
-        tmp.extend(self.piv.iter().map(|&p| b[p]));
-        for (r, row) in self.lu.chunks_exact(n).enumerate() {
-            let (done, rest) = tmp.split_at_mut(r);
-            rest[0] = row[..r]
-                .iter()
-                .zip(done.iter())
-                .fold(rest[0], |s, (f, t)| s - if *f != 0.0 { f * t } else { 0.0 });
-        }
-        for (r, row) in self.lu.chunks_exact(n).enumerate().rev() {
-            let (head, done) = tmp.split_at_mut(r + 1);
-            let s = row[r + 1..]
-                .iter()
-                .zip(done.iter())
-                .fold(head[r], |s, (u, t)| s - u * t);
-            head[r] = s / row[r];
-        }
-        b[..n].copy_from_slice(&tmp[..n]);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -374,22 +290,6 @@ mod tests {
         assert_eq!(Cholesky::factor(&nan, Definite::Positive).err(), Some(0));
     }
 
-    #[test]
-    fn lu_solves_and_refuses() {
-        let a =
-            Dense::from_rows(3, vec![2.0, 1.0, 1.0, 1.0, 3.0, 2.0, 1.0, 0.0, 0.0]).expect("3 × 3");
-        let lu = Lu::factor(a, Pivot::RelativeToLargest(1e-13)).expect("regular");
-        let mut b = vec![4.0, 5.0, 6.0];
-        lu.solve(&mut b, &mut Vec::new());
-        // 2x + y + z = 4, x + 3y + 2z = 5, x = 6.
-        assert!((b[0] - 6.0).abs() < 1e-12);
-        assert!((2.0 * b[0] + b[1] + b[2] - 4.0).abs() < 1e-12);
-        assert!((b[0] + 3.0 * b[1] + 2.0 * b[2] - 5.0).abs() < 1e-12);
-        let singular = Dense::from_rows(2, vec![1.0, 2.0, 2.0, 4.0]).expect("2 × 2");
-        assert!(Lu::factor(singular, Pivot::RelativeToLargest(1e-13)).is_none());
-        assert!(Lu::factor(Dense::new(2), Pivot::Exact).is_none());
-    }
-
     /// The architectural bonds factor an empty Gram matrix when every shift is held.
     #[test]
     fn a_system_of_no_unknowns_solves_to_nothing() {
@@ -397,10 +297,6 @@ mod tests {
         let f = Cholesky::factor(&empty, Definite::RelativeToOwn(1e-9)).expect("nothing refused");
         assert!(f.solve(&[]).is_empty());
         assert_eq!(f.inverse().size(), 0);
-        let lu = Lu::factor(empty, Pivot::RelativeToLargest(1e-13)).expect("nothing refused");
-        let mut b: Vec<f64> = Vec::new();
-        lu.solve(&mut b, &mut Vec::new());
-        assert!(b.is_empty());
     }
 
     #[test]

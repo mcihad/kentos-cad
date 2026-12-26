@@ -9,7 +9,6 @@
 //! The pieces of an object in a level plane lie in it, a dimension's in the
 //! plane its points share (docs/adr/9407 decisions 18 and 26).
 
-use crate::api::Op;
 use crate::coords::Coords;
 use crate::entity::{Entity, HatchPattern, Shape, dimension_geom};
 use crate::geom::arc::norm_angle;
@@ -20,7 +19,6 @@ use crate::geom::hatch::hatch_lines;
 use crate::geom::hatch_pattern::pattern_pieces;
 use crate::geom::intersect::Edge;
 use crate::geom::leader;
-use crate::op;
 use crate::ops::curve_cuts::Cut;
 use crate::ops::edges::curve_chords;
 use crate::text::{Font, width_em};
@@ -154,24 +152,7 @@ pub fn curve_polyline(e: &Shape, density: Density) -> Option<Result<Shape, Strin
     }))
 }
 
-/// Patlat as the core's `explodeEntity` call gives it: a circle and an ellipse refused, an arc a basic object. The
-/// desktop's command takes [`explode_with`] (docs/adr/0308).
-pub fn explode_entity(e: &Shape, value_text: &str, font: Font) -> Cut {
-    match e {
-        Shape::Circle { .. } => {
-            Cut::Error("Daire patlatılamaz; parçalamak için Kır (B) kullanın.".into())
-        }
-        Shape::Ellipse { .. } => {
-            Cut::Error("Elips patlatılamaz; parçalamak için Kır (B) kullanın.".into())
-        }
-        Shape::Arc { .. } => {
-            Cut::Error("Bu nesne zaten temel bir nesne; patlatılacak bir şey yok.".into())
-        }
-        _ => explode_with(e, value_text, font, None),
-    }
-}
-
-/// [`explode_entity`] with the density of an exploded curve (docs/adr/0308): absent, a circle, an arc and an
+/// Patlat with the density of an exploded curve (docs/adr/0308): absent, a circle, an arc and an
 /// ellipse within [`DEVIATION`], a spline and a NURBS curve along their fine chords. The pieces of an object in a
 /// level plane lie in it (docs/adr/9407 decision 18), a dimension's in [`dimension_plane`] (decision 26).
 pub fn explode_with(e: &Shape, value_text: &str, font: Font, density: Option<Density>) -> Cut {
@@ -588,17 +569,6 @@ fn segment_pieces(pts: &Coords, bulges: Option<&[f64]>, closed: bool) -> Vec<Ent
     }
     pieces
 }
-
-pub(crate) static OPS: &[Op] = &[op!(
-    "explodeEntity",
-    |e: Entity, value_text: String, font: Option<String>| {
-        explode_entity(
-            &e.shape,
-            &value_text,
-            font.as_deref().map_or(Font::DEFAULT, Font::from_id),
-        )
-    }
-)];
 
 #[cfg(test)]
 mod tests {

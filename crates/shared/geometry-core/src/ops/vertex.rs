@@ -197,11 +197,6 @@ pub fn insert_vertex(e: &Shape, seg: usize, p: Vec2) -> Result<Geometry, String>
     Ok(Geometry::Ok(Entity::new(path_like(e, pts, bulges))))
 }
 
-/// Removes vertex `index`; its two segments merge into one straight segment.
-pub fn remove_vertex(e: &Shape, index: usize) -> Geometry {
-    remove_vertex_joining(e, index, None).0
-}
-
 /// How Köşeyi sil joins the two arcs at the removed vertex (docs/adr/5000).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ArcJoin {
@@ -329,9 +324,6 @@ pub(crate) static OPS: &[Op] = &[
     op!("insertVertex", |e: Entity, seg: usize, p: Vec2| {
         insert_vertex(&e.shape, seg, p)
     }),
-    op!("removeVertex", |e: Entity, index: usize| remove_vertex(
-        &e.shape, index
-    )),
     op!("nearHole", |e: Entity, p: Vec2| near_hole(&e.shape, p)),
 ];
 

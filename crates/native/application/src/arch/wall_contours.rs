@@ -17,7 +17,7 @@ use kentos_geometry_core::{
         region::{orient_ring, ring_area, ring_edges},
         wall,
     },
-    ops::{areas::areas_of_entity, geoprocess::validity},
+    ops::{area_tools::validity, areas::areas_of_entity},
 };
 
 pub(super) fn invalid(why: &str, path: &str) -> Stop {
@@ -240,7 +240,7 @@ pub(super) fn not_duplicate(
     Ok(())
 }
 
-/// Validate the target before presenting a plan; a typed GIS layer cannot
+/// Validate the target before presenting a plan; a layer of one kind of object cannot
 /// silently receive architectural objects, even when it held the contour.
 pub(super) fn target(doc: &Document, layer: &str, path: &str) -> Result<(), Stop> {
     if let Some(node) = doc.layers().get(layer)

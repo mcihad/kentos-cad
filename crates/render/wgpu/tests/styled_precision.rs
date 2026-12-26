@@ -12,10 +12,10 @@
 /// The tiles' side (the style core's `TILE`).
 const TILE: f64 = 65536.0;
 
-/// A project's anchor in TUREF / TM36 (`fixtures/interaction/v1/vector-fit.kcad`).
+/// A project's anchor in TUREF / TM36.
 const ANCHOR: [f64; 2] = [487_100.0, 4_420_200.0];
 
-/// A local survey's corner in that project: 4 400 km from the anchor.
+/// A corner drawn near the origin in that project: 4 400 km from the anchor.
 const LOCAL: [f64; 2] = [1062.5, 2003.25];
 
 /// `Math.round`: the nearest whole, halves up (the core's `round_half_up`).

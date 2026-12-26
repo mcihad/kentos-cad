@@ -234,7 +234,11 @@ fn a_door_and_a_window_show_their_parts_by_the_scale() {
     assert_eq!(parts(door, Detail::Schematic, 50.0), [Leaf, Swing, Zone]);
     // Up to 1:150 a schematic door keeps its swing.
     assert_eq!(
-        parts(door, Detail::Schematic, opening::SWING_UP_TO),
+        parts(
+            door,
+            Detail::Schematic,
+            kentos_geometry_core::geom::wall::SIMPLE_BEYOND
+        ),
         [Leaf, Swing, Zone]
     );
 }

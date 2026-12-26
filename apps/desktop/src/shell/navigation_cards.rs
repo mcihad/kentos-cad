@@ -2,17 +2,15 @@
 //! (docs/adr/0181): two cards at the places the core's rule
 //! gives them (`kentos_geometry_core::tools::navigation`).
 //!
-//! - The overview shows the core's picture of the whole drawing and of the
-//!   shown data layers (`overview_picture_of`, docs/adr/9327): their boxes as
-//!   their sources say them and their rows' outlines under the drawing's
-//!   objects. It is drawn again 250 ms after the drawing, its layers, the
-//!   drawing area's ground or a data layer's read change, never for a view
+//! - The overview shows the core's picture of the whole drawing
+//!   (`Store::overview_picture`). It is drawn again 250 ms after the drawing,
+//!   its layers or the drawing area's ground change, never for a view
 //!   change, with the view's frame over it. A press moves the view there (one
 //!   step of the view's history), a drag pans, the wheel zooms the view about
 //!   its middle, a double click shows everything. The picture's pixels are
 //!   drawn as runs of rectangles, kept until the picture changes. Without a
-//!   picture it says why: the data layers are being read, one could not be
-//!   read, the layers holding something are hidden, or there is nothing.
+//!   picture it says why: the layers holding something are hidden, or there
+//!   is nothing.
 //! - The magnifier is a frame and a title row with its zooms around a window
 //!   the drawing area's renderer draws again through a second camera
 //!   (`viewport::Viewport::lens`), and the drawing's text and marks through
@@ -42,7 +40,7 @@ use iced::{
     Subscription, Theme, mouse,
 };
 use kentos_geometry_core::geometry::Bounds;
-use kentos_geometry_core::store::overview::{OverviewLayer, OverviewRequest, overview_picture_of};
+use kentos_geometry_core::store::overview::OverviewRequest;
 use kentos_geometry_core::tools::navigation::{
     self as rule, Cards, Fit, LENS, OVERVIEW, Side, ZOOMS,
 };
@@ -218,7 +216,6 @@ impl App {
         rule::cards_moved(
             (camera.width, camera.height),
             f64::from(header()),
-            false,
             self.overview_shown(),
             at("overviewX", "overviewY"),
             at("magnifierX", "magnifierY"),
@@ -269,14 +266,13 @@ impl App {
         let store = self.spatial.store();
         let extent = store.overview_extent();
         let picture = extent.map(|extent| {
-            let stores = [OverviewLayer { store, dot: 1.0 }];
             let request = OverviewRequest {
                 width: OVERVIEW.0,
                 height: OVERVIEW.1,
                 dpr,
                 colors: &colors,
             };
-            (overview_picture_of(&stores, &extent, &request), extent)
+            (store.overview_picture(&extent, &request), extent)
         });
         // Without a picture, why: hidden, or nothing at all.
         self.navigation.empty = if doc.model.entities().next().is_some() {
@@ -416,7 +412,6 @@ impl App {
                 let placed = rule::cards(
                     (self.viewport.camera.width, self.viewport.camera.height),
                     f64::from(header()),
-                    false,
                     self.overview_shown(),
                 );
                 let (shown, from) = match which {

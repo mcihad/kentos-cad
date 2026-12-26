@@ -209,7 +209,7 @@ fn the_tolerance_is_the_project_s() {
 /// Every problem the facts name is one the geometry core finds.
 #[test]
 fn every_problem_named_is_the_core_s() {
-    use kentos_geometry_core::ops::geoprocess::validity::Kind as Core;
+    use kentos_geometry_core::ops::area_tools::validity::Kind as Core;
     for p in ValidityProblem::ALL {
         assert_eq!(Core::of_key(p.key()).map(Core::key), Some(p.key()));
     }

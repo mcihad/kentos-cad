@@ -2,7 +2,7 @@
 """A local coordinate system's plane from points known in both systems (docs/adr/0168 §1, §6), from the rules alone.
 
 No KentOS code: by least squares, exact fractions of the float64 inputs in the pairs' centred frames
-(scripts/fixtures/fit_cases.py), then written as the definition's plane: a similarity's shift east and north, turn
+(`fit`), then written as the definition's plane: a similarity's shift east and north, turn
 (degrees, counter-clockwise) and scale, or an affine's six coefficients (base east = a·east + b·north + c, base north =
 d·east + e·north + f). A row is this system's east and north and the base's, as typed, and Kullan ("0" leaves it out).
 Every pair's residual and m0 = √([vv] / (2n − u)), u 4 or 6. location_cases.py places its building with it.
@@ -10,14 +10,9 @@ Every pair's residual and m0 = √([vv] / (2n − u)), u 4 or 6. location_cases.
 
 import math
 import re
-import sys
 from fractions import Fraction as F
-from pathlib import Path
 
 import mpmath
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fit_cases import fit  # noqa: E402  (the independent least-squares reference)
 
 mpmath.mp.dps = 50
 
@@ -35,6 +30,70 @@ TEXTS = {
 def number(text):
     t = text.strip().replace(",", ".", 1)
     return float(t) if t and NUMBER.match(t) else None
+
+
+NEED = {"helmert": 2, "affine": 3}
+UNKNOWNS = {"helmert": 4, "affine": 6}
+
+
+def fit(pairs, kind):
+    """The least-squares similarity or affine of the used pairs: every pair's residual and m0, or why there is none."""
+    used = [p for p in pairs if p["used"]]
+    if len(used) < NEED[kind]:
+        return {"error": "too_few", "need": NEED[kind]}
+    n = len(used)
+    src = [(F(p["source"]["x"]), F(p["source"]["y"])) for p in used]
+    dst = [(F(p["target"]["x"]), F(p["target"]["y"])) for p in used]
+    x0 = sum(s[0] for s in src) / n
+    y0 = sum(s[1] for s in src) / n
+    X0 = sum(d[0] for d in dst) / n
+    Y0 = sum(d[1] for d in dst) / n
+    c_src = [(x - x0, y - y0) for x, y in src]
+    c_dst = [(X - X0, Y - Y0) for X, Y in dst]
+
+    if kind == "helmert":
+        s = sum(x * x + y * y for x, y in c_src)
+        if s == 0:
+            return {"error": "coincident"}
+        a = sum(x * X + y * Y for (x, y), (X, Y) in zip(c_src, c_dst)) / s
+        b = sum(x * Y - y * X for (x, y), (X, Y) in zip(c_src, c_dst)) / s
+
+        def apply(x, y):
+            return (a * x - b * y, b * x + a * y)
+    else:
+        sxx = sum(x * x for x, _ in c_src)
+        syy = sum(y * y for _, y in c_src)
+        sxy = sum(x * y for x, y in c_src)
+        det = sxx * syy - sxy * sxy
+        if det == 0:
+            return {"error": "collinear"}
+        sxX = sum(x * X for (x, _), (X, _) in zip(c_src, c_dst))
+        syX = sum(y * X for (_, y), (X, _) in zip(c_src, c_dst))
+        sxY = sum(x * Y for (x, _), (_, Y) in zip(c_src, c_dst))
+        syY = sum(y * Y for (_, y), (_, Y) in zip(c_src, c_dst))
+        # [sxx sxy; sxy syy]·[a; c] = [sxX; syX], and b, d for Y.
+        a = (sxX * syy - syX * sxy) / det
+        c = (syX * sxx - sxX * sxy) / det
+        b = (sxY * syy - syY * sxy) / det
+        d = (syY * sxx - sxY * sxy) / det
+
+        def apply(x, y):
+            return (a * x + c * y, b * x + d * y)
+
+    out = {}
+    residuals, vv = [], F(0)
+    for p in pairs:
+        x, y = F(p["source"]["x"]) - x0, F(p["source"]["y"]) - y0
+        X, Y = F(p["target"]["x"]) - X0, F(p["target"]["y"]) - Y0
+        tx, ty = apply(x, y)
+        vx, vy = tx - X, ty - Y
+        if p["used"]:
+            vv += vx * vx + vy * vy
+        residuals.append([float(vx), float(vy), math.sqrt(float(vx * vx + vy * vy))])
+    out["residuals"] = residuals
+    dof = 2 * n - UNKNOWNS[kind]
+    out["m0"] = math.sqrt(float(vv / dof)) if dof > 0 else None
+    return out
 
 
 def mp(x):

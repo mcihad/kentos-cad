@@ -83,7 +83,7 @@ pub enum Meeting {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         near: Option<Vec2>,
     },
-    /// İki doğrultu: from `a` along the survey bearing `ta` and from `b` along `tb` (radians from grid north,
+    /// İki doğrultu: from `a` along the bearing `ta` and from `b` along `tb` (radians from grid north,
     /// clockwise); the meeting ahead of both.
     Bearings {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]

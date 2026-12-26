@@ -42,15 +42,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
 ];
 
 impl App {
-    /// The commands the tools asked for, run after the update.
-    pub(crate) fn command_tasks(&mut self) -> Task<Message> {
-        let ids = self.asked.take(|ask| match ask {
-            crate::asked::Ask::Command(id) => Ok(id),
-            other => Err(other),
-        });
-        Task::batch(ids.into_iter().map(|id| self.run(id)).collect::<Vec<_>>())
-    }
-
     /// Runs a command of the catalog: its row, or the first family that answers it (command_rows.rs; the program's
     /// list is command_list.rs). A command neither has is the program's fault, said aloud.
     pub fn run(&mut self, id: &'static str) -> Task<Message> {

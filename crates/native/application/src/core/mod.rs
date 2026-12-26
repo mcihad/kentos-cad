@@ -99,7 +99,6 @@ pub mod explode;
 pub mod attachments_inspect;
 /// Veri çıkarımı (docs/adr/1030).
 pub mod extract;
-pub mod field_policy;
 pub mod fields_edit;
 pub mod file_import;
 pub mod file_import_block;
@@ -185,7 +184,6 @@ pub mod styles_edit;
 pub mod styles_impact;
 pub mod symbols_place;
 pub mod table_export;
-pub mod table_fault;
 pub mod table_make;
 pub mod tables_edit;
 pub mod text_curves;

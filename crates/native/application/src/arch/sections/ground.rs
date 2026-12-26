@@ -23,8 +23,7 @@ pub(super) struct Grounds {
 pub(super) fn grounds(doc: &Document) -> Option<Grounds> {
     let site = doc.settings().arch.as_ref()?.site.as_ref()?;
     let datum = site.datum?;
-    let made =
-        |g: Option<&kentos_commands::SiteGround>| crate::site_ground::made_of(doc, g?);
+    let made = |g: Option<&kentos_commands::SiteGround>| crate::site_ground::made_of(doc, g?);
     let g = Grounds {
         natural: made(site.natural_ground.as_ref()),
         graded: made(site.graded_ground.as_ref()),

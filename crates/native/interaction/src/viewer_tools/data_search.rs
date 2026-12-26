@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use kentos_commands::{BlockId, Entity};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::data_search::Record;
-use kentos_geometry_core::ops::point_editor::natural_order;
+use kentos_geometry_core::text::natural::natural_order;
 use kentos_geometry_core::tools::point_text::{PointText, parse_point_text, trim_white};
 
 use crate::Vec2;

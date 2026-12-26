@@ -37,7 +37,7 @@ fn refuse(code: &str, message: impl Into<String>, path: &str) -> Stop {
     Stop::failed(error(code, message.into(), Some(path.into())))
 }
 
-/// The layer tree's nodes with their paths (“Kadastro / Bina”), in the tree's order.
+/// The layer tree's nodes with their paths (“Mimari / Duvar”), in the tree's order.
 fn walk(nodes: &[LayerNode], above: &str, out: &mut Vec<(String, String, LayerNodeType)>) {
     for n in nodes {
         let path = if above.is_empty() {

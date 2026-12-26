@@ -15,8 +15,7 @@
 //! what was given (the side count, the centre and a corner or an edge's
 //! middle, or an edge; a typed radius as the point it gives,
 //! `regular_radius_point`); the ring, for the preview too, is the command's
-//! (`shapes::regular_ring`). With the overlap control or Topoloji changing the
-//! area, it is written as any new area is (`points::write_area_by`).
+//! (`shapes::regular_ring`).
 
 use kentos_commands::{RegularFrame, RegularPolygonCreate};
 use kentos_geometry_core::entity::tessellate_circle;

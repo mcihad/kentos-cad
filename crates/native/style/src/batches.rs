@@ -744,7 +744,7 @@ mod fold_tests {
     use super::*;
     use kentos_num::{cos, sin};
 
-    /// The far tile of `fixtures/interaction/v1/vector-fit.kcad`'s local survey.
+    /// The tile of what is drawn near the origin, seen from an anchor in TUREF / TM36.
     const O: [f64; 2] = [-458_752.0, -4_390_912.0];
     /// Points from that tile's origin, to its corners.
     const POINTS: [[f64; 2]; 5] = [

@@ -2,7 +2,7 @@
 """Closings of near blocks: an area buffered out and back in by the same distance, written
 without KentOS code.
 
-Alanları kümele closes each cluster this way, and so does a Tampon taken out and back in. Four stepped buildings of a
+Four stepped buildings of a
 block, turned a little each way and their corners moved by up to 0.2 m, lie a few metres apart; their buffer's boundary
 meets itself in corners and touches a buffer's sides at the buildings' corners, so the circles and lines of the inward
 buffer meet at nearly one point in many places. The core once lost whole faces there (a third circle crossing two
@@ -17,10 +17,10 @@ each corner where the outline turns inward. A point's nearest place on a polygon
 or at one of its corners; inside the polygon, only an inward-turning corner can be the nearest place to a point that
 no strip holds. The area is the result's, within 10⁻⁴ m² of the exact closing's.
 
-The cases: the block of Alanları kümele's timing scene (the first one lost), four blocks a run of 300 random ones once
+The cases: the first block once lost, four blocks a run of 300 random ones once
 lost, and blocks drawn here at distances of 1, 1.5, 2.5 and 4 m.
 
-    python3 scripts/fixtures/closing_cases.py                 # write fixtures/geoprocess/v1/closings.json
+    python3 scripts/fixtures/closing_cases.py                 # write fixtures/area-tools/v1/closings.json
     python3 scripts/fixtures/closing_cases.py --check         # compare
     python3 scripts/fixtures/closing_cases.py --stress FILE   # compare the core's closings of random blocks
                                                               #   (KENTOS_CLOSINGS_OUT=FILE cargo test -p kentos-geometry-core
@@ -37,8 +37,8 @@ from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "fixtures" / "geoprocess" / "v1" / "closings.json"
-SOURCE = "scripts/fixtures/closing_cases.py (docs/adr/0221 §10)"
+OUT = ROOT / "fixtures" / "area-tools" / "v1" / "closings.json"
+SOURCE = "scripts/fixtures/closing_cases.py"
 TOLERANCE = 1e-3
 
 E, N = 487000, 4420000

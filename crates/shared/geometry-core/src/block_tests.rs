@@ -297,9 +297,9 @@ fn a_point_on_an_insert_goes_back_into_the_definition() {
     let back = |x, y| insert_local(base, p, 2.0, quarter, true, Vec2::new(x, y));
     assert_eq!(back(-4.0, -5.0), Some(Vec2::new(2.5, 1.0)));
     assert_eq!(back(-6.0, -7.0), Some(Vec2::new(1.5, 0.0)));
-    // Any turn: there and back through `insert_matrix`.
+    // Any turn: there and back through `insert_matrix_xy`.
     let local = Vec2::new(3.25, -0.5);
-    let at = crate::geom::affine::apply(&insert_matrix(base, p, 0.8, 0.3, true), local);
+    let at = crate::geom::affine::apply(&insert_matrix_xy(base, p, (0.8, 0.8), 0.3, true), local);
     let back = insert_local(base, p, 0.8, 0.3, true, at).expect("a scale");
     assert!((back.x - local.x).abs() < 1e-12 && (back.y - local.y).abs() < 1e-12);
     assert_eq!(insert_local(base, p, 0.0, 0.0, false, p), None);

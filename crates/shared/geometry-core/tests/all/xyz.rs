@@ -24,7 +24,7 @@ use kentos_geometry_core::ops::breaking::break_entity;
 use kentos_geometry_core::ops::continuation::continue_path;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
 use kentos_geometry_core::ops::edge_shift::shifted;
-use kentos_geometry_core::ops::explode::explode_entity;
+use kentos_geometry_core::ops::explode::explode_with;
 use kentos_geometry_core::ops::fillet::{CornerOp, corner_in_path};
 use kentos_geometry_core::ops::fillet_curves::fillet;
 use kentos_geometry_core::ops::grips::move_grip;
@@ -38,7 +38,7 @@ use kentos_geometry_core::ops::split::{split_by_length, split_equal};
 use kentos_geometry_core::ops::stretch::stretch_entity;
 use kentos_geometry_core::ops::transform::transform_shape;
 use kentos_geometry_core::ops::trim::{extend_entity, trim_entity};
-use kentos_geometry_core::ops::vertex::{insert_vertex, remove_vertex};
+use kentos_geometry_core::ops::vertex::{insert_vertex, remove_vertex_joining};
 use kentos_geometry_core::text::Font;
 use kentos_num::hypot;
 use kentos_num::tol::{SAME_PLACE, TOUCH};
@@ -171,14 +171,14 @@ fn run(op: &Value, shape: Shape) -> Result<Vec<Shape>, String> {
             Ok(vec![transform_shape(&shape, &m)])
         }
         "insert" => one(insert_vertex(&shape, index("edge"), at("at"))?),
-        "remove" => one(remove_vertex(&shape, index("index"))),
+        "remove" => one(remove_vertex_joining(&shape, index("index"), None).0),
         "simplify" => Ok(vec![
             simplify(&e, number(op, "tolerance"))
                 .ok_or("not simplified")?
                 .entity
                 .shape,
         ]),
-        "explode" => pieces(explode_entity(&shape, "", Font::DEFAULT)),
+        "explode" => pieces(explode_with(&shape, "", Font::DEFAULT, None)),
         "break" => pieces(break_entity(&e, at("p1"), at("p2"))),
         "trim" | "extend" => {
             let b = &op["boundary"];

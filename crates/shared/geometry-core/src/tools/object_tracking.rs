@@ -212,8 +212,6 @@ pub(crate) static OPS: &[Op] = &[
     op!("alongTrack", |hit: TrackHit, distance: f64| along_track(
         &hit, distance
     )),
-    // An acquired extension (docs/adr/0163 §2): how far a point lies along
-    // it from its end, and the point a typed distance along.
     op!("extensionAlong", |x: Extension, p: Vec2| x.along(p)),
     op!("extensionAt", |x: Extension, d: f64| x.at(d)),
 ];

@@ -224,7 +224,7 @@ fn name_of(path: &Path) -> String {
 }
 
 fn natural(names: Vec<String>) -> Vec<String> {
-    kentos_geometry_core::ops::point_editor::natural_order(&names)
+    kentos_geometry_core::text::natural::natural_order(&names)
         .into_iter()
         .map(|i| names[i as usize].clone())
         .collect()

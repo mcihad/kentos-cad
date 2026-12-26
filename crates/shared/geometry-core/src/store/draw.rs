@@ -634,27 +634,6 @@ impl Store {
         Some(out)
     }
 
-    /// An insert's pieces as placed (`block_pieces_json`'s layout, in the
-    /// drawing's coordinates): what a host reads of a piece that changes
-    /// with the placing, such as a hatch piece's pattern. None for any
-    /// object but an insert of a known block.
-    pub fn insert_pieces_json(&self, id: f64) -> Option<String> {
-        let x = self.get(id)?.expanded.as_ref()?;
-        let mut out = String::from("[");
-        for (i, s) in x.shapes.iter().enumerate() {
-            piece_json(
-                &mut out,
-                i,
-                s,
-                x.colors.get(i).and_then(|c| c.as_deref()),
-                x.weights.get(i).copied().flatten(),
-                None,
-            );
-        }
-        out.push(']');
-        Some(out)
-    }
-
     /// Geometry values of these objects for expressions (see `measure_record`).
     pub fn measures(&self, ids: &[f64]) -> Vec<f64> {
         let mut out = Vec::with_capacity(ids.len() * MEASURE_STRIDE);

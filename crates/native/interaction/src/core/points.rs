@@ -286,32 +286,18 @@ pub(crate) fn write_objects_with(
     operation: Option<kentos_commands::CreateOperation>,
     cx: &mut Context<'_>,
 ) -> Option<kentos_commands::EntitiesCreated> {
-    let each = geometries.into_iter().map(|g| (g, attrs.clone())).collect();
-    write_objects_each(each, operation, cx)
-}
-
-/// `write_objects` with each object's own attributes
-/// (Km yaz's `Km`), over an object template's.
-pub(crate) fn write_objects_each(
-    objects: Vec<(
-        kentos_commands::EntityGeometry,
-        Option<std::collections::BTreeMap<String, String>>,
-    )>,
-    operation: Option<kentos_commands::CreateOperation>,
-    cx: &mut Context<'_>,
-) -> Option<kentos_commands::EntitiesCreated> {
     use kentos_native_application::{ExecutionContext, create};
     // UR-003: texts, dimensions or hatches alone go to their tool's layer when the project names one.
-    let kinds: Vec<&kentos_commands::EntityGeometry> = objects.iter().map(|(g, _)| g).collect();
+    let kinds: Vec<&kentos_commands::EntityGeometry> = geometries.iter().collect();
     let layer_id = match crate::tool_layer::tool_of(&kinds) {
         Some(tool) => crate::tool_layer::layer_for(cx.doc, tool),
         None => cx.doc.layers().active().to_owned(),
     };
     let input = kentos_commands::EntitiesCreate {
         layer_id,
-        objects: objects
+        objects: geometries
             .into_iter()
-            .map(|(geometry, attrs)| kentos_commands::NewObject {
+            .map(|geometry| kentos_commands::NewObject {
                 // And the current line type (docs/adr/0260 §2).
                 line_type: geometry
                     .draws_lines()
@@ -326,7 +312,7 @@ pub(crate) fn write_objects_each(
                 geometry,
                 color: cx.draft.color_text(),
                 // An object template's symbol, attributes and label (docs/adr/0176 §3).
-                attrs: cx.template_attrs(attrs),
+                attrs: cx.template_attrs(attrs.clone()),
                 label: cx.template_label(),
                 label_of: None,
                 symbol: cx.template_symbol(),

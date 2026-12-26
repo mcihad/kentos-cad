@@ -1,5 +1,5 @@
 //! Space's operations over a point kept as an array, `[f64; 3]`, for the crates whose data is arrays (a scene's
-//! vertices, a point cloud, a model's faces): each is [`Vec3`]'s operation of the same name, so the answer is the same
+//! vertices, a model's faces): each is [`Vec3`]'s operation of the same name, so the answer is the same
 //! double (docs/adr/9406 §2). The crates import these instead of keeping their own copies.
 
 use crate::vec::Vec3;

@@ -342,28 +342,19 @@ fn a_warp_moves_a_curve_s_points_in_plan_and_keeps_their_zs() {
     };
     let curve = cubic_shape(CUBIC_ZS.map(Some).to_vec());
     let (from, to) = (at(0.0, 0.0), at(5.0, 5.0));
-    let warps = [
-        Warp::Affine {
-            from,
-            to,
-            m: [1.1, 0.2, -0.1, 0.9],
-        },
-        Warp::Projective {
-            from,
-            to,
-            h: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1e-4, 0.0],
-        },
-    ];
-    for warp in &warps {
-        for shape in [&spline, &curve] {
-            let after = warp_in_space(shape, warp).expect("warped").shape;
-            let (before, after) = match (shape, &after) {
-                (Shape::Spline { pts: a, .. }, Shape::Spline { pts: b, .. })
-                | (Shape::Nurbs { ctrl: a, .. }, Shape::Nurbs { ctrl: b, .. }) => (a, b),
-                other => panic!("{other:?}"),
-            };
-            assert_eq!(after.z(), before.z(), "{warp:?}");
-            assert_ne!(after.xy(), before.xy(), "{warp:?}");
-        }
+    let warp = Warp {
+        from,
+        to,
+        m: [1.1, 0.2, -0.1, 0.9],
+    };
+    for shape in [&spline, &curve] {
+        let after = warp_in_space(shape, &warp).shape;
+        let (before, after) = match (shape, &after) {
+            (Shape::Spline { pts: a, .. }, Shape::Spline { pts: b, .. })
+            | (Shape::Nurbs { ctrl: a, .. }, Shape::Nurbs { ctrl: b, .. }) => (a, b),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(after.z(), before.z(), "{warp:?}");
+        assert_ne!(after.xy(), before.xy(), "{warp:?}");
     }
 }

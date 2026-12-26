@@ -9,8 +9,7 @@ use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::block::Blocks;
 use kentos_geometry_core::entity::Entity;
 use kentos_geometry_core::ops::subref::{
-    Followed, Place, follow, follow_in, follow_path, follow_range, place_in, point, point_in,
-    range_length,
+    Followed, Place, follow, follow_path, place_in, point, point_in,
 };
 use kentos_geometry_core::vec2::Vec2;
 use kentos_num::hypot;
@@ -171,42 +170,6 @@ fn a_snap_names_the_place_the_reference_names() {
     }
 }
 
-#[test]
-fn a_range_has_the_length_the_reference_gives_and_follows_both_ends() {
-    let cases: Value = serde_json::from_str(CASES).expect("the cases");
-    let ranges = cases["ranges"].as_array().expect("ranges");
-    assert!(ranges.len() >= 10);
-    for c in ranges {
-        let name = c["name"].as_str().unwrap();
-        let got = range_length(&entity(&c["entity"]), place(&c["from"]), place(&c["to"]));
-        match (got, c["length"].as_f64()) {
-            (None, None) => {}
-            (Some(g), Some(w)) => {
-                assert!((g - w).abs() <= 1e-9 * (1.0 + w.abs()), "{name}: {g} ≠ {w}")
-            }
-            (g, w) => panic!("{name}: {g:?}, başvuru {w:?}"),
-        }
-    }
-    for c in cases["rangeFollows"].as_array().expect("range follows") {
-        let name = c["name"].as_str().unwrap();
-        let after = (!c["after"].is_null()).then(|| entity(&c["after"]));
-        let got = follow_range(
-            place(&c["from"]),
-            place(&c["to"]),
-            &entity(&c["before"]),
-            after.as_ref(),
-        );
-        let want = &c["expect"];
-        match got {
-            Ok((a, b)) => {
-                same_place(name, a, place(&want["from"]));
-                same_place(name, b, place(&want["to"]));
-            }
-            Err(r) => assert_eq!(Some(r.code()), want["broken"].as_str(), "{name}"),
-        }
-    }
-}
-
 fn blocks(v: &Value) -> Blocks {
     Blocks::from_json(&Json::parse(&v.to_string()).expect("JSON")).expect("definitions")
 }
@@ -252,20 +215,6 @@ fn a_piece_inside_a_block_is_where_the_reference_puts_it_and_follows_its_insert(
             &path(&c["path"]),
             (&bb, &before),
             after.as_ref().map(|a| (&ab, a)),
-        );
-        // The single-answer form agrees.
-        assert_eq!(
-            format!("{got:?}"),
-            format!(
-                "{:?}",
-                follow_in(
-                    place(&c["place"]),
-                    &path(&c["path"]),
-                    (&bb, &before),
-                    after.as_ref().map(|a| (&ab, a)),
-                )
-            ),
-            "{name}"
         );
         let want = &c["expect"];
         match got {
@@ -611,16 +560,6 @@ fn nurbs_places_use_its_actual_knot_domain_and_keep_shape_through_knot_insertion
             matches!(follow(place,&before,Some(&after)),Followed::At(_,q) if hypot(a.x-q.x,a.y-q.y)<1e-14)
         );
     }
-    assert!(
-        (range_length(&before, parameter_fraction(0.), parameter_fraction(0.5)).unwrap()
-            - std::f64::consts::FRAC_PI_4)
-            .abs()
-            < 1e-11
-    );
-    assert_eq!(
-        range_length(&before, parameter_fraction(0.75), parameter_fraction(0.25)),
-        None
-    );
     assert!(
         point(
             &before,

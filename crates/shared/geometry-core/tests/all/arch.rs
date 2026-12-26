@@ -319,12 +319,7 @@ fn upper_stair(
 ) {
     let mut above = stair.clone();
     above.upper = true;
-    let pieces = arch::stair_upper_pieces(pts, &above, 50.0);
-    assert_eq!(
-        arch::stair_pieces(pts, &above, 50.0).len(),
-        pieces.len(),
-        "{name}: üst kattaki parçalar"
-    );
+    let pieces = arch::stair_pieces(pts, &above, 50.0);
     if want["pieces"].as_u64() == Some(0) {
         assert!(
             pieces.is_empty(),

@@ -174,7 +174,7 @@ pub fn paste_in_place(clipboard: &Clipboard, cx: &mut Context<'_>) -> Vec<Slot> 
     slots
 }
 
-/// The paths of `nodes`' groups (“Kadastro”, “Kadastro / Yapı”).
+/// The paths of `nodes`' groups (“Mimari”, “Mimari / Duvar”).
 fn group_paths(nodes: &[LayerNode], above: &str, out: &mut HashSet<String>) {
     for n in nodes {
         let here = if above.is_empty() {
@@ -189,7 +189,7 @@ fn group_paths(nodes: &[LayerNode], above: &str, out: &mut HashSet<String>) {
     }
 }
 
-/// What a paste brought besides its objects, said after them: “Kadastro grubu ve 2 katman açıldı (…)” …; `groups`
+/// What a paste brought besides its objects, said after them: “Mimari grubu ve 2 katman açıldı (…)” …; `groups`
 /// the drawing's group paths.
 fn brought(r: &PasteReport, groups: &HashSet<String>) -> Vec<String> {
     let list = |v: &[String]| v.join(", ");

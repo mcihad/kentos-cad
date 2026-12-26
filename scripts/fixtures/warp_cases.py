@@ -1,70 +1,38 @@
 #!/usr/bin/env python3
-"""Independent reference of Vektör oturtma's warping of objects.
+"""Independent reference of objects carried by an affine that is not a similarity (`ops::warp`).
 
-Writes fixtures/fit/v1/warp.json from the rules alone, with Python's standard library and no KentOS code. Both platforms
-warp every case's objects with the shared core (`ops::warp`) and must give the same geometry, the same elevations and
-the same counts, or refuse the same object.
+Writes fixtures/warp/v1/cases.json from the rules alone, with Python's standard library and no KentOS code. The shared
+core must give the same geometry and the same elevations.
 
-A warp is the command's centred form (§6): `from`, `to` and its numbers;
-f(p) = to + g(p − from), g the centred map, J its derivative.
-
-- similarity {a, b}: g(x, y) = (a·x − b·y, b·x + a·y)
-- affine {m: [a, b, c, d]}: g(x, y) = (a·x + c·y, b·x + d·y)
-- projective {h: [a1, a2, a3, b1, b2, b3, c1, c2]}: w = c1·x + c2·y + 1,
-  g(x, y) = ((a1·x + a2·y + a3)/w, (b1·x + b2·y + b3)/w)
+The affine is in centred form: `from`, `to` and m = [a, b, c, d]; f(p) = to + g(p − from),
+g(x, y) = (a·x + c·y, b·x + d·y), J = [a c; b d].
 
 The rules:
 
-1. Beyond the horizon: a point where w ≤ 1e-9 (a vertex, a curve's sample,
-   an anchor) refuses the whole warp, naming the object (its index).
-2. A similarity (the similarity kind; an affine whose a = d and b = −c, or
-   a = −d and b = c) moves every object as the modify tools do (not in these
-   cases beyond a Helmert check of points, a circle, an arc and a text).
-3. Otherwise:
-   - points, lines, straight paths (polyline, polygon, holes, parts), hatch
-     rings, a spline's fit points: every vertex by f; elevations stay;
-   - an arc segment of a path (a bulge), and under a projective warp a
-     circle, an arc and an ellipse: straight vertices along the curve (rule
-     4); a path keeps its vertices and gains the new ones, an arc segment's
-     new vertices taking its ends' elevations linearly by angle (when both
-     ends have one); a full curve becomes a polyline whose last vertex is
-     its first, an arc an open polyline;
-   - under an affine warp a circle, an arc and an ellipse stay exact: the
-     ellipse of the curve's image (rule 5);
-   - a text (and a leader's note at its last point): at its anchor's J,
-     its rotation is the image of its baseline, a half turn more when J
-     mirrors; height · |det J| / |J·u|; width factor · |J·u|² / |det J|;
-   - a block insert: its point by f; with s = √|det J| and θ the angle of
-     J's first column, the similarity rule of the modify tools (scale·s;
-     rotation θ ± rotation; mirrored when J mirrors);
-   - a dimension: its points by f; with J at the middle of a and b, its
-     offset and height · √|det J| (the offset's sign turns when J mirrors,
-     an angular one's arms swap), a linear one's direction its image under J;
-   - a hatch: its pattern's angle the image of its direction under J at the
-     mean of its outer ring's vertices (degrees, from 0 up to 180), its
-     spacing · √|det J|;
-   - an xline or ray: its point by f, its direction J·dir made a unit; a ray
-     that runs to the horizon (c·dir < 0 under a projective warp, rule 1 at
-     the point where w reaches 0) is refused.
-4. Straight vertices along a curve P(t), t from t0 to t1: the interval split
-   into ⌈|t1 − t0| / (π/8)⌉ equal parts, each halved again while the image of
-   its middle lies more than 0.1 mm from the chord of its ends' images (at
-   most 30 times). A vertex is f of its parameter's point; the ends of an
-   arc segment are its vertices' images.
-5. An ellipse's image: the curve is c + M·cos t + N·sin t (a circle: M =
-   (r, 0), N = (0, r); an ellipse: M its major, N = ratio · M turned a
-   quarter); A = J·[M N]. From A·Aᵀ = [[p, q], [q, s]]: the major's angle
-   φ = ½·atan2(2q, p − s), σ₁,₂² = (p + s)/2 ± √(((p − s)/2)² + q²); major
-   σ₁·(cos φ, sin φ), ratio σ₂/σ₁. A point q of the image (from the centre)
-   is at t = atan2((q·u₂)/σ₂, (q·u₁)/σ₁), u₁ = (cos φ, sin φ), u₂ its quarter
-   turn. A full curve stays full (t from 0 to 2π); an arc goes from its
-   start's image to its end's, the other way round when J mirrors.
+1. Points, lines, straight paths (polyline, polygon, holes, parts), hatch rings, a spline's fit points: every vertex by
+   f; elevations stay.
+2. An arc segment of a path (a bulge): straight vertices along the curve (rule 3); the path keeps its vertices and
+   gains the new ones, which take the segment's ends' elevations linearly by angle (when both ends have one).
+3. Straight vertices along a curve P(t), t from t0 to t1: the interval split into ⌈|t1 − t0| / (π/8)⌉ equal parts, each
+   halved again while the image of its middle lies more than 0.1 mm from the chord of its ends' images (at most 30
+   times). A vertex is f of its parameter's point; the ends of an arc segment are its vertices' images.
+4. A circle, an arc and an ellipse stay exact, the ellipse of the curve's image: the curve is c + M·cos t + N·sin t (a
+   circle: M = (r, 0), N = (0, r); an ellipse: M its major, N = ratio · M turned a quarter); A = J·[M N]. From
+   A·Aᵀ = [[p, q], [q, s]]: the major's angle φ = ½·atan2(2q, p − s), σ₁,₂² = (p + s)/2 ± √(((p − s)/2)² + q²); major
+   σ₁·(cos φ, sin φ), ratio σ₂/σ₁. A point q of the image (from the centre) is at t = atan2((q·u₂)/σ₂, (q·u₁)/σ₁),
+   u₁ = (cos φ, sin φ), u₂ its quarter turn. A full curve stays full (t from 0 to 2π); an arc goes from its start's
+   image to its end's, the other way round when J mirrors.
+5. A text (and a leader's note at its last point): its rotation is the image of its baseline, a half turn more when J
+   mirrors; height · |det J| / |J·u|; width factor · |J·u|² / |det J|.
+6. A block insert: its point by f; with s = √|det J| and θ the angle of J's first column, the similarity rule of the
+   modify tools (scale·s; rotation θ ± rotation; mirrored when J mirrors).
+7. A dimension: its points by f; its offset and height · √|det J| (the offset's sign turns when J mirrors, an angular
+   one's arms swap), a linear one's direction its image under J.
+8. A hatch: its pattern's angle the image of its direction under J (degrees, from 0 up to 180), its spacing · √|det J|.
+9. An xline: its point by f, its direction J·dir made a unit.
 
-What is compared: every object's kind and fields (coordinates within
-1e-9 m, angles within 1e-12 rad, other numbers within 1e-12 of their size,
-at least 1), its paths' elevations, and the counts: curves turned into
-straight vertices, and texts, notes, blocks, dimensions and hatch patterns
-kept their shape.
+What is compared: every object's kind and fields (coordinates within 1e-9 m, other numbers within 1e-12 of their size,
+at least 1) and its paths' elevations.
 """
 
 import argparse
@@ -78,9 +46,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xyz_wire  # noqa: E402  # the objects' Zs in their points (docs/adr/9407 §5)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "fixtures" / "fit" / "v1" / "warp.json"
+OUT = ROOT / "fixtures" / "warp" / "v1" / "cases.json"
 TOL = 1e-4
-HORIZON = 1e-9
 STEP = math.pi / 8
 DEPTH = 30
 TAU = 2 * math.pi
@@ -101,36 +68,16 @@ def sweep(a0, a1):
     return TAU if s < 1e-12 else s
 
 
-class Beyond(Exception):
-    pass
-
-
 class Warp:
     def __init__(self, w):
-        self.kind = w["kind"]
         self.fx, self.fy = w["from"]["x"], w["from"]["y"]
         self.tx, self.ty = w["to"]["x"], w["to"]["y"]
-        if self.kind == "similarity":
-            a, b = w["a"], w["b"]
-            self.m = (a, b, -b, a)
-        elif self.kind == "affine":
-            self.m = tuple(w["m"])
-        else:
-            self.h = tuple(w["h"])
-
-    def centred(self, x, y):
-        """g at a centred point, or Beyond."""
-        if self.kind == "projective":
-            a1, a2, a3, b1, b2, b3, c1, c2 = self.h
-            w = c1 * x + c2 * y + 1
-            if w <= HORIZON:
-                raise Beyond()
-            return ((a1 * x + a2 * y + a3) / w, (b1 * x + b2 * y + b3) / w)
-        a, b, c, d = self.m
-        return (a * x + c * y, b * x + d * y)
+        self.m = tuple(w["m"])
 
     def g_of(self, p):
-        return self.centred(p[0] - self.fx, p[1] - self.fy)
+        x, y = p[0] - self.fx, p[1] - self.fy
+        a, b, c, d = self.m
+        return (a * x + c * y, b * x + d * y)
 
     def f(self, p):
         gx, gy = self.g_of(p)
@@ -138,23 +85,7 @@ class Warp:
 
     def jac(self, p):
         """J at p as (a, b, c, d): columns (a, b) and (c, d)."""
-        if self.kind != "projective":
-            return self.m
-        a1, a2, a3, b1, b2, b3, c1, c2 = self.h
-        x, y = p[0] - self.fx, p[1] - self.fy
-        w = c1 * x + c2 * y + 1
-        if w <= HORIZON:
-            raise Beyond()
-        n1, n2 = a1 * x + a2 * y + a3, b1 * x + b2 * y + b3
-        return ((a1 * w - n1 * c1) / (w * w), (b1 * w - n2 * c1) / (w * w), (a2 * w - n1 * c2) / (w * w), (b2 * w - n2 * c2) / (w * w))
-
-    def similar(self):
-        if self.kind == "similarity":
-            return True
-        if self.kind != "affine":
-            return False
-        a, b, c, d = self.m
-        return (a == d and b == -c) or (a == -d and b == c)
+        return self.m
 
 
 def det(j):
@@ -174,7 +105,7 @@ def pt(p):
 
 
 def densify(warp, point, t0, t1):
-    """Rule 4: the parameters of the straight vertices from t0 to t1, both ends included."""
+    """Rule 3: the parameters of the straight vertices from t0 to t1, both ends included."""
     n = max(1, math.ceil(abs(t1 - t0) / STEP))
     params = [t0 + (t1 - t0) * k / n for k in range(n + 1)]
     out = [t0]
@@ -238,7 +169,7 @@ def warp_ring(warp, pts, bulges, zs, closed):
 
 
 def ellipse_of(j, mv, nv):
-    """Rule 5: the image's major, ratio, and its axes for the parameters."""
+    """Rule 4: the image's major, ratio, and its axes for the parameters."""
     a, b, c, d = j
     # A = J·[M N]: its columns.
     c1 = (a * mv[0] + c * mv[1], b * mv[0] + d * mv[1])
@@ -273,16 +204,16 @@ def text_rule(warp, anchor, height, rotation, width):
 
 
 def warp_object(warp, o, zs):
-    """(shape, zs, curves, shapes) for one object under a non-similar warp, or Beyond."""
+    """(shape, zs) for one object."""
     k = o["kind"]
     if k == "point":
-        return {"kind": "point", "p": pt(warp.f(xy(o["p"]))), **({"z": o["z"]} if o.get("z") is not None else {})}, zs, 0, 0
+        return {"kind": "point", "p": pt(warp.f(xy(o["p"]))), **({"z": o["z"]} if o.get("z") is not None else {})}, zs
     if k == "line":
-        return {"kind": "line", "a": pt(warp.f(xy(o["a"]))), "b": pt(warp.f(xy(o["b"])))}, zs, 0, 0
+        return {"kind": "line", "a": pt(warp.f(xy(o["a"]))), "b": pt(warp.f(xy(o["b"])))}, zs
     if k in ("polyline", "polygon"):
         closed = k == "polygon"
         rings = [(o["pts"], o.get("bulges"))] + [(h["pts"], h.get("bulges")) for h in o.get("holes") or []]
-        out_rings, out_zs, dense = [], [], False
+        out_rings, out_zs = [], []
         for i, (pts, bulges) in enumerate(rings):
             p2, z2, d2 = warp_ring(warp, pts, bulges, zs[i] if i < len(zs) else None, closed)
             # A ring keeps its bulges unless its arcs became straight vertices.
@@ -291,11 +222,10 @@ def warp_object(warp, o, zs):
                 ring["bulges"] = bulges
             out_rings.append(ring)
             out_zs.append(z2)
-            dense = dense or d2
         shape = {"kind": k, **out_rings[0]}
         if len(out_rings) > 1:
             shape["holes"] = out_rings[1:]
-        return shape, out_zs, 1 if dense else 0, 0
+        return shape, out_zs
     if k in ("circle", "arc", "ellipse"):
         if k == "ellipse":
             c = xy(o["c"])
@@ -313,12 +243,6 @@ def warp_object(warp, o, zs):
         def point(t):
             return (c[0] + mv[0] * math.cos(t) + nv[0] * math.sin(t), c[1] + mv[1] * math.cos(t) + nv[1] * math.sin(t))
 
-        if warp.kind == "projective":
-            ts = densify(warp, point, span[0], span[1])
-            pts = [warp.f(point(t)) for t in ts]
-            if full:
-                pts[-1] = pts[0]
-            return {"kind": "polyline", "pts": [pt(p) for p in pts]}, [], 1, 0
         j = warp.jac(c)
         major, ratio, u1, u2, s1, s2 = ellipse_of(j, mv, nv)
         cc = warp.f(c)
@@ -330,28 +254,24 @@ def warp_object(warp, o, zs):
             qs, qe = (start[0] - gc[0], start[1] - gc[1]), (end[0] - gc[0], end[1] - gc[1])
             ts, te = param_on(qs, u1, u2, s1, s2), param_on(qe, u1, u2, s1, s2)
             t0, t1 = (ts, te) if det(j) > 0 else (te, ts)
-        return {"kind": "ellipse", "c": pt(cc), "major": pt(major), "ratio": ratio, "t0": t0, "t1": t1}, [], 0, 0
+        return {"kind": "ellipse", "c": pt(cc), "major": pt(major), "ratio": ratio, "t0": t0, "t1": t1}, []
     if k == "spline":
-        return {"kind": "spline", "pts": [pt(warp.f(xy(p))) for p in o["pts"]], "closed": o["closed"]}, [], 0, 0
-    if k in ("xline", "ray"):
+        return {"kind": "spline", "pts": [pt(warp.f(xy(p))) for p in o["pts"]], "closed": o["closed"]}, []
+    if k == "xline":
         p = xy(o["p"])
         d = xy(o["dir"])
-        if k == "ray" and warp.kind == "projective":
-            c1, c2 = warp.h[6], warp.h[7]
-            if c1 * d[0] + c2 * d[1] < 0:
-                raise Beyond()
         jd = lin(warp.jac(p), d)
         length = math.hypot(jd[0], jd[1])
-        return {"kind": k, "p": pt(warp.f(p)), "dir": pt((jd[0] / length, jd[1] / length))}, [], 0, 0
+        return {"kind": k, "p": pt(warp.f(p)), "dir": pt((jd[0] / length, jd[1] / length))}, []
     if k == "text":
         h, rot, wf = text_rule(warp, xy(o["p"]), o["height"], o["rotation"], o.get("widthFactor"))
         out = {"kind": "text", "p": pt(warp.f(xy(o["p"]))), "text": o["text"], "height": h, "rotation": rot, "widthFactor": wf}
-        return out, [], 0, 1
+        return out, []
     if k == "leader":
         pts = [xy(p) for p in o["pts"]]
         h, rot, _ = text_rule(warp, pts[-1], o["height"], o["rotation"], None)
         out = {"kind": "leader", "pts": [pt(warp.f(p)) for p in pts], "text": o["text"], "height": h, "rotation": rot}
-        return out, [], 0, 1
+        return out, []
     if k == "insert":
         p = xy(o["p"])
         j = warp.jac(p)
@@ -363,7 +283,7 @@ def warp_object(warp, o, zs):
         out = {"kind": "insert", "block": o["block"], "p": pt(warp.f(p)), "scale": o["scale"] * s, "rotation": rot}
         if mirrored:
             out["mirror"] = True
-        return out, [], 0, 1
+        return out, []
     if k == "dimension":
         a, b = xy(o["a"]), xy(o["b"])
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
@@ -392,7 +312,7 @@ def warp_object(warp, o, zs):
             out["angle"] = o["angle"]
         if o.get("c") is not None:
             out["c"] = pt(warp.f(xy(o["c"])))
-        return out, [], 0, 1
+        return out, []
     if k == "hatch":
         ring = [xy(p) for p in o["ring"]]
         mean = (sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring))
@@ -405,23 +325,14 @@ def warp_object(warp, o, zs):
         out = {"kind": "hatch", "ring": [pt(warp.f(p)) for p in ring], "pattern": pat}
         if o.get("holes"):
             out["holes"] = [[pt(warp.f(xy(p))) for p in h] for h in o["holes"]]
-        return out, [], 0, 1
+        return out, []
     raise ValueError(k)
 
 
 def warp_all(warp, objects, zs):
-    """Every object warped, or the first refused one's index."""
-    out, out_zs, curves, shapes = [], [], 0, 0
-    for i, o in enumerate(objects):
-        try:
-            shape, z, cu, sh = warp_object(warp, o, zs[i])
-        except Beyond:
-            return {"error": "beyond_horizon", "at": i}
-        out.append(shape)
-        out_zs.append(z)
-        curves += cu
-        shapes += sh
-    return {"shapes": out, "zs": out_zs, "curves": curves, "kept": shapes}
+    """Every object warped."""
+    out = [warp_object(warp, o, z) for o, z in zip(objects, zs)]
+    return {"shapes": [shape for shape, _ in out], "zs": [z for _, z in out]}
 
 
 def objects():
@@ -450,47 +361,27 @@ def objects():
 
 
 WARPS = {
-    "helmert": {"kind": "similarity", "from": P(0, 0), "to": P(487012.341, 4419876.552), "a": 0.9975670230, "b": 0.0722500300},
-    "afin": {"kind": "affine", "from": P(0, 0), "to": P(487100.0, 4420050.0), "m": [1.2, 0.1, 0.3, 0.8]},
-    "aynali-afin": {"kind": "affine", "from": P(0, 0), "to": P(487100.0, 4420050.0), "m": [1.1, 0.2, 0.25, -0.9]},
-    "projektif": {"kind": "projective", "from": P(0, 0), "to": P(487000.0, 4420000.0), "h": [1.0, 0.05, 2.0, -0.03, 0.95, -1.0, 0.002, -0.001]},
+    "afin": {"from": P(0, 0), "to": P(487100.0, 4420050.0), "m": [1.2, 0.1, 0.3, 0.8]},
+    "aynali-afin": {"from": P(0, 0), "to": P(487100.0, 4420050.0), "m": [1.1, 0.2, 0.25, -0.9]},
 }
 
 
 def cases():
     objs, zs = objects()
-    rows = []
-
-    def add(name, warp, idx, extra=None):
-        chosen = [objs[i] for i in idx] + (extra or [])
-        chosen_zs = [zs[i] for i in idx] + [[] for _ in extra or []]
-        rows.append({"name": name, "warp": warp, "objects": chosen, "zs": chosen_zs, "expected": warp_all(Warp(WARPS[warp]), chosen, chosen_zs)})
-
-    every = list(range(len(objs)))
-    add("Afin: her tür; daire ve yaylar elips, yaylı kenarlar köşelere açılır", "afin", every)
-    add("Aynalı afin: yaylar ters döner, yazı okunur kalır, blok aynalanır", "aynali-afin", every)
-    add("Projektif: eğriler 0,1 mm'lik köşelere açılır, doğrular doğru kalır", "projektif", every)
-    add(
-        "Projektif: ufka koşan ışın bütün dönüşümü reddeder",
-        "projektif",
-        [0, 1],
-        [{"kind": "ray", "p": P(10, 10), "dir": P(-0.8, 0.6)}],
-    )
-    add("Projektif: ufuktan uzaklaşan ışın dönüşür", "projektif", [0], [{"kind": "ray", "p": P(10, 10), "dir": P(0.8, -0.6)}])
-    add(
-        "Projektif: ufkun ötesindeki nokta bütün dönüşümü reddeder",
-        "projektif",
-        [1],
-        [{"kind": "point", "p": P(-800, 0)}],
-    )
-    return rows
+    return [
+        {"name": name, "warp": warp, "objects": objs, "zs": zs, "expected": warp_all(Warp(WARPS[warp]), objs, zs)}
+        for name, warp in [
+            ("Afin: her tür; daire ve yaylar elips, yaylı kenarlar köşelere açılır", "afin"),
+            ("Aynalı afin: yaylar ters döner, yazı okunur kalır, blok aynalanır", "aynali-afin"),
+        ]
+    ]
 
 
 def build():
     return {
-        "format": "kentos.fit-warp",
+        "format": "kentos.warp-cases",
         "version": 1,
-        "tolerance": {"metres": 1e-9, "radians": 1e-12, "relative": 1e-12},
+        "tolerance": {"metres": 1e-9, "relative": 1e-12},
         "warps": WARPS,
         "cases": cases(),
     }

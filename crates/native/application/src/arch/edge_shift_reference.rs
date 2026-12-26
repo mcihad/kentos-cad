@@ -1,6 +1,6 @@
 //! Paralel kaydır with a reference (docs/adr/2580): the edge put at a distance from another object's straight edge
-//! (“şimdi bu değere getir”), and with Bu uzaklığı koru the distance kept as a map bond (“bu ilişkiyi koru”) that the
-//! bond adapter follows when the reference moves (`map_bonds`, `arch_bonds`). `shape_edits` asks it before it writes.
+//! (“şimdi bu değere getir”), and with Bu uzaklığı koru the distance kept as an edge bond (“bu ilişkiyi koru”) that the
+//! bond adapter follows when the reference moves (`edge_bonds`, `arch_bonds`). `shape_edits` asks it before it writes.
 
 use kentos_commands::{
     CadElement, ConstraintRule, DistanceAxis, ElementRef, Entity, EntityId, ShiftReference,
