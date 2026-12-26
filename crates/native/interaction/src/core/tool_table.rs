@@ -310,6 +310,7 @@ tools! {
     layer_tools::OFF_ID => layer_tools::LayerTool::off(),
     layer_tools::ISOLATE_ID => layer_tools::LayerTool::isolate(),
     layer_tools::LOCK_ID => layer_tools::LayerTool::lock(),
+    layer_tools::UNLOCK_ID => layer_tools::LayerTool::unlock(),
     layer_tools::ACTIVE_ID => layer_tools::LayerTool::make_active(),
     layer_tools::FREEZE_ID => layer_tools::LayerTool::freeze(),
     // Bilgi (docs/adr/0225 §5): an object's card.
@@ -317,6 +318,7 @@ tools! {
     // docs/adr/0177 §2: Katmanı eşle and Katmana kopyala.
     layer_move::MATCH_ID => layer_move::LayerMove::layer_match(),
     layer_move::COPY_ID => layer_move::LayerMove::copy_to_layer(),
+    layer_move::CURRENT_ID => layer_move::LayerMove::to_current(),
     // docs/adr/0191: Paralel kaydır.
     crate::edge_shift::ID => crate::edge_shift::EdgeShift::new(),
     // docs/adr/0249 §3: Yeniden bağla.

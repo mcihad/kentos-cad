@@ -216,6 +216,10 @@ pub struct ImportResult {
     pub layouts: Vec<crate::CadLayout>,
     pub entities: Vec<Entity>,
     pub layers: Vec<ImportLayer>,
+    /// The layer the file draws new objects on ($CLAYER), by its name in `layers`; none when the file names none of
+    /// them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_layer: Option<String>,
     pub report: ImportReport,
     /// Extent of the objects' defining points (shown before the import).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -305,6 +309,10 @@ pub struct DxfReadOptions {
     /// line. One with too few vertices for an area is a closed line either way.
     #[serde(default, skip_serializing_if = "ClosedPolylines::is_area")]
     pub closed_polylines: ClosedPolylines,
+    /// The layers no object is on come too (a drawing opened as it is; docs/adr/9507 §1). Off, they are left out and
+    /// said: an import brings what it draws.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub empty_layers: bool,
 }
 
 /// What a file's closed polyline becomes (docs/adr/0258 §1).
@@ -607,6 +615,9 @@ pub struct DxfWriteInput {
     pub layouts: Vec<crate::CadLayout>,
     pub entities: Vec<Entity>,
     pub layers: Vec<DxfWriteLayer>,
+    /// The drawing's active layer, by its `id` in `layers` ($CLAYER; docs/adr/9507 §2); absent, layer `0`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_layer: Option<String>,
     /// Plot scale denominator (1000 for 1:1000): line type patterns and point marks are sized for paper at it.
     pub scale: f64,
     /// Decimals the project shows lengths with ($LUPREC).

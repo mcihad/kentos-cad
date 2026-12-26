@@ -12079,6 +12079,755 @@
       ]
     },
     {
+      "name": "Kopyasını oluştur: nesnenin kendi çizgi tipi, ölçeği, saydamlığı ve sırası da kopyalanır",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Katman ağacı",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "cad",
+          "drawingFont": "barlow"
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "kadastro",
+            "name": "Kadastro",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "parsel",
+                "name": "Parsel",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "#0090FF",
+                  "lineType": "continuous",
+                  "lineWeight": 0.35
+                },
+                "children": [],
+                "fields": [
+                  {
+                    "name": "Ada",
+                    "kind": "text"
+                  }
+                ]
+              },
+              {
+                "id": "bina",
+                "name": "Bina",
+                "type": "layer",
+                "visible": true,
+                "locked": true,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "yol",
+            "name": "Yol",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "bos",
+            "name": "Boş",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "arsiv",
+            "name": "Arşiv",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": false,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "eski",
+                "name": "Eski",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "koruma",
+            "name": "Koruma alanı",
+            "type": "group",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "sit",
+                "name": "Sit alanı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "parsel",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "parsel",
+            "color": "#E5484D",
+            "attrs": {
+              "Ada": "101",
+              "Nitelik": "Arsa"
+            },
+            "pts": [
+              {
+                "x": 500000,
+                "y": 4400000
+              },
+              {
+                "x": 500040,
+                "y": 4400000
+              },
+              {
+                "x": 500040,
+                "y": 4400030
+              },
+              {
+                "x": 500000,
+                "y": 4400030
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 2,
+            "layerId": "parsel",
+            "attrs": {
+              "Ada": "102"
+            },
+            "pts": [
+              {
+                "x": 500040,
+                "y": 4400000
+              },
+              {
+                "x": 500060,
+                "y": 4400000
+              },
+              {
+                "x": 500060,
+                "y": 4400020
+              },
+              {
+                "x": 500040,
+                "y": 4400020
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 3,
+            "layerId": "bina",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 500005,
+                "y": 4400005
+              },
+              {
+                "x": 500015,
+                "y": 4400005
+              },
+              {
+                "x": 500015,
+                "y": 4400015
+              },
+              {
+                "x": 500005,
+                "y": 4400015
+              }
+            ]
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yol",
+            "attrs": {},
+            "a": {
+              "x": 499990,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500120,
+              "y": 4400040
+            },
+            "color": "#30A46C",
+            "lineWeight": 0.5,
+            "lineType": "dashed",
+            "lineTypeScale": 2.5,
+            "transparency": 0.4,
+            "order": 3
+          },
+          {
+            "kind": "insert",
+            "id": 5,
+            "layerId": "yol",
+            "attrs": {
+              "NO": "A-1"
+            },
+            "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2101",
+            "p": {
+              "x": 500050,
+              "y": 4400045
+            },
+            "scale": 1,
+            "rotation": 0
+          },
+          {
+            "kind": "point",
+            "id": 6,
+            "layerId": "gizli",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400060
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        },
+        "blocks": [
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2101",
+            "name": "Ağaç",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 1.5
+              }
+            ]
+          },
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2102",
+            "name": "Lamba",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 0.25
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "operation": "duplicate",
+            "layer": "yol"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": true,
+              "objects": 2,
+              "removed": [],
+              "blocks": [],
+              "kept": 0,
+              "revision": "$current",
+              "layer": "$layer"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "entities": {
+              "7": {
+                "kind": "line",
+                "id": 7,
+                "layerId": "$layer:1",
+                "attrs": {},
+                "a": {
+                  "x": 499990,
+                  "y": 4400040
+                },
+                "b": {
+                  "x": 500120,
+                  "y": 4400040
+                },
+                "color": "#30A46C",
+                "lineWeight": 0.5,
+                "lineType": "dashed",
+                "lineTypeScale": 2.5,
+                "transparency": 0.4,
+                "order": 3
+              },
+              "8": {
+                "kind": "insert",
+                "id": 8,
+                "layerId": "$layer:1",
+                "attrs": {
+                  "NO": "A-1"
+                },
+                "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2101",
+                "p": {
+                  "x": 500050,
+                  "y": 4400045
+                },
+                "scale": 1,
+                "rotation": 0
+              }
+            },
+            "layers": [
+              {
+                "id": "kadastro",
+                "name": "Kadastro",
+                "type": "group",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": [
+                  {
+                    "id": "parsel",
+                    "name": "Parsel",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": false,
+                    "expanded": true,
+                    "style": {
+                      "color": "#0090FF",
+                      "lineType": "continuous",
+                      "lineWeight": 0.35
+                    },
+                    "children": [],
+                    "fields": [
+                      {
+                        "name": "Ada",
+                        "kind": "text"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bina",
+                    "name": "Bina",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": true,
+                    "expanded": true,
+                    "style": {
+                      "color": "fg",
+                      "lineType": "continuous",
+                      "lineWeight": 0.25
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "yol",
+                "name": "Yol",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "bos",
+                "name": "Boş",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "arsiv",
+                "name": "Arşiv",
+                "type": "group",
+                "visible": true,
+                "locked": false,
+                "expanded": false,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": [
+                  {
+                    "id": "eski",
+                    "name": "Eski",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": false,
+                    "expanded": true,
+                    "style": {
+                      "color": "fg",
+                      "lineType": "continuous",
+                      "lineWeight": 0.25
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "koruma",
+                "name": "Koruma alanı",
+                "type": "group",
+                "visible": true,
+                "locked": true,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": [
+                  {
+                    "id": "sit",
+                    "name": "Sit alanı",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": false,
+                    "expanded": true,
+                    "style": {
+                      "color": "fg",
+                      "lineType": "continuous",
+                      "lineWeight": 0.25
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "gizli",
+                "name": "Gizli",
+                "type": "layer",
+                "visible": false,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "$layer",
+                "name": "Yol kopyası",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ],
+            "canUndo": true
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Katmanı kopyala",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "layers": [
+              {
+                "id": "kadastro",
+                "name": "Kadastro",
+                "type": "group",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": [
+                  {
+                    "id": "parsel",
+                    "name": "Parsel",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": false,
+                    "expanded": true,
+                    "style": {
+                      "color": "#0090FF",
+                      "lineType": "continuous",
+                      "lineWeight": 0.35
+                    },
+                    "children": [],
+                    "fields": [
+                      {
+                        "name": "Ada",
+                        "kind": "text"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bina",
+                    "name": "Bina",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": true,
+                    "expanded": true,
+                    "style": {
+                      "color": "fg",
+                      "lineType": "continuous",
+                      "lineWeight": 0.25
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "yol",
+                "name": "Yol",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "bos",
+                "name": "Boş",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              },
+              {
+                "id": "arsiv",
+                "name": "Arşiv",
+                "type": "group",
+                "visible": true,
+                "locked": false,
+                "expanded": false,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": [
+                  {
+                    "id": "eski",
+                    "name": "Eski",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": false,
+                    "expanded": true,
+                    "style": {
+                      "color": "fg",
+                      "lineType": "continuous",
+                      "lineWeight": 0.25
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "koruma",
+                "name": "Koruma alanı",
+                "type": "group",
+                "visible": true,
+                "locked": true,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": [
+                  {
+                    "id": "sit",
+                    "name": "Sit alanı",
+                    "type": "layer",
+                    "visible": true,
+                    "locked": false,
+                    "expanded": true,
+                    "style": {
+                      "color": "fg",
+                      "lineType": "continuous",
+                      "lineWeight": 0.25
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "gizli",
+                "name": "Gizli",
+                "type": "layer",
+                "visible": false,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Kopyasını oluştur: kilitli katman",
       "steps": [
         {

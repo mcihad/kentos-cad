@@ -275,6 +275,8 @@ struct Header<'a> {
     upright_linetypes: bool,
     /// $XCLIPFRAME, when an insert is clipped (docs/adr/9503).
     clip_frame: Option<ClipFrame>,
+    /// $CLAYER: the active layer's name in the file (docs/adr/9507 §2).
+    clayer: &'a str,
 }
 
 fn header(out: &mut Out, h: &Header) {
@@ -324,7 +326,7 @@ fn header(out: &mut Out, h: &Header) {
     var(out, "$TEXTSTYLE");
     out.str(7, "Standard");
     var(out, "$CLAYER");
-    out.str(8, "0");
+    out.str(8, h.clayer);
     var(out, "$CELTYPE");
     out.str(6, "ByLayer");
     var(out, "$CECOLOR");
@@ -833,6 +835,11 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                         .is_some_and(|s| s.place.upright && layers::shape_number(s).is_some())
             }),
             clip_frame,
+            clayer: input
+                .active_layer
+                .as_deref()
+                .and_then(|id| layers.name_of(id))
+                .unwrap_or("0"),
         },
     );
     template::classes(&mut out, &classes);

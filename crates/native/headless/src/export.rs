@@ -73,6 +73,15 @@ fn write_layer(doc: &Document, id: &str) -> Option<DxfWriteLayer> {
     })
 }
 
+/// Every layer of the drawing, empty ones too, in the tree's order: a saved drawing's (docs/adr/9507 §1).
+pub(crate) fn every_layer(doc: &Document) -> Vec<DxfWriteLayer> {
+    doc.layers()
+        .leaves()
+        .iter()
+        .filter_map(|l| write_layer(doc, &l.id))
+        .collect()
+}
+
 /// What a DWG before 2004 does not hold of `doc`'s masked texts: its MTEXT has no background (docs/adr/9503).
 pub(crate) fn mask_loss(
     doc: &Document,
@@ -354,6 +363,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
         pictures,
         views: settings.named_views.clone(),
         allow_polyline_loss: false,
+        active_layer: Some(doc.layers().active().to_owned()),
         layouts,
         // The project's own detail for its walls (docs/adr/0339 §4); absent: by the scale.
         wall_detail: settings.arch.as_ref().and_then(|a| a.detail),

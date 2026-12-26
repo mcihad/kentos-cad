@@ -109,6 +109,11 @@ pub enum LayerGeometry {
     Annotation,
 }
 
+/// The layer every drawing has (docs/adr/9507 §14): its name, and its id in every drawing.
+pub const LAYER_ZERO: &str = "0";
+/// The layer dimensions' defining points lie on: never printed, never removed (docs/adr/9507 §14).
+pub const DEFPOINTS_LAYER: &str = "Defpoints";
+
 /// The layer types in the order the menus list them.
 pub const LAYER_GEOMETRIES: [LayerGeometry; 4] = [
     LayerGeometry::Point,

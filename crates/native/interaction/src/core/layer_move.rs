@@ -1,12 +1,12 @@
-//! Katmanı eşle and Katmana kopyala (docs/adr/0177 §2), on the selection-first base
-//! ([`crate::modify`]): the selected objects (picked first when nothing is
+//! Katmanı eşle, Katmana kopyala (docs/adr/0177 §2) and Etkin katmana taşı (docs/adr/9507 §4), on the
+//! selection-first base ([`crate::modify`]): the selected objects (picked first when nothing is
 //! selected) go to, or are copied to, a target layer: the layer of an object
-//! clicked, or the active one (Etkin katman, E).
+//! clicked, or the active one (Etkin katman, E); Etkin katmana taşı asks for none and takes the active one.
 //!
 //! - One undo step named after the tool: Katmanı eşle through
 //!   `cad.entities.set`'s layer, Katmana kopyala through
-//!   `cad.entities.create` (the copies in place with every property, as
-//!   Özgün koordinatlara yapıştır writes them), the copies selected.
+//!   `cad.entities.transform` (the copies in place with every property), the
+//!   copies selected.
 //! - Objects on a locked layer are left out and counted; a locked target
 //!   refuses and the tool waits for another; the commands' own warnings (a
 //!   hidden target) are said.
@@ -31,34 +31,50 @@ pub const MATCH_ID: &str = "layerMatch";
 /// Katmana kopyala's id: its command is `tool.copyToLayer`.
 pub const COPY_ID: &str = "copyToLayer";
 
-/// Katmanı eşle or Katmana kopyala, after the selection.
+/// Etkin katmana taşı's id: its command is `tool.layerCurrent` (docs/adr/9507 §4).
+pub const CURRENT_ID: &str = "layerCurrent";
+
+/// What the tool does with the selection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Act {
+    /// To a clicked object's layer.
+    Match,
+    /// Copies onto a clicked object's layer.
+    Copy,
+    /// To the active layer, asked for nothing.
+    Current,
+}
+
+/// Katmanı eşle, Katmana kopyala or Etkin katmana taşı, after the selection.
 #[derive(Clone, Debug)]
 pub struct LayerMove {
-    copy: bool,
+    act: Act,
     /// The hovered object's layer name, for the tag.
     target: Option<String>,
 }
 
 impl LayerMove {
+    fn with(act: Act) -> Modify<Self> {
+        Modify::with(Self { act, target: None })
+    }
+
     pub fn layer_match() -> Modify<Self> {
-        Modify::with(Self {
-            copy: false,
-            target: None,
-        })
+        Self::with(Act::Match)
     }
 
     pub fn copy_to_layer() -> Modify<Self> {
-        Modify::with(Self {
-            copy: true,
-            target: None,
-        })
+        Self::with(Act::Copy)
+    }
+
+    pub fn to_current() -> Modify<Self> {
+        Self::with(Act::Current)
     }
 
     fn name(&self) -> &'static str {
-        if self.copy {
-            "Katmana kopyala"
-        } else {
-            "Katmanı eşle"
+        match self.act {
+            Act::Match => "Katmanı eşle",
+            Act::Copy => "Katmana kopyala",
+            Act::Current => "Etkin katmana taşı",
         }
     }
 
@@ -90,7 +106,7 @@ impl LayerMove {
             .get(layer)
             .map_or_else(|| layer.to_owned(), |n| n.name.clone());
         if cx.doc.layers().is_locked(layer) {
-            let verb = if self.copy {
+            let verb = if self.act == Act::Copy {
                 "kopyalanamaz"
             } else {
                 "geçemez"
@@ -125,7 +141,8 @@ impl LayerMove {
                 ),
             );
         }
-        let objects: Vec<Slot> = if self.copy {
+        let copy = self.act == Act::Copy;
+        let objects: Vec<Slot> = if copy {
             free.clone()
         } else {
             free.iter()
@@ -134,27 +151,23 @@ impl LayerMove {
                 .collect()
         };
         if objects.is_empty() {
-            if !self.copy && !free.is_empty() {
+            if !copy && !free.is_empty() {
                 cx.say(
                     Level::Info,
                     format!("Seçili nesneler zaten “{name}” katmanında."),
                 );
             }
-        } else if self.copy {
+        } else if copy {
             copy_to(&objects, layer, &name, cx);
         } else {
-            move_to(&objects, layer, &name, cx);
+            move_to(self.name(), &objects, layer, &name, cx);
         }
         Flow::Exit
     }
 }
 
-/// An object as `cad.entities.create` writes its copy in place (the commands'
-/// crate's, where Kopyasını oluştur writes through `cad.layers.edit`, docs/adr/0248 §1).
-pub use kentos_native_application::layers_edit::new_object;
-
-/// Katmanı eşle's write: one `cad.entities.set` in the step “Katmanı eşle”.
-fn move_to(objects: &[Slot], layer: &str, name: &str, cx: &mut Context<'_>) {
+/// The write of Katmanı eşle and Etkin katmana taşı: one `cad.entities.set` in the step `label`.
+fn move_to(label: &str, objects: &[Slot], layer: &str, name: &str, cx: &mut Context<'_>) {
     let input = EntitiesSetProperties {
         line_pattern: None,
         line_type: None,
@@ -178,7 +191,7 @@ fn move_to(objects: &[Slot], layer: &str, name: &str, cx: &mut Context<'_>) {
         name_text: false,
         attachments: None,
     };
-    let group = cx.doc.begin_group("Katmanı eşle");
+    let group = cx.doc.begin_group(label);
     let result = set::execute(&mut ExecutionContext::new(cx.doc), input);
     match points::written(result, cx) {
         Some(out) => {
@@ -231,15 +244,25 @@ fn copy_to(objects: &[Slot], layer: &str, name: &str, cx: &mut Context<'_>) {
 
 impl Stages for LayerMove {
     fn id(&self) -> &'static str {
-        if self.copy { COPY_ID } else { MATCH_ID }
+        match self.act {
+            Act::Match => MATCH_ID,
+            Act::Copy => COPY_ID,
+            Act::Current => CURRENT_ID,
+        }
     }
 
     fn label(&self) -> &'static str {
         self.name()
     }
 
-    fn begin(&mut self, _cx: &mut Context<'_>) -> Flow {
+    fn begin(&mut self, cx: &mut Context<'_>) -> Flow {
         self.target = None;
+        if self.act == Act::Current {
+            let active = cx.doc.layers().active().to_owned();
+            // A locked active layer is said and the tool leaves: it has no other target to wait for.
+            self.to_layer(&active, cx);
+            return Flow::Exit;
+        }
         Flow::Stay
     }
 
@@ -278,7 +301,7 @@ impl Stages for LayerMove {
         match &self.target {
             Some(name) => vec![
                 format!("Hedef: {name}"),
-                if self.copy {
+                if self.act == Act::Copy {
                     "Tıklayın: kopyala"
                 } else {
                     "Tıklayın: taşı"

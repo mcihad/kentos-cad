@@ -10,24 +10,23 @@
 //! `set_layer_style`, `move_layer`, `remove_layer` (docs/adr/0072),
 //! `set_layer_fields`, `layer_purge` (docs/adr/0177 §5),
 //! `set_layer_geometry` (a layer's type, docs/adr/0622 §5);
-//! a copy's objects are written by `cad.entities.create`, a merge's moved by
+//! a copy's objects are written by `cad.entities.transform`, a merge's moved by
 //! `cad.entities.set`, in the same step. The checks are in the contract's
 //! order (`kentos_commands::LayersEdit`).
 
 use std::collections::HashSet;
 
 use kentos_commands::{
-    BlockId, CommandResult, CommandWarning, EntitiesCreate, EntitiesSetProperties, Entity,
-    LayerEditOperation, LayerNode, LayerNodeType, LayersEdit, LayersEdited, NewObject,
-    PropertiesOperation, fields_problem, layer_color_ok,
+    BlockId, CommandResult, CommandWarning, EntitiesSetProperties, EntitiesTransform,
+    LayerEditOperation, LayerNode, LayerNodeType, LayersEdit, LayersEdited, PropertiesOperation,
+    Transform, fields_problem, layer_color_ok,
 };
 use kentos_domain::layer_purge::{self, PurgeIds};
 use kentos_domain::{Document, NewLayer, Slot, default_style};
 
 use crate::checks::{self, Stop, error, fail};
 use crate::codes;
-use crate::geometry::{edit_geometry, shape};
-use crate::{ExecutionContext, create, set};
+use crate::{ExecutionContext, set, transform};
 
 /// The steps' names that are not the drawing's own.
 pub const LAYER_COLOR: &str = "Katman rengi";
@@ -42,26 +41,6 @@ pub const LAYER_GEOMETRY: &str = "Katman türü";
 /// A new layer's name, and a group's, when none is given.
 pub const NEW_LAYER: &str = "Yeni katman";
 pub const NEW_GROUP: &str = "Yeni grup";
-
-/// An object as `cad.entities.create` writes its copy in place: its
-/// geometry, its own colour, weight, attributes, label and symbol (Katmana
-/// kopyala, Kopyasını oluştur).
-pub fn new_object(e: &Entity) -> Option<NewObject> {
-    Some(NewObject {
-        line_type: None,
-        line_pattern: None,
-        geometry: edit_geometry(shape(e))?,
-        color: e.base().color.clone(),
-        line_weight: e.base().line_weight,
-        attrs: Some(e.base().attrs.clone()),
-        label: e.base().label.clone(),
-        label_of: None,
-        transparency: None,
-        order: None,
-        symbol: e.base().symbol.clone(),
-        background: None,
-    })
-}
 
 /// Merge's sources: the target and repeats passed over, in their order.
 fn sources(input: &LayersEdit) -> Vec<String> {
@@ -612,9 +591,10 @@ fn duplicate(doc: &mut Document, id: &str, name: Option<&str>) -> CommandResult<
             .layers()
             .unique_name(&format!("{} kopyası", source.name)),
     };
-    let objects: Vec<NewObject> = objects_on(doc, id)
+    let uids: Vec<String> = objects_on(doc, id)
         .into_iter()
-        .filter_map(|slot| doc.get(slot).and_then(new_object))
+        .filter_map(|slot| doc.uid(slot))
+        .map(|uid| uid.to_string())
         .collect();
     let group = doc.begin_group(DUPLICATE);
     let mut new = NewLayer::layer(name);
@@ -630,19 +610,25 @@ fn duplicate(doc: &mut Document, id: &str, name: Option<&str>) -> CommandResult<
     };
     let mut made = 0;
     let mut warnings = Vec::new();
-    if !objects.is_empty() {
-        let input = EntitiesCreate {
-            layer_id: layer.clone(),
-            objects,
-            operation: None,
+    if !uids.is_empty() {
+        // The copies in place, each with everything of its own: its look, attributes, label and symbol.
+        let input = EntitiesTransform {
+            uids,
+            transform: Transform::Move {
+                dx: 0.0,
+                dy: 0.0,
+                dz: None,
+            },
+            copy: Some(true),
+            layer_id: Some(layer.clone()),
             expected_revision: None,
         };
-        match create::execute(&mut ExecutionContext::new(doc), input) {
+        match transform::execute(&mut ExecutionContext::new(doc), input) {
             CommandResult::Completed {
                 output,
                 warnings: w,
             } => {
-                made = output.ids.len();
+                made = output.created.len();
                 warnings.extend(w);
             }
             other => {

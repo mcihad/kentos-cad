@@ -10,7 +10,8 @@ use std::collections::HashMap;
 /// What the drawing's objects say, read in one pass over the file.
 #[derive(Debug, Default)]
 pub struct Objects {
-    /// SORTENTSTABLE: source handle → sort key.
+    /// SORTENTSTABLE: source handle → sort key. The table orders the drawing whatever $SORTENTS says: that variable's
+    /// drawing bit (16) has no effect (docs/adr/9507 §3).
     pub order: HashMap<u64, u64>,
     /// Whether its wipeouts show their frames (WIPEOUTVARIABLES' 70; none: no such object).
     pub wipeout_frames: Option<bool>,
@@ -33,16 +34,7 @@ pub fn mapping(bytes: &[u8], dec: Decoder) -> Result<Objects, String> {
     let mut subclass = false;
     let mut entity = None;
     let mut out = HashMap::new();
-    let mut sort_var = false;
-    let mut enabled = true;
     while let Some(p) = lex.next()? {
-        if p.code == 9 {
-            sort_var = p.text().trim() == "$SORTENTS";
-        }
-        if sort_var && p.code == 70 {
-            enabled = p.text().trim().parse::<u32>().unwrap_or(16) & 16 != 0;
-            sort_var = false;
-        }
         links.take(&p);
         if in_wipeouts && p.code == 70 {
             frames = Some(p.text().trim().parse::<i64>().unwrap_or(1) != 0);
@@ -76,9 +68,6 @@ pub fn mapping(bytes: &[u8], dec: Decoder) -> Result<Objects, String> {
         {
             out.insert(entity, sort);
         }
-    }
-    if !enabled {
-        out.clear();
     }
     Ok(Objects {
         order: out,

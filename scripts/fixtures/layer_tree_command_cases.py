@@ -493,6 +493,16 @@ def edit_cases():
                                {**edited("$layer", objects=1), "warnings": [{"code": "layer_hidden", "message": "“Gizli 2024” katmanı gizli; çizilen nesne görünmeyecek.",
                                                                               "path": "layerId"}]},
                                {"ids": IDS + [7], "entities": {"7": dict(E["6"], id=7, layerId="$layer:1")}, "layers": after})]})
+    # Everything of the object's own goes with the copy (docs/adr/9507 §4): its look, its attributes, its symbol.
+    own = {"color": "#30A46C", "lineWeight": 0.5, "lineType": "dashed", "lineTypeScale": 2.5, "transparency": 0.4, "order": 3}
+    styled = [dict(e, **own) if e["id"] == 4 else e for e in ENTITIES]
+    after = inserted(t, node("$layer", unique(t, "Yol kopyası"), style=get(t, "yol")["style"]), container(t, "yol"))
+    copies = [dict(e, id=7 + i, layerId="$layer:1") for i, e in enumerate(on(styled, "yol"))]
+    out.append({"name": "Kopyasını oluştur: nesnenin kendi çizgi tipi, ölçeği, saydamlığı ve sırası da kopyalanır",
+                "setup": setup(t, styled),
+                "steps": [step("execute", {"operation": "duplicate", "layer": "yol"}, edited("$layer", objects=2),
+                               {"ids": IDS + [7, 8], "entities": by_id(copies), "layers": after, "canUndo": True}),
+                          step("undo", returns="Katmanı kopyala", expect={"ids": IDS, "layers": t})]})
     out.append(refused("Kopyasını oluştur: kilitli katman", {"operation": "duplicate", "layer": "bina"}, "layer_locked",
                        "“Bina” katmanı kilitli; kopyası oluşturulmaz. Kilidini Katmanlar panelinden açın.", "layer", t))
     out.append(refused("Kopyasını oluştur: grup", {"operation": "duplicate", "layer": "kadastro"}, "not_a_layer",

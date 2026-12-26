@@ -372,7 +372,9 @@
       },
       "tool.layerIsolate",
       "tool.layerLock",
+      "tool.layerUnlock",
       "tool.layerMatch",
+      "tool.layerCurrent",
       "tool.copyToLayer",
       {
        "header": "Bütün katmanlar"

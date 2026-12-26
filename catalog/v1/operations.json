@@ -2601,6 +2601,14 @@
   "layerMatch": {
    "level": "semantic"
   },
+  "layerCurrent": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "layer",
+   "note": "Araç etkin katmanı hedef verir; komut nesneleri ve katmanın kimliğini alır."
+  },
   "blockDefine": {
    "level": "semantic"
   },
@@ -2929,6 +2937,14 @@
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır."
   },
   "layerLock": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "locked",
+   "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır."
+  },
+  "layerUnlock": {
    "level": "semantic",
    "via": [
     "cad.layers.set"

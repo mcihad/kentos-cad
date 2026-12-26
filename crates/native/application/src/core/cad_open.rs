@@ -187,6 +187,7 @@ fn read_by(
         // scale) comes approximated and said in the open's notes. Refusing it kept a real 8 MB drawing of 197 858
         // objects closed (12 November 2026); İçe aktar keeps its own choice (`allowPolylineLoss`).
         allow_polyline_loss: true,
+        empty_layers: true,
         ..Default::default()
     };
     // A DWG is decoded once for both reads below (its unit, then at its scale): the second decoding of a 32 MB DWG
@@ -412,9 +413,19 @@ fn read_by(
             sha256: Some(kentos_commands::encoding::sha256_hex(bytes)),
         }),
     };
-    import_apply::apply_styled_import(&mut doc, result.entities, result.blocks, styles, &plan)?;
+    let applied =
+        import_apply::apply_styled_import(&mut doc, result.entities, result.blocks, styles, &plan)?;
     // Opening is the baseline, not an import the user can accidentally undo away.
     let mut snapshot = doc.to_snapshot_v2();
+    // The file's active layer (docs/adr/9507 §2); a frozen one is no place to draw on, `0` is.
+    if let Some((_, id)) = result
+        .active_layer
+        .as_ref()
+        .and_then(|name| applied.targets.iter().find(|(source, _)| source == name))
+        && !doc.layers().is_frozen(id)
+    {
+        snapshot.active_layer.clone_from(id);
+    }
     if let Some(zero) = result_zero {
         snapshot.layers[0].locked = zero.0;
         snapshot.layers[0].plot = zero.1;

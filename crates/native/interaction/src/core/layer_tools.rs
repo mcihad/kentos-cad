@@ -1,7 +1,7 @@
 //! Layer actions by an object
 //! (docs/adr/0177 §1): a click on an object acts on its layer.
 //!
-//! - Katmanı gizle and Katmanı kilitle go on, a layer a click; Katmanı etkin
+//! - Katmanı gizle, Katmanı kilitle and Katman kilidini aç go on, a layer a click; Katmanı etkin
 //!   yap leaves after its click; Katmanı yalıt gathers the clicked objects'
 //!   layers and isolates them on Enter or a quick right click (Ctrl+Z takes
 //!   back the newest, Esc all of them); the drawing remembers what it hid
@@ -31,6 +31,8 @@ pub const OFF_ID: &str = "layerOff";
 pub const ISOLATE_ID: &str = "layerIsolate";
 /// Katmanı kilitle's id: its command is `tool.layerLock`.
 pub const LOCK_ID: &str = "layerLock";
+/// Katman kilidini aç's id: its command is `tool.layerUnlock` (docs/adr/9507 §4).
+pub const UNLOCK_ID: &str = "layerUnlock";
 /// Katmanı etkin yap's id: its command is `tool.layerMakeActive`.
 pub const ACTIVE_ID: &str = "layerMakeActive";
 /// Katmanı dondur's id: its command is `tool.layerFreeze` (docs/adr/0311 §1).
@@ -41,6 +43,7 @@ enum Action {
     Off,
     Isolate,
     Lock,
+    Unlock,
     Active,
     Freeze,
 }
@@ -51,6 +54,7 @@ impl Action {
             Action::Off => OFF_ID,
             Action::Isolate => ISOLATE_ID,
             Action::Lock => LOCK_ID,
+            Action::Unlock => UNLOCK_ID,
             Action::Active => ACTIVE_ID,
             Action::Freeze => FREEZE_ID,
         }
@@ -61,6 +65,7 @@ impl Action {
             Action::Off => "Katmanı gizle",
             Action::Isolate => "Katmanı yalıt",
             Action::Lock => "Katmanı kilitle",
+            Action::Unlock => "Katman kilidini aç",
             Action::Active => "Katmanı etkin yap",
             Action::Freeze => "Katmanı dondur",
         }
@@ -71,6 +76,7 @@ impl Action {
             Action::Off => "katmanı gizlenecek nesneye tıklayın",
             Action::Isolate => "yalıtılacak katmanların nesnelerine tıklayın",
             Action::Lock => "katmanı kilitlenecek nesneye tıklayın",
+            Action::Unlock => "katmanının kilidi açılacak nesneye tıklayın",
             Action::Active => "katmanı etkin yapılacak nesneye tıklayın",
             Action::Freeze => "katmanı dondurulacak nesneye tıklayın",
         }
@@ -82,6 +88,7 @@ impl Action {
             Action::Off => "Tıklayın: gizle",
             Action::Isolate => "Tıklayın: yalıt",
             Action::Lock => "Tıklayın: kilitle",
+            Action::Unlock => "Tıklayın: kilidini aç",
             Action::Active => "Tıklayın: etkin yap",
             Action::Freeze => "Tıklayın: dondur",
         }
@@ -98,7 +105,7 @@ pub fn nodes_text(layers: usize, groups: usize) -> String {
     parts.join(" ve ")
 }
 
-/// One of the four layer actions.
+/// One of the layer actions.
 #[derive(Clone, Debug)]
 pub struct LayerTool {
     action: Action,
@@ -140,6 +147,10 @@ impl LayerTool {
         Self::with(Action::Lock)
     }
 
+    pub fn unlock() -> Self {
+        Self::with(Action::Unlock)
+    }
+
     pub fn make_active() -> Self {
         Self::with(Action::Active)
     }
@@ -153,7 +164,8 @@ impl LayerTool {
         match self.action {
             Action::Off => hide(ids, cx),
             Action::Isolate => isolate(ids, cx),
-            Action::Lock => lock(ids, cx),
+            Action::Lock => lock(ids, true, cx),
+            Action::Unlock => lock(ids, false, cx),
             Action::Freeze => freeze(ids, cx),
             Action::Active => {
                 if let Some(id) = ids.first() {
@@ -256,21 +268,27 @@ fn isolate(ids: &[String], cx: &mut Context<'_>) {
     cx.say(Level::Success, text);
 }
 
-fn lock(ids: &[String], cx: &mut Context<'_>) {
-    let open: Vec<String> = ids
+/// The layers of `ids` locked, or their own locks opened.
+fn lock(ids: &[String], locked: bool, cx: &mut Context<'_>) {
+    let changing: Vec<String> = ids
         .iter()
-        .filter(|id| !cx.doc.layers().is_locked(id))
+        .filter(|id| cx.doc.layers().is_locked(id) != locked)
         .cloned()
         .collect();
-    if open.is_empty() {
-        let text = format!("{} zaten kilitli.", list(cx, ids));
+    if changing.is_empty() {
+        let now = if locked { "kilitli" } else { "kilitsiz" };
+        let text = format!("{} zaten {now}.", list(cx, ids));
         cx.say(Level::Info, text);
         return;
     }
-    for id in &open {
-        set_flag(cx.doc, LayerSetOperation::Locked, id, true);
+    for id in &changing {
+        set_flag(cx.doc, LayerSetOperation::Locked, id, locked);
     }
-    let text = format!("{} kilitlendi.", list(cx, &open));
+    let text = if locked {
+        format!("{} kilitlendi.", list(cx, &changing))
+    } else {
+        format!("{}: kilit açıldı.", list(cx, &changing))
+    };
     cx.say(Level::Success, text);
 }
 
@@ -449,7 +467,9 @@ impl Tool for LayerTool {
                 prompt.option("Uygula", "Enter")
             }
             Action::Active => prompt,
-            Action::Off | Action::Lock | Action::Freeze => prompt.option("Bitir", "Enter"),
+            Action::Off | Action::Lock | Action::Unlock | Action::Freeze => {
+                prompt.option("Bitir", "Enter")
+            }
         }
     }
 
