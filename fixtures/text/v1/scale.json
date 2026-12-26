@@ -11,11 +11,11 @@
    "expect": null
   },
   {
-   "name": "Yazı 3,5 mm, koordinat 1,8 mm",
+   "name": "Yazı 3,5 mm, nokta adı 1,8 mm",
    "op": "problem",
    "heights": {
     "text": 3.5,
-    "coordinate": 1.8
+    "measure": 1.8
    },
    "expect": null
   },
@@ -64,11 +64,11 @@
    "heights": {
     "text": 3.0,
     "leader": 2.5,
-    "station": 1.5
+    "measure": 1.5
    },
    "expect": {
     "text": 3.0,
-    "station": 1.5
+    "measure": 1.5
    }
   },
   {

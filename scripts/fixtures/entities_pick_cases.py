@@ -68,7 +68,7 @@ SHOWN = {"yapi", "yol", "kilitli"}
 SETUP = {
     "format": "kentos.document", "version": 1, "name": "Tıklanan nesneler",
     "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
-                 "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
+                 "plotScale": 1000, "workspace": "cad", "drawingFont": "barlow"},
     "origin": P(0, 0),
     "layers": [layer("yapi", "Yapı"), layer("yol", "Yol"), layer("gizli", "Gizli", visible=False),
                layer("koruma", "Koruma", locked=True, kind="group", children=[layer("kilitli", "Sit alanı")])],

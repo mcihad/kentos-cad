@@ -23442,7 +23442,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 50,
-          "workspace": "gis"
+          "workspace": "cad"
         },
         "origin": {
           "x": 5.0,

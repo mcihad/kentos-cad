@@ -55,7 +55,7 @@ pub(super) fn sheets(r: &mut Reader<'_>) -> Result<ProjectSheets, KcadError> {
                 let at = r.position();
                 let value = r.opaque()?;
                 if !value.is_object() {
-                    return Err(r.fail_at(Code::WrongType, at, "pafta kitabı bir harita olmalı"));
+                    return Err(r.fail_at(Code::WrongType, at, "pafta kitabı bir eşlem olmalı"));
                 }
                 book = Some(value);
             }

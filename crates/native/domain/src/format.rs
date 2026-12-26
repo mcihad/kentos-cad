@@ -634,7 +634,7 @@ mod tests {
     }
 
     /// The axes and the angles (docs/adr/0165 §4): east is X, north Y, angles from east, counter-clockwise,
-    /// whatever type an old project's file names.
+    /// whether the project names a type or not.
     #[test]
     fn east_is_x_and_angles_run_from_it() {
         let mut settings: ProjectSettings = serde_json::from_value(serde_json::json!({
@@ -642,7 +642,7 @@ mod tests {
             "plotScale": 1000.0
         }))
         .expect("settings");
-        for workspace in [None, Some(Workspace::Cad), Some(Workspace::Gis)] {
+        for workspace in [None, Some(Workspace::Cad)] {
             settings.workspace = workspace;
             let f = Format::of(&settings);
             assert_eq!(f.point(Vec2::new(120.0, 45.5)), "X 120.000  Y 45.500");

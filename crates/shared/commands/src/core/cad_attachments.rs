@@ -152,7 +152,7 @@ pub enum PhotoEdit {
 /// picture embedded does (docs/adr/0092).
 ///
 /// Refusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a
-/// document), `photo_in_cloud` (an older file's photo whose bytes are not in the project), `unknown_asset` (an embedded photo the library
+/// document), `unknown_asset` (an embedded photo the library
 /// has not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),
 /// `invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

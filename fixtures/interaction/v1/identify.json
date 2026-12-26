@@ -4,9 +4,7 @@
   "id": "identify",
   "title": "Bilgi: kapalı alanın kartı türü, etiketi, öznitelikleri ve dört ekiyle; yapının kartı türüyle ve özniteliksiz; fotoğraf noktasının kartı öznitelikleri ve ekiyle; boşluğa tıklamak kartı kapatır; Esc önce kartı kapatır, sonra araçtan çıkar; geri alma adımı yoktur",
   "source": "docs/adr/0225 §5",
-  "covers": [
-    "GIS-29"
-  ],
+  "covers": [],
   "document": "attachments.kcad",
   "view": {
     "center": [

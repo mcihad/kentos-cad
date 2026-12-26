@@ -188,7 +188,7 @@
     "areaUnit": "donum",
     "angleUnit": "grad",
     "plotScale": 1000.0,
-    "workspace": "gis",
+    "workspace": "cad",
     "drawingFont": "arimo",
     "annotation": {
      "text": 3.5,
@@ -724,7 +724,7 @@
      "areaUnit": "donum",
      "angleUnit": "grad",
      "plotScale": 1000.0,
-     "workspace": "gis",
+     "workspace": "cad",
      "drawingFont": "arimo",
      "annotation": {
       "text": 3.5,
@@ -1129,7 +1129,7 @@
      "areaUnit": "donum",
      "angleUnit": "grad",
      "plotScale": 1000.0,
-     "workspace": "gis",
+     "workspace": "cad",
      "drawingFont": "arimo",
      "annotation": {
       "text": 3.5,
@@ -1238,7 +1238,7 @@
      "areaUnit": "donum",
      "angleUnit": "grad",
      "plotScale": 1000.0,
-     "workspace": "gis",
+     "workspace": "cad",
      "drawingFont": "arimo",
      "annotation": {
       "text": 3.5,

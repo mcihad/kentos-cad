@@ -108,20 +108,6 @@ fn the_golden_manifests_pass_and_round_trip() {
     );
 }
 
-/// A package made for other programs alone is said to be; Mimari among them ends that.
-#[test]
-fn a_package_for_other_programs_is_a_warning() {
-    let elsewhere = with(mebis(), "/contributions/ribbonTabs/0/module", json!("cbs"));
-    let elsewhere = with(elsewhere, "/modules", json!(["harita", "cbs"]));
-    assert_eq!(warnings(&elsewhere), ["manifest_modules_left_out"]);
-    let everywhere = with(
-        mebis(),
-        "/modules",
-        json!(["harita", "cbs", "yol", "mimari"]),
-    );
-    assert_eq!(warnings(&everywhere), Vec::<&str>::new());
-}
-
 #[test]
 fn the_format_and_a_newer_schema_are_judged_before_any_field() {
     refused(

@@ -328,7 +328,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "layer_locked",
                 "attachment_not_found",
                 "not_a_photo",
-                "photo_in_cloud",
                 "unknown_asset",
             ],
             &["invalid_file_path", "file_not_found", "import_unreadable"],

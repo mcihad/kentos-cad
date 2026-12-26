@@ -14,9 +14,7 @@ impl<'d> Encoder<'d> {
             AnnotationKind::Table,
             AnnotationKind::Leader,
             AnnotationKind::Measure,
-            AnnotationKind::Station,
             AnnotationKind::Dimension,
-            AnnotationKind::Coordinate,
         ];
         let given: Vec<(AnnotationKind, f64)> = order
             .into_iter()

@@ -46,7 +46,7 @@ SETUP = {
     "format": "kentos.document",
     "version": 1,
     "name": "Ürün komutu",
-    "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
+    "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "cad", "drawingFont": "barlow"},
     "origin": {"x": 487000, "y": 4420000},
     "layers": [
         layer("yapi", "Yapı"),
@@ -830,16 +830,6 @@ cases.append({
          "result": failed("unknown_asset", "“resim-0000000000000000” kimlikli fotoğraf projenin kitaplığında yok: silinmiş ya da başka bir çizimin olabilir. Projenin kitaplığındaki bir PNG ya da JPEG görüntünün kimliğini verin.", "attachments[1].asset"),
          "expect": {"revision": "same"}},
     ],
-})
-
-# A photo the cloud keeps: `cloud:<the project attachment's id>`, its bytes the server's; not looked
-# for in the library, the server judges it.
-BULUT = {"name": "Saha fotoğrafı", "asset": "cloud:0199bbbb-0000-7000-8000-000000000001"}
-cases.append({
-    "name": "Ekler: bulutta saklanan fotoğraf (cloud:) kitaplıkta aranmaz, yazılır (ADR 0883)",
-    "setup": A_SETUP,
-    "steps": [{"op": "execute", "input": {"uids": uids(2), "attachments": [TAPU, BULUT], "operation": "attachments"}, "result": done([2]),
-               "expect": {"entities": {"2": attached(2, [TAPU, BULUT])}, "revision": "changed"}}],
 })
 
 cases.append({

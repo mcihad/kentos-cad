@@ -177,7 +177,7 @@ impl Document {
         // The former Hibrit mode is held as a type not asked yet, as the web holds it (docs/adr/0165 §1),
         // and the systems and choices as a project keeps them (docs/adr/0167 §1, 0168).
         let settings = ProjectSettings {
-            workspace: settings.project_type(),
+            workspace: settings.workspace,
             ..settings
         }
         .sanitized();

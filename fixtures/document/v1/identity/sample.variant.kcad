@@ -392,7 +392,6 @@
 	},
 	"settings": {
 		"drawingFont": "barlow",
-		"workspace": "hybrid",
 		"plotScale": 1.00000000000000000e+03,
 		"angleUnit": "grad",
 		"areaUnit": "m2",

@@ -16,7 +16,7 @@
    "areaUnit": "m2",
    "angleUnit": "grad",
    "plotScale": 1000,
-   "workspace": "gis",
+   "workspace": "cad",
    "drawingFont": "barlow",
    "workingElevation": 12.5
   },
@@ -2382,7 +2382,7 @@
      "areaUnit": "m2",
      "angleUnit": "grad",
      "plotScale": 1000,
-     "workspace": "gis",
+     "workspace": "cad",
      "drawingFont": "barlow"
     },
     "origin": {
@@ -2808,7 +2808,7 @@
      "areaUnit": "m2",
      "angleUnit": "grad",
      "plotScale": 1000,
-     "workspace": "gis",
+     "workspace": "cad",
      "drawingFont": "barlow",
      "workingElevation": -3.5
     },

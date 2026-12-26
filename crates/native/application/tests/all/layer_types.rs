@@ -18,7 +18,7 @@ fn layer(id: &str, name: &str, geometry: Option<&str>) -> Value {
 
 fn drawing() -> Document {
     let snapshot = json!({"format": "kentos.document", "version": 1, "name": "Türler", "settings": {"srid": 5256,
-        "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis"},
+        "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "cad"},
         "origin": {"x": 487000.0, "y": 4420000.0},
         "layers": [layer("yol", "Yol", Some("line")), layer("parsel", "Parsel", Some("area")),
                    layer("nokta", "Nokta", Some("point")), layer("serbest", "Serbest", None)],

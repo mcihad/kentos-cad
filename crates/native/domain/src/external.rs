@@ -243,7 +243,7 @@ impl Document {
                 // systems and choices as a project keeps them (docs/adr/0167 §1, 0168).
                 self.settings = Arc::new(
                     ProjectSettings {
-                        workspace: settings.project_type(),
+                        workspace: settings.workspace,
                         ..settings
                     }
                     .sanitized(),

@@ -70,7 +70,7 @@ def setup():
         "version": 1,
         "name": "Kitaplık",
         "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000,
-                     "workspace": "gis", "drawingFont": "barlow"},
+                     "workspace": "cad", "drawingFont": "barlow"},
         "origin": {"x": X, "y": Y},
         "layers": copy.deepcopy(LAYERS),
         "activeLayer": "park",

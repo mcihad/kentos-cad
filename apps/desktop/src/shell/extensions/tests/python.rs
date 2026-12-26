@@ -415,13 +415,13 @@ fn the_personal_environment_is_made_previewed_changed_and_removed() {
     edit(&mut app, PersonalEdit::Applied(Ok(())));
     assert!(titles(&app).contains(&"pandas kaldırıldı".to_owned()));
     // Picked from the recommended list, several at once, previewed together.
-    edit(&mut app, PersonalEdit::Typed("koordinat".into()));
+    edit(&mut app, PersonalEdit::Typed("geometri".into()));
     let _ = app.python_section();
     edit(&mut app, PersonalEdit::Typed(String::new()));
     edit(&mut app, PersonalEdit::ShowAll(true));
     let _ = app.python_section();
     edit(&mut app, PersonalEdit::Pick("shapely".into(), true));
-    edit(&mut app, PersonalEdit::Pick("pyproj".into(), true));
+    edit(&mut app, PersonalEdit::Pick("networkx".into(), true));
     edit(&mut app, PersonalEdit::Pick("numpy".into(), true));
     edit(&mut app, PersonalEdit::Pick("numpy".into(), false));
     assert_eq!(
@@ -431,7 +431,7 @@ fn the_personal_environment_is_made_previewed_changed_and_removed() {
             .iter()
             .cloned()
             .collect::<Vec<_>>(),
-        ["pyproj", "shapely"]
+        ["networkx", "shapely"]
     );
     let _ = app.python_section();
     edit(&mut app, PersonalEdit::PreviewPicked);
@@ -439,26 +439,26 @@ fn the_personal_environment_is_made_previewed_changed_and_removed() {
     edit(
         &mut app,
         PersonalEdit::Previewed(Ok(Preview {
-            change: Change::Add(vec!["pyproj".into(), "shapely".into()]),
+            change: Change::Add(vec!["networkx".into(), "shapely".into()]),
             added: vec![
-                package("pyproj", "3.7.2", true),
+                package("networkx", "3.7.2", true),
                 package("shapely", "2.1.2", true),
                 package("certifi", "2026.10.5", false),
             ],
             removed: Vec::new(),
             changed: Vec::new(),
-            direct: vec!["pyproj".into(), "shapely".into()],
+            direct: vec!["networkx".into(), "shapely".into()],
         })),
     );
     edit(&mut app, PersonalEdit::Apply);
     edit(&mut app, PersonalEdit::Applied(Ok(())));
-    assert!(titles(&app).contains(&"pyproj 3.7.2, shapely 2.1.2 kuruldu".to_owned()));
+    assert!(titles(&app).contains(&"networkx 3.7.2, shapely 2.1.2 kuruldu".to_owned()));
     assert!(
         app.python_setup.personal.picked.is_empty(),
         "ticks cleared once made"
     );
     // A name not among the recommended ones is asked for as it is.
-    edit(&mut app, PersonalEdit::Typed("pyogrio-yok-boyle".into()));
+    edit(&mut app, PersonalEdit::Typed("networkx-yok-boyle".into()));
     let _ = app.python_section();
     // Updates: asked of uv; one or all previewed as an upgrade.
     let with_old = Personal {

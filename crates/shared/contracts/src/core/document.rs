@@ -32,37 +32,19 @@ pub enum AngleUnit {
     Deg,
 }
 
-/// A project's type (`app/workspaces.ts`, docs/adr/0165): CAD or CBS, each
-/// with its own scene, axes and ribbon; every command still runs in both.
-/// `plan3d` and `disaster` are announced ("Yakında") and cannot be chosen yet;
-/// a file naming them shows as CBS. There is no hybrid type any more.
+/// A project's type: a CAD project. A project made before types were asked names none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum Workspace {
     Cad,
-    Gis,
-    Plan3d,
-    Disaster,
-    /// The former Hibrit mode, as files written before project types name it
-    /// (docs/adr/0165 §1): read and kept as written, so such a file reads and
-    /// its v1 objects' ids derive as before (docs/adr/0014). It means the
-    /// project's type is not asked yet; nothing chooses it, and the apps hold
-    /// it as none (`ProjectSettings::project_type`).
-    #[serde(rename = "hybrid")]
-    #[cfg_attr(feature = "schema", schemars(skip))]
-    LegacyHybrid,
 }
 
 impl Workspace {
-    /// The id the file and the commands write (`cad`, `gis` …; the former Hibrit's `hybrid`).
+    /// The id the file and the commands write (`cad`).
     pub const fn id(self) -> &'static str {
         match self {
             Workspace::Cad => "cad",
-            Workspace::Gis => "gis",
-            Workspace::Plan3d => "plan3d",
-            Workspace::Disaster => "disaster",
-            Workspace::LegacyHybrid => "hybrid",
         }
     }
 }
@@ -330,16 +312,10 @@ impl ProjectSettings {
             .map_or(crate::PLAN_CUT_HEIGHT, crate::ArchSettings::plan_cut)
     }
 
-    /// The project's type; none while it is not asked: no value, or the
-    /// former Hibrit mode's (docs/adr/0165 §1).
-    pub fn project_type(&self) -> Option<Workspace> {
-        self.workspace.filter(|w| *w != Workspace::LegacyHybrid)
-    }
-
-    /// What a CAD project is drawn for; none for any other project and while it is not asked.
+    /// What a CAD project is drawn for; none while the project's type is not asked.
     pub fn cad_work(&self) -> Option<CadWork> {
         self.cad_work
-            .filter(|_| self.project_type() == Some(Workspace::Cad))
+            .filter(|_| self.workspace == Some(Workspace::Cad))
     }
 
     /// Whether any shown layer's objects are selected, or only the active layer's (docs/adr/0622 §5): the project's

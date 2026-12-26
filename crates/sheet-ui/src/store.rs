@@ -61,16 +61,6 @@ struct TemplateFile {
     saved: i64,
     /// Read by the core only.
     template: serde_json::Value,
-    /// An older version's: the template's place in an account's library.
-    #[serde(default, skip_serializing)]
-    cloud: Option<OldPlace>,
-}
-
-#[derive(Deserialize)]
-struct OldPlace {
-    /// Deleted by its user; the file only waited to tell the library.
-    #[serde(default)]
-    deleted: bool,
 }
 
 /// Now, in milliseconds since 1970.
@@ -91,9 +81,6 @@ fn read_record(text: &str) -> Result<Option<StoredTemplate>, String> {
                 "kayıt bu sürümden yeni (sürüm {}); programı güncelleyin.",
                 file.version
             ));
-        }
-        if file.cloud.is_some_and(|c| c.deleted) {
-            return Ok(None);
         }
         let template = read_template(&file.template.to_string()).map_err(|e| e.message)?;
         return Ok(Some(StoredTemplate {
@@ -262,7 +249,6 @@ impl Store {
             id: id.to_owned(),
             saved: now_ms(),
             template: serde_json::to_value(template).map_err(io::Error::other)?,
-            cloud: None,
         };
         let json = serde_json::to_string_pretty(&file).map_err(io::Error::other)?;
         write_atomic(&self.template_path(id), json.as_bytes())
@@ -387,29 +373,6 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["Benim paftam"]
         );
-        // An older version's copy of an account's library is a template of this device; one deleted there is not listed.
-        let old_copy = |id: &str, deleted: bool| {
-            let file = serde_json::json!({
-                "format": TEMPLATE_FORMAT, "version": 1, "id": id, "saved": 5, "template": t,
-                "cloud": { "account": "a", "revision": 3, "changed": false, "role": "owner", "deleted": deleted },
-            });
-            fs::write(store.template_path(id), file.to_string()).unwrap();
-        };
-        old_copy("c1", false);
-        old_copy("c2", true);
-        assert_eq!(store.template("c1").unwrap().saved, 5);
-        assert_eq!(store.template("c2"), None);
-        let (kept, bad) = store.records();
-        assert_eq!((kept.len(), bad.len()), (2, 0));
-        store.save_template("c1", &t).unwrap();
-        assert!(
-            !fs::read_to_string(store.template_path("c1"))
-                .unwrap()
-                .contains("cloud")
-        );
-        assert!(store.template("c1").unwrap().saved > 5);
-        store.remove_template("c2").unwrap();
-        store.remove_template("c1").unwrap();
         // A template written before the record (a bare template file) is read as this device's.
         let mut old = t.clone();
         old.meta.id = "u:eski".into();

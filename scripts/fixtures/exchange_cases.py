@@ -70,7 +70,7 @@ THEIRS = {
         "areaUnit": "donum",
         "angleUnit": "grad",
         "plotScale": 1000.0,
-        "workspace": "gis",
+        "workspace": "cad",
         "drawingFont": "arimo",
         # The project's annotation heights (docs/adr/0205 §1): Proje ayarları takes them as the other settings.
         "annotation": {"text": 3.5, "leader": 3.0},

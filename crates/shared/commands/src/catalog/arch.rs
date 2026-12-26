@@ -921,7 +921,7 @@ fn cad_viewmarks_create() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "A-A kesiti, A3 paftasının ilk penceresine".into(),
-                input: json!({ "layerId": "isaret", "marks": [{ "form": "section", "points": [{ "x": -1.0, "y": 2.0 }, { "x": 9.0, "y": 2.0 }], "mark": "A", "target": { "sheet": "pafta-1", "item": "harita-1" } }] }),
+                input: json!({ "layerId": "isaret", "marks": [{ "form": "section", "points": [{ "x": -1.0, "y": 2.0 }, { "x": 9.0, "y": 2.0 }], "mark": "A", "target": { "sheet": "pafta-1", "item": "view-1" } }] }),
                 output: None,
             },
             CommandExample {

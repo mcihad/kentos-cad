@@ -477,7 +477,7 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
             area_unit: AreaUnit::Ha,
             angle_unit: AngleUnit::Deg,
             plot_scale: rng.float(),
-            workspace: rng.chance(50).then_some(Workspace::Gis),
+            workspace: rng.chance(50).then_some(Workspace::Cad),
             cad_work: None,
             drawing_font: rng.chance(50).then_some(DrawingFont::ArchitectsDaughter),
             // A drawing unit is put on by `with_schema` (schema 11), from a stream of its own.

@@ -23,7 +23,7 @@ def fixture_drawing() -> cad.Document:
 
 
 def new() -> cad.Document:
-    # A CAD project's file keeps its objects; a CBS project's data is its tables.
+    # A project's file keeps its objects.
     return cad.Document.new("Ada 101", srid=5256)
 
 

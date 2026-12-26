@@ -275,7 +275,7 @@ def drawing():
         "version": 1,
         "name": "Nesne ekleri",
         "settings": {"srid": 5255, "lengthDecimals": 2, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 500,
-                     "workspace": "gis", "autoSelect": True, "drawingFont": "barlow"},
+                     "workspace": "cad", "autoSelect": True, "drawingFont": "barlow"},
         "origin": {"x": E, "y": N},
         "layers": [layer("foto", "Fotoğraflar", style("#E5484D", point={"symbol": "ring", "size": 6})),
                    layer("parsel", "Parsel", style("#3E63DD", 0.35, fill="#3E63DD14")),

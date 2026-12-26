@@ -24,10 +24,6 @@ pub(crate) fn angle_unit(u: AngleUnit) -> &'static str {
 pub(crate) fn workspace(w: Workspace) -> &'static str {
     match w {
         Workspace::Cad => "cad",
-        Workspace::Gis => "gis",
-        Workspace::Plan3d => "plan3d",
-        Workspace::Disaster => "disaster",
-        Workspace::LegacyHybrid => "hybrid",
     }
 }
 
@@ -116,15 +112,7 @@ mod tests {
         for u in [AngleUnit::Grad, AngleUnit::Deg] {
             assert_eq!(angle_unit(u), serde_name(u));
         }
-        for w in [
-            Workspace::Cad,
-            Workspace::Gis,
-            Workspace::Plan3d,
-            Workspace::Disaster,
-            Workspace::LegacyHybrid,
-        ] {
-            assert_eq!(workspace(w), serde_name(w));
-        }
+        assert_eq!(workspace(Workspace::Cad), serde_name(Workspace::Cad));
         for f in [
             DrawingFont::Barlow,
             DrawingFont::Arimo,
