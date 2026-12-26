@@ -551,6 +551,7 @@ fn input(entities: Vec<Entity>) -> DxfWriteInput {
         })
         .collect();
     DxfWriteInput {
+        active_layer: None,
         allow_polyline_loss: false,
         layouts: Vec::new(),
         wall_detail: None,
@@ -847,6 +848,7 @@ fn lights() -> DxfWriteInput {
     first.base_mut().color = Some("#E5484D".into());
     first.base_mut().attrs.insert("No".into(), "7".into());
     DxfWriteInput {
+        active_layer: None,
         allow_polyline_loss: false,
         layouts: Vec::new(),
         blocks: vec![

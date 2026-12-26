@@ -102,6 +102,8 @@ pub fn read_options(
 ) -> DxfReadOptions {
     let settings = doc.settings();
     DxfReadOptions {
+        // An import brings the layers its objects are on, as before (docs/adr/9507 §1).
+        empty_layers: false,
         scale_reference: None,
         allow_polyline_loss: false,
         max_entities: 0,
