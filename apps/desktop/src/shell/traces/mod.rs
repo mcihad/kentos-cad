@@ -232,6 +232,7 @@ mod tests {
             move_to: None,
             rest: None,
             click: Some([500.0, 0.0]),
+            corners: None,
             drag: None,
             mouse: None,
             double_click: None,

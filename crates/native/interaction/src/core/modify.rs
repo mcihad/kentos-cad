@@ -3,17 +3,20 @@
 //! (docs/adr/0037):
 //!
 //! - started with a selection, the tool asks for its points at once;
-//!   started without one, it picks first: a click turns the object under it
-//!   over in the selection, a drag past 4 px adds what its box holds (left
-//!   to right a window, right to left a crossing), until a confirm (Enter,
-//!   Space, a quick right click) with something selected;
+//!   started without one, it picks first by the rules of [`crate::picking`]
+//!   (clicks, boxes by two clicks, lassos, the typed letters), until a
+//!   confirm (Enter, Space, a quick right click) with something selected;
 //! - then each tool's stages ([`Stages`]): its points, clicked (object snaps,
 //!   ortho and polar tracking from its anchor) or typed, and its options;
 //! - what it does is written through the product command
 //!   `cad.entities.transform` (the arrays: `cad.entities.array`, docs/adr/0047):
 //!   the selection's persistent ids explicit in the input,
 //!   in place or as copies, one undo step named after the tool. The
-//!   command's refusal or warning is the tool's message.
+//!   command's refusal or warning is the tool's message;
+//! - when it ends, written or left, nothing stays selected and what was is
+//!   the previous selection (docs/adr/9506), so the next command asks for its
+//!   own objects; a tool that makes new objects of the selection (Birleştir,
+//!   Alan birleştir) leaves those selected.
 //!
 //! The preview is the web's: the selection's outlines where the transforms
 //! would put them, dashed (at most 400 objects, the geometry store draws
@@ -29,21 +32,19 @@ use kentos_geometry_core::ops::transform::{TextPolicy, transform_shape_in};
 use kentos_geometry_core::tools::point_input::Tracking;
 use kentos_native_application::geometry::{shape, with_shape};
 use kentos_native_application::{ExecutionContext, array, transform};
-use kentos_num::hypot;
 
 use crate::Vec2;
 use crate::format::Format;
 use crate::outlines;
+use crate::picking::{Picked, Picker, Said, Set};
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::select::SelectBox;
-use crate::tool::{Context, Flow, Memory, Pointer, Preview, Stroke, Tag, Tool};
+use crate::tool::{Context, Cursor, Flow, Memory, Pointer, Preview, Stroke, Tag, Tool};
 use crate::trim_white;
 
 /// Ghosts drawn at most: one more is drawn, then the rest are left out.
 pub(crate) const MAX_GHOSTS: usize = 400;
-/// How far the pointer must move with the button down to draw a box, logical pixels.
-const DRAG_THRESHOLD: f64 = 4.0;
 /// A ghost's dash and gap, logical pixels.
 pub(crate) const GHOST_DASH: [f32; 2] = [4.0, 3.0];
 
@@ -61,6 +62,11 @@ pub trait Stages {
     /// The layer kind of what the stages write (docs/adr/8008; `Tool::layer_kind`).
     fn layer_kind(&self, _cx: &Context<'_>) -> Option<crate::arch_layer::Kind> {
         None
+    }
+    /// Whether a click inside a closed outline picks it while picking, not its lines alone: the tools that work on
+    /// areas (Alan birleştir), where the area is what is pointed at.
+    fn picks_inside(&self) -> bool {
+        false
     }
     /// The picking prompt, with what the tool adds to it.
     fn picking_hint(&self, prompt: Prompt) -> Prompt {
@@ -184,6 +190,11 @@ pub trait Stages {
     /// The answer of a text field the stage asked for (Köşelere nokta's Ad
     /// and Kod): the typed text, or none (Esc).
     fn text_typed(&mut self, _text: Option<&str>, _cx: &mut Context<'_>) {}
+    /// Whether what is selected once the tool has done its work stays so: the objects it made (Birleştir), or
+    /// those a window it opened works on (Blok oluştur).
+    fn keeps_selection(&self) -> bool {
+        false
+    }
     /// After a call in the stages: whether the tool goes back to picking its
     /// objects (Kot ver after a write, and on Esc). Asked once per call; the
     /// selection is the stage's to keep or to clear.
@@ -192,21 +203,13 @@ pub trait Stages {
     }
 }
 
-/// A press on the drawing while picking: where it began and where the pointer is.
-#[derive(Clone, Copy, Debug)]
-struct Press {
-    from: [f64; 2],
-    from_world: Vec2,
-    to: [f64; 2],
-    to_world: Vec2,
-    dragging: bool,
-}
-
 /// A modify tool: picking, then its stages.
 pub struct Modify<S: Stages> {
     stages: S,
     picking: bool,
-    press: Option<Press>,
+    /// The picking gesture in progress, and what the picks did to the set.
+    picker: Picker,
+    set: Set,
     /// The effective cursor in the stages.
     hover: Option<Vec2>,
     tracking: Option<Tracking>,
@@ -218,8 +221,14 @@ pub struct Modify<S: Stages> {
     /// Source-driven dimension membership, computed in a reversible document preview.
     followers: Preview,
     follower_scratch: Option<kentos_domain::Document>,
+    /// The selection's version when this command last looked at it: a set made since is not its own to clear.
+    seen: u64,
+    /// The version of the selection it was started with, none when it asked for its objects.
+    given: Option<u64>,
     /// Written and left.
     done: bool,
+    /// The stages ended the tool, not Esc or another command.
+    worked: bool,
 }
 
 impl<S: Stages> Modify<S> {
@@ -227,7 +236,8 @@ impl<S: Stages> Modify<S> {
         Self {
             stages,
             picking: true,
-            press: None,
+            picker: Picker::default(),
+            set: Set::default(),
             hover: None,
             tracking: None,
             selected: 0,
@@ -235,7 +245,10 @@ impl<S: Stages> Modify<S> {
             marks: Vec::new(),
             followers: Preview::default(),
             follower_scratch: None,
+            seen: 0,
+            given: None,
             done: false,
+            worked: false,
         }
     }
 
@@ -254,6 +267,7 @@ impl<S: Stages> Modify<S> {
         self.marks.clear();
         self.followers = Preview::default();
         self.selected = cx.selection.len();
+        self.seen = cx.selection.version();
         if self.picking || self.done {
             return;
         }
@@ -330,6 +344,7 @@ impl<S: Stages> Modify<S> {
     fn after(&mut self, flow: Flow, cx: &Context<'_>) {
         if flow == Flow::Exit {
             self.done = true;
+            self.worked = true;
         }
         self.pick_again();
         self.refresh(cx);
@@ -338,11 +353,61 @@ impl<S: Stages> Modify<S> {
     /// Goes back to picking objects when a stage asked to.
     fn pick_again(&mut self) {
         if self.stages.take_repick() {
-            self.picking = true;
-            self.press = None;
+            self.start_picking();
             self.hover = None;
             self.tracking = None;
         }
+    }
+
+    fn start_picking(&mut self) {
+        self.picking = true;
+        self.picker.reset();
+        self.set = Set::default();
+    }
+
+    /// The selection goes to the stages; [`Flow::Exit`] when they are done with it.
+    fn begin(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.picking = false;
+        self.picker.reset();
+        cx.selection.set_hover(None);
+        if self.stages.begin(cx) == Flow::Exit {
+            self.worked = true;
+            self.seen = cx.selection.version();
+            return Flow::Exit;
+        }
+        if self.stages.repick() {
+            self.start_picking();
+        }
+        self.refresh(cx);
+        Flow::Stay
+    }
+
+    /// What a gesture or a typed point ended while picking.
+    fn picked(&mut self, picked: Picked, shift: bool, cx: &mut Context<'_>) {
+        match picked {
+            Picked::Nothing => {}
+            Picked::Empty => self.set.take(Vec::new(), shift, cx),
+            Picked::Group(found) => self.set.take(found, shift, cx),
+            Picked::Region(region) => {
+                let found = crate::selectable::query(cx, region);
+                self.set.take(found, shift, cx);
+            }
+            Picked::Click(at) => match self.set.hit(at, shift, self.stages.picks_inside(), cx) {
+                Some(hit) => {
+                    if let Some(flow) = self.stages.picked(hit, cx) {
+                        self.after(flow, cx);
+                        return;
+                    }
+                    self.set.take(vec![hit], shift, cx);
+                }
+                None => {
+                    if self.picker.open(at, cx) {
+                        cx.selection.set_hover(None);
+                    }
+                }
+            },
+        }
+        self.refresh(cx);
     }
 }
 
@@ -356,8 +421,17 @@ impl<S: Stages> Tool for Modify<S> {
         self.stages.see(cx);
     }
 
+    /// Objects are picked, not points: no object snaps while picking.
     fn snaps(&self) -> bool {
-        self.stages.snaps()
+        !self.picking && self.stages.snaps()
+    }
+
+    fn cursor(&self) -> Cursor {
+        if self.picking {
+            self.picker.cursor()
+        } else {
+            Cursor::Cross
+        }
     }
 
     fn picks_objects(&self) -> bool {
@@ -387,6 +461,22 @@ impl<S: Stages> Tool for Modify<S> {
     }
 
     fn prompt(&self) -> Prompt {
+        if self.picking
+            && let Some(prompt) = self.picker.prompt(Some(self.stages.label()))
+        {
+            return prompt;
+        }
+        if self.picking && self.set.removing {
+            return Prompt::new(
+                self.stages.label(),
+                format!(
+                    "seçimden çıkarılacak nesnelere tıklayın ya da pencereyle seçin ({} seçili)",
+                    self.selected
+                ),
+            )
+            .option("Ekle", "A")
+            .option("Seçimi tamamla", "Enter");
+        }
         if self.picking
             && let Some(prompt) = self.stages.picking_prompt(self.selected)
         {
@@ -421,15 +511,31 @@ impl<S: Stages> Tool for Modify<S> {
 
     /// With a selection the stages start at once; without one, picking first.
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
-        self.picking = cx.selection.is_empty();
-        if !self.picking {
-            if self.stages.begin(cx) == Flow::Exit {
-                return Flow::Exit;
-            }
-            self.picking = self.stages.repick();
+        if !cx.draft.pick_first {
+            cx.selection.clear();
         }
-        self.refresh(cx);
-        Flow::Stay
+        if cx.selection.is_empty() {
+            self.start_picking();
+            self.refresh(cx);
+            return Flow::Stay;
+        }
+        self.given = Some(cx.selection.version());
+        self.begin(cx)
+    }
+
+    /// Nothing stays selected after a command, unless it left its own objects so or the selection was made anew for
+    /// the command that replaces it.
+    fn ended(&mut self, cx: &mut Context<'_>) {
+        let own = cx.selection.version() == self.seen;
+        if own && !(self.worked && self.stages.keeps_selection()) {
+            cx.selection.clear();
+        }
+    }
+
+    fn replaced(&mut self, cx: &mut Context<'_>) {
+        if self.worked || self.given != Some(cx.selection.version()) {
+            self.ended(cx);
+        }
     }
 
     fn snap_from(&self) -> Option<Vec2> {
@@ -442,24 +548,12 @@ impl<S: Stages> Tool for Modify<S> {
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         if self.picking {
-            match &mut self.press {
-                Some(press) => {
-                    press.to = p.screen;
-                    // The first corner stays on the drawing through a pan or a zoom (docs/adr/0277).
-                    press.from = cx.view.to_screen(press.from_world);
-                    press.to_world = p.raw;
-                    let moved = hypot(p.screen[0] - press.from[0], p.screen[1] - press.from[1]);
-                    if !press.dragging && moved > DRAG_THRESHOLD {
-                        press.dragging = true;
-                        cx.selection.set_hover(None);
-                    }
-                }
-                None => {
-                    // The selection filter's kinds (docs/adr/0187 §5).
-                    let hit = crate::selectable::hover(cx, p.raw);
-                    cx.selection.set_hover(hit);
-                }
-            }
+            self.picker.moved(p, cx);
+            // The selection filter's kinds (docs/adr/0187 §5).
+            let hit = (!self.picker.busy())
+                .then(|| crate::selectable::hover_at(cx, p.raw, self.stages.picks_inside()))
+                .flatten();
+            cx.selection.set_hover(hit);
             return;
         }
         let point = self.constrain(p, cx);
@@ -470,14 +564,8 @@ impl<S: Stages> Tool for Modify<S> {
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         if self.picking {
-            // A click turns one object over; a drag draws a box (decided on release).
-            self.press = Some(Press {
-                from: p.screen,
-                from_world: p.raw,
-                to: p.screen,
-                to_world: p.raw,
-                dragging: false,
-            });
+            let picked = self.picker.down(p, cx);
+            self.picked(picked, p.shift, cx);
             return;
         }
         if let Some(flow) = self.stages.pointer(p, true, cx) {
@@ -490,36 +578,37 @@ impl<S: Stages> Tool for Modify<S> {
     }
 
     fn pointer_cancel(&mut self, _cx: &mut Context<'_>) {
-        self.press = None;
+        self.picker.release();
     }
 
     fn pointer_up(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        let Some(press) = self.press.take().filter(|_| self.picking) else {
+        if !self.picking {
             return;
-        };
-        if press.dragging {
-            // The box as it was drawn decides: one rule for the look and the query.
-            let crossing = SelectBox {
-                from: cx.view.to_screen(press.from_world),
-                to: p.screen,
-                worlds: None,
-            }
-            .crossing();
-            let ids = crate::selectable::in_box(cx, press.from_world, p.raw, crossing);
-            cx.selection.add(ids);
-        } else if let Some(hit) = crate::selectable::pick(cx, p.raw) {
-            if let Some(flow) = self.stages.picked(hit, cx) {
-                self.after(flow, cx);
-                return;
-            }
-            cx.selection.toggle(hit);
         }
-        self.refresh(cx);
+        let picked = self.picker.up(p, cx);
+        self.picked(picked, p.shift, cx);
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         if self.picking {
-            let taken = self.stages.picking_input(text, cx);
+            // The tool's own letters first, those its prompt shows; a region being drawn has every one.
+            let taken = (!self.picker.drawing() && self.stages.picking_input(text, cx))
+                || match self.picker.typed(text, cx) {
+                    Said::Unknown => false,
+                    Said::Taken => {
+                        cx.selection.set_hover(None);
+                        true
+                    }
+                    Said::Ended(picked) => {
+                        self.picked(picked, cx.shift, cx);
+                        true
+                    }
+                    Said::Word(word) => {
+                        self.set
+                            .word(word, cx, crate::selectable::query, |_, _| true);
+                        true
+                    }
+                };
             self.refresh(cx);
             return taken;
         }
@@ -572,18 +661,14 @@ impl<S: Stages> Tool for Modify<S> {
             self.after(flow, cx);
             return flow;
         }
+        if let Some(picked) = self.picker.confirm(cx) {
+            self.picked(picked, cx.shift, cx);
+            return Flow::Stay;
+        }
         if cx.selection.is_empty() {
             return Flow::Exit;
         }
-        self.picking = false;
-        self.press = None;
-        cx.selection.set_hover(None);
-        if self.stages.begin(cx) == Flow::Exit {
-            return Flow::Exit;
-        }
-        self.picking = self.stages.repick();
-        self.refresh(cx);
-        Flow::Stay
+        self.begin(cx)
     }
 
     fn text_typed(&mut self, text: Option<&str>, cx: &mut Context<'_>) {
@@ -594,13 +679,18 @@ impl<S: Stages> Tool for Modify<S> {
         self.refresh(cx);
     }
 
-    /// Ctrl+Z undoes the drawing: the web's modify tools take no step back.
-    fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+    /// Ctrl+Z gives the last pick back while picking; in the stages it undoes the drawing.
+    fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
+        let taken = self.picking && (self.picker.undo() || self.set.undo(cx));
+        self.refresh(cx);
+        taken
     }
 
-    /// Esc: a stage that can step back does; picking and the rest leave.
+    /// Esc: a region being drawn is dropped; a stage that can step back does; picking and the rest leave.
     fn cancel(&mut self, cx: &mut Context<'_>) -> bool {
+        if self.picking && self.picker.cancel() {
+            return true;
+        }
         if self.picking || self.done || !self.stages.back(cx) {
             return false;
         }
@@ -614,17 +704,17 @@ impl<S: Stages> Tool for Modify<S> {
     }
 
     fn select_box(&self) -> Option<SelectBox> {
-        let press = self.press.filter(|press| self.picking && press.dragging)?;
-        Some(SelectBox {
-            from: press.from,
-            to: press.to,
-            worlds: Some((press.from_world, press.to_world)),
-        })
+        self.picking.then(|| self.picker.select_box()).flatten()
     }
 
     fn preview(&self, format: &Format) -> Preview {
         if self.picking {
-            return self.stages.picking_preview();
+            let mut preview = self.stages.picking_preview();
+            let drawn = self.picker.preview();
+            preview.areas.extend(drawn.areas);
+            preview.strokes.extend(drawn.strokes);
+            preview.markers.extend(drawn.markers);
+            return preview;
         }
         if let Some(preview) = self.stages.stage_preview(self.hover, format) {
             return Preview {

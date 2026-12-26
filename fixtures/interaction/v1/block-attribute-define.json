@@ -28,6 +28,7 @@
       "expect": { "dialog": null, "canUndo": true, "logged": ["“Rögar” bloğunun öznitelikleri kaydedildi: 1 öznitelik."] }
     },
     { "move": [11.5, -1.1], "note": "Doğudaki rögarın numarası (R-3) yazılı; yazının üstü rögarı vurgular.", "expect": { "hover": 6 } },
+    { "key": "Esc", "expect": { "selected": [] } },
     { "click": [11.5, -1.1], "expect": { "selected": [6] } },
     {
       "run": "tool.explode",

@@ -4,7 +4,6 @@
 
 use std::collections::BTreeMap;
 
-use iced::keyboard::Modifiers;
 use kentos_commands::{
     DimensionEntity, Entity, EntityBase, HatchEntity, HatchPattern, HatchPatternType, LineEntity,
     TextEntity, Vec2 as Wire,

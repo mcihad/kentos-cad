@@ -59,10 +59,7 @@ impl App {
     /// After a click of Metni düzenle or Benzerini ekle: the words open, or the object's tool starts.
     pub(crate) fn picked_for_tasks(&mut self) -> Task<Message> {
         match self.cad.picked_for.take() {
-            Some((true, slot)) => {
-                self.edit_words(slot);
-                Task::none()
-            }
+            Some((true, slot)) => self.edit_words(slot),
             Some((false, slot)) => self.draw_like(slot),
             None => Task::none(),
         }

@@ -32,7 +32,8 @@ fn a_click_inside_an_area_away_from_its_edges_takes_the_area() {
     // within the aperture, so the parcel it stands in is.
     b.click(-18.0, 9.0);
     assert_eq!(b.selected(), [4]);
-    // Again: taken out, as a click turns it over.
+    // With Shift: taken out.
+    b.shift = true;
     b.click(-18.0, 9.0);
     assert!(b.selected().is_empty());
 }
@@ -73,21 +74,20 @@ fn a_fields_pick_takes_another_layers_area_with_otomatik_secim_off() {
     // Inside, away from every edge.
     b.click(-18.0, 9.0);
     assert_eq!(b.selected(), [4]);
+    b.shift = true;
     b.click(-18.0, 9.0);
-    assert!(b.selected().is_empty(), "turned over");
+    assert!(b.selected().is_empty(), "Shift takes it out");
+    b.shift = false;
     // On its west edge.
     b.click(-24.0, 9.0);
     assert_eq!(b.selected(), [4]);
-    b.click(-24.0, 9.0);
+    b.selection.clear();
     // A window round it (the Çizim lines lie east of it).
     let before = b.log.len();
-    b.drag([-30.0, 0.0], [-6.0, 20.0]);
+    b.window([-30.0, 0.0], [-6.0, 20.0]);
     assert_eq!(b.selected(), [4]);
-    assert!(
-        b.said(before).is_empty(),
-        "nothing left out to say: {:?}",
-        b.said(before)
-    );
+    let said: Vec<&str> = b.said(before).into_iter().map(|l| l.1).collect();
+    assert_eq!(said, ["1 bulundu, toplam 1."], "nothing left out to say");
 }
 
 /// The selection a window works on (Çizimden seç) is a selecting step: with Otomatik seçim off another layer's
@@ -112,7 +112,7 @@ fn a_windows_selection_pick_keeps_to_the_active_layer_and_says_why() {
         ),
         "the host offers to turn Otomatik seçim on"
     );
-    b.drag([-30.0, 0.0], [-6.0, 20.0]);
+    b.window([-30.0, 0.0], [-6.0, 20.0]);
     assert!(b.selected().is_empty());
 }
 

@@ -79,6 +79,41 @@ gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılı
 - 20 000 nesneyi aşan seçimin vurgusu geometri deposundaki kutulardan çizilir; 25 000'i aşınca Öznitelikler yalnız sayıyı ve
   türleri gösterir. (1027)
 - Büyük seçimde Öznitelikler değişen ortak değerleri düzenler, kilitlileri atlar ve sayar. (0286)
+- Tıklama ve pencere seçime ekler, Shift çıkarır. Boş yere tıklamak iki tıklı pencerenin ilk köşesidir: soldan sağa
+  içindekiler, sağdan sola dokunduğu da. Basılı sürüklemek kement çizer; Boşluk pencere, çit ve kesen arasında gezer.
+  Esc önce çizilen bölgeyi, sonra seçimi bırakır. Süzgecin ya da Otomatik seçim'in reddettiği nesneye tıklamak pencere
+  başlatmaz, nedeni söylenir. (9506)
+- Davranışı üç ayar yönetir: `drafting.pickFirst` (önce seçim, sonra komut), `drafting.pickAdd` (seçime ekle) ve
+  `drafting.pickDrag` (`both`, `clicks`, `lasso`). Varsayılanlar PICKFIRST 1, PICKADD 2 ve PICKDRAG 2'nin karşılığıdır.
+  (9506)
+- Nesne isteyen her soru aynı kuralla toplar ve yazılanı alır: W, C, F, WP, CP, L (son), P (önceki), ALL, R (çıkar),
+  A (ekle), U (geri), G (adı yazılan grup, 9508); Türkçe adları da geçer. Her seçimden sonra “N bulundu, toplam M.” denir, Enter bitirir.
+  Çizimde nesne grubu olmadığı için G bunu söyler. (9506)
+- Komut bitince ya da bırakılınca seçim kalkar, P onu geri verir. Birleştir, Patlat, Parçala, Blok oluştur ve alan araçları
+  gibi sonuç üreten komutlarda sonuç seçili kalır. Komuta hazır verilen ve kullanılmayan seçim, yerine başlayan komuta
+  geçer; komutun kendi topladığı geçmez. (9506)
+- Sil de önce toplar, Enter hepsini tek geri alma adımında siler; seçim varken ve Delete tuşunda hemen siler. Esnet'te
+  pencereden sonra Enter gerekir, yeni pencere öncekinin yerini alır. (9506)
+- Dolgusuz katmandaki kapalı çizginin, dairenin ve elipsin içi boştur: seçim için kenarına tıklanır, içinden pencere
+  başlar. Dolgulu katmanın, taramanın, duvarın ve bloğun içi seçilir. Alan araçları (birleştir, kesiştir, çıkar, böl, çevir)
+  alanı içine tıklayınca da alır: gösterilen alanın kendisidir. (9506; 9234'ün seçimdeki yerine)
+- Çift tıklama nesnenin düzenleyicisini açar: yazı, ölçü ve kılavuzda yerinde alan, tabloda hücre penceresi, çoklu çizgi
+  ve NURBS'te Eğriyi düzenle, taramada Taramayı düzenle, özniteliksiz blokta blok düzenleyicisi, ötekilerde
+  Öznitelikler. Aynı nesnenin iki ayrı yerine hızlı tıklamak ve Shift'li tıklama çift tıklama sayılmaz.
+  Düzenleyici bırakılınca nesne seçili kalmaz. (9506)
+- Kaynak: üreticinin 2026 yardımı, [seçim](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm),
+  [PICKDRAG](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-46CBF4EF-E210-447D-AE6E-793249551640.htm), [PICKADD](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-47C2A568-30EE-4F07-916F-884CDE25CBCA.htm),
+  [PICKAUTO](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-7BAAA374-8409-4296-B520-C5355941C836.htm), [PICKFIRST](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-258E01D5-83E8-40EB-9662-78C626A60844.htm).
+  (9506)
+
+Kanallar (9506). Seçim oturumun durumudur, dosyaya yazılmaz; işi yapan komut her kanalda aynıdır.
+
+| Kanal | Bölgeyle, türle seçme (`cad.entities.select`) | Silme, taşıma, döndürme | Tıklama, kement, yazılan harf, tutamaç kipi |
+|---|---|---|---|
+| Python | var | var | yok: imleç ve soru sırası arayüzündür, sonucu aynı komutla alınır |
+| MCP | var | var | yok: aynı neden |
+| Yapay zekâ ajanı | var | var | yok: aynı neden |
+| Eklenti | var | var | yok: aynı neden |
 
 ## Tutamaç
 
@@ -86,6 +121,10 @@ gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılı
 - Tutamaç menüleri ve köşe işleri `cad.entities.vertex` ile yazar. (0074, 0279)
 - Shift ile birden çok tutamaç sıcak olur; sıcak tutamacın kipleri Esnet, Taşı, Döndür, Ölçekle ve Aynala'dır, K kopya
   ekler. (0280)
+- Sıcak tutamaçta Enter ve Boşluk sırayla Esnet, Taşı, Döndür, Ölçekle ve Aynala'ya geçer; tıklama ya da yazılan nokta
+  uygular. C (K da) kopyalar, B taban noktası, R başvuru, U geri, X çıkar; kip adları ST, MO, RO, SC, MI de yazılır.
+  Kapı, pencere ve mahal tutamaçlarında kip yoktur, Enter yerleştirir. (9506, 0280'in Enter'ının yerine;
+  [kaynak](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DidYouKnow/files/GUID-BBEA1F71-EB16-4D49-80D9-970A6909F508.htm))
 - Kutunun köşeleri çizimin noktalarıdır: kaydırma ve yakınlaştırma seçim kutusunu bozmaz. (0277)
 
 ## Görünüm

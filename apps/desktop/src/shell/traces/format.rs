@@ -97,6 +97,9 @@ pub struct Step {
     /// dwell (docs/adr/0085): the player moves there, then lets the wait end.
     pub(super) rest: Option<[f64; 2]>,
     pub(super) click: Option<[f64; 2]>,
+    /// A selection box by two clicks: its first corner on empty space, then its other corner (docs/adr/9506).
+    #[serde(rename = "box")]
+    pub(super) corners: Option<[[f64; 2]; 2]>,
     /// The left button down at the first point, moved to the second, released there.
     pub(super) drag: Option<[[f64; 2]; 2]>,
     /// A hand on the mouse (docs/adr/0277): buttons pressed and released, moves and wheel turns, in order; the points

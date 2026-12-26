@@ -37,7 +37,7 @@
     { "key": "Esc" },
     { "run": "edit.selectFilter", "note": "Süzgeç kapanır.", "expect": { "logged": ["Seçim süzgeci kapalı."] } },
     { "click": [8, -15], "note": "Kilitli katmandaki çizgi seçilir: kilit düzenlemeyi yasaklar, seçmeyi değil.", "expect": { "selected": [13] } },
-    { "click": [-10, -18], "shift": true, "expect": { "selected": [13, 12] } },
+    { "click": [-10, -18], "expect": { "selected": [13, 12] } },
     { "run": "tool.move", "expect": { "tool": "move" } },
     { "click": [0, 0] },
     {

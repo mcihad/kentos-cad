@@ -21,9 +21,8 @@ Hedef: DWG ile çalışan standart CAD programından gelen kullanıcı yabancıl
 görünüm bildiği gibidir ([9504](docs/adr/arayuz.md)). Kabul: ezbere bilinen komut dizileri (çiz, ötele, buda, yuvarla,
 taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltme yapmadan biter.
 
-- [ ] `UX-01` Seçim: tık ekler, Shift+tık çıkarır; boş yere tık iki tıklı kutu, sürükleme serbest seçim; seçim sorusunda
-  W, C, F, WP, CP, L, P, ALL, R, A, U yazılır; Sil önce toplar, Enter siler.
-- [ ] `UX-02` Tutamaç: Enter ve Boşluk esnet, taşı, döndür, ölçekle, aynala arasında gezer; C kopyalar.
+- [ ] `UX-01` Seçimin kabulü ([9506](docs/adr/kenet-secim-gorunum.md)): sahip, ezbere bildiği seçme ve silme sırasını
+  gerçek ofis çiziminde dener.
 - [ ] `UX-05` Komutların soru sırasında kalanlar (gerisi ADR 9505): çizim araçları tek nesneyle biter ve Enter yeniler;
   çoklu çizgi ve dikdörtgende yarım genişlik ve genişlik; Buda'da Project; Esnet'te birden çok pencere; Köşe yuvarla ve
   Pah'ta Polyline ile açılı pah; yakınlaştırmada düz sayı (çizimin sınırına göre) ve `nXP`.

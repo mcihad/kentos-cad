@@ -165,6 +165,29 @@ impl Selection {
         self.groups = groups;
     }
 
+    /// Takes these out of the selection, their groups with them.
+    pub fn remove(&mut self, ids: &[Slot]) {
+        self.cycle = None;
+        self.subs.clear();
+        let before = self.ids.len();
+        for id in ids.iter().flat_map(|id| self.groups.with(*id)) {
+            self.set.remove(&id);
+        }
+        self.ids.retain(|s| self.set.contains(s));
+        if self.ids.len() != before {
+            self.version += 1;
+        }
+    }
+
+    /// Selects exactly these again, a pick given back: the previous selection stays what it was.
+    pub fn put_back(&mut self, ids: Vec<Slot>) {
+        self.cycle = None;
+        self.subs.clear();
+        self.set = ids.iter().copied().collect();
+        self.ids = ids;
+        self.version += 1;
+    }
+
     /// Selects nothing; the selection it clears becomes the previous one.
     pub fn clear(&mut self) {
         self.cycle = None;

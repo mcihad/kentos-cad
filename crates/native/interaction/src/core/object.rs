@@ -431,6 +431,11 @@ impl Stages for ObjectAction {
         }
     }
 
+    /// The objects it made stay selected.
+    fn keeps_selection(&self) -> bool {
+        true
+    }
+
     fn label(&self) -> &'static str {
         match self.kind {
             Kind::Join => "Birleştir",

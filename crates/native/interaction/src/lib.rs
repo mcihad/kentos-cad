@@ -280,6 +280,8 @@ pub mod perpendicular;
 pub mod pick;
 #[path = "viewer_tools/pick_objects.rs"]
 pub mod pick_objects;
+#[path = "viewer_tools/picking.rs"]
+pub mod picking;
 #[path = "core/point.rs"]
 pub mod point;
 #[path = "core/point_calc/mod.rs"]
@@ -539,8 +541,8 @@ pub use spatial::{
 pub use tool::{Area, CellGhost, ImageFile, InputPreview, Label, TextGhost, frame_of};
 pub use tool::{
     Context, Corners, Cursor, DimensionMode, Draft, DraftColor, Flow, LengthenMode, Marker,
-    MarkerShape, Memory, OptionChoice, ParagraphField, Pointer, Preview, Stroke, Tag, TextField,
-    Tone, Tool, View, ViewChange, default_snap_kinds, screen_scale, snap_kinds,
+    MarkerShape, Memory, OptionChoice, ParagraphField, PickDrag, Pointer, Preview, Stroke, Tag,
+    TextField, Tone, Tool, View, ViewChange, default_snap_kinds, screen_scale, snap_kinds,
 };
 pub use view_history::{ViewHistory, Viewpoint};
 

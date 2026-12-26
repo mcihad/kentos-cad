@@ -2505,7 +2505,7 @@
    "id": "tool.erase",
    "title": "Sil",
    "icon": "erase",
-   "description": "Seçili nesneleri siler; seçim yoksa tıklanan nesneyi siler.",
+   "description": "Seçili nesneleri siler; seçim yoksa nesneleri seçtirir, Enter siler.",
    "aliases": [
     "E",
     "ERASE",
@@ -3319,7 +3319,7 @@
    "id": "tool.select",
    "title": "Seç",
    "icon": "select",
-   "description": "Nesne seçer. Sürükleyerek pencere ya da kesişim seçimi yapın.",
+   "description": "Nesne seçer: tıklama ekler, Shift çıkarır. Boş yere iki tık pencere, basılı sürükleme kement çizer.",
    "aliases": [
     "SEC",
     "SELECT"

@@ -16,7 +16,7 @@ use kentos_interaction::{Format, GripSet, Level, Vec2};
 
 const OBJECTS: &str = include_str!("../../../../../fixtures/interaction/v1/objects.kcad");
 
-const PROMPT: &str = "Tutamaç: yeni konumu belirtin ya da koordinat yazın (Esc: vazgeç) [Taşı (T) / Döndür (D) / Ölçekle (L) / Aynala (A) / Taban noktası (B) / Kopya (K): kapalı]";
+const PROMPT: &str = "Tutamaç: yeni konumu belirtin ya da koordinat yazın (Esc: vazgeç) [Taşı (T) / Döndür (D) / Ölçekle (L) / Aynala (A) / Taban noktası (B) / Kopya (C): kapalı / Geri (U) / Çık (X)]";
 
 #[test]
 fn repeated_grip_moves_replace_associated_hatch_previews_without_creating_objects() {
@@ -127,7 +127,7 @@ fn a_typed_point_places_the_grip_from_where_it_was() {
 }
 
 #[test]
-fn enter_places_the_grip_at_the_pointer_and_esc_leaves_it() {
+fn enter_turns_the_grips_work_and_esc_leaves_it() {
     let mut b = bench(&[1]);
     b.click(-8.0, -12.0);
     b.move_to(0.0, 0.0);
@@ -138,7 +138,14 @@ fn enter_places_the_grip_at_the_pointer_and_esc_leaves_it() {
     b.move_to(-8.0, -8.0);
     assert!(b.session.confirms());
     b.confirm();
-    assert_eq!(ends(&b, 1), [[-24.0, -12.0], [-8.0, -8.0]]);
+    assert_eq!(
+        ends(&b, 1),
+        [[-24.0, -12.0], [-8.0, -12.0]],
+        "nothing is placed"
+    );
+    assert!(b.session.grip_active());
+    assert!(b.type_text("X"), "X leaves it");
+    assert!(!b.session.grip_active());
     // With no grip, Enter is not the select tool's: the last command repeats.
     assert!(!b.session.confirms());
 }
@@ -216,8 +223,8 @@ fn a_locked_objects_grips_are_not_taken() {
     let mut b = bench(&[6]);
     b.drag([4.0, -16.0], [7.0, -10.0]);
     assert_eq!(ends(&b, 6), [[4.0, -16.0], [16.0, -16.0]]);
-    // The drag was a selection box, with nothing inside it.
-    assert_eq!(b.selected(), Vec::<u32>::new());
+    // The drag took no grip and nothing else: the selection stays.
+    assert_eq!(b.selected(), [6]);
 }
 
 #[test]

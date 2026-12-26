@@ -180,8 +180,7 @@ impl App {
     pub(crate) fn typed_exactly(&self) -> bool {
         let text = self.command_input.trim();
         !text.is_empty()
-            && !self.session.is_running()
-            && !self.session.grip_active()
+            && !self.session.takes_text()
             && (crate::typed_variables::read(text).is_some()
                 || crate::keymap::active().command_named(text).is_some()
                 || crate::alias_profile::classic().find(text).is_some()

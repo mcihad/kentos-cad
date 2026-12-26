@@ -129,7 +129,7 @@ fn two_hot_tags_move_together_but_other_selected_objects_stay() {
     b.click(-10., 2.);
     b.move_to(-6., 6.);
     assert_eq!(b.doc.to_snapshot_v2(), before);
-    b.confirm();
+    b.click(-6., 6.);
     let mut expected = before.clone();
     for (slot, x) in [(tags[0], -6.), (tags[1], 19.)] {
         let Entity::Tag(t) = expected

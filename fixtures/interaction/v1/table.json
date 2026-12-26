@@ -229,6 +229,12 @@
       }
     },
     {
+      "key": "Esc",
+      "expect": {
+        "selected": []
+      }
+    },
+    {
       "click": [
         20,
         -10

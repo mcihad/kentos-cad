@@ -221,3 +221,38 @@ fn mirror_mode_mirrors_in_the_line_from_the_grip() {
     assert_eq!(pts(&b, 1), [[8.0, -12.0], [-8.0, -12.0]]);
     assert_eq!(b.doc.undo().as_deref(), Some("Aynala"));
 }
+
+/// Enter and Space go round: stretch, move, rotate, scale, mirror, stretch.
+#[test]
+fn enter_goes_round_the_five_works() {
+    let mut b = bench(&[1]);
+    place(&mut b, -8.0, -12.0);
+    for label in ["Taşı", "Döndür", "Ölçekle", "Aynala", "Esnet", "Taşı"] {
+        b.confirm();
+        assert_eq!(b.last_text(), Some(format!("Tutamaç: {label}.").as_str()));
+    }
+    assert_eq!(pts(&b, 1), [[-24.0, -12.0], [-8.0, -12.0]]);
+    place(&mut b, -6.0, -10.0);
+    assert_eq!(pts(&b, 1), [[-22.0, -10.0], [-6.0, -10.0]], "it moves");
+    assert_eq!(b.doc.undo().as_deref(), Some("Taşı"));
+}
+
+/// C copies as K does, the standard words name the works, and U takes the last copy back.
+#[test]
+fn the_standard_letters_drive_a_hot_grip() {
+    let mut b = bench(&[1]);
+    let before = b.doc.len();
+    place(&mut b, -8.0, -12.0);
+    assert!(b.type_text("MO"));
+    assert!(b.type_text("C"));
+    assert_eq!(b.last_text(), Some("Kopya açık."));
+    place(&mut b, -8.0, -8.0);
+    place(&mut b, -8.0, -4.0);
+    assert_eq!(b.doc.len(), before + 2);
+    assert!(b.type_text("U"));
+    assert_eq!(b.doc.len(), before + 1, "the last copy alone");
+    assert!(b.session.grip_active());
+    assert!(b.type_text("X"));
+    assert!(!b.session.grip_active());
+    assert_eq!(b.doc.len(), before + 1);
+}

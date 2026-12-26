@@ -462,7 +462,7 @@ pub struct App {
     /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs).
     pub gpu_layers: crate::gpu_frame::GpuLayers,
     /// The last left press's object with no command running, and when (a double click edits a text).
-    pub(crate) last_click: Option<(kentos_domain::Slot, Instant)>,
+    pub(crate) last_click: Option<(kentos_domain::Slot, Instant, kentos_interaction::Vec2)>,
     /// The log (message_log.rs): every line said, 500 at most, with its time
     /// and level; the bottom panel lists it, the status bar shows its newest.
     pub log: crate::log_plan::Log,

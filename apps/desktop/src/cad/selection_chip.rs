@@ -25,7 +25,7 @@ const OFFSET: f32 = 10.0;
 impl App {
     /// The chip over the drawing, while a click's cycle holds and no command runs.
     pub(crate) fn selection_chip(&self) -> Option<Element<'_, Message>> {
-        if self.session.is_running() || self.session.grip_active() {
+        if self.session.takes_text() {
             return None;
         }
         let c = self.selection.cycle()?;

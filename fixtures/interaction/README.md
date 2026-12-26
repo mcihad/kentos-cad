@@ -211,7 +211,8 @@ Adımlardaki koordinatlar, `view.center`'a göre doğu ve kuzey farklarıdır, m
 | `hold` | `true`: Shift'e basılır, `false`: bırakılır; imleç kımıldamaz ([ADR 0268](../../docs/adr/kenet-secim-gorunum.md) §2). Sonraki tıklamalar Shift basılıyken olur |
 | `rest` | İmleç bu noktaya gelir ve nesne izlemesinin noktayı alacağı (ya da bırakacağı) kadar durur: Masaüstü oynatıcısı kendi saatini bu süreden öteye ilerletir |
 | `click`, `doubleClick` | Sol tuşla tıklama ya da çift tıklama |
-| `drag` | `[[doğu, kuzey], [doğu, kuzey]]`: sol tuş ilk noktada basılır, imleç ortadan ikinci noktaya gider, orada bırakılır (seçim kutusu) |
+| `box` | `[[doğu, kuzey], [doğu, kuzey]]`: seçim penceresi, iki tıklamayla ([ADR 9506](../../docs/adr/kenet-secim-gorunum.md)): ilk köşe boş yerde, sonra karşı köşe |
+| `drag` | `[[doğu, kuzey], [doğu, kuzey]]`: sol tuş ilk noktada basılır, imleç ortadan ikinci noktaya gider, orada bırakılır (tutamaç, Kaydır, Esnet'in penceresi; boş yerde kement) |
 | `mouse` | Fareyi tutan el ([ADR 0277](../../docs/adr/kenet-secim-gorunum.md)): sırayla olaylar, her biri `press` ya da `release` (`left`, `middle`, `right`), `to` (imleç gider), `wheel` (satır, yukarı artı) ve isteğe bağlı `at` (olayın yeri; yoksa el yerinde). Noktalar adım başladığındaki görünümde ekran noktasına çevrilir: orta tuşla kaydırma ya da tekerlekle yakınlaştırma çizimi elin altında oynatsa da el ekranda durur. Olaylar çizim alanının kendi işleyicisinden geçer; resimde `--yarida` son sol bırakmayı yapmaz (kutu basılıyken görünür) |
 | `rightClick` | Sağ tuşa kısa basıp bırakma; menüyü açan basılı tutmadan kısa |
 | `focus` | Klavye odağı: `commandLine` (komut satırına tıklamak) |
@@ -224,7 +225,7 @@ Adımlardaki koordinatlar, `view.center`'a göre doğu ve kuzey farklarıdır, m
 | `panel` | Alt panelin açık sekmesini başlığıyla yanıtlar (`"panel": "Arama"`, [ADR 0178](../../docs/adr/arayuz.md); sekme açık değilse durur). Sonra, bu sırayla: `fill` alanı etiketiyle doldurur (içindeki yazı seçilip yerine yazılır, boş metin siler: `{"Veride ara": "101"}`), `check` alan düğmelerini ve onay kutularını yazılarıyla açar ya da kapatır (`{"Tam sözcük": true}`), `pick` listelerden öğeyi yazısıyla seçer (`{"Katman": "Nokta (3)"}`), `sort` tablonun başlığına yazısıyla basar, `row` n. sonuç satırına basar (1 ilk; `shift` ve `ctrl` basılı tutulur), `press` düğmeye yazısıyla basar, Tablo sekmesinde `edit` n. satırın başlığı verilen hücresini çift tıkla açar, yazıyı yazar ve Enter'la yazar (değer listesi ve evet/hayır listeden etiketiyle seçilir: `{"row": 2, "column": "Parsel", "text": "15"}`, ADR 0199 §4), `key` odaktaki kutuya tuşu gönderir (`Enter`, `Esc`). Denetimin gönderdiği iletiyle yapılır (`apps/desktop/src/shell/traces/answers.rs`); arama yazının ardındaki kısa durağı bekler, oynatıcılar da bekler |
 | `mixedNotice` | Z'li ve Z'siz köşeyi bir nesnede birleştirecek komutun çizimin üstündeki kartında ([ADR 9407](../../docs/adr/sayisal-geometri.md) karar 12) düğmeye yazısıyla basar: `Çalışma kotunu ver (0.000 m)` (kot çizimin uzunluk biçimiyle), `Z'siz yaz` ya da `Kapat`. Kart açık değilse iz durur |
 
-`shift: true`, `click` ya da `drag` adımında tuşa basılıyken Shift'in basılı olduğunu söyler (seçime ekleme ve çıkarma). `ctrl: true`, `panel` adımının `row`'unda Ctrl'ün basılı olduğunu söyler (satırı seçimden çıkarma).
+`shift: true`, `click`, `box` ya da `drag` adımında tuşa basılıyken Shift'in basılı olduğunu söyler (seçimden çıkarma). `ctrl: true`, `panel` adımının `row`'unda Ctrl'ün basılı olduğunu söyler (satırı seçimden çıkarma).
 
 **Beklentiler.** `expect` isteğe bağlıdır ve eylemden sonra denetlenir. Yalnız yazılan alanlar karşılaştırılır:
 

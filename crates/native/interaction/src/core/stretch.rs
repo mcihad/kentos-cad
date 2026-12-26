@@ -6,8 +6,10 @@
 //!   (with a selection, only the selected ones); those on locked layers are
 //!   left out with a warning, and with none left it says so and asks for the
 //!   window again;
-//! - Enter, as after any selection (docs/adr/9505 §5), or the base point at once; Enter again or Yer değiştirme (Y)
-//!   asks the displacement itself;
+//! - Enter, Space or a quick right click ends the selection; until then
+//!   another window takes the place of the one before (docs/adr/9506);
+//!   Enter again or Yer değiştirme (Y) asks the displacement itself
+//!   (docs/adr/9505 §5);
 //! - a base point, then the target: clicked (object snaps; ortho and polar
 //!   tracking from the base) or typed; Enter there takes the base point as the displacement.
 //!
@@ -57,6 +59,8 @@ enum Stage {
     #[default]
     FirstCorner,
     SecondCorner,
+    /// A window took its objects: Enter goes on, another window replaces it.
+    Taken,
     Base,
     Target,
     /// Yer değiştirme: the displacement is typed.
@@ -72,8 +76,6 @@ pub struct Stretch {
     window: Option<Bounds>,
     /// How many objects the window stretches.
     targets: usize,
-    /// Enter ended the selection: the next one asks the displacement.
-    selected: bool,
     base: Option<Vec2>,
     /// The effective cursor: snapped and constrained once the window is drawn.
     hover: Option<Vec2>,
@@ -86,6 +88,8 @@ pub struct Stretch {
     /// A copy of the drawing the plan follows the tied objects on, kept between moves (docs/adr/0297 §3).
     scratch: Option<kentos_domain::Document>,
     done: bool,
+    /// The selection's version when it started: a set made since is the next command's.
+    seen: u64,
 }
 
 impl Stretch {
@@ -159,7 +163,8 @@ impl Stretch {
                 Self::say_warnings(warnings, cx);
                 self.targets = output.len();
                 self.window = Some(r);
-                self.stage = Stage::Base;
+                self.stage = Stage::Taken;
+                cx.say(Level::Info, format!("{} bulundu.", self.targets));
             }
             other => {
                 if let CommandResult::Failed { error } = other {
@@ -180,10 +185,14 @@ impl Stretch {
                         cx.say(Level::Warn, error.message);
                     }
                 }
-                self.stage = Stage::FirstCorner;
-                self.first = None;
+                self.stage = if self.window.is_some() {
+                    Stage::Taken
+                } else {
+                    Stage::FirstCorner
+                };
             }
         }
+        self.first = None;
     }
 
     /// A point clicked or typed: the base, then the target, which writes.
@@ -328,6 +337,11 @@ impl Tool for Stretch {
                 "taşınacak köşeleri içine alan pencerenin ilk köşesini belirtin",
             ),
             Stage::SecondCorner => Prompt::new(LABEL, "pencerenin karşı köşesini belirtin"),
+            Stage::Taken => Prompt::new(
+                LABEL,
+                format!("{} nesne seçildi; başka pencere çizin", self.targets),
+            )
+            .option("Seçimi tamamla", "Enter"),
             Stage::Base => Prompt::new(
                 LABEL,
                 format!("{} nesne için temel noktayı belirtin", self.targets),
@@ -365,7 +379,7 @@ impl Tool for Stretch {
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         match self.stage {
-            Stage::FirstCorner => {
+            Stage::FirstCorner | Stage::Taken => {
                 self.first = Some((p.raw, p.screen));
                 self.stage = Stage::SecondCorner;
             }
@@ -424,10 +438,13 @@ impl Tool for Stretch {
     /// target the base point is the displacement; elsewhere the tool leaves.
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
         match (self.stage, self.base, self.window) {
+            (Stage::Taken, ..) => {
+                self.stage = Stage::Base;
+                self.refresh(cx);
+                Flow::Stay
+            }
             (Stage::Base, ..) => {
-                if std::mem::replace(&mut self.selected, true) {
-                    self.stage = Stage::Displacement;
-                }
+                self.stage = Stage::Displacement;
                 Flow::Stay
             }
             (Stage::Target, Some(base), Some(window)) => {
@@ -436,6 +453,21 @@ impl Tool for Stretch {
                 Flow::Exit
             }
             _ => Flow::Exit,
+        }
+    }
+
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        if !cx.draft.pick_first {
+            cx.selection.clear();
+        }
+        self.seen = cx.selection.version();
+        Flow::Stay
+    }
+
+    /// Nothing stays selected after a command (docs/adr/9506).
+    fn ended(&mut self, cx: &mut Context<'_>) {
+        if cx.selection.version() == self.seen {
+            cx.selection.clear();
         }
     }
 

@@ -151,21 +151,13 @@ pub fn query(cx: &mut Context<'_>, region: SelectRegion) -> Vec<Slot> {
     found.slots
 }
 
-/// A box's objects through the query (docs/adr/0275, 0278): a window (`crossing` false) or a crossing box between
-/// two world corners, the filter's kinds with it and what it left out said; every tool that selects with a box asks
-/// here.
-pub fn in_box(cx: &mut Context<'_>, a: Vec2, b: Vec2, crossing: bool) -> Vec<Slot> {
-    let region = box_region(cx, a, b, crossing);
-    query(cx, region)
-}
-
-/// [`in_box`] for a step that reads the objects it takes rather than selecting them (a window field's Sahneden seç,
+/// [`query`] for a step that reads the objects it takes rather than selecting them (a window field's Sahneden seç,
 /// docs/adr/0088, 0622 §5): every shown layer's, Otomatik seçim on or off, as the edge-picking steps take theirs; the
 /// filter's kinds still (docs/adr/0278 §2), what it left out said.
-pub fn in_box_read(cx: &mut Context<'_>, a: Vec2, b: Vec2, crossing: bool) -> Vec<Slot> {
+pub fn query_read(cx: &mut Context<'_>, region: SelectRegion) -> Vec<Slot> {
     let input = EntitiesSelect {
         model_scope: cx.spatial.sheet_model_scope(),
-        region: box_region(cx, a, b, crossing),
+        region,
         kinds: cx.draft.select_kinds.map(entities_select::kinds_of_mask),
         layers: None,
     };
@@ -177,7 +169,7 @@ pub fn in_box_read(cx: &mut Context<'_>, a: Vec2, b: Vec2, crossing: bool) -> Ve
 }
 
 /// The query's region for a box between two world corners: the box as a twisted view draws it, else the world's own.
-fn box_region(cx: &Context<'_>, a: Vec2, b: Vec2, crossing: bool) -> SelectRegion {
+pub(crate) fn box_region(cx: &Context<'_>, a: Vec2, b: Vec2, crossing: bool) -> SelectRegion {
     if let Some(ring) = twisted_ring(cx, a, b, crossing) {
         return ring;
     }
@@ -232,17 +224,54 @@ pub fn ids(cx: &mut Context<'_>, ids: Vec<Slot>) -> Vec<Slot> {
     out
 }
 
+/// Whether a click at `at` takes the object there (docs/adr/9506): the inside of a closed outline with nothing painted
+/// in it is empty paper, so a window can start in a room or a parcel; its lines take it, and so does the inside of an
+/// area its layer fills, a hatch's, a wall's and a block's.
+fn takes(cx: &Context<'_>, slot: Slot, at: Vec2) -> bool {
+    let Some(e) = cx.doc.get(slot) else {
+        return false;
+    };
+    let outline = matches!(
+        e,
+        Entity::Polygon(_) | Entity::Polyline(_) | Entity::Circle(_) | Entity::Ellipse(_)
+    );
+    let filled = || {
+        cx.doc
+            .layers()
+            .get(&e.base().layer_id)
+            .is_some_and(|n| n.style.fill.is_some())
+    };
+    !outline || filled() || cx.spatial.on_edge(slot, at, cx.pick_tolerance())
+}
+
+/// Whether any shown object lies under a click at `at`, one a selecting step refuses too.
+pub(crate) fn on_any(cx: &Context<'_>, at: Vec2) -> bool {
+    cx.spatial
+        .hits(at, cx.pick_tolerance())
+        .into_iter()
+        .any(|s| takes(cx, s, at))
+}
+
 /// What a click at `at` can select, the most specific first (Sıradakini
 /// seç's candidates, docs/adr/0187 §1), the filter's leftovers dropped; when
 /// it drops every one, said.
 pub fn candidates(cx: &mut Context<'_>, at: Vec2) -> Vec<Slot> {
+    candidates_at(cx, at, false)
+}
+
+/// [`candidates`], with `inside` those whose closed outline the click falls in too (the tools that work on areas).
+pub fn candidates_at(cx: &mut Context<'_>, at: Vec2, inside: bool) -> Vec<Slot> {
     let region = SelectRegion::Point {
         at: point(at),
         tolerance: cx.pick_tolerance(),
     };
     let (all, other_layers) = query_in(cx.doc, cx.spatial, None, region)
         .map_or((Vec::new(), 0), |f| (f.slots, f.left_out.layers));
-    if all.is_empty() && other_layers > 0 {
+    let all: Vec<Slot> = all
+        .into_iter()
+        .filter(|s| inside || takes(cx, *s, at))
+        .collect();
+    if all.is_empty() && other_layers > 0 && on_any(cx, at) {
         // The click fell on another layer's object while Otomatik seçim is off (docs/adr/0622 §5).
         let words = other_layer_words(cx.doc);
         cx.say(Level::Info, words);
@@ -267,22 +296,36 @@ pub fn candidates(cx: &mut Context<'_>, at: Vec2) -> Vec<Slot> {
 /// The object a click at `at` selects: the first candidate, the plain pick
 /// while no filter is on (said when the filter leaves the click nothing).
 pub fn pick(cx: &mut Context<'_>, at: Vec2) -> Option<Slot> {
+    pick_at(cx, at, false)
+}
+
+/// [`pick`], with `inside` by the inside of a closed outline too.
+pub fn pick_at(cx: &mut Context<'_>, at: Vec2, inside: bool) -> Option<Slot> {
     if cx.draft.select_kinds.is_none() && only_layer(cx.doc).is_none() {
-        return cx.spatial.pick(at, cx.pick_tolerance());
+        return hover_at(cx, at, inside);
     }
-    candidates(cx, at).first().copied()
+    candidates_at(cx, at, inside).first().copied()
 }
 
 /// The object the pointer resting at `at` would select (its hover): nothing is said.
 pub fn hover(cx: &Context<'_>, at: Vec2) -> Option<Slot> {
+    hover_at(cx, at, false)
+}
+
+/// [`hover`], with `inside` by the inside of a closed outline too.
+pub fn hover_at(cx: &Context<'_>, at: Vec2, inside: bool) -> Option<Slot> {
     let tol = cx.pick_tolerance();
     if cx.draft.select_kinds.is_none() && only_layer(cx.doc).is_none() {
-        return cx.spatial.pick(at, tol);
+        // The nearest alone is found without sorting the rest: most often it is the answer.
+        let first = cx.spatial.pick(at, tol)?;
+        if inside || takes(cx, first, at) {
+            return Some(first);
+        }
     }
     cx.spatial
         .hits(at, tol)
         .into_iter()
-        .find(|s| allowed(cx, *s))
+        .find(|s| allowed(cx, *s) && (inside || takes(cx, *s, at)))
 }
 
 /// Whether an entity is of a kind the filter lets through.

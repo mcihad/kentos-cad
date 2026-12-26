@@ -71,6 +71,9 @@ impl App {
             snap_self: s.bool("snap.self"),
             snap_scale: [s.number("snap.scaleMin"), s.number("snap.scaleMax")],
             pick_aperture: s.number("drafting.pickAperture"),
+            pick_first: s.bool("drafting.pickFirst"),
+            pick_add: s.bool("drafting.pickAdd"),
+            pick_drag: kentos_interaction::PickDrag::from_key(&s.text("drafting.pickDrag")),
             tracking: s.bool("drafting.tracking"),
             // The session's, not settings: kept through a settings change.
             color: self.draft.color,

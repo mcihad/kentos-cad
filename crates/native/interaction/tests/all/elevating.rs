@@ -218,7 +218,7 @@ fn a_window_picks_too() {
     let s = scene(&mut b);
     b.start("setElevation");
     // Left to right around the line and the polyline, holding neither of the others.
-    b.drag([-2.0, 20.0], [32.0, 31.0]);
+    b.window([-2.0, 20.0], [32.0, 31.0]);
     let mut got = b.selected();
     got.sort();
     assert_eq!(got, [s.line.0, s.path.0, s.bare.0]);
@@ -274,6 +274,7 @@ fn each_start_is_a_fresh_run_artir_is_not_carried_over() {
     select(&mut b, &[s.line]);
     b.start("setElevation");
     assert!(b.type_text("A"));
+    select(&mut b, &[s.line]);
     b.start("setElevation");
     assert_eq!(prompt(&b), NUMBER);
 }

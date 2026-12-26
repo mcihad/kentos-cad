@@ -234,6 +234,11 @@ impl Stages for LayerMove {
         if self.copy { COPY_ID } else { MATCH_ID }
     }
 
+    /// The copies stay selected.
+    fn keeps_selection(&self) -> bool {
+        self.copy
+    }
+
     fn label(&self) -> &'static str {
         self.name()
     }

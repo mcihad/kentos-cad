@@ -2,7 +2,7 @@
   "format": "kentos.interaction-trace",
   "version": 1,
   "id": "grips",
-  "title": "Tutamaçlar: seçili çizginin ucunu sürükleyerek taşıma ve tek adımda geri alma; tıklanan tutamaç sıcak kalır, sonraki tık yerleştirir; Esc tutamağı bırakır, Enter imlecin olduğu yere koyar, yazılan nokta eski yerine göredir; kapalı alanın kenar ortası yeni köşe olur; kilitli katmandaki nesnenin tutamağı alınmaz",
+  "title": "Tutamaçlar: seçili çizginin ucunu sürükleyerek taşıma ve tek adımda geri alma; tıklanan tutamaç sıcak kalır, sonraki tık yerleştirir; Esc tutamağı bırakır, Enter ve Boşluk işi değiştirir (esnet, taşı, döndür, ölçekle, aynala), yazılan nokta eski yerine göredir; kapalı alanın kenar ortası yeni köşe olur; kilitli katmandaki nesnenin tutamağı alınmaz",
   "source": "Web'in SelectTool'u (SelectTool.ts: grip, gripAt; model/ops/grips.ts), ADR 0068",
   "covers": ["UX-01", "UX-09"],
   "document": "objects.kcad",
@@ -22,13 +22,20 @@
     { "key": "Esc", "note": "Esc tutamağı bırakır; çizgi ve seçim yerinde.", "expect": { "selected": [1], "objects": [{ "id": 1, "kind": "line", "points": [[-24, -4], [-8, -12]] }] } },
     { "click": [-8, -12] },
     { "move": [-8, -8] },
-    { "key": "Enter", "note": "Enter tutamağı imlecin olduğu yere koyar.", "expect": { "selected": [1], "objects": [{ "id": 1, "kind": "line", "points": [[-24, -4], [-8, -8]] }] } },
+    { "key": "Enter", "note": "Enter sıradaki işe geçer: taşı; çizgi değişmez.", "expect": { "selected": [1], "objects": [{ "id": 1, "kind": "line", "points": [[-24, -4], [-8, -12]] }] } },
+    { "key": "Space", "note": "Boşluk da: döndür." },
+    { "key": "Enter", "note": "Ölçekle." },
+    { "key": "Enter", "note": "Aynala." },
+    { "key": "Enter", "note": "Yeniden esnet." },
+    { "click": [-8, -8], "note": "Esnetmede tıklama ucu imlecin olduğu yere koyar.", "expect": { "selected": [1], "objects": [{ "id": 1, "kind": "line", "points": [[-24, -4], [-8, -8]] }] } },
     { "click": [-8, -8], "note": "Ucu yeniden sıcak." },
     { "text": "@0,4" },
     { "key": "Enter", "note": "Yazılan nokta tutamacın eski yerine göredir: 4 m kuzeyi.", "expect": { "selected": [1], "canUndo": true, "objects": [{ "id": 1, "kind": "line", "points": [[-24, -4], [-8, -4]] }] } },
+    { "key": "Esc", "expect": { "selected": [] } },
     { "click": [-18, 14], "note": "Kapalı alan 4 kenarından seçilir.", "expect": { "selected": [4] } },
     { "drag": [[-18, 4], [-18, 0]], "note": "Alt kenarın orta tutamağı yeni köşe olur.", "expect": { "selected": [4], "objects": [{ "id": 4, "kind": "polygon", "points": [[-24, 4], [-18, 0], [-12, 4], [-12, 14], [-24, 14]] }] } },
+    { "key": "Esc", "expect": { "selected": [] } },
     { "click": [10, -16], "note": "Kilitli katmandaki çizgi 6 seçilir…", "expect": { "selected": [6] } },
-    { "drag": [[4, -16], [7, -10]], "note": "…ama tutamağı alınmaz: sürükleme seçim kutusudur, içinde nesne yok.", "expect": { "selected": [], "objects": [{ "id": 6, "kind": "line", "points": [[4, -16], [16, -16]] }] } }
+    { "drag": [[4, -16], [7, -10]], "note": "…ama tutamağı alınmaz; seçim durur.", "expect": { "selected": [6], "objects": [{ "id": 6, "kind": "line", "points": [[4, -16], [16, -16]] }] } }
   ]
 }

@@ -307,7 +307,7 @@ impl App {
             &camera,
             None,
             marks,
-            (if !self.session.is_running() && !self.session.grip_active() {
+            (if !self.session.takes_text() {
                 self.cad_inspection_preview()
             } else {
                 None

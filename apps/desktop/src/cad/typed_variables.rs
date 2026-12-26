@@ -19,6 +19,8 @@ enum Stands {
     Number(&'static str),
     /// The running object snaps' bits.
     Snaps,
+    /// How a region is drawn: 0 two clicks, 1 dragging, 2 both.
+    PickDrag,
     /// The drawing's line type scale.
     LineTypeScale,
     FilletRadius,
@@ -51,6 +53,17 @@ const VARIABLES: &[(&str, Stands, &str)] = &[
         "PICKSTYLE",
         Stands::Switch("drafting.groupSelection"),
         "Grup seçimi",
+    ),
+    (
+        "PICKFIRST",
+        Stands::Switch("drafting.pickFirst"),
+        "Önce seçim, sonra komut",
+    ),
+    ("PICKADD", Stands::Switch("drafting.pickAdd"), "Seçime ekle"),
+    (
+        "PICKDRAG",
+        Stands::PickDrag,
+        "Bölge seçimi: 0 tıklama, 1 sürükleme, 2 ikisi",
     ),
     (
         "PICKBOX",
@@ -102,6 +115,9 @@ const SNAPS: [(u32, &str); 13] = [
     (4096, "snap.extension"),
     (8192, "snap.parallel"),
 ];
+/// `PICKDRAG`'s setting and its values, in its numbers' order.
+const PICK_DRAG_KEY: &str = "drafting.pickDrag";
+const PICK_DRAG: [&str; 3] = ["clicks", "lasso", "both"];
 /// `OSMODE`'s bit that keeps the snaps but turns them off (F3).
 const SNAPS_OFF: u32 = 16384;
 
@@ -190,6 +206,11 @@ impl App {
         match stands {
             Stands::Switch(key) => switch(self.settings.bool(key)),
             Stands::Number(key) => self.settings.number(key).to_string(),
+            Stands::PickDrag => PICK_DRAG
+                .iter()
+                .position(|v| *v == self.settings.text(PICK_DRAG_KEY))
+                .unwrap_or(2)
+                .to_string(),
             Stands::Snaps => {
                 let bits: u32 = SNAPS
                     .iter()
@@ -265,6 +286,17 @@ impl App {
         match stands {
             Stands::Switch(key) => self.choose_values(&[(key, Value::Bool(number != 0.0))])?,
             Stands::Number(key) => self.choose_values(&[(key, Value::from(number))])?,
+            Stands::PickDrag => {
+                let Some(way) = PICK_DRAG
+                    .iter()
+                    .enumerate()
+                    .find(|(i, _)| *i as f64 == number)
+                    .map(|(_, way)| *way)
+                else {
+                    return Err("0, 1 ya da 2 olmalı.".into());
+                };
+                self.choose_values(&[(PICK_DRAG_KEY, Value::from(way))])?;
+            }
             Stands::Snaps => {
                 if number.fract() != 0.0 || !(0.0..=32767.0).contains(&number) {
                     return Err("0 ile 32767 arasında tam sayı olmalı.".into());
@@ -381,6 +413,12 @@ mod tests {
         assert!(!app.settings.bool("snap.endpoint"));
         let _ = app.run_typed("OSMODE 16387");
         assert!(!app.settings.bool("drafting.snap"));
+        let _ = app.run_typed("PICKDRAG 1");
+        assert_eq!(app.settings.text("drafting.pickDrag"), "lasso");
+        let _ = app.run_typed("PICKDRAG 3");
+        assert_eq!(app.settings.text("drafting.pickDrag"), "lasso");
+        let _ = app.run_typed("PICKADD 0");
+        assert!(!app.settings.bool("drafting.pickAdd"));
         // A refused value leaves the setting.
         let _ = app.run_typed("POLYSIDES 2");
         assert_ne!(app.memory.polygon_sides, 2);

@@ -150,6 +150,8 @@ pub struct Session {
     started_at: u64,
     /// How many tools have started ([`Session::runs`]).
     runs: u64,
+    /// The commands the running one took the place of, until it is activated ([`Tool::ended`]).
+    replaced: Vec<Box<dyn Tool>>,
     /// The layer the running tool writes on, by name, as last settled (docs/adr/8008): the panel's Katman.
     layer: Option<String>,
 }
@@ -208,8 +210,13 @@ impl Session {
     /// The host calls [`Session::activate`] right after.
     pub fn run(&mut self, tool: Box<dyn Tool>) {
         self.runs += 1;
-        self.tool = Some(tool);
-        self.parents.clear();
+        // The commands this one takes the place of end when it is activated.
+        self.replaced.extend(self.tool.replace(tool));
+        for parent in std::mem::take(&mut self.parents) {
+            if let Suspended::Tool(tool) = parent.below {
+                self.replaced.push(tool);
+            }
+        }
         self.select.reset();
     }
 
@@ -401,11 +408,14 @@ impl Session {
         self.lock_pick = None;
         self.drop_reference();
         cx.selection.set_hover(None);
+        for mut tool in std::mem::take(&mut self.replaced) {
+            tool.replaced(cx);
+        }
         self.started_at = cx.doc.revision();
         if let Some(tool) = &mut self.tool
             && tool.activate(cx) == Flow::Exit
         {
-            self.tool = None;
+            self.end_tool(cx);
         }
         self.see_layer(cx);
     }
@@ -444,10 +454,29 @@ impl Session {
         }
     }
 
+    /// The running tool is done or left: it drops what it picked ([`Tool::ended`]).
+    fn end_tool(&mut self, cx: &mut Context<'_>) {
+        if let Some(mut tool) = self.tool.take() {
+            tool.ended(cx);
+        }
+    }
+
+    /// Back to selecting: the running command and those suspended under it end.
+    pub fn leave(&mut self, cx: &mut Context<'_>) {
+        self.end_tool(cx);
+        for parent in std::mem::take(&mut self.parents) {
+            if let Suspended::Tool(mut tool) = parent.below {
+                tool.ended(cx);
+            }
+        }
+        self.exit();
+    }
+
     /// Leaves the running tool; its draft is dropped (ADR 0018, “İptal”),
-    /// and so is a command suspended under it.
+    /// and so is a command suspended under it. The selection is the host's.
     pub fn exit(&mut self) {
         self.tool = None;
+        self.replaced.clear();
         self.parents.clear();
         self.lock_pick = None;
         self.drop_reference();
@@ -477,7 +506,7 @@ impl Session {
                 tool.pointer_cancel(cx);
             }
         }
-        self.select.reset();
+        self.select.pointer_cancel();
         self.pick_pressed = false;
         self.cursor = None;
     }
@@ -532,7 +561,7 @@ impl Session {
             self.unnest(None, cx);
             return true;
         }
-        self.tool = None;
+        self.end_tool(cx);
         false
     }
 
@@ -580,7 +609,7 @@ impl Session {
     /// Whether a running tool takes Enter, Space and a quick right click as
     /// its confirm. Kaydır and Pencere yakınlaştır do not: Enter repeats the
     /// last command instead (docs/adr/0056). With no
-    /// command, a grip being moved takes them (docs/adr/0068). Run over a
+    /// command, a grip being moved and a region being drawn take them (docs/adr/0068, 9506). Run over a
     /// command, Kaydır and Pencere yakınlaştır take them too: they end and
     /// the command comes back (docs/adr/0283).
     pub fn confirms(&self) -> bool {
@@ -588,7 +617,9 @@ impl Session {
             || self
                 .tool
                 .as_ref()
-                .map_or(self.select.grip_active(), |t| t.confirms())
+                .map_or(self.select.grip_active() || self.select.drawing(), |t| {
+                    t.confirms()
+                })
     }
 
     /// Whether a transparent tool runs over a command.
@@ -610,7 +641,18 @@ impl Session {
         self.tool.is_none() && self.select.grip_active()
     }
 
-    /// The grip being moved, drawn larger.
+    /// Whether no command runs and a box, a lasso or a path to select with is being drawn (docs/adr/9506): typed
+    /// points and its letters, Enter, Space and Esc are its then.
+    pub fn picking_region(&self) -> bool {
+        self.tool.is_none() && self.select.drawing()
+    }
+
+    /// Whether what is typed goes to the drawing rather than names a command: a command runs, a grip is being
+    /// moved or a region is being drawn.
+    pub fn takes_text(&self) -> bool {
+        self.tool.is_some() || self.grip_active() || self.picking_region()
+    }
+
     /// The hot grips, drawn larger: the one being moved, those moved with it, those made hot with Shift
     /// (docs/adr/0280).
     pub fn hot_grips(&self) -> Vec<(kentos_domain::Slot, usize)> {
@@ -1289,7 +1331,7 @@ impl Session {
     /// The running command's (or a hot grip's) option a typed word names, sent as its key: Enter's
     /// confirms, Esc's cancels. `None` when the word names none.
     fn option_word(&mut self, text: &str, starts: bool, cx: &mut Context<'_>) -> Option<bool> {
-        if self.tool.is_none() && !self.select.grip_active() {
+        if !self.takes_text() {
             return None;
         }
         let prompt = self.prompt();
@@ -1413,7 +1455,7 @@ impl Session {
                 let point = self.tool.as_ref().and_then(|t| t.computed());
                 self.unnest(point, cx);
             } else {
-                self.tool = None;
+                self.end_tool(cx);
             }
         }
         if self.tool.is_none() {
@@ -1441,7 +1483,7 @@ impl Session {
                         self.unnest(point, cx);
                         self.settle(cx);
                     } else {
-                        self.tool = None;
+                        self.end_tool(cx);
                     }
                 }
             }
@@ -1461,7 +1503,7 @@ impl Session {
             .is_some_and(|t| t.answered(cx) == Flow::Exit)
         {
             if self.parents.is_empty() {
-                self.tool = None;
+                self.end_tool(cx);
             } else {
                 self.unnest(None, cx);
                 self.settle(cx);
@@ -1473,7 +1515,10 @@ impl Session {
     /// Ctrl+Z while a tool runs: its newest step goes first. False when it
     /// had none (or no tool runs): the drawing is undone then (ADR 0018).
     pub fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
-        self.tool.as_mut().is_some_and(|t| t.undo_step(cx))
+        match &mut self.tool {
+            Some(tool) => tool.undo_step(cx),
+            None => self.select.undo_step(cx),
+        }
     }
 
     /// Where the selected opening's temporary dimensions show their numbers, while no tool runs (docs/adr/0701).

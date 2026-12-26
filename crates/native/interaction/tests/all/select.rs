@@ -35,10 +35,15 @@ fn capture_loss_drops_modify_selection_drag_but_preserves_the_selected_sources()
     let to = Bench::pointer(-6.0, 16.0);
     b.run(|s, cx| s.pointer_down(&from, cx));
     b.run(|s, cx| s.pointer_move(&to, cx));
-    assert!(b.session.select_box().is_some());
+    let drawn = |b: &Bench| {
+        b.session
+            .preview(&Default::default())
+            .is_some_and(|p| !p.areas.is_empty())
+    };
+    assert!(drawn(&b), "a lasso");
     let before = b.doc.to_snapshot_v2();
     b.run(|s, cx| s.pointer_cancel(cx));
-    assert!(b.session.select_box().is_none());
+    assert!(!drawn(&b));
     b.run(|s, cx| s.pointer_up(&to, cx));
     assert_eq!(b.selected(), [1]);
     assert_eq!(b.session.tool_id(), "move");
@@ -52,10 +57,10 @@ fn leaving_a_drawing_drops_a_selection_box_and_ignores_its_late_release() {
     let to = Bench::pointer(-6.0, 16.0);
     b.run(|s, cx| s.pointer_down(&from, cx));
     b.run(|s, cx| s.pointer_move(&to, cx));
-    assert!(b.session.select_box().is_some());
+    assert!(b.session.picking_region(), "a lasso");
     let revision = b.doc.revision();
     b.session.leave_document();
-    assert!(b.session.select_box().is_none());
+    assert!(!b.session.picking_region());
     b.run(|s, cx| s.pointer_up(&to, cx));
     assert!(
         b.selection.is_empty(),
@@ -91,59 +96,140 @@ fn leaving_a_drawing_drops_a_grip_preview_without_applying_it() {
 }
 
 #[test]
-fn a_click_picks_one_and_shift_turns_it_over() {
+fn a_click_adds_and_shift_takes_away() {
     let mut b = objects();
     b.click(-16.0, -12.3);
     assert_eq!(b.selected(), [1], "within the 5 px pick aperture of line 1");
     b.click(4.0, 6.2);
-    assert_eq!(b.selected(), [2], "a click replaces the selection");
+    assert_eq!(b.selected(), [1, 2], "a click adds to the selection");
+    b.shift = true;
+    b.click(12.0, 7.2);
+    assert_eq!(b.selected(), [1, 2], "Shift never adds");
+    b.click(4.0, 6.2);
+    assert_eq!(b.selected(), [1], "it takes away");
+    b.shift = false;
+    b.click(26.0, 18.0);
+    assert_eq!(b.selected(), [1], "a click on nothing keeps the selection");
+    assert!(b.session.picking_region(), "it is a window's first corner");
+    assert!(b.run(|s, cx| s.cancel(cx)), "Esc drops the window first");
+    assert!(!b.session.picking_region());
+    assert_eq!(b.selected(), [1]);
+}
+
+#[test]
+fn without_adding_the_last_click_replaces_and_shift_adds() {
+    let mut b = objects();
+    b.draft.pick_add = false;
+    b.click(-16.0, -12.3);
+    b.click(4.0, 6.2);
+    assert_eq!(b.selected(), [2], "the last one picked alone");
     b.shift = true;
     b.click(12.0, 7.2);
     assert_eq!(b.selected(), [2, 3], "Shift adds");
     b.click(4.0, 6.2);
     assert_eq!(b.selected(), [3], "and takes away");
-    b.click(26.0, 18.0);
-    assert_eq!(b.selected(), [3], "Shift on nothing keeps the selection");
-    b.shift = false;
-    b.click(26.0, 18.0);
-    assert!(b.selected().is_empty(), "a click on nothing clears it");
 }
 
 #[test]
-fn inside_a_closed_area_picks_it_and_edges_come_first() {
+fn an_unfilled_outline_is_picked_by_its_lines_and_a_window_starts_inside_it() {
     let mut b = objects();
+    // Parsel's layer has a fill: its inside is the object.
     b.click(-18.0, 9.0);
-    assert_eq!(b.selected(), [4], "its interior");
-    b.click(-12.1, 9.0);
-    assert_eq!(b.selected(), [4], "and its edge");
+    assert_eq!(b.selected(), [4], "the inside of a filled area");
+    let square = b.add_path(
+        "cizim",
+        &[[-3.0, -3.0], [3.0, -3.0], [3.0, 3.0], [-3.0, 3.0]],
+        true,
+    );
+    b.selection.clear();
+    b.move_to(1.0, 1.0);
+    assert_eq!(b.selection.hover(), None, "nothing is painted inside it");
+    b.click(1.0, 1.0);
+    assert!(b.selected().is_empty());
+    assert!(b.session.picking_region(), "a window starts there");
+    b.run(|s, cx| s.cancel(cx));
+    b.click(3.0, 1.0);
+    assert_eq!(b.selected(), [square.0], "its edge takes it");
 }
 
 #[test]
-fn a_box_left_to_right_takes_what_is_inside_right_to_left_what_it_touches() {
+fn a_window_takes_what_is_inside_and_leftwards_what_it_touches() {
     let mut b = objects();
-    b.drag([-26.0, -14.0], [-6.0, 16.0]);
+    b.window([-26.0, -14.0], [-6.0, 16.0]);
     assert_eq!(
         b.selected(),
         [1, 4],
         "a window: wholly inside, in document order"
     );
-    b.drag([13.0, 11.0], [6.0, 7.0]);
-    assert_eq!(b.selected(), [2, 3], "a crossing: 2 and 3 touch it");
-    b.drag([6.0, 7.0], [13.0, 11.0]);
-    assert!(
-        b.selected().is_empty(),
-        "the same box as a window holds nothing"
+    b.window([13.0, 12.0], [5.0, 8.5]);
+    assert_eq!(
+        b.selected(),
+        [1, 4, 2, 3],
+        "a crossing adds what it touches"
+    );
+    b.window([5.0, 8.5], [13.0, 12.0]);
+    assert_eq!(
+        b.selected(),
+        [1, 4, 2, 3],
+        "the same box as a window holds nothing: the selection stays"
     );
     b.shift = true;
+    b.window([-26.0, -14.0], [-6.0, 16.0]);
+    assert_eq!(b.selected(), [2, 3], "with Shift a window takes away");
+}
+
+/// The path is a triangle with line 1 in it and the closed area 4 crossed by its long side.
+#[test]
+fn dragging_draws_a_lasso_and_space_turns_its_reach() {
+    let lasso = |spaces: usize| {
+        let mut b = objects();
+        let down = Bench::pointer(-26.0, -14.0);
+        b.run(|s, cx| s.pointer_down(&down, cx));
+        for at in [[-15.0, -14.0], [-4.0, -14.0], [-15.0, -3.5], [-26.0, 7.0]] {
+            b.move_to(at[0], at[1]);
+        }
+        assert!(b.session.picking_region());
+        for _ in 0..spaces {
+            b.confirm();
+        }
+        let up = Bench::pointer(-26.0, 7.0);
+        b.run(|s, cx| s.pointer_up(&up, cx));
+        assert!(!b.session.picking_region(), "the release ends it");
+        b.selected()
+    };
+    assert_eq!(lasso(0), [1], "rightwards: what is inside");
+    assert_eq!(
+        lasso(1),
+        [4],
+        "Space: a fence, the drawn line itself; 1 is inside it, not on it"
+    );
+    assert_eq!(lasso(2), [1, 4], "Space again: what it touches too");
+    assert_eq!(lasso(3), [1], "and round to the window");
+}
+
+#[test]
+fn the_settings_turn_the_lasso_or_the_window_off() {
+    let mut b = objects();
+    b.draft.pick_drag = kentos_interaction::PickDrag::Clicks;
     b.drag([-26.0, -14.0], [-6.0, 16.0]);
-    b.drag([13.0, 11.0], [6.0, 7.0]);
-    assert_eq!(b.selected(), [1, 4, 2, 3], "Shift adds a box's objects");
+    assert!(
+        b.session.picking_region(),
+        "the drag gave the first corner only"
+    );
+    b.click(-6.0, 16.0);
+    assert_eq!(b.selected(), [1, 4]);
+    let mut b = objects();
+    b.draft.pick_drag = kentos_interaction::PickDrag::Lasso;
+    b.click(-16.0, -12.3);
+    b.click(26.0, 18.0);
+    assert!(!b.session.picking_region(), "no window by clicks");
+    assert_eq!(b.selected(), [1]);
 }
 
 #[test]
 fn a_short_drag_is_a_click() {
     let mut b = objects();
-    // 0.375 m is 3 px: under the 4 px that start a box.
+    // 0.375 m is 3 px: under the 4 px that start a lasso.
     b.drag([-16.0, -12.0], [-15.625, -12.0]);
     assert_eq!(b.selected(), [1]);
 }
@@ -153,12 +239,15 @@ fn hidden_layers_are_never_picked_locked_ones_are() {
     let mut b = objects();
     b.click(10.0, -16.2);
     assert_eq!(b.selected(), [6], "the locked layer's line");
+    b.selection.clear();
     b.click(0.0, -4.0);
     assert!(
         b.selected().is_empty(),
         "the hidden line is not there to click"
     );
-    b.drag([-6.0, -6.0], [6.0, -2.0]);
+    b.run(|s, cx| s.cancel(cx));
+    b.click(-6.0, -6.0);
+    b.click(6.0, -2.0);
     assert!(b.selected().is_empty(), "nor to box");
 }
 
@@ -178,9 +267,7 @@ fn the_pointer_hovers_what_a_click_would_pick() {
 fn erase_with_a_selection_deletes_it_in_one_step_and_leaves() {
     let mut b = objects();
     b.click(-16.0, -12.3);
-    b.shift = true;
     b.click(4.0, 6.2);
-    b.shift = false;
     let uids: Vec<_> = [1, 2]
         .map(|s| b.doc.uid(kentos_domain::Slot(s)).expect("an object"))
         .to_vec();
@@ -204,9 +291,7 @@ fn erase_with_a_selection_deletes_it_in_one_step_and_leaves() {
 fn erase_keeps_locked_objects_and_says_so() {
     let mut b = objects();
     b.click(10.0, -16.2);
-    b.shift = true;
     b.click(12.0, 7.2);
-    b.shift = false;
     let before = b.log.len();
     b.start("erase");
     assert_eq!(
@@ -220,31 +305,158 @@ fn erase_keeps_locked_objects_and_says_so() {
         ]
     );
     assert_eq!(b.doc.len(), 6);
-    assert_eq!(b.selected(), [6], "the locked line stays selected");
+    assert!(b.selected().is_empty(), "nothing stays selected");
     // Alone, the locked line is refused: nothing changes.
+    b.click(10.0, -16.2);
     let before = b.log.len();
     b.start("erase");
     assert_eq!(b.doc.len(), 6);
     assert_eq!(b.said(before).len(), 1);
     assert_eq!(b.last_level(), Some(Level::Warn));
-    assert_eq!(b.selected(), [6]);
+    assert!(b.selected().is_empty());
 }
 
 #[test]
-fn erase_without_a_selection_deletes_what_is_clicked_until_esc() {
+fn erase_without_a_selection_collects_and_enter_erases_in_one_step() {
     let mut b = objects();
     b.start("erase");
     assert_eq!(b.session.tool_id(), "erase");
-    assert_eq!(b.session.prompt().text(), "Sil: silinecek nesneye tıklayın");
     b.move_to(-18.0, 9.0);
     assert_eq!(b.selection.hover().map(|s| s.0), Some(4), "it hovers");
     b.click(-18.0, 9.0);
-    assert_eq!(b.doc.len(), 6, "the closed area went");
-    b.click(26.0, 18.0);
-    assert_eq!(b.doc.len(), 6, "nothing there");
-    assert_eq!(b.session.tool_id(), "erase", "it stays");
-    b.session.exit();
+    b.click(-16.0, -12.3);
+    assert_eq!(b.doc.len(), 7, "nothing goes before Enter");
+    assert_eq!(b.selected(), [4, 1]);
+    assert_eq!(b.last_text(), Some("1 bulundu, toplam 2."));
+    b.confirm();
+    assert_eq!(b.doc.len(), 5);
+    assert_eq!(b.session.tool_id(), "select", "it leaves");
+    assert!(b.selected().is_empty());
+    assert_eq!(b.doc.undo().as_deref(), Some("Sil"), "one step");
+    assert_eq!(b.doc.len(), 7);
+}
+
+#[test]
+fn leaving_a_command_drops_what_it_picked_and_p_brings_it_back() {
+    let mut b = objects();
+    b.start("move");
+    b.click(-16.0, -12.3);
+    b.click(4.0, 6.2);
+    b.run(|s, cx| s.leave(cx));
     assert_eq!(b.session.tool_id(), "select");
+    assert!(b.selected().is_empty());
+    b.start("erase");
+    assert!(b.type_text("P"));
+    assert_eq!(b.selected(), [1, 2], "the previous set");
+    assert_eq!(b.last_text(), Some("2 bulundu, toplam 2."));
+}
+
+#[test]
+fn a_selection_given_to_a_command_goes_on_to_the_one_that_takes_its_place() {
+    let mut b = objects();
+    b.click(-16.0, -12.3);
+    b.start("move");
+    b.start("copy");
+    assert_eq!(b.selected(), [1], "given and not used");
+    // Picked in the command: it is that command's own.
+    b.session.exit();
+    b.selection.clear();
+    b.start("move");
+    b.click(-16.0, -12.3);
+    b.start("copy");
+    assert!(b.selected().is_empty());
+}
+
+#[test]
+fn a_selection_question_takes_the_standard_words() {
+    let mut b = objects();
+    b.start("erase");
+    assert!(b.type_text("ALL"));
+    assert_eq!(
+        b.selected(),
+        [1, 2, 3, 4, 5],
+        "everything shown and unlocked"
+    );
+    assert_eq!(b.last_text(), Some("5 bulundu, toplam 5."));
+    assert!(b.type_text("R"));
+    b.click(20.0, -8.0);
+    assert_eq!(b.selected(), [1, 2, 3, 4], "R: the next picks take away");
+    assert_eq!(b.last_text(), Some("1 bulundu, 1 çıkarıldı, toplam 4."));
+    assert!(b.type_text("U"));
+    assert_eq!(b.selected(), [1, 2, 3, 4, 5], "U: the last pick back");
+    assert!(b.type_text("A"));
+    b.click(20.0, -8.0);
+    assert_eq!(
+        b.last_text(),
+        Some("1 bulundu (1 zaten seçili), toplam 5."),
+        "A: picks add again"
+    );
+    b.session.exit();
+    b.selection.clear();
+    b.start("erase");
+    // A window either way round, typed: leftwards corners still take only what is inside.
+    assert!(b.type_text("W"));
+    b.click(-6.0, 16.0);
+    b.click(-26.0, -14.0);
+    assert_eq!(b.selected(), [1, 4]);
+    // A crossing rightwards.
+    assert!(b.type_text("c"));
+    b.click(5.0, 8.5);
+    b.click(13.0, 12.0);
+    assert_eq!(b.selected(), [1, 4, 2, 3]);
+    b.session.exit();
+    b.selection.clear();
+    b.start("erase");
+    // A fence over 2 and 3, ended by Enter.
+    assert!(b.type_text("ÇİT"));
+    b.click(4.0, 2.0);
+    b.click(4.0, 15.0);
+    b.confirm();
+    assert_eq!(b.selected(), [2, 3]);
+    assert_eq!(b.session.tool_id(), "erase", "Enter ended the fence alone");
+    // A window polygon round the point 5.
+    assert!(b.type_text("WP"));
+    for at in [[18.0, -10.0], [22.0, -10.0], [20.0, -5.0]] {
+        b.click(at[0], at[1]);
+    }
+    b.confirm();
+    assert_eq!(b.selected(), [2, 3, 5]);
+    assert!(b.type_text("G"));
+    assert_eq!(b.last_text(), Some("Çizimde nesne grubu yok."));
+    b.confirm();
+    assert_eq!(b.doc.len(), 4, "Enter ends the set");
+}
+
+#[test]
+fn a_group_is_picked_by_its_name() {
+    let mut b = objects();
+    let members = [1, 4].map(|s| b.doc.uid(Slot(s)).expect("an id").to_string());
+    b.doc.set_groups_in_step(
+        vec![kentos_commands::ObjectGroup {
+            name: "Salon".into(),
+            description: None,
+            selectable: Some(false),
+            members: members.to_vec(),
+        }],
+        "Grupla",
+    );
+    b.start("move");
+    assert!(b.type_text("G"));
+    assert_eq!(b.session.prompt().text(), "Taşı: grubun adını yazın");
+    assert!(b.type_text("Mutfak"));
+    assert!(b.selected().is_empty());
+    assert!(b.type_text("SALON"));
+    assert_eq!(b.selected(), [1, 4]);
+    assert_eq!(b.last_text(), Some("2 bulundu, toplam 2."));
+}
+
+#[test]
+fn last_is_the_newest_object_shown() {
+    let mut b = objects();
+    let line = b.add_line("cizim", [-20.0, 0.0], [-18.0, 0.0]);
+    b.start("move");
+    assert!(b.type_text("L"));
+    assert_eq!(b.selected(), [line.0]);
 }
 
 #[test]
@@ -389,7 +601,7 @@ fn the_pointer_is_a_pick_for_objects_and_a_cross_for_points() {
         ("erase", Cursor::Pick),
         ("trim", Cursor::Pick),
         ("hatch", Cursor::Pick),
-        ("move", Cursor::Cross),
+        ("move", Cursor::Pick),
         ("pan", Cursor::Grab),
     ] {
         b.start(tool);

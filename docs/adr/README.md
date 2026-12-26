@@ -542,6 +542,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9501–9503 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 9504 | [arayuz](arayuz.md), [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 9505 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
+| 9506 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 9508 | [komutlar](komutlar.md) |
 | 9511 | [dosya-bicimleri](dosya-bicimleri.md), [tarama-cizgi-tipi](tarama-cizgi-tipi.md) |
 

@@ -23,7 +23,7 @@ impl App {
         // A running command's step already says what to type; a hint (the
         // widget's own “Komut yazın” too) would repeat it and, in a narrow
         // window, be cut at the field's edge.
-        let line = line.placeholder(if self.session.is_running() || self.session.grip_active() {
+        let line = line.placeholder(if self.session.takes_text() {
             ""
         } else {
             "Komut ya da koordinat yazın; Enter ya da Boşluk onaylar"
@@ -36,7 +36,7 @@ impl App {
             .collect::<Vec<_>>();
         let line = line
             .commands(commands)
-            .suggest_commands(!self.session.is_running() && !self.session.grip_active());
+            .suggest_commands(!self.session.takes_text());
         let open = self.command_expanded;
         let line = line
             .prompt(self.line_prompt().map(|prompt| prompt.fit(width)))
@@ -65,14 +65,19 @@ impl App {
     /// CommandLine.setPrompt); the command line suggests the options too.
     pub(crate) fn line_prompt(&self) -> Option<LinePrompt<'_, Message>> {
         // A running command's step, or a grip's while one moves (docs/adr/0068).
-        (self.session.is_running() || self.session.grip_active())
+        self.session
+            .takes_text()
             .then(|| {
                 let p = self.prompt();
                 // The notes after the step in brackets, as the web's command line reads them;
                 // the axes as the project's type names them (docs/adr/0165 §4).
+                // A region drawn without a command has no name to show.
+                let step = LinePrompt::new(self.step_words(&p.step_with_notes()));
                 p.options.iter().fold(
-                    LinePrompt::new(self.step_words(&p.step_with_notes()))
-                        .command(p.title().unwrap_or_default()),
+                    match p.title() {
+                        Some(title) => step.command(title),
+                        None => step,
+                    },
                     |prompt, o| {
                         // An option's value reads after its name: `Döndür: 30°` (docs/adr/0032).
                         let name = match &o.value {

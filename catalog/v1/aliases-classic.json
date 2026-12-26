@@ -595,8 +595,6 @@
       "names": {"DIMSCALE": "DIMSCALE"} },
     { "why": "Yeni nesne için ayrı bir çizgi tipi ölçeği yoktur; nesnenin ölçeği Öznitelikler'de, çizimin ölçeği LTSCALE ile verilir.",
       "names": {"CELTSCALE": "CELTSCALE"} },
-    { "why": "Tıklamak nesneyi seçime ekler, Shift ile tıklamak çıkarır; komut önce seçilen nesneleri alır. Bu davranış ayarlanmaz.",
-      "names": {"PICKADD": "PICKADD", "PICKFIRST": "PICKFIRST"} },
     { "why": "Blok eklenince öznitelikleri her zaman bir pencerede sorulur; bu davranış ayarlanmaz.",
       "names": {"ATTREQ": "ATTREQ", "ATTDIA": "ATTDIA"} },
     { "why": "Boşluk ya da Enter boştayken son komutu yineler.",

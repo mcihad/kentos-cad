@@ -15,7 +15,7 @@
       "note": "Seçim yok: araç önce nesneleri seçtirir.",
       "expect": { "tool": "blockDefine", "prompt": "Blok oluştur: nesnelere tıklayın ya da pencereyle seçin (0 seçili) [Bitir (Enter)]" }
     },
-    { "drag": [[-10.5, 9], [5.8, 6]], "note": "Soldan sağa pencere: yalnız içinde kalan üç ağaç.", "expect": { "selected": [9, 10, 11] } },
+    { "box": [[-10.5, 9], [5.8, 6]], "note": "Soldan sağa pencere: yalnız içinde kalan üç ağaç.", "expect": { "selected": [9, 10, 11] } },
     { "rightClick": [5.8, 6], "note": "Sağ tık seçimi onaylar: sıra taban noktasında.", "expect": { "prompt": "Blok oluştur: taban noktasına tıklayın ya da X,Y yazın" } },
     { "move": [0, 0] },
     { "text": "487018,4420017.5" },
@@ -51,7 +51,7 @@
       "note": "Seçim yok: araç önce nesneleri seçtirir.",
       "expect": { "tool": "blockDefine", "prompt": "Blok oluştur: nesnelere tıklayın ya da pencereyle seçin (0 seçili) [Bitir (Enter)]" }
     },
-    { "drag": [[11, 2.5], [13, 0.5]], "note": "Soldan sağa pencere: yalnız içinde kalanlar, çember ve çizgi.", "expect": { "selected": [13, 14] } },
+    { "box": [[11, 2.5], [13, 0.5]], "note": "Soldan sağa pencere: yalnız içinde kalanlar, çember ve çizgi.", "expect": { "selected": [13, 14] } },
     {
       "rightClick": [13, 0.5],
       "note": "Sağ tık seçimi onaylar: sıra taban noktasında.",
