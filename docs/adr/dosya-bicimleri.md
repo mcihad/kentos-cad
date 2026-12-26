@@ -151,6 +151,9 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
   yazılamaz.
 - Sonuna kadar okunan DWG açılır: çözülemeyen kayıt ret değil, rapor satırıdır. Dosya sınırı 256 MiB, köprünün sınırı
   1 GiB'dir; DWG olmayan dosya ne olduğuyla söylenir. (8053)
+- Sahibin `acadrust` deposu asıl projeyle güncel tutulur: `scripts/dev/acadrust_sync.sh` geliştirme oturumunda saatte en
+  çok bir kez bakar ve depoyu yalnız ileri alır; sahibin kendi commit'i varsa dokunmaz, söyler. `Cargo.lock` kendiliğinden
+  ilerlemez: codec'in yeni sürümü ayrı bir commit'te, aynı dosyalarda önce ve sonra ölçülerek ve sınanarak alınır. (9512)
 - REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske olur. (9227; görüntü 9503)
 - Okunmayan DGN çizgi stilleri, onları kullanan nesne sayısıyla raporlanır. (9229)
 - Okunmayan nesneler atılınca nesne dizini küçültülür; köprü metni hızlanır, içeriği aynı kalır. (9215)

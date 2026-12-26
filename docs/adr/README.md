@@ -547,5 +547,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9508 | [komutlar](komutlar.md) |
 | 9509 | [arayuz](arayuz.md) |
 | 9511 | [dosya-bicimleri](dosya-bicimleri.md), [tarama-cizgi-tipi](tarama-cizgi-tipi.md) |
+| 9512 | [dosya-bicimleri](dosya-bicimleri.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.
