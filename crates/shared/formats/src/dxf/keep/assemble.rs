@@ -77,6 +77,7 @@ pub fn merge(
     let order = m.model_changed(links)?;
     m.sheets_changed(links)?;
     m.dictionaries_changed();
+    m.groups_changed(links);
     m.links.joined = links
         .joined
         .iter()

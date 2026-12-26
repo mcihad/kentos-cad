@@ -3,6 +3,7 @@
 //! drawing as opened with the drawing now, `merge` and `patch` change the records, `assemble` writes the file.
 mod assemble;
 pub mod compare;
+mod groups;
 mod links;
 mod merge;
 pub mod parts;

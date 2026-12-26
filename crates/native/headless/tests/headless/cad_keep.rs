@@ -157,7 +157,7 @@ fn differs(a: &Document, b: &Document) -> Option<String> {
     Some(format!("the document: {first:?}"))
 }
 
-/// The lines of a drawing that are one LINE of its file each, no hatch's boundary.
+/// The lines of a drawing that are one LINE of its file each, no hatch's boundary and in no group (`cad_keep_groups`).
 fn lines_of_its_own(doc: &Document, source: &[u8]) -> Vec<Slot> {
     let Some(base) = doc.file_base() else {
         return Vec::new();
@@ -168,6 +168,12 @@ fn lines_of_its_own(doc: &Document, source: &[u8]) -> Vec<Slot> {
         .iter()
         .filter(|i| i.head.kind == "HATCH")
         .flat_map(|i| i.head.groups().filter(|g| g.code == 330))
+        .chain(
+            file.objects()
+                .iter()
+                .filter(|o| o.kind == "GROUP")
+                .flat_map(|o| o.groups().filter(|g| g.code == 340)),
+        )
         .filter_map(|g| u64::from_str_radix(g.text(), 16).ok())
         .collect();
     let lines: std::collections::HashSet<u64> = file
