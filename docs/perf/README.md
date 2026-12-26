@@ -5,14 +5,9 @@
 ```bash
 KENTOS_PERF_LABEL=after KENTOS_PERF_OUT=docs/perf \
   cargo test --release -p kentos-desktop perf::files_saved -- --ignored --nocapture --test-threads=1   # DWG kaydet/aç, 1–200 000 parsel × 3 koşu
-EXPRESSION_PERF_OUT=$PWD/docs/perf EXPRESSION_PERF_LABEL=yeni \
-  cargo test --release -p kentos-expression --test perf -- --ignored --nocapture   # ifade motoru native: eski ve yeni, 10⁵ ve 10⁶ nesne
 ```
 
-Ölçüm sırasında makinede başka ağır süreç (Vite, e2e, cargo) çalışmaz.
-
-Web uygulamasının ve bulutun ölçümleri (açılış, paket boyu, tarayıcıda etkileşim) o parçalarla birlikte kaldırıldı; son
-hâlleri `git show d52e280d4:docs/perf/<dosya>` ile okunur. Aşağıdaki tablolarda kalan “Web” sütunları tarihtir.
+Ölçüm sırasında makinede başka ağır süreç çalışmaz.
 
 ## IFC model eşlemesi, 100 daire (2026-11-18, `13b25c654` + dilim → ADR 8115)
 
@@ -72,76 +67,3 @@ hâlleri `git show d52e280d4:docs/perf/<dosya>` ile okunur. Aşağıdaki tablola
 - Iced her olayda bütün pencereyi çizer. Önceden çizim alanı her karede bütün sahneyi yeniden çiziyordu; şimdi resmini tutar, üzerine gelme vurgusu üstüne çizilir. İmleç karesi çizimin boyutundan bağımsız oldu.
 - Yazıların sorgusu ve çok nesneli Öznitelikler de artık her karede yeniden bulunmuyor.
 - Kalanlar: kaydırmada GPU (stilli katmanın parçaları bütün katmanı kapsar), tek nesnenin düzenlenmesinde bütün stilli katmanın yeniden kurulması ve hepsini seçmek (TODOS.md PERF-08).
-
-## İfade motoru: tipli alanlar ve şekillerden geometri (2026-09-27, `cdbb36f`)
-
-- **Kaynak:** [expression-native-tipli-2026-09-27.md](expression-native-tipli-2026-09-27.md), expression-web-tipli-2026-09-27.md. Karar ADR 0100 §3'tedir.
-- **Ortam:** öncekilerle aynı makine ve ayarlar.
-- **Native:**
-  - `Kat` bir kez sayı sütunu (kullanıcı alanı), bir kez metin özniteliğidir.
-  - `$alan` bir kez şekillerden okunur, alan hesabı dahil (`geometry::Shapes`). Bir kez de deponun ölçü kaydıyla hesaplanır, kaydın hesabı ve tablo dahil (web'in bugünkü yolu).
-  - Nesneler 10 × 10 … 13 × 13 m karelerdir.
-- **Web:** kareler geometri deposundadır. “Depoda”: ifade deponun içinde değerlendirilir (`CoreStore.evaluateExpression`). “Ölçü kaydıyla”: deponun `measures` yanıtı alınır ve `exprEvaluate`'e verilir; iki kopya dahildir. Depoya JSON'la konduğu için 10⁵ nesnede ölçüldü.
-
-| p50 | Native, 10⁶ nesne | Web, 10⁵ nesne |
-|---|---|---|
-| `Kat * 2 + 1`: sayı alanı / metin özniteliği | 4,3 / 22,2 ms (5,2×) | — |
-| `$alan > 500`: şekillerden / ölçü kaydıyla | 16,8 / 62,8 ms (3,7×) | 19,2 / 28,1 ms (1,5×) |
-| `yuvarla($alan, 2)`: şekillerden / ölçü kaydıyla | 21,0 / 66,5 ms (3,2×) | 17,3 / 24,9 ms (1,4×) |
-| `$merkez_y` (yalnız şekillerden) | 29,1 ms | 19,8 ms |
-| `$genişlik * $yükseklik` (yalnız şekillerden) | 29,6 ms | 21,7 ms |
-
-- **Tipli sayı alanı:** nesne başına 4 ns. Eski motorun metinden okuduğu aynı ifade 57 ms'ydi (13×).
-- **Web'de kalan süre sayfadadır:** kimliklerin dizisi, tablonun kurulması (alan okunmasa da nesne başına bir tur) ve değerlerin okunması. Depoda nesnenin kimlikle bulunması da buna eklenir.
-
-## İfade motoru: sütun motoru (2026-09-27, `23cc8f7` → `4d2060a`)
-
-- **Kaynak:** [expression-native-yeni-2026-09-27.md](expression-native-yeni-2026-09-27.md), expression-web-yeni-2026-09-27.md; taban aşağıda. Karar ADR 0100 §2'dedir.
-- **Ortam:** tabanla aynı makine ve ayarlar.
-- **Native:** eski ağaç değerlendiricisi (`tests/reference`, 23cc8f7'nin kodu) ve sütun motoru aynı koşuda, sırayla ölçüldü. İkisi aynı tabloda aynı sütunu verir.
-- **Web:** eski satırı taban dosyasından, yeni satırı `4d2060a`'nın WASM paketinden. Web süresi tabloyu kurmayı, 48 MB'lık ölçü yanıtının WASM'a kopyalanmasını ve değerlerin okunmasını da kapsar. Geometri değerlerinin sınırdan geçmemesi dilim 3'ün işidir.
-
-| 10⁶ nesne, p50 | Native eski → yeni | Web eski → yeni |
-|---|---|---|
-| `Nitelik = 'Arsa' ve $alan > 500` | 72,4 → 15,1 ms (4,8×) | 169,5 → 84,5 ms (2,0×) |
-| `'P' \|\| doldur($sıra, 5)` | 111,3 → 74,3 ms (1,5×) | 179,7 → 135,3 ms (1,3×) |
-| `metin($alan, 2) \|\| ' m²'` | 112,7 → 85,4 ms (1,3×) | 196,2 → 179,3 ms (1,1×) |
-| `yuvarla($alan, 2)` | 55,5 → 9,9 ms (5,6×) | 71,5 → 31,4 ms (2,3×) |
-| `$alan / 10000 > 0.05 ve $uzunluk < 400` | 73,5 → 10,6 ms (7,0×) | 116,7 → 39,5 ms (3,0×) |
-| `Parsel * 2 + 1` | 62,8 → 33,2 ms (1,9×) | 176,8 → 151,3 ms (1,2×) |
-
-- **Tek nesne** (`Expr::evaluate`, stil motorunun yolu, 10⁵ nesne): eskiyle aynı ya da hızlı (1,0–1,4×). Eskinin girişi de başka bir crate'ten çağrılır gibi satır içine alınmadan ölçülür.
-- **Neden kat farkları:**
-  - Sayı ve koşullarda iş sütun döngüsündedir.
-  - Metin üreten ifadelerde süre metnin kendisidir: sayıdan metne, kopyalar, UTF-16 uzunlukları.
-  - `Parsel * 2 + 1` her nesnede bir metni sayıya okur. Tipli sayı alanı (dilim 3) bunu kaldırır.
-
-## İfade motoru: bugünkü motorun tabanı (2026-09-27, `23cc8f7`)
-
-- **Kaynak:** [expression-native-eski-2026-09-27.md](expression-native-eski-2026-09-27.md), expression-web-eski-2026-09-27.md. Karar ADR 0100'dedir; bu, ağaç değerlendiricisinin taşımadan sonraki ölçümüdür, sütunla değerlendiren motor aynı betiklerle ölçülecek.
-- **Ortam:** i5-11300H, 15 GB, Ubuntu 26.04.1; native `--release`, web Node 24 ve `--profile wasm`. Native 20, web 10 koşu; p50.
-- **Veri:** Parsel 1…n, Nitelik (her üçüncüsü Tarla), 0…1000 m² alan. Native süre yalnız değerlendirmedir; web süresi tabloyu kurmayı ve değerleri okumayı da kapsar.
-
-| 10⁶ nesne, p50 | Native | Web (WASM yolu) |
-|---|---|---|
-| `Nitelik = 'Arsa' ve $alan > 500` | 76,8 ms | 169,5 ms |
-| `'P' \|\| doldur($sıra, 5)` | 114,6 ms | 179,7 ms |
-| `metin($alan, 2) \|\| ' m²'` | 109,1 ms | 196,2 ms |
-| `yuvarla($alan, 2)` | 55,4 ms | 71,5 ms |
-| `$alan / 10000 > 0.05 ve $uzunluk < 400` | 73,0 ms | 116,7 ms |
-| `Parsel * 2 + 1` | 57,7 ms | 176,8 ms |
-
-## KCAD v2 kaydet ve aç: tipli işçi sınırı, aşamalı açılış (2026-09-26, `82dcbb9` → `35caac8`)
-
-- **Kaynak:** önce kcad-web-before-2026-09-26.md, [kcad-desktop-before-2026-09-26.md](kcad-desktop-before-2026-09-26.md); sonra kcad-web-after-2026-09-26.md, [kcad-desktop-after-2026-09-26.md](kcad-desktop-after-2026-09-26.md) (ham veri `.json`). Kararlar [ADR 0030](../adr/dosya-bicimleri.md)'dadır.
-- **Ortam:** i5-11300H, 15 GB, Ubuntu 26.04.1; Chrome 154 başsız, WebGL2 (ANGLE, Iris Xe), Vite geliştirme sunucusu, biçim modülü `--profile wasm`; masaüstü `--release`, her işlem kendi sürecinde. 3 koşunun ortancası.
-- **Çizim:** parsel başına 20 köşeli alan, üç öznitelik ve etiket (`crates/shared/kcad/tests/measure.rs` ile aynı).
-
-| 200 000 parsel, 96,6 MB | Önce | Sonra |
-|---|---|---|
-| Web Kaydet / en uzun donma / bellek artışı | 14 417 ms / 1 227 ms / 2 192 MB | 2 168 ms / 361 ms / 663 MB |
-| Web Aç, çizim ekranda / en uzun donma / bellek artışı | 10 878 ms / 3 263 ms / 1 684 MB | 3 704 ms / 716 ms / 850 MB |
-| Masaüstü kaydın arayüzdeki payı / yazma / bellek artışı | 176 ms / 1 418 ms / 641 MB | 18 ms / 1 049 ms / 637 MB |
-| Masaüstü açma / bellek artışı | 635 ms / 448 MB | 627 ms / 367 MB |
-
-- 100 000 parselde (48,3 MB) web Kaydet 6 436 → 1 094 ms, Aç (çizim ekranda) 4 721 → 1 781 ms. Açıştaki en uzun donma artık çizicinin ilk karesidir; masaüstünde ilk karenin sahnesi değişmedi (212 → 220 ms).

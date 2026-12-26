@@ -13,7 +13,7 @@ Bu kaynaklardan gelen bilgiler **"(arama özeti)"** diye işaretlendi: içerik, 
 geliyor, sayfa satır satır okunmadı.
 
 **Kaynak kimlikleri** (R1, A8, V12 …) §6'daki listede URL ve sürümle çözülür. KentOS'un bugünkü durumuna yapılan
-göndermeler çağıranın notlarından: **M0** = `M0-kendi-gozlemim.md`, **PLAN** = `A3-plan-durumu.md` (aynı klasör).
+göndermeler çağıranın notlarından: **M0** = `M0-kendi-gozlemim.md`, **PLAN** = o günkü iş listesi.
 
 ---
 
@@ -324,8 +324,7 @@ Sıra = önerilen öncelik. **[2B]** 2B çizim modeliyle yapılabilir · **[2,5B
    Öncül: İdeCAD 1115: XY koordinat tablosunu Excel/Word'den yapıştırma, koordinat kilidi, çekme mesafeleri görsel;
    TAKS/KAKS imar durumu belgesinden; emsal harici alan kontrolü %30, kat net alanına göre %20 varsayılan; "benzer kat";
    eskiz modunda gerçek zamanlı; aşan kontrol X ile; Excel/TXT; paftaya yerleştirme [I12, I17].
-   KentOS fırsatı: aynı uygulamada Harita/Yol işleri var (M0: "Bu CAD çizimi hangi iş için?"); parsel poligonu harita
-   tarafından doğrudan alınabilir. Öneri: durum çubuğunda canlı rozet (TAKS, KAKS, emsal dışı oranı); oranlar Türk
+   Öneri: durum çubuğunda canlı rozet (TAKS, KAKS, emsal dışı oranı); oranlar Türk
    mevzuat ajanının bulgularıyla.
 
 6. **Dört cephe otomatik ölçü: ilişkili, katmanlı zincirler** [2B]

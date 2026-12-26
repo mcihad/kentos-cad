@@ -55,7 +55,7 @@ def _sinif(
 
 
 @ext.audit("cikmaz-koridor")
-def cikmaz_koridor(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def cikmaz_koridor(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Türü ``corridor`` olan her mahalin çıkmazı (yürüyüşünün tek yön payı) Ek-5/B'nin çıkmaz koridor sütununa,
     projenin yağmurlama ayarının sınırıyla (15 m, yağmurlama sistemiyle 20 m; koridor yüksek tehlikeli yerinse
     yağmurlamasız 10 m): aşarsa hata. Yalnız konut bölümleri olan binada apartmanlar satırı ve 48/1'in muafiyeti; öbür

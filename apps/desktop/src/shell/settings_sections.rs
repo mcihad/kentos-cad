@@ -1,5 +1,4 @@
-//! Uygulama ayarları's sections, as the web's (AppSettingsDialog.ts and
-//! SettingsShell.ts; docs/inventory/parity-audit.md A2, A3, A5): the list of
+//! Uygulama ayarları's sections: the list of
 //! sections on the left with where the settings are kept under it; each
 //! section's title, lead and groups of settings; “Bu bölümü varsayılana
 //! döndür” for the section's own values. The draft, its events and saving

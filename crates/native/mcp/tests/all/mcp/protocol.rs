@@ -545,7 +545,7 @@ fn the_catalog_and_the_open_drawings_are_resources() {
     assert!(
         sdk["api"]["stub"]
             .as_str()
-            .is_some_and(|t| t.contains("class GisAuditFacts:"))
+            .is_some_and(|t| t.contains("class AuditFacts:"))
     );
     // What an agent reads first (docs/adr/8056 §5): the drawings in one read, the catalog's parts.
     let overview = ask(

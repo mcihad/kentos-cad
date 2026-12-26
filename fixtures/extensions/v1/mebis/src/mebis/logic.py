@@ -72,7 +72,7 @@ def empty_graves(ctx: ext.ProcessingContext, graves) -> dict:
 
 
 @ext.audit("status-mismatch")
-def audit_status_mismatch(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def audit_status_mismatch(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     findings = []
     burials = facts.group_related("defin_kaydi", foreign_key="mezar_id")
     for grave in facts.features("mezar_yeri"):

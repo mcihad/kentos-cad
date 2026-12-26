@@ -22,7 +22,7 @@ def measured(name: str) -> dict:
 
 class ArchitectureFactsTest(unittest.TestCase):
     def setUp(self) -> None:
-        facts = ext.GisAuditFacts({"layers": [], "cut": False, "project": measured("mimari.json")})
+        facts = ext.AuditFacts({"layers": [], "cut": False, "project": measured("mimari.json")})
         self.a = facts.project.architecture
 
     def named(self, level: str, name: str) -> ext.RoomFacts:
@@ -91,7 +91,7 @@ class ArchitectureFactsTest(unittest.TestCase):
         """A BYKHY 32/4 and 4/i rule written on the facts alone: an office's or a corridor's one-way walk over 15 m.
         Mimari denetim's own fire rules say the same two on this drawing (Arşiv 22.52 m, the first floor's corridor
         21.82 m)."""
-        def one_way(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+        def one_way(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
             a = facts.project.architecture
             out = []
             for r in a.rooms:
@@ -101,7 +101,7 @@ class ArchitectureFactsTest(unittest.TestCase):
                                                 r.uid))
             return out
 
-        answer = findings_of(one_way(ext.GisAuditFacts({"project": measured("mimari.json")})))
+        answer = findings_of(one_way(ext.AuditFacts({"project": measured("mimari.json")})))
         self.assertEqual([f["message"] for f in answer["findings"]],
                          ["Koridor: tek yön 21.82 m > 15.00 m", "Arşiv: tek yön 22.52 m > 15.00 m"])
 

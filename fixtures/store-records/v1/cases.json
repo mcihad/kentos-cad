@@ -2,7 +2,7 @@
   "format": "kentos.store-records",
   "version": 1,
   "title": "Geometri deposunun nesne kayıtları: web'in paketlediği ile masaüstünün çevirdiği aynı",
-  "note": "ADR 0029. Her nesne tek başına paketlenir (metin tablosu nesne başına baştan başlar): id, katman, etiket, tür, sonra türün alanları (crates/shared/geometry-core/src/store/pack.rs). JSON NaN taşıyamaz: \"NaN\" yazılır. Web packEntities ile (apps/web/src/wasm/pack.ts), masaüstü kentos_interaction::spatial::record ve Packer ile aynı sayıları ve metinleri vermelidir.",
+  "note": "ADR 0029. Her nesne tek başına paketlenir (metin tablosu nesne başına baştan başlar): id, katman, etiket, tür, sonra türün alanları (crates/shared/geometry-core/src/store/pack.rs). JSON NaN taşıyamaz: \"NaN\" yazılır. kentos_interaction::spatial::record ve Packer aynı sayıları ve metinleri vermelidir.",
   "document": {
     "format": "kentos.document",
     "version": 1,

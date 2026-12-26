@@ -9,7 +9,7 @@ veya elips değildir. Uçları `point/vertex` başvurularıyla ayrı bağlanır.
 ```python
 from kentos import cad
 
-doc = cad.Document.from_bytes(open("cizim.kcad", "rb").read())
+doc = cad.Document.open("cizim.dwg")
 uid = next(r.uid for r in doc.entities() if r.entity.to_json()["kind"] == "polyline")
 arc = cad.ArcEdgeCadElement(part=0, ring=0, index=0)
 edit = cad.AddConstraintEdit.from_json({

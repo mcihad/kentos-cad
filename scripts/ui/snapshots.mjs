@@ -1,5 +1,5 @@
 // Renders every KentOS UI showcase scenario without a window and compares
-// the images with a recorded set (docs/baseline/2026-09-25).
+// the images with a recorded set (apps/ui-showcase/snapshots.json).
 // Rendering uses the software rasterizer (tiny-skia), which gives the same
 // bytes for the same code, fonts and dependencies, so a match proves that a
 // move, rename or dependency change left the interface as it was. A mismatch
@@ -13,7 +13,7 @@
 //
 // The reference is apps/ui-showcase/snapshots.json. `--write` records the
 // current images as the new reference, after a deliberate change whose
-// differences were read (the pre-import record stays in docs/baseline).
+// differences were read.
 //
 //   node scripts/ui/snapshots.mjs [--bin target/debug/kentos-ui-showcase]
 //     [--compare apps/ui-showcase/snapshots.json] [--out .run/ui-snapshots] [--write]

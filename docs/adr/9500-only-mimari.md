@@ -1,37 +1,32 @@
 # ADR 9500: Yalnız Mimari CAD
 
-- **Durum:** kabul edildi (25 Aralık 2026), sahibin kararı. Silme işi `yalniz-mimari` dalında sürüyor.
+- **Durum:** kabul edildi (25 Aralık 2026; kapsamı 26 Aralık 2026'da kesinleşti), sahibin kararı.
 
 ## Karar
 
-KentOS yalnız Mimari CAD'dir.
+KentOS yalnız Mimari CAD'dir: mimarlık için DWG ve DXF üstünde çalışan masaüstü programı.
 
-**Gidenler:**
-
-- Harita, CBS ve Yol modülleri ile modül ayrımı.
-- Bulut, web portalı, sunucu, mobil ve e-imza.
-- Ayrı başlatıcı program.
-- İfade motoru, stil motoru, SVG düzenleyicisi, etiket motoru, analiz ve işlem araçları.
-- `plan/` klasörü ve bu kısımların ADR'leri.
-
-**Kalanlar:**
+**Ürünün kapsamı:**
 
 - Mimari ve CAD çekirdeği: çizim, katman, çizgi tipi, tarama, blok, ölçü, yazı, pafta, 3B, IFC ve denetim.
-- Python ve eklenti sistemi.
-- DWG, DXF, PDF ve NCZ (`.kcad` 9502 ile iptal edildi).
+- Dijital Proje Yönetmeliği ile yapı mevzuatının kuralları.
+- Mimarinin vaziyet işi: parsel ve çekme mesafeleri, doğal ve tesviye zemini, ±0,00, kuzey oku, güneş gölgesi, emsal ve
+  alan tablosu, arsa payı.
+- Projenin koordinat sistemi bir addır (SRID ya da tanım); yönetmelik ve IFC'nin yerleşimi onu ister.
+- Python, eklenti sistemi, MCP ve yapay zekâ ajanı.
+- DWG, DXF, PDF ve NCZ okuma.
 
-**Formül:** dinamik bloğun formülü, antet alanı ve eklenti panelinin koşulu ifade motorunu kullanıyordu. Onun yerini
-küçük `kentos-formula` crate'i alır (`crates/shared/formula`).
+**Kapsam dışı:** harita, coğrafi bilgi sistemi, yol, kadastro ve ölçmecilik işleri; web, bulut ve mobil; veri tablosu,
+form, tematik stil ve etiket motoru. Bunlar sahibin yeni bir kararı olmadan eklenmez.
+
+**Formül:** dinamik bloğun formülü, antet alanı ve eklenti panelinin koşulu küçük `kentos-formula` crate'indedir
+(`crates/shared/formula`).
 
 **Hedef:** DWG ve DXF dosyasını açmak ve aynı biçimde kaydetmek. Bugün ne kadarının yapıldığı
 [dosya biçimleri](dosya-bicimleri.md) kararındadır; bu hedef tamamlanmış sayılmaz.
 
 ## Sonuçlar
 
-- Eklenti manifestleri okunmaya devam eder; giden kısımların alanları bu yüzden sözleşmede
-  kalır.
-- Eski dosyada bir nesnenin etiketini yazan yazı (`labelOf` ile `labelScale`) çizilmeye devam eder. Nesnesi silinince
-  silinir; nesnesi ya da kendisi değişince bağı kopar ve olduğu yerde kalır. Noktanın adı (`labelScale`'siz bağ, ADR
-  9314) noktasını izlemeyi sürdürür. `cad.entities.create` yalnız noktanın adını bağlar.
-- ADR'ler alan başına tek karar dosyasında birleşti. Eski numaraların yeri [dizindedir](README.md).
-- Silinen metinler git geçmişindedir.
+- Program hiç dağıtılmadı: eski dosya, eski ad ve uyum katmanı tutulmaz.
+- Noktanın adı noktasına bağlı yazıdır ve onu izler (ADR 9314).
+- ADR'ler alan başına tek karar dosyasındadır; numaraların yeri [dizindedir](README.md).

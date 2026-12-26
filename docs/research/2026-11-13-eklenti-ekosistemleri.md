@@ -1,6 +1,6 @@
 # Eklenti ekosistemleri: Blender, VS Code, ArcGIS Pro, JupyterLab ve Obsidian'dan `.kek` için dersler
 
-Tarih: 13 Kasım 2026. Konu: KentOS'un `.kek` eklenti sistemi (plan/eklenti.md: §1 ilkeler, §3 paket standardı, §4 ADIM 16–22A) tasarlanırken QGIS dışındaki büyük ve sağlıklı eklenti ekosistemlerinden neyin alınacağı, neyin uyarlanacağı ve nelerden kaçınılacağı. QGIS ayrı bir araştırmanın konusudur; burada incelenmedi.
+Tarih: 13 Kasım 2026. Konu: KentOS'un `.kek` eklenti sistemi ([ADR 8057](../adr/8057-phase-3-extension-packages.md); ADIM ve PY-… adları o günkü iş listesinindir) tasarlanırken QGIS dışındaki büyük ve sağlıklı eklenti ekosistemlerinden neyin alınacağı, neyin uyarlanacağı ve nelerden kaçınılacağı. QGIS ayrı bir araştırmanın konusudur; burada incelenmedi.
 
 ## Yöntem ve sınırlar
 

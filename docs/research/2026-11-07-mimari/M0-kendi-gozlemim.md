@@ -40,6 +40,5 @@ tuttu"), resimler `.run/shots/kullanim/masaustu-acceptance-*`; `kentos-cad snaps
   wall 01a1b609-7b27-…", "cooktop: 4 · sink: 2", "İşlem: distance (uzaklık 3.6, edge 0, yan right)".
 - Alt panel sekmeleri CBS ağırlıklı (Koordinat listesi, Noktalar, İstatistik, Grafik, Arama, Adres, Topoloji);
   Mimari için Mahal listesi / Çizelgeler / Denetim bulguları yok (kentos-cad'de; modülde ayrıca bakılmalı).
-- İş seçilmemiş çizim açılınca "Bu CAD çizimi hangi iş için?" penceresi (Mimari / Harita / Yol) — iyi.
 - Etkin araç ayarları Öznitelikler panelinin içinde (Kat, Stil, Kalınlık, Boy referansı, Ortak duvar, Boylar, Açı);
   komut satırında seçenek çipleri. İmleç yanında sayı kutusu (dinamik girdi) resimlerde görünmedi.

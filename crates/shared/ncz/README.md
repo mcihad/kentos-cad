@@ -27,7 +27,7 @@ out from real plans; nothing publishes them.
 Because the port is a derivative of GPL-2.0-or-later code, this crate is
 GPL-2.0-or-later, and so is any program distributed with it in. The owner's
 decision (28 September 2026): the port lives in this private repository now, and
-**no build that contains it — the desktop app or the web's NCZ module — is
+**no build that contains it is
 distributed** until the author has given KentOS a permissive licence (MIT or
 Apache-2.0) or written permission for it. TODOS.md `NCZ-01` holds that gate; the
 dependency register (`docs/deps/README.md`) records it.

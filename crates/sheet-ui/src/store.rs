@@ -1,4 +1,4 @@
-//! This device's sheet files (design §10, integration.md §6): a folder of the
+//! This device's sheet files (docs/sheet/design.md §10): a folder of the
 //! host's data folder with this device's templates and the pictures of
 //! templates by their SHA-256. A file is written beside its place and
 //! renamed over it, so a crash never leaves half a file. Nothing here is the

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-ground-measures",
   "title": "Kullanım: zemin, elipsoit ve düzlem; ortalama elipsoit yüksekliği 850 m olan TUREF TM30 projesinde Mesafe ölç ve Alan hesapla'nın elipsoit ve zemin satırları",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0171 §4a",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0171 §4a",
   "covers": [
     "HYB-14"
   ],

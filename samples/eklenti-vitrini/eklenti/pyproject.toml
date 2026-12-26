@@ -1,4 +1,4 @@
-# Eklenti Vitrini'nin Python tarafı. Kütüphaneleri eklentinin kilidi seçer, KentOS değil: TAKS aracı shapely'nin 2.0
+# Eklenti Vitrini'nin Python tarafı. Kütüphaneleri eklentinin kilidi seçer, KentOS değil: panel komutları shapely'nin 2.0
 # serisini ve NumPy'yi kullanır. `uv lock` uv.lock'u buradan yazar.
 [project]
 name = "vitrin"

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-snap",
   "title": "Kullanım: Kenet ekleri; Ağırlık merkezi ve Karelaj açılır, yeni alanın ilk köşesi L parselin ağırlık merkezine, öbürleri karelajın düğümlerine oturur; çizilmekte olan yolun kenarının ortası da kenetlenir",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0163",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0163",
   "covers": ["HYB-09"],
   "document": "snap-additions.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.1 },

@@ -5,19 +5,15 @@ Bu belge bir TODOS.md maddesinin hangi sırayla ve nasıl yapıldığını anlat
 Kuralların kaynağı CLAUDE.md'dir. Bu belge onları iş sırasına koyar ve sık atlanan ayrıntıları yineler. Çelişki olursa CLAUDE.md ve
 sahibin son kararı geçerlidir.
 
-> **Yalnız Mimari (sahibin kararı, 25 Aralık 2026).** Web uygulaması ([ADR 9500](adr/9500-only-mimari.md)), bulut,
-> Harita, CBS ve Yol sistemden kaldırıldı. Maddeler masaüstünde, Python'da ve MCP'de yapılır; kaldırılan parçalara ait adım
-> yazılmaz.
-
 ## 0. Değişmeyen ilkeler
 
 - **Bir madde tek parçadır:** bir karar kaydı, bir commit (karar içinde), bir tam takım, bir push ve bir rapor. Madde alt adımlara bölünüp ayrı
   ayrı commit'lenmez.
-- **Masaüstü:** madde masaüstünde (Rust/Iced, `apps/desktop` ve `apps/desktop-arch`, `crates/native/*`) yapılır.
+- **Masaüstü:** ürün yalnız Mimari'dir ([ADR 9500](adr/9500-only-mimari.md)); madde masaüstünde (Rust/Iced, `apps/desktop` ve `apps/desktop-arch`, `crates/native/*`) yapılır.
   Gerekiyorsa otomasyon (Python, MCP) da eklenir. Sahip aksini söylemedikçe platform sorulmaz.
 - **Modüler düzen:** sunum olmayan iş arayüzden ayrı durur (CLAUDE.md §25).
   - Hesap ve kurallar `crates/shared/*`'tadır.
-  - Belge, komutlar, araç oturumu, işlemler, proje ve stil `crates/native/*`'tadır; bunlar Iced, wgpu ve pencere bilmez (`make guard`).
+  - Belge, komutlar, araç oturumu, proje ve stil `crates/native/*`'tadır; bunlar Iced, wgpu ve pencere bilmez (`make guard`).
   - Çizim hattı `crates/render/wgpu`'dadır.
   - Iced yalnız `crates/ui`'da ve kabuklardadır. `apps/desktop/src`'ye yalnız sunum yazılır; kural, hesap, durum makinesi ve
     biçimlendirme alttaki crate'lere yazılır.
@@ -40,7 +36,7 @@ sahibin son kararı geçerlidir.
 - **Fare önce:** her seçenek tıklanabilir, gizli açılır menü olmaz. Nokta ya da nesne isteyen her alanda “Sahneden seç” bulunur.
 - **Sahibe ne sorulur:** yalnız gerçekten onun kararı olanlar (yeni bağımlılık, ürün yönünde bir çatallanma). Gerisine ajan karar
   verir, kararı ADR'ye yazar ve raporda söyler.
-- **Sıranın dışında kalanlar:** mevzuatla düzenlenen maddeler yol haritasının sonuna kalır. Sahibin “ertelendi” dediği
+- **Sıranın dışında kalanlar:** mevzuatla düzenlenen maddeler listenin sonuna kalır. Sahibin “ertelendi” dediği
   maddeleri atla.
 
 ## 1. Başlamadan
@@ -57,7 +53,7 @@ sahibin son kararı geçerlidir.
      üstüne yazılmıştı.
    - Paralel çalışmada §14'teki kurallara uy.
 3. **Kapsamı kararlaştır:**
-   - Profesyonel karşılıklarına bak (AutoCAD, Revit, ArchiCAD, Netcad).
+   - Profesyonel karşılıklarına bak (AutoCAD, Revit, ArchiCAD).
    - Sık kullanılan işleri al; kapsam dışını da yaz.
    - Maddeyi ADR adımlarına böl, ama tek parçada bitir.
 
@@ -67,7 +63,7 @@ Kod yazılmadan önce kararlar yazılır. Kurallar, bağımsız başvuru yalnız
 eşitlikte hangisinin seçildiği, birimler, sınırlar, ret kodları ve iletileri.
 
 - Karar, alanının dosyasına kısa maddelerle yazılır (dizin: [docs/adr/README.md](adr/README.md)). Bir madde bir karardır.
-- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9503'ten sürer ve dizine eklenir. Bölümleri: Karar
+- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9505'ten sürer ve dizine eklenir. Bölümleri: Karar
   (kapsam ve kapsam dışı, veri modeli, kesin kurallar, arayüz, komutlar ve otomasyon, performans) ve Doğrulama.
 - Bağlamın hikâyesi, ölçüm günlüğü ve dosya listesi yazılmaz; onlar commit'tedir.
 
@@ -75,9 +71,9 @@ Aşağıda “ADR” bu kararın yazıldığı dosyadır.
 
 ## 3. Sözleşme (`crates/shared/contracts`, `crates/shared/commands`)
 
-- **Nereye:** verinin modeli (nesne, katman, proje ayarı, form gövdesi, belgenin taşıdığı her şey) `kentos-contracts`'ta;
+- **Nereye:** verinin modeli (nesne, katman, proje ayarı, belgenin taşıdığı her şey) `kentos-contracts`'ta;
   ürün komutlarının girdi, çıktı ve plan türleri (`cad_*.rs`), katalog (`catalog()`) ve yetenekler `kentos-commands`'ta (ADR 0540).
-  Alt crate'lerin (belge, biçimler, `kcad`, formlar) kullandığı tür, komutun türü olsa da `kentos-contracts`'ta kalır.
+  Alt crate'lerin (belge, biçimler, `kcad`) kullandığı tür, komutun türü olsa da `kentos-contracts`'ta kalır.
 - **Türler:** `serde` (`rename_all = "camelCase"`) ve `schemars` ile tanımlanır.
 - **Kurallar:** kuralları `problem()` ve listeler için `..._problem()` biçiminde, Türkçe iletilerle yaz. Aynı kurallar okuyucuda,
   ve komutta kullanılır. Projede saklanan ayar için bir de `sanitized` yaz.
@@ -125,18 +121,18 @@ Python) yazılır, şema sabiti yerine uzantının adıyla.
     (`fixtures/kcad/v2/broken/`), `expected.json`.
   - Gelecek sürümü temsil eden bozuk dosyayı bir ileri taşı: `broken/schema-version-N.kcad` → `N+1`.
   - Denetim: `python3 scripts/fixtures/kcad_v2_reference.py --check` ve `python3 tools/kcad/kcad.py validate DOSYA`.
-- **Başka biçimler:** DXF, GeoJSON ve Shapefile alanı taşıyamıyorsa bunu söylemeleri gerekir (kayıp raporu).
+- **DXF ve DWG** alanı kendi nesnesiyle taşıyamıyorsa bunu söyler (kayıp raporu).
 
 ## 5. Çekirdek hesap ve bağımsız başvuru
 
 - **Yer:** `crates/shared/geometry-core/src/ops/<konu>.rs` (çoğu zaman), büyükse kendi crate'i (`crates/shared/<konu>`).
-- **Saflık:** Iced, ağ ve SQL bilmez. Hesap sayısal temelden (`kentos-num`, ADR 9403) ya da, işlevi oraya geçene kadar,
+- **Saflık:** Iced ve ağ bilmez. Hesap sayısal temelden (`kentos-num`, ADR 9403) ya da, işlevi oraya geçene kadar,
   `libm`'den yapılır; platformun matematik yöntemleri (`x.sin()`, `x.hypot(y)`, `powi`…) yazılmaz, taşımadan kalan yardımcılara
   yeni kullanım eklenmez (CLAUDE.md §14; `make guard` sayar). Kullanıcı girdisinde `unwrap` ve `expect` ile panik üretilmez.
 - **Girdi ve çıktı:** JSON çağrıları (`ops::<konu>::calls`), sıcak yolda tipli tamponlar. Geometri deposunda
   (`store/`) olan şekiller oradan okunur.
 - **Bağımsız başvuru:** `scripts/fixtures/<konu>_cases.py`. KentOS kodu kullanmadan ADR'den yazılır. mpmath (50 basamak), kesirler,
-  pyproj/PROJ, GDAL, OWSLib, shapely ya da laspy gibi kütüphaneler kullanılabilir.
+  shapely, ezdxf ya da pyproj gibi kütüphaneler kullanılabilir.
   - Çıktısı `fixtures/<konu>/v1/cases.json` dosyasıdır.
   - `--check` bayrağı dosyanın betiğin yazdığıyla aynı olduğunu denetler.
   - Kural: betik beklentiyi KentOS'tan almaz. Fixture değişirse farkı oku.
@@ -163,8 +159,8 @@ manifestte `semantic` düzeyindedir.
   - masaüstü `crates/native/application/tests/all/fixtures/mod.rs` (komut başına yazılacak bir şey yoktur: işleyiciyi
     ve girdi türünü kayıttan alır, `nonFinite`'ın yerlerini girdinin JSON yolundan çözer),
   - Python `python/tests/test_command_cases.py`.
-- **Başsız sunucu:** `crates/native/headless/src/dispatch.rs`.
-- **Python SDK:** `python3 scripts/python/sdk.py` (katalog değişince; `--check` farkı arar), sonra `pnpm py:test`.
+- **Başsız konak:** `crates/native/headless/src/dispatch.rs`.
+- **Python SDK:** `python3 scripts/python/sdk.py` (katalog değişince; `--check` farkı arar), sonra `make test-python`.
 - **MCP:** `crates/native/mcp/src/tools.rs` (silen ya da yıkıcı işaretiyle) ve testi `crates/native/mcp/tests/mcp.rs`.
 - **Yetenekler:** katalogdaki `capabilities` girdisi ve `crates/native/application/tests/all/capabilities.rs` (her ret ve uyarı
   kodu bir durumda ya da gerekçesiyle; nesne türü alan komutun tür denemesi).
@@ -178,7 +174,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
   (`implemented` ya da notuyla `pending`) arayüz kataloğuna yazılır (`catalog/v1/desktop.json`, `commands`; yeni ikon aynı
   dosyanın `icons`'ına, aracın yöntemi `methods`'una). Şeritteki yeri `catalog/v1/ribbon.json`'dadır. Dosyanın kurallarını
   `kentos_contracts::ui_catalog` ve masaüstünün testi denetler: çalışan her komutun işleyicisi ve bir yeri olmalıdır.
-- **İşlem düzeyi:** her yeni komut, araç ya da yöntem `catalog/v1/operations.json`'da düzeyini (semantic, geometry, processing, none,
+- **İşlem düzeyi:** her yeni komut, araç ya da yöntem `catalog/v1/operations.json`'da düzeyini (semantic, geometry, none,
   query, session, host) aynı commit'te alır; bir iş düzey değiştirirse (örneğin bir araç anlamsal ürün komutuna geçerse) eşlemesi
   de değişir. Çizimi değiştiren yeni araç `semantic` düzeyinde gelir (CLAUDE.md §9.2). `scripts/cad/manifest.py` manifesti yeniden
   yazar, `--check` eşlenmemiş öğede düşer (ADR 0244).
@@ -216,7 +212,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
 ## 9. Python ve MCP, gerekiyorsa
 
 - **Python:** `python/kentos/<konu>.py`; yerel bağlar `crates/native/python/src/<konu>.rs` (`lib.rs`'e `pymodule_export`), tür
-  imzaları `python/kentos/_native.pyi`, testler `python/tests/test_<konu>.py`. Takım: `pnpm py:test`.
+  imzaları `python/kentos/_native.pyi`, testler `python/tests/test_<konu>.py`. Takım: `make test-python`.
 - **MCP:** katalog komutu MCP'de kendiliğinden görünmez; `tools.rs`'e eklenir.
 
 ## 10. Performans ölçümü
@@ -231,8 +227,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
   - makine bilgisi (işlemci, GPU, tarih).
 - **Sonuç ADR'ye yazılır:** Doğrulama'ya tablo olarak. Bütçeyi aşan süre gizlenmez; TODOS.md'ye ayrı bir madde olarak yazılır
   (örnek `REN-17`).
-- **Ağır işin yolu:** önce profil çıkar (hangi pay ne kadar), sonra hızlı yol yaz (örnek: nokta başına dönüşüm yerine karo ağıyla
-  taşıma, 13,6 ms → 4,6 ms).
+- **Ağır işin yolu:** önce profil çıkar (hangi pay ne kadar), sonra hızlı yol yaz.
 
 ## 11. Resimler ve görsel inceleme
 
@@ -242,7 +237,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
 - **İnceleme:** her resme bütün olarak bakılır: kesik düğme, taşma, üst üste binen yazı, yanlış ikon, boş alan. Sorun düzeltilir ve
   yeniden çekilir.
 - **Gönderme:** sahibe madde sürerken birkaç resim gönderilir. İkonlar resimlerde görünmelidir.
-- **Dikkat:** `/tmp` bellek diskidir. Chrome profilleri ve büyük çıktılar `.run/` ya da geçici bir klasöre yazılır, iş bitince silinir.
+- **Dikkat:** `/tmp` bellek diskidir. Büyük çıktılar `.run/` ya da geçici bir klasöre yazılır, iş bitince silinir.
 
 ## 12. Envanter ve belgeler
 
@@ -279,9 +274,9 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
    - Push'tan önce tam takım bir kez koşar:
 
    ```sh
-   pnpm rust:test               # cargo test + clippy -D warnings + bağımlılık yönü
-   pnpm rust:test:desktop       # KentOS UI, çizim hattı, masaüstü (izler dahil): test + clippy
-   pnpm py:test                 # Python SDK ve ortak komut durumları (komut ya da Python değiştiyse)
+   make test-rust               # cargo test + clippy -D warnings + bağımlılık yönü
+   make test-desktop            # KentOS UI, çizim hattı, masaüstü (izler dahil): test + clippy
+   make test-python             # Python SDK ve ortak komut durumları (komut ya da Python değiştiyse)
    python3 scripts/fixtures/<dokunulan>_cases.py --check   # dokunulan her bağımsız başvuru
    python3 scripts/fixtures/kcad_v2_reference.py --check   # belge kodlaması değiştiyse
    python3 scripts/cad/manifest.py --check   # komut, araç, yöntem ya da ürün komutu değiştiyse (ADR 0244)
@@ -349,7 +344,7 @@ Birden çok ajan aynı makinede çalışırken:
     `git push -u origin <dal>` ve `gh pr create` (gövde sonunda “🤖 Generated with Claude Code”).
   - Birleştiren (sahip ya da ana ajan) önce şunlara bakar:
     - dalın güncel `main` üstünde olduğuna;
-    - diff'te büyük ve ikili dosyalara, kılavuz ve yol haritası değişikliklerine.
+    - diff'te büyük ve ikili dosyalara, kılavuz ve TODOS.md değişikliklerine.
   - Sonra dalın son commit'inde hızlı denetimleri koşar:
     - `make guard`,
     - bağımsız başvurular,

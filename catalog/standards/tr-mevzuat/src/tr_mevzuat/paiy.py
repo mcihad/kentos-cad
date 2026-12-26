@@ -99,7 +99,7 @@ def _turu_okunamayan(unit: ext.UnitFacts, rooms: list[ext.RoomFacts]) -> list[ex
 
 
 @ext.audit("piyesler")
-def piyesler(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def piyesler(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Her konut bağımsız bölümünün piyesleri (PAİY 29/1): türü bilinen her piyesin net alanı ve dar kenarı tablonun
     en azına (hata), eksik piyes 29/2, 29/4 ve 5/25'in istisnalarıyla (istisna mümkünse bilgi, değilse hata).
     Piyeslerinin hiçbirinin türü okunamayan konutta yalnız 12.0 m²'lik piyesin varlığı denetlenir. Boşluk, dış mahal
@@ -119,7 +119,7 @@ def piyesler(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("koridor")
-def koridor(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def koridor(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Hol ve koridor (türü ``corridor``) en az 1.20 m genişlikte (PAİY 29/3): dar kenarı daha az olan hata. Konutun
     ve ortak alanın holleri ile bir bölüme ait olmayanlar okunur; dükkânın, büronun ya da eklentinin kendi holü
     okunmaz (KentOS Mimari'nin yerel denetimi gibi). Sınırı bulunamayan mahal denetlenmez."""

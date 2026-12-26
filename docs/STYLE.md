@@ -1,7 +1,6 @@
 # Sembol çizimi
 
-Katmanın ve nesnenin görünüşü (çizgi tipi, tarama, dolgu, nokta sembolü) aynı sembol çekirdeğinden geçer. Kategorili,
-aralıklı, kurallı ve tematik stiller ile sembol tasarımcısı kaldırıldı ([ADR 9500](adr/9500-only-mimari.md)). Kod ile bu
+Katmanın ve nesnenin görünüşü (çizgi tipi, tarama, dolgu, nokta sembolü) aynı sembol çekirdeğinden geçer. Kod ile bu
 belge çelişirse önce kodu doğrulayın, sonra belgeyi güncelleyin. Bölüm numaraları koddaki atıflar için korunur.
 
 ## 2. Kavramlar
@@ -72,7 +71,7 @@ Katmanın sembol takımı geometri sınıfı başına bir semboldür: kitaplıkt
 |---|---|---|
 | **Sistem** | Programla gelir (`crates/native/style/assets/`) | Kimse; kopyalanabilir |
 | **Kullanıcı** | Kullanıcının veri klasöründe `kitaplik.kstil` | Kullanıcı |
-| **Proje** | Proje dosyasında (`.kcad`) | Projeyi düzenleyen |
+| **Proje** | Proje dosyasında (DWG ya da DXF) | Projeyi düzenleyen |
 
 - Her öğenin bir kategori yolu ve kalıcı kimliği vardır; semboller varlıklara kimlikle bağlanır.
 - `.kstil` sürümlü JSON'dur, kullandığı resimler gömülüdür. İçe alırken şema denetlenir; kusurlu dosyadan hiçbir şey

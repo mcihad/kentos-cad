@@ -101,8 +101,8 @@ farklı olan değiştirilir; hepsi ya da hiçbiri, tek Undo “Farkları al”.
 Kilitli katman, eksik katman/blok tanımı reddeder; `base` ile iki tarafta
 farklı değişen nesne `take_conflict` olur, `overwrite` açıkça üzerine yazar.
 Blok tanımı ve katman görünüşü alınmaz, farklıysa uyarı verilir. Masaüstünde
-bölünmüş revizyonun **Farkları al…** penceresi görünen sürümü geçici `.kcad`
-olarak yazar ve bu komutu çalıştırır.
+bölünmüş revizyonun **Farkları al…** penceresi görünen sürümü geçici bir
+dosyaya yazar ve bu komutu çalıştırır.
 
 `cad.review.notes.edit` / `cad.review.notes.list` (şema 180) nesneye, paftaya
 ya da adlı görünüşe bağlı notları tasarımdan ayrı tutar; bağlanan nesnenin

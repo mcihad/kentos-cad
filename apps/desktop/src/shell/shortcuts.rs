@@ -1,8 +1,7 @@
-//! Fare ve klavye kısayolları (the web's `openShortcutsDialog`,
-//! ui/dialogs.ts; docs/inventory/parity-audit.md H1, H2): what each mouse
-//! action does, then every command with a key by the web's categories, with
+//! Fare ve klavye kısayolları: what each mouse
+//! action does, then every command with a key by its category, with
 //! its icon and command line names; a search over all of it. The keys are
-//! the catalog's as the web binds them, and the user's where they gave their
+//! the catalog's, and the user's where they gave their
 //! own (keymap.rs, docs/adr/9308: marked “kullanıcının”); Kısayolları
 //! değiştir… opens Uygulama ayarları › Kısayollar.
 

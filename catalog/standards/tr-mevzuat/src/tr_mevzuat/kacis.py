@@ -84,7 +84,7 @@ def _karar(walk: ext.EscapeWalk, sinif: str, wet: Yagmurlama) -> tuple[str, str,
 
 
 @ext.audit("kacis-uzakligi")
-def kacis_uzakligi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def kacis_uzakligi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Konut olmayan bölümlerin (ve onların bulunduğu binanın ortak mahallerinin) her mahalinden en yakın kat çıkışına
     yürüyüş, bölümün Ek-5/B satırının sınırına, projenin yağmurlama ayarının sütunuyla: aşarsa hata. Sınıfı okunamayan
     bölüm binanın bilinen en ağır sınıfıyla ya da büro sayılır, bulgu söyler. Bölümü olmayan mahal önce kendi adının

@@ -97,7 +97,7 @@ isteğe bağlı listelerinde 6.69–6.135 sırası zorunlu listeyle aynıdır; I
 
 ## Düzeltmeler (15 Kasım 2026, kural kataloğu)
 
-Kural kataloğu ([ADR 8062](../../docs/adr/8062-digital-project-rule-catalog.md)) bu metinden üretilir. IFC 4.3 şemasıyla
+Kural kataloğu ([ADR 8062](../../docs/adr/mimari-denetim.md)) bu metinden üretilir. IFC 4.3 şemasıyla
 ve bağımsız bir dökümle karşılaştırılınca 14 satırda okuma hatası çıktı. Her biri PDF'in kendi sayfasının görüntüsüyle
 (300–400 dpi) doğrulanıp düzeltildi:
 

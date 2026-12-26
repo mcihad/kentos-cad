@@ -1,12 +1,8 @@
-# KentOS CAD kılavuzu — §21 Bağlantı, proje açılışı ve autosave
+# KentOS CAD kılavuzu — §21 Proje açılışı ve otomatik kayıt
 
 > [CLAUDE.md](../../CLAUDE.md)'nin 21. bölümüdür. Koddaki “CLAUDE.md §21…” atıfları bu dosyayı gösterir.
 
-## 21. Bağlantı, proje açılışı ve autosave
-
-### 21.1 Sürekli bağlantı
-
-Kaldırıldı (25 Aralık 2026): bulut ve sunucu yoktur. Numara eski atıflar için korunur.
+## 21. Proje açılışı ve otomatik kayıt
 
 ### 21.2 Asenkron açılış
 

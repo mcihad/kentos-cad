@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-join-chain",
   "title": "Kullanım: Birleştir'in Zincir seçeneği; yolun bir parçasına tıklamak bağlı parçaları ve yayı tek çoklu çizgi yapar, kavşakta ve kilitli eski yolda durur",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs), ADR 0161",
+  "source": "Kullanım senaryosu (kentos-cad kullan), ADR 0161",
   "covers": ["UX-01"],
   "document": "join-chain.kcad",
   "view": { "center": [486994, 4419999], "metresPerPixel": 0.07 },

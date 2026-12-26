@@ -2,11 +2,11 @@
   "format": "kentos.extension",
   "schemaVersion": 1,
   "id": "tr.ornek.vitrin",
-  "version": "1.0.54",
+  "version": "1.1.0",
   "name": "Eklenti Vitrini",
   "icon": "assets/vitrin.svg",
   "summary": "KentOS eklenti sisteminin yeteneklerini küçük, gerçek örneklerle gösterir.",
-  "description": "KentOS'un geliştirme ve gösterim örneği (samples/eklenti-vitrini): çizimi okuyan ve yazan komutlar, Durdur ve hata örnekleri, shapely ve NumPy kullanan bir İşlemler aracı (parsel TAKS), etiketlerde, stil kurallarında, katman süzgeçlerinde ve İşlemler'de kullanılan bir ifade işlevi (ada/parsel), haritada yapı yerleştiren bir harita aracı, numarasız yapıları bulup düzelten bir denetim, sağ tık menüsü ve Python'suz bir altlık. Örnek çizim: samples/eklenti-vitrini/vitrin.dwg.",
+  "description": "KentOS'un geliştirme ve gösterim örneği (samples/eklenti-vitrini): bir vaziyet planının parsellerini ve yapılarını okuyan ve yazan komutlar, Durdur ve hata örnekleri, paneller (yapı arama, parsel kartında TAKS, yakındaki ve alandaki yapılar), çizimde yapı yerleştiren bir araç, numarasız yapıları bulup düzelten bir denetim ve katmanın sağ tık menüsü. Örnek çizim: samples/eklenti-vitrini/vitrin.dwg.",
   "authors": [
     "KentOS"
   ],
@@ -18,8 +18,7 @@
     "örnek",
     "vitrin",
     "TAKS",
-    "harita aracı",
-    "ifade işlevi"
+    "vaziyet planı"
   ],
   "kind": "vertical",
   "modules": [
@@ -48,12 +47,6 @@
     "lockFile": "uv.lock"
   },
   "entrypoints": {
-    "forms": [
-      {
-        "id": "tesis",
-        "definition": "forms/tesis.kform"
-      }
-    ],
     "commands": [
       {
         "id": "katman-ozeti",
@@ -116,11 +109,6 @@
         "handler": "vitrin.logic:katman_csv"
       },
       {
-        "id": "yapi-tamponu",
-        "title": "Yapı tamponu",
-        "handler": "vitrin.logic:yapi_tamponu"
-      },
-      {
         "id": "yakin-yapilar",
         "title": "Yakın yapılar",
         "handler": "vitrin.logic:yakin_yapilar"
@@ -129,11 +117,6 @@
         "id": "alandaki-yapilar",
         "title": "Alandaki yapılar",
         "handler": "vitrin.logic:alandaki_yapilar"
-      },
-      {
-        "id": "bakim-ekle",
-        "title": "Bakım ekle",
-        "handler": "vitrin.logic:bakim_ekle"
       }
     ],
     "panels": [
@@ -166,24 +149,6 @@
         "title": "Alandaki yapılar",
         "side": "right",
         "definition": "ui/alandaki-yapilar.panel.json"
-      },
-      {
-        "id": "bakim-paneli",
-        "title": "Bakım kayıtları",
-        "side": "right",
-        "definition": "ui/bakim-kayitlari.panel.json"
-      }
-    ],
-    "processing": [
-      {
-        "id": "taks",
-        "descriptor": "tools/taks.tool.json",
-        "handler": "vitrin.logic:taks"
-      },
-      {
-        "id": "cekme",
-        "descriptor": "tools/cekme.tool.json",
-        "handler": "vitrin.logic:cekme"
       }
     ],
     "audits": [
@@ -200,38 +165,6 @@
         "domain": "mimari",
         "handler": "vitrin.logic:parsel_cakisma",
         "examples": "audits/parsel-cakisma.examples.json"
-      }
-    ],
-    "expressions": [
-      {
-        "id": "ada-parsel",
-        "title": "Ada/parsel yazımı",
-        "handler": "vitrin.logic:ada_parsel",
-        "examples": [
-          {
-            "args": [
-              "101",
-              "1"
-            ],
-            "expect": "101/1"
-          },
-          {
-            "title": "Sayı olarak gelen ada: 101.0 yerine 101",
-            "args": [
-              101.0,
-              "4"
-            ],
-            "expect": "101/4"
-          },
-          {
-            "title": "Parseli boş: değer yok",
-            "args": [
-              "101",
-              null
-            ],
-            "expect": null
-          }
-        ]
       }
     ],
     "mapTools": [
@@ -277,31 +210,6 @@
             ]
           },
           {
-            "label": "Analiz",
-            "items": [
-              {
-                "processing": "taks",
-                "label": "TAKS",
-                "size": "large",
-                "icon": "assets/taks.svg"
-              },
-              {
-                "audit": "yapi-no",
-                "size": "large",
-                "icon": "assets/denetim.svg"
-              },
-              {
-                "command": "yapi-tamponu",
-                "icon": "geo-buffer"
-              },
-              {
-                "processing": "cekme",
-                "label": "Çekme mesafesi",
-                "icon": "geo-buffer"
-              }
-            ]
-          },
-          {
             "label": "Panel",
             "items": [
               {
@@ -324,15 +232,11 @@
               {
                 "panel": "alan-paneli",
                 "icon": "select-polygon"
-              },
-              {
-                "panel": "bakim-paneli",
-                "icon": "join"
               }
             ]
           },
           {
-            "label": "Harita",
+            "label": "Çizim",
             "items": [
               {
                 "mapTool": "yapi-yerlestir",
@@ -344,6 +248,11 @@
           {
             "label": "Denetim",
             "items": [
+              {
+                "audit": "yapi-no",
+                "size": "large",
+                "icon": "assets/denetim.svg"
+              },
               {
                 "audit": "parsel-cakisma",
                 "size": "large",
@@ -387,14 +296,6 @@
           "documentOpen": true
         }
       }
-    ],
-    "dataSources": [
-      {
-        "id": "ornek-altlik",
-        "title": "Örnek Belediyesi altlığı",
-        "kind": "xyz",
-        "url": "https://tiles.ornek.bel.tr/{z}/{x}/{y}.png"
-      }
     ]
   },
   "schemaFile": "schema.json",
@@ -405,29 +306,19 @@
       "reason": "Katmanları okur, yapıları numaralar, çizimde gösterilen yere yapı yazar, kendi katman şemasını kurar."
     },
     {
-      "id": "processing.provider",
-      "scope": "plugin-owned",
-      "reason": "Parsel TAKS hesabını İşlemler'e ekler."
-    },
-    {
       "id": "audit.provider",
       "scope": "plugin-owned",
       "reason": "Numarasız yapılara sıradaki numarayı önerir; çakışan ve arasında boşluk kalan parselleri söyler."
     },
     {
-      "id": "expression.provider",
-      "scope": "plugin-owned",
-      "reason": "İfadelere ada/parsel yazımını ekler."
-    },
-    {
       "id": "mapTool",
       "scope": "plugin-owned",
-      "reason": "Haritaya yapı yerleştirme aracı ekler."
+      "reason": "Çizime yapı yerleştirme aracı ekler."
     },
     {
       "id": "ui.ribbonTab",
       "scope": "plugin-owned",
-      "reason": "CBS'de Vitrin sekmesini açar."
+      "reason": "Vitrin sekmesini açar."
     },
     {
       "id": "ui.panel",
@@ -438,20 +329,6 @@
       "id": "ui.contextMenu",
       "scope": "plugin-owned",
       "reason": "Katmanın sağ tık menüsüne katman özetini ekler."
-    },
-    {
-      "id": "dataSource",
-      "scope": "plugin-owned",
-      "reason": "Örnek altlığı Kaynaklar'a ekler."
-    },
-    {
-      "id": "network",
-      "scope": "plugin-owned",
-      "reason": "Örnek altlığın karolarını okur.",
-      "hosts": [
-        "tiles.ornek.bel.tr"
-      ],
-      "sendsDataToAi": false
     },
     {
       "id": "files.userSelected",

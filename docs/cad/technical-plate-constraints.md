@@ -29,7 +29,7 @@ kalır. Birimler bu örnekte metredir. Ayrıntı: [ADR 0843](../adr/kisit-parame
 ```python
 from kentos import cad
 
-doc = cad.Document.open("fixtures/interaction/v1/constraint-technical-plate.kcad")
+doc = cad.Document.from_bytes(open("fixtures/interaction/v1/constraint-technical-plate.kcad", "rb").read())
 before = doc.to_bytes()
 cad.parameters.edit(doc, edits=[
     cad.SetParameterEdit(name="delik_yaricapi", expression="1.5")

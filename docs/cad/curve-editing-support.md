@@ -2,9 +2,7 @@
 
 2026-11-02 — CAD-ADV-04 masaüstü kabul kaydı. Desteklenen kapsam ve
 açıkça desteklenmeyen tür çiftleri aşağıdadır. Masaüstünün native anlamsal komutlarını,
-aynı komutları çağıran Python ve MCP'yi tarif eder. Web araçlarının
-TypeScript etkileşimleri ayrıca doğrulanmadan eşdeğer sayılmaz; web işi
-ADR 0228 kapsamında ertelenmiştir.
+aynı komutları çağıran Python ve MCP'yi tarif eder.
 
 ## Hedef geometriler
 
@@ -115,9 +113,6 @@ cad.entities.chamfer(doc, corner=straight_corner, distance=.1, second=.2)
   Destek tablosundaki retler genel desteğe dönüşmüş sayılmaz; genel
   elips/NURBS Birleştir ve NURBS Uzat bu dilimin uygulanmış yetenekleri
   değildir. Delikli alanda Kır yerine alan yapısını koruyan Alan böl vardır.
-- Web'in bağımsız yay/daire yuvarlaması ve toleranslı offset araç yüzeyi
-  ADR 0228 uyarınca ertelendi; [TODOS §0.2](../../TODOS.md) dönüş işini tutar.
-  Masaüstü kabulü için bu arayüz şimdi uygulanmaz.
 - [x] Asimetrik eliptik/geçiş araştırması ayrı geometrik sözleşmeyle
   tamamlandı: [karar ve sonraki özellik sınırı](asymmetric-curve-blends.md).
   Bu, yeni Blend aracının uygulandığı anlamına gelmez; mevcut dairesel

@@ -196,11 +196,7 @@ fn calls_it(line: &str) -> bool {
 fn the_apps_make_their_fields_with_the_kit() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut files = Vec::new();
-    for dir in [
-        "apps/desktop/src",
-        "apps/launcher/src",
-        "crates/sheet-ui/src",
-    ] {
+    for dir in ["apps/desktop/src", "crates/sheet-ui/src"] {
         sources(&root.join(dir), &mut files);
     }
     assert!(files.len() > 100, "the sources were found");

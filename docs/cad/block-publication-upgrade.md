@@ -25,8 +25,8 @@ incelenir; dosyayı açmak otomatik güncelleme yapmaz.
 ```python
 from kentos import cad
 
-doc = cad.Document.open('/mutlak/yol/proje.kcad')
-source = cad.Document.open('/mutlak/yol/yayin3.kcad')
+doc = cad.Document.open('/mutlak/yol/proje.dwg')
+source = cad.Document.open('/mutlak/yol/yayin3.dwg')
 library = cad.blocks.edit(source, operation='export').library
 
 # from_ çizimdeki eski tanımın; to kaynak dosyadaki yeni tanımın kimliğidir.
@@ -37,7 +37,7 @@ plan = cad.blocks.replace.answer(doc, **args, op='plan')
 if plan.status == 'completed':
     result = cad.blocks.replace(doc, **args, expected=cad.Expected(plan=plan.plan_id))
     print(result.target, result.replaced)
-    doc.save('/mutlak/yol/yukseltilmis.kcad')
+    doc.save('/mutlak/yol/yukseltilmis.dwg')
 ```
 
 Uygulama konsolunda `doc = cad.current()` kullanılır ve normal Kaydet

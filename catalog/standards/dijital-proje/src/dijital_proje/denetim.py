@@ -11,7 +11,7 @@ from . import cikis, ek34, kalite, kapsam, turetim, zorunlu
 
 
 @ext.audit("kapsam")
-def kapsam_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def kapsam_denetimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Dijital teslim kapsamı: her yükümlülüğün bu projedeki durumu, maddesiyle."""
     permit = facts.project.permit
     if not permit.particulars:
@@ -42,7 +42,7 @@ def _tarih(iso: str) -> str:
 
 
 @ext.audit("ek34")
-def ek34_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def ek34_denetimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """EK-3 ve EK-4: mahal numarası ve adı, katman, tarama, aks çizgisi, ölçü yazısı ve blok adı (Md. 7)."""
     bulgular = []
     for b in ek34.denetle({"cad": facts.project.cad}):
@@ -56,7 +56,7 @@ def ek34_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("turetim")
-def turetim_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def turetim_denetimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Paftalar modelden (Md. 9/1): eski kesit ve görünüş, kaynağı silinmiş çizim, model katmanında serbest çizim, kopmuş
     etiket ve ölçü."""
     bulgular = []
@@ -71,7 +71,7 @@ def turetim_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("kalite")
-def kalite_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def kalite_denetimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """EK-9 model kalite formunun modelde ölçülen soruları: aynı kattaki mahaller örtüşmez (satır 13)."""
     bulgular = []
     for b in kalite.denetle({"cad": facts.project.cad}):
@@ -81,7 +81,7 @@ def kalite_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("zorunlu")
-def zorunlu_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def zorunlu_denetimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Modelin zorunlu alanları (EK-6, EK-7; EK-9 satır 9): her nesnesinde değeri olmayan satır, nesneleriyle."""
     bulgular = []
     for b in zorunlu.denetle({"cad": facts.project.cad}):
@@ -91,7 +91,7 @@ def zorunlu_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("cikis")
-def cikis_denetimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def cikis_denetimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Acil çıkış beyanı ve kaçış yolları (EK-6 Tablo 6.25 ve 6.61 FireExit): yolların önerisi ve uyuşmayan beyan."""
     bulgular = []
     for b in cikis.denetle({"cad": facts.project.cad}):

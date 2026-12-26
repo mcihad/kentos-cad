@@ -15,7 +15,7 @@ ve AI da asıl belge üzerinde deneme yapmak yerine bağımsız belge kullanmal�
 ```python
 from kentos import cad
 
-original = cad.Document.open("fixtures/kcad/v2/dynamic-blocks.kcad")
+original = cad.Document.from_bytes(open("fixtures/kcad/v2/dynamic-blocks.kcad", "rb").read())
 before = original.to_bytes()
 test = cad.Document.from_bytes(before)
 insert = next(test.entities())

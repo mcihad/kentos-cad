@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-block-attributes",
   "title": "Kullanım: blok öznitelikleri; rögarlar numaralarını ve kotlarını kendi değerleriyle ya da varsayılanla yazar, kot yazısına tıklamak rögarı seçer, Öznitelikler bloğun özniteliklerini gösterir, varsayılanla yazılan rögar patlatılıp geri alınır",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs); ADR 0144, 6a adımı",
+  "source": "Kullanım senaryosu (kentos-cad kullan); ADR 0144, 6a adımı",
   "covers": ["CAD-04"],
   "document": "block-attributes.kcad",
   "view": { "center": [487015, 4420008.5], "metresPerPixel": 0.03 },

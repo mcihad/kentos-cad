@@ -2,8 +2,7 @@
 
 *KentOS CAD · Mimari modülü ve `kentos-ifc` için · Kaynaklara erişim: 15 Kasım 2026 · Kod tabanı `8bc6bba77`*
 
-Bu not plan/bim-plan.md ile plan/ifc-uyum.md'nin dayanağıdır. Plana giren
-her iddianın nereden, nasıl okunduğu burada yazılıdır. Önceki notlar: [W4 mevzuat](2026-11-07-mimari/W4-mevzuat-standart.md)
+Bu not BIM ve IFC işlerinin ([TODOS.md §4](../../TODOS.md)) dayanağıdır. Her iddianın nereden, nasıl okunduğu burada yazılıdır. Önceki notlar: [W4 mevzuat](2026-11-07-mimari/W4-mevzuat-standart.md)
 (§2.17), [W2 BIM yazılımları](2026-11-07-mimari/W2-bim-mimari.md); önceki sayfa okumaları ADR
 [8008](../adr/mimari-tasarim-akisi.md), [8027](../adr/mimari-mahal-ruhsat.md),
 [8037](../adr/mimari-mahal-ruhsat.md), [8047](../adr/mimari-3b-ifc.md).
@@ -214,7 +213,7 @@ Yukarıdaki tablonun şu satırları sayfadan okundu:
 **17 noktanın hepsi karara bağlandı (15 Kasım 2026):** [ADR 8062](../adr/mimari-denetim.md) §6.1,
 K01…K17. Altısı idarenin ya da Bakanlığın cevabını bekliyor (4, 9, 11, 12, 13, 16); parametreleri boş tutulur.
 
-Eklerden yeni çıkan ve plana girecek ayrıntılar: Tablo 2.11'deki zemin öge kodları üç harflidir (IKS, KZK, ZTE) oysa EK-2
+Eklerden yeni çıkan ayrıntılar: Tablo 2.11'deki zemin öge kodları üç harflidir (IKS, KZK, ZTE) oysa EK-2
 2.5 dört karakter der; Tablo 4.5'te statik, mekanik ve elektrik blok adlarının alt disiplin alanı 3 karakterdir (Tablo
 4.2'de katman adlarında 4); EK-4 4.13.1 proje geneli katmanlar için "GENL" alt disiplin kısaltmasını, 4.14.2 emsal
 katmanları için `EMSL` ögesiyle "DAHIL", "HARIC", "DIGER" kısaltmalarını ister; EK-4 4.31.1 yapı aplikasyon projesini

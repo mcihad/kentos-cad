@@ -148,9 +148,8 @@ pub fn last_said(app: &App) -> String {
 /// An offscreen window for a test that runs beside the others: the software
 /// renderer. Many tests open one at once, and wgpu instances opened together
 /// crash the Vulkan loader (SIGSEGV in `vkEnumerateInstanceExtensionProperties`,
-/// 2026-10-02), as GPU drivers crashed under KentOS UI's own tests
-/// (docs/baseline/2026-09-25.md). The pictures for the owner, run by hand,
-/// keep `Snapshot::new` (the GPU's renderer, the drawing area too).
+/// 2026-10-02), as GPU drivers crashed under KentOS UI's own tests. The
+/// pictures for the owner, run by hand, keep `Snapshot::new` (the GPU's renderer, the drawing area too).
 pub fn offscreen(size: iced::Size) -> kentos_ui::snapshot::Snapshot {
     kentos_ui::snapshot::Snapshot::software(size).expect("a software renderer")
 }

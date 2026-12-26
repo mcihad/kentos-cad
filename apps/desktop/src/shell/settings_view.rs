@@ -727,8 +727,7 @@ mod tests {
         }
     }
 
-    /// The web's sections: one's own values go back to their defaults, the
-    /// others' stay (parity-audit A2, A5).
+    /// A section's own values go back to their defaults, the others' stay.
     #[test]
     fn a_section_resets_only_its_own_values() {
         use crate::settings_sections::Section;

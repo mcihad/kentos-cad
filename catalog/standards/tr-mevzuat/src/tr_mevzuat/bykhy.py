@@ -46,7 +46,7 @@ MADDE_ERISIM = "BYKHY md. 33/6-b"
 
 
 @ext.audit("daire-ici")
-def daire_ici(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def daire_ici(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Konutun her katında, mahallerin en uzak noktasından konut kapısına en uzun yürüyüş projenin yağmurlama ayarının
     sınırını (20 m, yağmurlama sistemiyle 30 m) aşarsa hata. Konutun o katta kapısı olduğu hâlde kapıya yol bulunmayan
     mahal hata. Bodrum dahil 4 katı geçmeyen konut binasında ve tek evde (48/1) bir şey söylenmez."""
@@ -111,7 +111,7 @@ def _olcu(walk: ext.EscapeWalk, column: int) -> tuple[str, float, tuple[float, f
 
 
 @ext.audit("daire-kapisi")
-def daire_kapisi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def daire_kapisi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Her konut kapısından en yakın kat çıkışına (BYKHY 48/3, 48/4): kaçış merdiveni mahaline açılan kapı kat
     çıkışındadır, uygundur; hiçbir kat çıkışına ulaşmayan kapı hata (48/3, 33/6-b; her binada). Yürüyüş Ek-5/B'nin
     apartmanlar satırına göre, projenin yağmurlama ayarının sütunuyla: aşarsa hata. Bodrum dahil 4 katı geçmeyen konut
@@ -179,7 +179,7 @@ def daire_kapisi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("cikis-erisimi")
-def cikis_erisimi(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def cikis_erisimi(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """Mahali olup kat çıkışı olmayan kat hata (31/3: kaçış merdiveni mahali, açık merdiven ya da ±0.00 ve altında
     dışarı açılan kapı). Çıkışı olan katta kendi bölümünün mahallerinden ve ortak alanlardan geçerek hiçbir kat
     çıkışına ulaşmayan mahal hata (33/6-b). Yürüyüşü olmayan mahal (boşluk, dış mahal, sınırı bulunamayan, kaçış

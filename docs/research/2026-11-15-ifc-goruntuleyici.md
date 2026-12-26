@@ -1,9 +1,9 @@
 # IFC görüntüleyici ve okuma motoru — araştırma notu
 
-*KentOS CAD · `kentos-ifc` ve masaüstü için · Kaynaklara erişim: 15 Kasım 2026 · Plan dalı `0ea04d0f6`; 3B sahne,
-pencere ve modül olguları `main` `8dba344ba`*
+*KentOS CAD · `kentos-ifc` ve masaüstü için · Kaynaklara erişim: 15 Kasım 2026; 3B sahne
+ve pencere olguları `main` `8dba344ba`*
 
-Bu not [ADR 8061](../adr/mimari-3b-ifc.md)'in ve plan/ifc-uyum.md'deki
+Bu not [ADR 8061](../adr/mimari-3b-ifc.md)'in ve [TODOS.md §4](../../TODOS.md)'teki
 IFC-07, IFC-09 ve IFC-12'nin dayanağıdır. Yönetmelik tarafı [öbür notta](2026-11-15-bim-ifc-yonetmelik.md) durur.
 
 ## 0. Soru, yöntem ve işaretler
@@ -100,22 +100,18 @@ Kaynak: GitHub'ın lisans alanı ve crates.io araması (15 Kasım 2026).
 |---|---|---|
 | 3B sahne çekirdeği | [`crates/shared/scene3d`](../../crates/shared/scene3d/src/lib.rs) | float64 kamera, karo hiyerarşisi, ekran hatasına göre seçim, büyük ağın karolara bölünmesi (`SourceMesh`: parça, float64 köşeler, üçgenler), kaynak üçgene inen seçme |
 | 3B çizici | `crates/render/wgpu/src/scene3d` (`../../crates/render/wgpu/src/scene3d/mod.rs`) | Derinlik tamponu, saydam geçiş, bellek bütçesi; yüz ayıklaması kapalı, yani iki yüz de çizilir (`main`'de `cull_mode: None`) |
-| 3B görünüm penceresi | [`scene3d_window.rs`](../../apps/desktop/src/shell/scene3d_window.rs) | Bugün Yol'un arazisini ve koridorunu gösterir: yörünge, kaydırma, yaklaşma, hazır bakışlar |
+| 3B görünüm penceresi | [`scene3d_window.rs`](../../apps/desktop/src/shell/scene3d_window.rs) | Yörünge, kaydırma, yaklaşma, hazır bakışlar |
 | Ayrı işletim sistemi penceresi | `apps/desktop/src/shell/windows/` (`main`'de, ADR 8060) | Bir yüzeyin ikinci ekrana alınması; tek uygulama durumu |
-| Modüller ve Launcher | [`crates/native/launch`](../../crates/native/launch/src/module.rs), ADR 0800, 0801, 0802 | Tek program dosyası adına göre Mimari, Harita, GIS ya da Yol olur; her biri ayrı uygulama |
 | IFC çekirdeği | [`crates/shared/ifc`](../../crates/shared/ifc/src/lib.rs) | Yazıcı, adlar, koordinat sistemi, kontrol formu; okuyucu yok |
 | Bağımsız başvuru | [`arch_ifc_check.py`](../../scripts/fixtures/arch_ifc_check.py) | IfcOpenShell ile şema denetimi; ürünle dağıtılmaz |
-| Bağımlılık yönü denetimi | [`scripts/arch/deps.mjs`](../../scripts/arch/deps.mjs) (ADR 0010) | `crates/shared/` altındaki her paket yerel hedef ve wasm32 için denetlenir; Iced, wgpu, tarayıcı bağlamaları ve sunucu çalışma zamanları yasaktır. Yeni bir paket bir gruba bilerek yerleştirilmeden denetim geçmez |
-| Üç paketli örnek | `crates/shared/sheet`, `crates/sheet-ui`, `crates/wasm/sheet-wasm` | Pafta: saf çekirdek, masaüstü arayüzü ve web bağlaması ayrı paketlerde. Görüntüleyici aynı düzeni izleyebilir |
+| Bağımlılık yönü denetimi | [`scripts/arch/deps.mjs`](../../scripts/arch/deps.mjs) (ADR 0010) | `crates/shared/` altındaki her paket denetlenir; Iced, wgpu, tarayıcı bağlamaları ve sunucu çalışma zamanları yasaktır. Yeni bir paket bir gruba bilerek yerleştirilmeden denetim geçmez |
+| İki paketli örnek | `crates/shared/sheet`, `crates/sheet-ui` | Pafta: saf çekirdek ve masaüstü arayüzü ayrı paketlerde. Görüntüleyici aynı düzeni izleyebilir |
 | 3B çizicinin bağımsızlığı | `crates/render/wgpu/src/scene3d/` | İki dosyasında 2B çizim hattına başvuru yok (`crate::` sayısı 0); gerekirse kendi paketine taşınabilir |
-| Ortak 3B gölgelendirici | [`shaders/wgsl/scene3d/mesh.wgsl`](../../shaders/wgsl/scene3d/mesh.wgsl), `shaders/wgsl/scene3d.layout.json` | Masaüstünün wgpu çizicisi ile web'in WebGPU arka ucunun (`apps/web/src/render/webgpu`) ortak sözleşmesi |
-| WASM paketleri | `crates/wasm/` (dokuz paket) | IFC çekirdeği ve 3B sahne için henüz web bağlaması yok; ikisi de bugün yalnız yerelde kullanılıyor |
-| Disiplin bayrakları | `crates/native/application/Cargo.toml` (ADR 8054 §11) | `mod-arch` ve `mod-road` `kentos-ifc`'i bağlar; masaüstü bayraklanmaz (sahibin 13 Kasım kararı) |
+| Ortak 3B gölgelendirici | [`shaders/wgsl/scene3d/mesh.wgsl`](../../shaders/wgsl/scene3d/mesh.wgsl), `shaders/wgsl/scene3d.layout.json` | wgpu çizicisinin sözleşmesi |
 
 ## 6. Çıkarımlar
 
-- IFClite'ın **uygulaması** KentOS'a uymaz: hazır masaüstü uygulaması yok, arayüzü web teknolojisi, KentOS web'e ara
-  verdi (ADR 0228). Türkçe arayüz ve başka uygulamanın anılmaması için bütün görüntüleyiciyi çatallamak gerekirdi.
+- IFClite'ın **uygulaması** KentOS'a uymaz: hazır masaüstü uygulaması yok, arayüzü web teknolojisi. Türkçe arayüz ve başka uygulamanın anılmaması için bütün görüntüleyiciyi çatallamak gerekirdi.
 - IFClite'ın **Rust çekirdeği** KentOS'un eksiğini karşılar: dosyayı okumak ve gövdeleri üçgene çevirmek. Çizim, pencere
   ve modül düzeni KentOS'ta hazırdır.
 - Lisans kapalı kaynak ürüne engel değildir; yükümlülük bildirim ve, dosya değiştirilirse, o dosyaların yayımıdır.
@@ -123,11 +119,7 @@ Kaynak: GitHub'ın lisans alanı ve crates.io araması (15 Kasım 2026).
 - Ücretsiz görüntüleyicilerin hepsi ayrı programdır; KentOS'un modül düzeni aynı koddan hem ayrı programı hem Mimari'nin
   penceresini verebilir.
 - **Sahibin kararı (15 Kasım 2026):** görüntüleyici uygulamanın içinde gelir ama gevşek bağlıdır; gerektiğinde hızlıca
-  ayrı bir uygulama olabilmeli ya da WASM ile web'de çalışabilmelidir. Ayrı program ve web şimdi yapılmaz; açık tutulur.
-- Bu kararı ucuz kılan üç olgu: motorun asıl hedefi zaten WASM'dır (§1); `crates/shared/` altına konan paket yerel ve
-  wasm32 için kendiliğinden denetlenir (§5); 3B çizicinin 2B hatta bağı yoktur ve gölgelendiricisi web ile ortaktır
-  (§5).
-- Web'de sınır bellektir: wasm32'nin 4 GB adres alanı büyük modelleri masaüstüne ya da sunucuya bırakır (§1).
+  ayrı bir uygulama olabilmelidir. Ayrı program şimdi yapılmaz; açık tutulur.
 
 ## 7. Okunmayanlar ve açık noktalar
 

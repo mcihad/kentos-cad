@@ -29,13 +29,13 @@ eksikse araç bitmiş sayılmaz:
   `codes.rs`'te); girdi, çıktı ve plan şemaları türlerden üretilir. Komutun satırı `commands/src/command_table.rs`'teki tabloda (`KİMLİK(sürüm) desktop: Girdi => Çıktı, Plan;`:
   `DESKTOP_COMMANDS` ve kataloğun tanımı ondan üretilir), disiplinin `dispatch.rs`'inde bir satır
   (`KİMLİK => işleyicinin_modülü;`, crate kökünden yoluyla): kayıt da ortak durumların koşucusu da o satırı okur,
-  işleyici başka yerde içe aktarılmaz; başsız sunucu kayıttan çalıştırır.
+  işleyici başka yerde içe aktarılmaz; başsız konak kayıttan çalıştırır.
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`, en az 20 durum, KentOS kodu olmadan yazılmış bağımsız başvurudan
   (`scripts/fixtures/<konu>_cases.py --check`); yetenek testi (`capabilities.rs`: her kod bir durumda ya da gerekçesiyle, tür
   denemeleri) geçer.
 - **Bölüm:** komut ortak çekirdeğindir ya da Mimari'nindir: satırı hangi `dispatch.rs`'teyse
   (`crates/native/application/src/core/` ya da `arch/`) odur. Programın bütününü sınayanlar `cargo test -p kentos-cad`'dedir.
-- **Python:** `python3 scripts/python/sdk.py` ile `kentos.cad` yeniden üretilir ve `pnpm py:test` geçer (ortak durumlar
+- **Python:** `python3 scripts/python/sdk.py` ile `kentos.cad` yeniden üretilir ve `make test-python` geçer (ortak durumlar
   tipli katmandan da).
 - **MCP ve yapay zekâ ajanı:** ikisi aynı araç katmanından çalışır (`kentos_headless::agent_tools`, ADR 8056 §2, §4); araç
   katalogdan gelir, komut bölümünün kapısından çalışır: `cad.run` ortak çekirdek, `arch.run` Mimari. Var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine yazılır; yazan komut
@@ -48,7 +48,7 @@ eksikse araç bitmiş sayılmaz:
   (ADR 0244). Yeni araç `geometry` ya da `none` düzeyinde gelmez.
 - **Kanıt:** izler değişmeden geçer; araç komutla çalışırken resimlenir (`kentos-cad kullan …`); aracın yazması kayıtta komutun
   adıyla görünür.
-- **Karar tablosu:** işin ADR'si Mimari'de var ya da yok kararını ve bir tablo taşır: kanallar (Python,
+- **Karar tablosu:** işin ADR'si bir tablo taşır: kanallar (Python,
   MCP, yapay zekâ ajanı, eklenti: var ya da yok). Var satırı nasıl ulaşıldığını yazar (`kentos.cad.<ad>`, `<kapı>.run`,
   `run` ve izin); yok satırı gerekçesini. Var olan bir işe dokunan iş, o işin tablosunu da tamamlar.
 
@@ -59,8 +59,8 @@ Var olan `geometry` ve `none` düzeyindeki araçlar borçtur: `docs/cad/manifest
 Önce kapsamını belirleyin (§4.4); tip, varsayılan, validasyon, migration,
 kalıcılık ve live-apply davranışını birlikte ekleyin. Ayar
 `crates/shared/contracts/src/settings/schema.rs`'e eklenir, `KENTOS_WRITE_SETTINGS=1 cargo test
--p kentos-contracts settings` ile üretilir; yeni kural `fixtures/settings/v1` ve iki
-çalıştırıcıyla birlikte değişir (ADR 0023).
+-p kentos-contracts settings` ile üretilir; yeni kural `fixtures/settings/v1` ile birlikte
+değişir (ADR 0023).
 
 ### 9.4 Test
 
@@ -74,13 +74,9 @@ kalıcılık ve live-apply davranışını birlikte ekleyin. Ayar
 
 ### 9.5 Render backend
 
-Masaüstünde wgpu/WGSL yolunu doğrulayın; renk/alpha,
-dash, piksel ölçeği, AA ve device-loss davranışını koruyun. Headless SwiftShader
-sonuçları gerçek GPU benchmark'ı değildir.
-
-### 9.6 İşlem aracı
-
-İşlemler (analiz ve toplu işlem araçları) kaldırıldı (ADR 9500). Numara korunur.
+wgpu/WGSL yolunu doğrulayın; renk/alpha,
+dash, piksel ölçeği, AA ve device-loss davranışını koruyun. Yazılım çizicisinin
+süresi gerçek GPU ölçümü değildir.
 
 ### 9.7 Dosya biçimi
 

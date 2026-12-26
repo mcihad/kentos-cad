@@ -24,7 +24,7 @@ MADDE = "BYKHY md. 48/2 (2009/15316 sayılı BKK ile değişik)"
 
 
 @ext.audit("ara-katli-daire")
-def ara_katli_daire(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def ara_katli_daire(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """İki katlı konut bölümünde tek kapı üst katta olamaz (hata); üst katta kapısı yoksa üst katın döşeme alanı 70
     m²'yi aşamaz (net alanı aşıyorsa hata; yalnız brütü aşıyorsa bilgi, karar verilemedi). Bodrum dahil 4 katı
     geçmeyen konut binasında ve tek evde (48/1) okunmaz."""

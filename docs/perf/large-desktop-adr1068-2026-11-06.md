@@ -1,16 +1,13 @@
 # Büyük karma 2B çizim: tekerlek dönerken ölçeklenen resim (6 Kasım 2026)
 
-`plan/cad-advanced.md` CAD-ADV-19, [ADR 1068](../adr/render.md). Ölçüm düzeni ve veri seti ADR
-1062'ninkidir. Ham veri: [önce](large-desktop-adr1067-sonra-2026-11-06.json) (ADR 1067'nin “sonra”sı, `483a4cc09` dalının
-ikilisi), [sonra](large-desktop-adr1068-sonra-2026-11-06.json) (bu dalın ikilisi, `a2f6c8646` üstünde), aynı ikiliyle iki
-tekrar: [1](large-desktop-adr1068-tekrar1-2026-11-06.json), [2](large-desktop-adr1068-tekrar2-2026-11-06.json). Tablolar
-`scripts/perf/large_report.py` ile üretildi, elle sayı girilmedi.
+Karar [ADR 1068](../adr/render.md); ölçüm düzeni ve veri seti ADR 1062'ninkidir. Ham veri
+[sonrasıdır](large-desktop-adr1068-sonra-2026-11-06.json) (`a2f6c8646` üstünde); “önce” sütunu ADR 1067'nin aynı günkü
+ölçümüdür (`483a4cc09`). Tablolar `scripts/perf/large_report.py` ile üretildi, elle sayı girilmedi.
 
 ```text
 KENTOS_PERF_LABEL=adr1068-sonra KENTOS_PERF_OUT=docs/perf KENTOS_PERF_SIZES=10000,100000,1000000 \
   cargo test --release -p kentos-desktop --lib perf::large::large -- --ignored --nocapture --test-threads=1
-python3 scripts/perf/large_report.py docs/perf/large-desktop-adr1068-sonra-2026-11-06.json \
-  docs/perf/large-desktop-adr1067-sonra-2026-11-06.json
+python3 scripts/perf/large_report.py docs/perf/large-desktop-adr1068-sonra-2026-11-06.json
 ```
 
 - “Önce” bu dalın tabanından değil ADR 1067'nin aynı gün aynı makinede alınmış ölçümüdür; arada `main`'e giren işler

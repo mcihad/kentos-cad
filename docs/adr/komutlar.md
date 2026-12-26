@@ -32,8 +32,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Zarf `requestId` ve `expected` taşır; girdideki `expectedRevision` aynı anlamdadır. (0253 §4)
 - Plan, belgenin okuma kopyasında yürütmenin kendisidir ve bir `planId` verir; `expected.plan` tutmazsa hiçbir şey yazılmaz
   (`plan_changed`). (0253 §5)
-- Aynı `requestId` ve parmak izi ilk cevabı döndürür, başka parmak izi `request_reused` ile reddedilir. Defter `.kcad`'e
-  yazılır (son 256 istek). (0253 §6)
+- Aynı `requestId` ve parmak izi ilk cevabı döndürür, başka parmak izi `request_reused` ile reddedilir. Defter çizimle
+  saklanır (son 256 istek). (0253 §6)
 - Kodların anlamı tek yerdedir; istemci koda göre dallanır, iletiyi karşılaştırmaz. Katalog her komutun hedef türlerini,
   retlerini ve uyarılarını yazar. (0253 §7)
 - `cad.changeset.apply` birden çok komutu tek atomik iş yapar; sonraki adım öncekinin kimliğini `"$ad"` ile anar. İç içe
@@ -58,17 +58,17 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Kolu unutulan komut sessiz geçmez; sayı alanı sonsuzu ve NaN'ı kabul etmez; arka plan yanıtı soran pencerenindir.
   (9401 §5, §13, §17)
 
-## Başsız sunucu
+## Başsız konak
 
 - `kentos-headless` masaüstünün komutlarını penceresiz çalıştırır: girdi kendi tipine okunur, ret komutun cevabıdır,
-  sunucunun kendi hatası ayrıdır. Nesneler kalıcı kimlikleriyle anılır, okuma yazmaz. (0130)
+  konağın kendi hatası ayrıdır. Nesneler kalıcı kimlikleriyle anılır, okuma yazmaz. (0130)
 - `begin_group` ile `end_group` arasındaki komutlar tek geri alma adımıdır. (0130)
 
 ## Kabul senaryosu, notlar ve denetim
 
 - Ortak kabul senaryosu veridir (`kentos.acceptance`): aynı çizim arayüzden, yazılı komutla, Python'dan ve MCP'den
   aynı sonuçla kurulur. (0252 §1)
-- DXF ve PDF başsız sunucuda da üretilir; kâğıt üstündeki çizim saf `kentos-plot` crate'indedir. (0252 §3, 0252 §4,
+- DXF ve PDF başsız konakta da üretilir; kâğıt üstündeki çizim saf `kentos-plot` crate'indedir. (0252 §3, 0252 §4,
   0252 §5)
 - İnceleme notu nesneyi değiştirmez, kilitli katmandaki nesneye de bağlanır; bağın eskidiği damgasından anlaşılır.
   (1000)

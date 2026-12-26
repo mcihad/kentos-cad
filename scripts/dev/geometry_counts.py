@@ -34,8 +34,8 @@ BASELINE = Path(__file__).with_suffix(".baseline.json")
 
 LEFT_OUT = (
     "crates/vendor/", "crates/shared/geographiclib-rs/", "crates/shared/num/", "crates/shared/linalg/", "crates/ui/",
-    "crates/sheet-ui/", "crates/model-view-ui/", "crates/render/", "crates/imza/", "apps/ui-showcase/",
-    "apps/launcher/", "apps/imza-", "crates/shared/geometry-core/src/vec2.rs",
+    "crates/sheet-ui/", "crates/model-view-ui/", "crates/render/", "apps/ui-showcase/",
+    "crates/shared/geometry-core/src/vec2.rs",
 )
 TEST_MOD = re.compile(r"#\[cfg\(test\)\]\s*\n\s*mod\s+\w+\s*\{")
 

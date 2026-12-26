@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-block-attribute-insert",
   "title": "Kullanım: Blok ekle öznitelikli rögarı yerleştirirken numarasını ve kotunu sorar; yeni rögar değerleriyle yazılır",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs); ADR 0144, 6b-3 adımı",
+  "source": "Kullanım senaryosu (kentos-cad kullan); ADR 0144, 6b-3 adımı",
   "covers": ["CAD-04"],
   "document": "block-attributes.kcad",
   "view": { "center": [487015, 4420008.5], "metresPerPixel": 0.03 },

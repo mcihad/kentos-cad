@@ -40,7 +40,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
 
 ## Seçim
 
-- Seçim tek açık sorgudur (`cad.entities.select`): kutu, çit, çokgen, daire ve ifade aynı kuralı kullanır. (0275, 0187)
+- Seçim tek açık sorgudur (`cad.entities.select`): kutu, çit, çokgen, daire ve koşul aynı kuralı kullanır. (0275, 0187)
 - Gizli katmandaki ve süzgeçten geçmeyen nesne hiçbir seçimde yoktur; kilitli olan seçilir ama değişmez, nedeni söylenir.
   (0278)
 - Üst üste nesnelerde tıklama sırayla dolaşır; Ctrl (macOS ⌘) ile alt nesne seçilir. (0276)

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "usage-blocks-view",
   "title": "Kullanım: bloklu bir yol kesiti; yerleştirmeler tanımlarının parçalarıyla çizilir, vurgulanır ve seçilir, rögarların merkezine kenetlenen kanal hattı, direği kopyalama ve karşı kaldırıma aynalama, ağacı taşıma ve ölçekleme, trafoyu döndürme, kesişim penceresi, geri alma ve yineleme, kaydedip yeniden açma",
-  "source": "Kullanım senaryosu (kentos-cad kullan, apps/web/scripts/e2e/use.mjs); ADR 0144, 2. adım",
+  "source": "Kullanım senaryosu (kentos-cad kullan); ADR 0144, 2. adım",
   "covers": ["CAD-04"],
   "document": "blocks.kcad",
   "view": { "center": [487020, 4420010], "metresPerPixel": 0.0625 },

@@ -13,13 +13,13 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
 - Masaüstü native bir Rust uygulamasıdır: Iced, `kentos-ui` ve KentOS'un kendi wgpu hattı; webview kabuğu değildir. (0010)
 - Masaüstü çekirdeği (`apps/desktop`), Mimari paketi (`apps/desktop-arch`) ve program (`apps/kentos-cad`) ayrı
   paketlerdir; kabuğun modüle dokunduğu her yer `ModuleParts` arayüzünün bir yöntemidir. (9199)
-- Web uygulaması ve WASM kaldırılmıştır; `apps/web` ve `crates/wasm` geri gelemez. (9402)
+- Ürün masaüstüdür; web istemcisi ve WASM bağı yazılmaz, `make guard` denetler. (9402)
 
 ## İşlem ve geri alma
 
 - `transact` ya hep ya hiç çalışır: hata olursa uygulananlar ters sırayla geri alınır, sürüm ve kirli işareti
   değişmez. İç içe çağrı bir kayıt noktasıdır; geri alınan işlemin kimlikleri yeniden kullanılmaz. (0003)
-- Native belge (`kentos-domain`) `.kcad`'in tuttuğu her şeyi tutar. Geri alma geçmişi 200 adımdır; yeni adım yinelemeyi
+- Native belge (`kentos-domain`) çizimin bütün içeriğini tutar. Geri alma geçmişi 200 adımdır; yeni adım yinelemeyi
   siler; grup içindeki adımlar tek adım olur. (0020)
 - Belgenin değişiklik günlüğü sınırlıdır; okuyucu bir `ChangeMark` tutar ve yalnız değişen yuvaları yeniden okur, geride
   kalırsa her şeyi okur. (0029)
@@ -30,7 +30,7 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
 
 - Nesnenin kalıcı kimliği UUID v7'dir: nesneyi oluşturan istemci verir, hiç değişmez. Yuva (`id`) yalnız çalışma sırasında
   geçerlidir; dosya, API ve komut sınırında kalıcı kimlik kullanılır. (0014)
-- Eski v4 kimlikler geçerli kalır; hiçbir kural UUID sürümüne dayanmaz. (0014)
+- Hiçbir kural UUID sürümüne dayanmaz. (0014)
 
 ## Katman ağacı
 
@@ -46,7 +46,7 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
 - Çok parçalı alan: ilk parça alanın kendi alanlarıdır, ötekiler `parts`'tadır; alan, parçaların delikleri düşülmüş
   alanlarının toplamıdır. Parça sırası korunur. (0143)
 - Çoklu çizgi ve nokta da `parts` alır; çok parçalı çizgi çoklu çizgi olarak tutulur. (0174)
-- Kapalı çoklu çizgi alan değildir: `$alan`'ı yoktur, tek parçalıdır, son büküm kapanan kenarındır. Kenar genişlikleri
+- Kapalı çoklu çizgi alan değildir: alanı yoktur, tek parçalıdır, son büküm kapanan kenarındır. Kenar genişlikleri
   çiftler hâlindedir; hepsi sıfırsa genişlik yoktur. (0258)
 - NURBS `degree` (1–11), denetim noktaları ve düğümleriyle tutulur; doğruluğu tek kural (`nurbs_problem`) denetler ve
   okuyucu, komut ve yazıcı onu kullanır. (0259)
@@ -54,8 +54,8 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
   `mask`'ıdır ve sınırından seçilir. Bunlar için ayrı tür açılmaz. (0264)
 - Nesne ekleri (`attachments`) en çok 64'tür; gömülü fotoğraf içeriğinin özetiyle adlanan kitaplık varlığıdır; blok
   tanımının nesnesinde ek yoktur. (0225 §1)
-- Yeni alan ya da tür önce bağımsız yazılmış bir `.kcad` örneğiyle gelir ve modelin bütün katmanlarından geçer; eski
-  okuyucu özelliği açıkça reddeder, yeni okuyucu eski dosyayı açar. (0265)
+- Yeni alan ya da tür önce bağımsız yazılmış bir belge örneğiyle gelir ve modelin bütün katmanlarından geçer; onu bilmeyen
+  okuyucu özelliği açıkça reddeder. (0265)
 
 ## Birim
 
@@ -76,8 +76,7 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
 
 ## Koordinat sistemi
 
-- Yatay sistem, düşey sistem ve epok ayrı tutulur; dönüşüm (`cad.crs.transform`) yazmayan bir sorgudur ve raporunda
-  kaynağın belirsizliği ile dönüşümün doğruluğunu ayrı verir. (0519)
+- Yatay sistem, düşey sistem ve epok ayrı tutulur. (0519)
 
 ## Kayıt, sağlık ve kurtarma
 

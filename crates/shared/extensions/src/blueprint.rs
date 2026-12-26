@@ -329,7 +329,7 @@ def katman_listesi(ctx: ext.CommandContext) -> ext.CommandResult:
 const AUDIT: &str = r#"
 
 @ext.audit("adsiz")
-def adsiz(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def adsiz(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """"ad" özniteliği boş her nesne bir bilgi bulgusu; düzeltmesi bir ad yazar: bir denetim kuralının örneği
     (katmanlar veri olarak gelir, kural yazamaz)."""
     bulgular = []

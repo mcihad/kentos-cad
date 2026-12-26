@@ -6,12 +6,10 @@ eklentinin kendi sürecinde ve kendi Python ortamında çalıştırır. Her biri
 - ``katman_ozeti``: çizimi okuyan komut; satırlı rapor (katmanın sağ tık menüsünde de).
 - ``yapilari_numarala``: çizime yazan komut; ilerleme, Durdur ve geri alma (bir çalıştırma tek geri alma adımı).
 - ``hata_ornegi``: hata veren komut; KentOS hatayı, eklentinin günlüğünü ve Python iz kaydını açıkça gösterir.
-- ``taks``: İşlemler aracı; shapely 2.0 ve NumPy ile hesaplar, yeni katman, tablo ve sayı döndürür.
-- ``ada_parsel``: ifade işlevi; etiket metni, stil kuralı, katman süzgeci, İşlemler ve form hesabı çağırır.
-- ``yapi_yerlestir``: harita aracı; manifestteki 10 × 12 m şablonu kullanıcının gösterdiği yere yazar.
+- ``yapi_yerlestir``: çizim aracı; manifestteki 10 × 12 m şablonu kullanıcının gösterdiği yere yazar.
 - ``yapi_no``: denetim kuralı; numarasız yapıları bulur, her birine sıradaki numarayı yazan bir düzeltme önerir.
 - ``parsel_cakisma``: KentOS'un ölçtüğü olgularla denetim (``facts.project``); çakışan ve arası boş parseller.
-- ``katmanlari_kur``: katman şeması; schema.json'daki grubu, katmanları, değer listesini ve ilişkiyi tek adımda kurar.
+- ``katmanlari_kur``: katman şeması; schema.json'daki grubu ve katmanı tek adımda kurar.
 - ``yapi_ara``: panelin düğmesi; "Yapı ara" panelinin değerleriyle çalışır, satırları panelin tablosuna gider.
 - ``yapi_ozeti``: göstergeli panel; "Yapı ara"nın Özetle düğmesi, satırları gösterge kartları olur.
 - ``deger_say``: seçicili panelin düğmesi; "Değer say"ın katmanı, alanı ve seçilen nesneleriyle değerleri sayar,
@@ -29,7 +27,6 @@ import zlib
 from datetime import date, datetime
 
 import numpy as np
-import shapely
 from shapely.geometry import Point, Polygon, shape
 
 from kentos import cad, ext
@@ -131,7 +128,7 @@ def yapilari_numarala(ctx: ext.CommandContext) -> ext.CommandResult:
 @ext.command("yakin-yapilar")
 def yakin_yapilar(ctx: ext.CommandContext) -> ext.CommandResult:
     """"Yakın yapılar" panelinin Bul düğmesi ve noktası değişince: panelin nokta seçicisindeki noktaya (ctx.params
-    ["nokta"]: [x, y], haritadan seçilir ya da yazılır) verilen uzaklıktaki yapılar, yakından uzağa; yapının içindeki
+    ["nokta"]: [x, y], çizimden seçilir ya da yazılır) verilen uzaklıktaki yapılar, yakından uzağa; yapının içindeki
     noktanın uzaklığı 0'dır. Satırlar Ara'nınki gibi: tıklanan satır yapıyı gösterir."""
     if ctx.doc is None:
         return ctx.message("Açık çizim yok.")
@@ -164,7 +161,7 @@ def alandaki_yapilar(ctx: ext.CommandContext) -> ext.CommandResult:
         return ctx.message("Açık çizim yok.")
     alan = ctx.params.get("alan")
     if not alan:
-        return ctx.message("Önce haritada bir alan çizin.")
+        return ctx.message("Önce çizimde bir alan çizin.")
     yapi = _katman(ctx.doc, "yapi")
     if yapi is None:
         return ctx.message("Çizimde 'yapi' kimlikli ya da adlı katman yok.")
@@ -268,28 +265,9 @@ def _png(rgb: np.ndarray) -> bytes:
 
 @ext.command("katmanlari-kur")
 def katmanlari_kur(ctx: ext.CommandContext) -> ext.CommandResult:
-    """Vitrin'in katman şemasını (schema.json: Vitrin grubu, Örnek tesis ve Bakım kaydı katmanları, Tesis türü listesi,
-    bakım kaydından tesise ilişki) açık çizime kurar: var olana dokunmaz, eksiği ekler; tek geri alma adımıdır."""
+    """Vitrin'in katman şemasını (schema.json: Vitrin grubu ve alanlarıyla Örnek ağaç katmanı) açık
+    çizime kurar: var olana dokunmaz, eksiği ekler; tek geri alma adımıdır."""
     return ctx.apply_declarative_schema("schema.json")
-
-
-@ext.command("bakim-ekle")
-def bakim_ekle(ctx: ext.CommandContext) -> ext.CommandResult:
-    """"Bakım kayıtları" panelinin Ekle düğmesi: seçilen tesise (ctx.params["tesis"]: ilişki seçicisinin verdiği kalıcı
-    kimlik) geometrisiz bir bakım kaydı yazar (cad.records.create); ilişkinin alt alanı tesis_id onu tutar. Panelin
-    ilişki listesi Python'suz, çizimden yenilenir: komut satır döndürmez."""
-    if ctx.doc is None:
-        return ctx.message("Açık çizim yok.")
-    bakim = _katman(ctx.doc, "vitrin_bakim")
-    if bakim is None:
-        return ctx.message("Önce Vitrin › Katmanları kur: Bakım kaydı katmanı yok.")
-    from kentos.cad.types import RecordRow
-
-    satir = RecordRow(
-        attrs={"tesis_id": ctx.params["tesis"], "tarih": ctx.params["tarih"], "aciklama": ctx.params["aciklama"]}
-    )
-    cad.records.create(ctx.doc, layer_id=bakim, rows=[satir])
-    return ctx.message("Bakım kaydı eklendi.")
 
 
 @ext.command("hata-ornegi")
@@ -297,113 +275,6 @@ def hata_ornegi(ctx: ext.CommandContext) -> ext.CommandResult:
     """Bilerek hata verir: KentOS hatayı, eklentinin günlüğünü ve Python iz kaydını (Ayrıntı) açıkça gösterir;
     çizimde bir şey değişmez."""
     raise ValueError("Bu bir örnek hatadır: eklenti hata verdiğinde KentOS onu böyle gösterir.")
-
-
-def _etiket(feature: ext.Feature, n: int) -> str:
-    """Bir parselin tablodaki adı: ada/parsel öznitelikleri varsa onlar, yoksa sırası."""
-    attrs = {k.casefold(): v for k, v in feature.attrs.items() if v}
-    ada, parsel = attrs.get("ada"), attrs.get("parsel")
-    return f"{ada}/{parsel}" if ada and parsel else (parsel or str(n))
-
-
-@ext.processing("taks")
-def taks(ctx: ext.ProcessingContext, parseller: ext.FeatureInput, yapilar: ext.FeatureInput, taks_siniri: float) -> dict:
-    """Her imar parselinin taban alanı katsayısı (Planlı Alanlar İmar Yönetmeliği md. 4: taban alanının imar parseli
-    alanına oranı): yapıların parselin içinde kalan alanlarının toplamı / parsel alanı. Kesişimler shapely 2.0'ın
-    vektörel işlemleriyle (STRtree), toplamlar NumPy ile (bincount); KentOS'a giden yalnız sonuçtur."""
-    limit = float(taks_siniri if taks_siniri is not None else 0.4)
-    ctx.progress(0, 3, "Şekiller okunuyor")
-    parsel = np.array([shape(f.geometry) for f in ctx.read_features(parseller)], dtype=object)
-    yapi = np.array([shape(f.geometry) for f in ctx.read_features(yapilar)], dtype=object)
-    ctx.progress(1, 3, "Yapılar parsellerle kesiştiriliyor")
-    taban = np.zeros(len(parsel))
-    sayi = np.zeros(len(parsel), dtype=int)
-    if len(parsel) and len(yapi):
-        # Her (parsel, yapı) kesişen çifti bir kez; bir yapının parselden taşan kısmı o parsele sayılmaz.
-        i_parsel, i_yapi = shapely.STRtree(yapi).query(parsel, predicate="intersects")
-        kesisim = shapely.area(shapely.intersection(parsel[i_parsel], yapi[i_yapi]))
-        icinde = kesisim > 1e-6
-        taban = np.bincount(i_parsel[icinde], weights=kesisim[icinde], minlength=len(parsel))
-        sayi = np.bincount(i_parsel[icinde], minlength=len(parsel))
-    ctx.progress(2, 3, "TAKS hesaplanıyor")
-    alan = shapely.area(parsel).astype(float) if len(parsel) else np.zeros(0)
-    oran = np.divide(taban, alan, out=np.zeros_like(taban), where=alan > 0)
-    asiyor = oran > limit + 1e-9
-    cikti, tablo = [], []
-    for n, (f, a, t, r, s, x) in enumerate(zip(parseller, alan, taban, oran, sayi, asiyor), start=1):
-        durum = "aşıyor" if x else "uygun"
-        a2, t2, r3 = round(float(a), 2), round(float(t), 2), round(float(r), 3)
-        cikti.append(
-            ext.NewFeature(
-                source=f,
-                attrs={"parsel_alani_m2": a2, "taban_alani_m2": t2, "taks": r3, "taks_siniri": limit,
-                       "yapi_sayisi": int(s), "durum": durum},
-            )
-        )
-        # Tablo okunmak için: başlıklar Türkçe ve birimli; katmanın öznitelik adları ifadelerde kullanılmak için.
-        tablo.append({"parsel": _etiket(f, n), "parsel alanı (m²)": a2, "taban alanı (m²)": t2, "TAKS": r3,
-                      "sınır": limit, "durum": durum})
-    ctx.select(f for f, x in zip(parseller, asiyor) if x)
-    asan = int(asiyor.sum())
-    ctx.log(f"{len(parsel)} parsel, {len(yapi)} yapı; shapely {shapely.__version__}, NumPy {np.__version__}.")
-    sinir = f"{limit:g}".replace(".", ",")  # Türkçe ondalık virgül
-    ctx.summary(f"{len(parsel)} parselin TAKS'ı hesaplandı; {asan} parsel plan notundaki {sinir} sınırını aşıyor.")
-    return {"parseller": cikti, "tablo": tablo, "asan": asan}
-
-
-@ext.processing("cekme")
-def cekme(ctx: ext.ProcessingContext, yapilar: ext.FeatureInput, parseller: ext.FeatureInput, mesafe: float) -> dict:
-    """Çekme mesafesi denetimi: her yapının çevresine KentOS'un yerleşik Tampon aracıyla (geometry.buffer) mesafe
-    kadar alan çizilir; alan yapının oturduğu parselin dışına taşıyorsa yapı parsel sınırına bu mesafeden yakındır.
-    Tamponu eklenti çizmez, KentOS'un aracı eklentiye verilen yapılar üzerinde çalışır (ctx.run_tool), kullanıcının
-    çizimine dokunmadan; karşılaştırma shapely ile. Yapıyı tamponuna sırası (öznitelik "sira") bağlar. Her yapının
-    kendi "cekme" özniteliğine durumu yazılır (ctx.update; girdinin tanımı writes: true)."""
-    uzaklik = float(mesafe if mesafe is not None else 3)
-    ctx.progress(0, 3, "KentOS'un Tampon aracı çalışıyor")
-    verilen = [{"type": "Feature", "geometry": f.geometry, "properties": {"sira": n}} for n, f in enumerate(yapilar)]
-    cevap = ctx.run_tool("geometry.buffer", input=verilen, distance=uzaklik)
-    tampon = {int(t.attrs.get("sira", -1)): t for t in cevap.features()}
-    ctx.progress(1, 3, "Tamponlar parsellerle karşılaştırılıyor")
-    parsel = np.array([shape(f.geometry) for f in ctx.read_features(parseller)], dtype=object)
-    agac = shapely.STRtree(parsel) if len(parsel) else None
-    cikti, tasanlar = [], []
-    for n, yapi in enumerate(yapilar):
-        t = tampon.get(n)
-        if t is None:
-            continue
-        alan = shape(t.geometry)
-        oturdugu = shape(yapi.geometry).representative_point()
-        icinde = [int(i) for i in agac.query(oturdugu, predicate="within")] if agac is not None else []
-        tasan = round(float(alan.difference(parsel[icinde[0]]).area), 2) if icinde else round(float(alan.area), 2)
-        durum = "uygun" if tasan <= 1e-6 else "taşıyor"
-        if durum == "taşıyor":
-            tasanlar.append(yapi)
-        # Yapının kendisine de yazılır: girdinin tanımı "writes": true der (KentOS kaynağı başka türlü değiştirmez).
-        ctx.update(yapi, cekme=durum)
-        etiket = yapi.attrs.get("no") or f"{n + 1}. yapı"
-        cikti.append(ext.NewFeature(geometry=t.geometry, attrs={
-            "yapi": etiket, "mesafe_m": uzaklik, "durum": durum, "tasan_alan_m2": tasan}))
-    ctx.progress(2, 3, "Sonuç yazılıyor")
-    ctx.select(tasanlar)
-    m = f"{uzaklik:g}".replace(".", ",")
-    ctx.summary(f"{len(cikti)} yapının {m} m çekme mesafesi denetlendi; {len(tasanlar)} yapı parsel sınırına daha yakın.")
-    return {"tamponlar": cikti, "tasan": len(tasanlar)}
-
-
-@ext.expr("ada-parsel")
-def ada_parsel(ada, parsel) -> str | None:
-    """Bir parselin "ada/parsel" yazımı (101/1); ikisinden biri boşsa boş. İfadelerde:
-    ext.tr.ornek.vitrin.ada-parsel(ada, parsel)."""
-
-    def metin(deger):
-        if deger is None:
-            return ""
-        if isinstance(deger, float) and deger.is_integer():
-            return str(int(deger))
-        return str(deger).strip()
-
-    a, p = metin(ada), metin(parsel)
-    return f"{a}/{p}" if a and p else None
 
 
 @ext.map_tool("yapi-yerlestir")
@@ -414,7 +285,7 @@ def yapi_yerlestir(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResu
 
 
 @ext.audit("parsel-cakisma")
-def parsel_cakisma(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def parsel_cakisma(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """'parsel' katmanında birbirinin üstüne binen parseller (hata) ve aralarında boşluk kalanlar (uyarı). Geometriyi
     KentOS ölçer (facts.project: Rust'ın çakışma ve boşluk denetimi, projenin toleransıyla); kural yalnız karar verir
     ve bulguyu parselin ada/parsel adıyla yazar. Düzeltme önermez: hangi parselin sınırı yanlış, ölçen karar verir."""
@@ -442,7 +313,7 @@ def parsel_cakisma(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
 
 
 @ext.audit("yapi-no")
-def yapi_no(facts: ext.GisAuditFacts) -> list[ext.AuditFinding]:
+def yapi_no(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     """'yapi' katmanında "no"su olmayan her yapı bir uyarıdır; düzeltmesi sıradaki numarayı (Y-03 …) yazar. Kural
     çizimi okumaz, KentOS'un verdiği katmanlara bakar; düzeltmeyi kullanıcı uygular (tek geri alma adımı)."""
     yapilar = facts.features("yapi") or facts.features("Yapı")
@@ -526,19 +397,17 @@ def katman_degerleri(ctx: ext.CommandContext) -> ext.CommandResult:
 
 @ext.command("csv-noktalar")
 def csv_noktalar(ctx: ext.CommandContext) -> ext.CommandResult:
-    """Katmanın sağ tık menüsünden: seçilen CSV dosyasındaki noktaları o katmana ekler (x, y sütunları TM36 metre;
+    """Katmanın sağ tık menüsünden: seçilen CSV dosyasındaki noktaları o katmana ekler (x, y sütunları çizimin koordinatı;
     diğer sütunlar istenirse öznitelik olur). Dosyayı KentOS'un penceresi sorar (dosya seçici: yolu yazılır ya da Seç…
     ile seçilir); eklenti yalnız kullanıcının verdiği dosyayı okur (files.userSelected). Pencerenin iki sekmesi var:
-    Dosya ve Seçenekler (ayırıcı, öznitelikler, dosyanın koordinat sistemi); sekmesiz açıklama her sayfada. Dosyanın
-    sistemi çizimin sistemiyle başlar; başkası seçilirse noktalar KentOS'un dönüşümüyle (cad.crs.transform) çizimin
-    sistemine taşınır. Tek geri alma adımıdır."""
+    Dosya ve Seçenekler (ayırıcı, öznitelikler); sekmesiz açıklama her sayfada. Tek geri alma adımıdır."""
     katman = ctx.params.get("layer")
     if not katman or ctx.doc is None:
         return ctx.message("Bir katmanın sağ tık menüsünden çalışır: CSV'den nokta ekle.")
     cevap = ctx.dialog(
         "CSV'den nokta ekle",
         [
-            ui.text("Her satır bir nokta: x ve y sütunları, dosyanın koordinat sisteminde."),
+            ui.text("Her satır bir nokta: x ve y sütunları, çizimin koordinatlarıyla."),
             ui.file_picker(
                 "dosya", "CSV dosyası", filters=[ui.file_filter("CSV", "csv")], required=True, tab="Dosya"
             ),
@@ -550,13 +419,12 @@ def csv_noktalar(ctx: ext.CommandContext) -> ext.CommandResult:
                 tab="Seçenekler",
             ),
             ui.checkbox("oznitelik", "Diğer sütunlar öznitelik olsun", value=True, tab="Seçenekler"),
-            ui.crs_picker("crs", "Dosyanın koordinat sistemi", required=True, tab="Seçenekler"),
         ],
         ok="Ekle",
     )
     if cevap is None:
         return ctx.message("Vazgeçildi: nokta eklenmedi.")
-    okunan, atlanan = [], 0
+    eklenen, atlanan = 0, 0
     secilen = cevap.get("ayirici") or ","
     ayirici = "\t" if secilen == "sekme" else secilen
     with open(cevap["dosya"], newline="", encoding="utf-8-sig") as dosya:
@@ -567,27 +435,15 @@ def csv_noktalar(ctx: ext.CommandContext) -> ext.CommandResult:
                 atlanan += 1
                 continue
             oznitelikler = {k: v for k, v in satir.items() if k and v} if cevap.get("oznitelik") else {}
-            okunan.append((x, y, oznitelikler))
-    # Dosyanın sisteminden çizimin sistemine: KentOS'un dönüşümü (aynı sistemde noktalar yerinde kalır).
-    kod = int(cevap["crs"].split(":")[1])
-    donen = cad.crs.transform(
-        ctx.doc, points=[cad.CrsPoint(x=x, y=y) for x, y, _ in okunan], from_=cad.CrsSide(srid=kod)
-    ).points
-    eklenen, varamayan = 0, 0
-    for (_, _, oznitelikler), nokta in zip(okunan, donen):
-        if nokta is None:
-            varamayan += 1
-            continue
-        cad.point.create(ctx.doc, layer_id=katman, p=[nokta.x, nokta.y], attrs=oznitelikler)
-        eklenen += 1
+            cad.point.create(ctx.doc, layer_id=katman, p=[x, y], attrs=oznitelikler)
+            eklenen += 1
     ek = f"; {atlanan} satırın x ya da y'si okunamadı" if atlanan else ""
-    ek += f"; {varamayan} nokta çizimin sistemine dönüştürülemedi" if varamayan else ""
-    return ctx.message(f"{eklenen} nokta eklendi ({cevap['crs']}){ek}.")
+    return ctx.message(f"{eklenen} nokta eklendi{ek}.")
 
 
 @ext.command("katman-csv")
 def katman_csv(ctx: ext.CommandContext) -> ext.CommandResult:
-    """Katmanın sağ tık menüsünden: katmanın nesnelerini seçilen yere CSV olarak yazar (x, y: nesnenin merkezi, TM36
+    """Katmanın sağ tık menüsünden: katmanın nesnelerini seçilen yere CSV olarak yazar (x, y: nesnenin merkezi,
     metre; seçilen öznitelikler sütun olur). KentOS'un iki adımlı sihirbazıyla sorar (ctx.dialog(…, steps=True):
     alanların sekmeleri adımlar): Sütunlar (hangi öznitelikler, ayırıcı) ve Dosya (kaydetme yeri: filePicker save; yolu
     yazılır ya da Seç… ile seçilir, uzantısız ada .csv eklenir); İleri adımın alanlarını denetler. Eklenti yalnız
@@ -605,7 +461,7 @@ def katman_csv(ctx: ext.CommandContext) -> ext.CommandResult:
     cevap = ctx.dialog(
         "Katmanı CSV'ye yaz",
         [
-            ui.text("Her nesne bir satır: x ve y nesnenin merkezi (TM36, metre); seçilen öznitelikler sütun olur."),
+            ui.text("Her nesne bir satır: x ve y nesnenin merkezi (metre); seçilen öznitelikler sütun olur."),
             sutun_alani,
             ui.select(
                 "ayirici",
@@ -650,33 +506,6 @@ def _merkez(nesne) -> tuple[float, float] | None:
     return (float(noktalar[0][0]), float(noktalar[0][1])) if noktalar else None
 
 
-@ext.command("yapi-tamponu")
-def yapi_tamponu(ctx: ext.CommandContext) -> ext.CommandResult:
-    """Vitrin sekmesinden: yapıların çevresine KentOS'un yerleşik Tampon aracıyla (geometry.buffer) sorulan uzaklıkta
-    alan çizer, yeni bir katmana. Eklenti aracı kendisi yazmaz, KentOS'unkini çağırır (ctx.run_tool): araç bu komutun
-    hakkıyla çalışır, yazdıkları komutun tek geri alma adımına girer."""
-    if ctx.doc is None:
-        return ctx.message("Açık çizim yok.")
-    cevap = ctx.dialog(
-        "Yapı tamponu",
-        [
-            ui.text("KentOS'un Tampon aracı yapıların çevresine bu uzaklıkta alan çizer; sonuç yeni katmanda."),
-            ui.number_field("uzaklik", "Uzaklık", value=3, min=0.5, max=50, unit="m", required=True),
-        ],
-        ok="Çiz",
-    )
-    if cevap is None:
-        return ctx.message("Vazgeçildi: tampon çizilmedi.")
-    uzaklik = float(cevap["uzaklik"])
-    sonuc = ctx.run_tool(
-        "geometry.buffer",
-        input=ext.layer_input("yapi"),
-        distance=uzaklik,
-        layer=ext.new_layer(f"Yapı tamponu {uzaklik:g} m"),
-    )
-    return ctx.message(f"{sonuc.summary} (KentOS'un Tampon aracı, {uzaklik:g} m).")
-
-
 @ext.command("deger-sec")
 def deger_sec(ctx: ext.CommandContext) -> ext.CommandResult:
     """"Değer say"ın Seç kutusu değişince çalışır: seçilen değerdeki nesneleri (alındıysa yalnız alınanlardan) çizimde
@@ -691,7 +520,7 @@ def deger_sec(ctx: ext.CommandContext) -> ext.CommandResult:
     return ctx.message(f"“{alan}” = “{deger}”: {len(uyanlar)} nesne seçildi.")
 
 
-# Planlı Alanlar İmar Yönetmeliği'nin taban alanı katsayısı için örnek plan notu (TAKS aracının varsayılanı).
+# Planlı Alanlar İmar Yönetmeliği'nin taban alanı katsayısı için örnek plan notu (kartın sınırı).
 TAKS_SINIRI = 0.4
 
 
@@ -721,7 +550,7 @@ def parsel_karti(ctx: ext.CommandContext) -> ext.CommandResult:
             atlanan += 1
             continue
         parsel = Polygon(kayit.entity.pts)
-        # Bir yapının parselden taşan kısmı o parsele sayılmaz (TAKS aracı gibi).
+        # Bir yapının parselden taşan kısmı o parsele sayılmaz.
         tabanlar = [a for a in (parsel.intersection(y).area for y in yapilar) if a > 1e-6]
         oran = sum(tabanlar) / parsel.area if parsel.area > 0 else 0.0
         oznitelikler = {k.casefold(): v for k, v in (kayit.entity.attrs or {}).items() if v}

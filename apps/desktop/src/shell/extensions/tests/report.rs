@@ -37,7 +37,7 @@ fn the_report_says_the_environment_and_hides_the_keys() {
         "- Manifest: `kentos.extension` şema",
         "## Ortam",
         "- Python gereksinimleri: shapely>=2.0,<2.1, numpy>=2.0,<3",
-        "- Yetenekler: 12 istendi, 12 verildi",
+        "- Yetenekler: 8 istendi, 8 verildi",
         "- uv: ",
         "Kod `source_unreachable`: Veritabanına ulaşılamadı",
         "‹OpenAI API anahtarı gizlendi›",

@@ -2,7 +2,7 @@
 
 Apple M5, 10 çekirdek, 32 GB; macOS 27.2.1; rustc 1.100.0; hata ayıklama profili (`debug = "line-tables-only"`,
 bağımlılıklarda hata ayıklama bilgisi yok); `-j 10`. Her ölçüm bir kez; tek satır değişikliği iki kez (yaz ve geri al).
-Plan: plan/bakim.md BK-05; karar: [ADR 9400](../adr/kurulum.md).
+Karar: [ADR 9400](../adr/kurulum.md).
 
 ## Derleme: `cargo build -p kentos-cad`
 
@@ -11,8 +11,7 @@ uzun sürer; bu, alt sınırdır.
 
 | Değişen dosya | Yeniden derlenen | Süre |
 |---|---|---|
-| `apps/desktop-road/src/sight_window.rs` | Yol paketi, program | 3,7 sn / 3,6 sn |
-| `apps/desktop/src/cad/flatten_window.rs` | masaüstü çekirdeği, dört modül paketi, program | 7,9 sn / 8,0 sn |
+| `apps/desktop/src/cad/flatten_window.rs` | masaüstü çekirdeği ve ona bağlı paketler, program | 7,9 sn / 8,0 sn |
 | `crates/native/application/src/core/delete.rs` | uygulama katmanı ve ona bağlı 16 crate | 13,6 sn / 13,6 sn |
 | `crates/shared/geometry-core/src/geometry.rs` | geometri çekirdeği ve ona bağlı 56 crate | 36,4 sn / 36,3 sn |
 | sıfırdan (kendi `target` dizini) | her şey | 176,4 sn; `target` 16 GB |
@@ -26,7 +25,6 @@ uzun sürer; bu, alt sınırdır.
 | `cargo clippy --all-targets -- -D warnings` (varsayılan üyeler) | 2 dk 7 sn; 15 uyarı vardı, şimdi temiz |
 | aynı, masaüstü paketleri | 2 dk 3 sn; 26 uyarı vardı, şimdi temiz |
 | `cargo test -p kentos-mcp --test all` | 313 sınama, 126 sn; programın derlemesi 2 dk 2 sn |
-| `cargo test -p kentos-application --test all` (geçici PostGIS) | 167 geçti, 4 yok sayıldı, 63 sn |
 | masaüstü sınama programının derlemesi (`-p kentos-desktop --lib`) | 58 sn – 1 dk 41 sn (önceki derlemeye göre) |
 
 ## Boyutlar

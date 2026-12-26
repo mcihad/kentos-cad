@@ -33,10 +33,10 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Kenet, se
 
 ## Nokta
 
-- CAD'de noktanın adı etiket değil, noktasına bağlı yazıdır ve noktasını izler; adsız nokta yazı yazmaz. (9314)
+- Noktanın adı noktasına bağlı yazıdır ve noktasını izler; adsız nokta yazı yazmaz. (9314)
 - Sonradan verilen ad da yazı olur (`nameText`). (9316)
 - Simgesiz katmanın noktası dolu noktadır. (1540)
-- Etiketi yazıya çevirmenin CAD'de yaşayan kısmı bağlı yazıdır: yazı nesnesini `labelOf` ile izler. (0175)
+- Bağlı yazı nesnesini `labelOf` ile izler. (0175)
 
 ## Taşıma, dizi, pano
 
@@ -82,7 +82,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Kenet, se
 - Kapalı çoklu çizginin içine tıklamak onu kapalı nesne sayar. (9371)
 - Paralel kaydır kenarı uzaklıkla ya da hedef alanla kendine paralel kaydırır; yaylı kenar kendi çemberinde kalır. (0191,
   1024)
-- Topolojik düzenleme açıkken 1 µm içindeki ortak köşe ve kenar birlikte değişir; kilitli komşu yerinde kalır. (0160)
+- Ortak kenar düzenlemesi açıkken 1 µm içindeki ortak köşe ve kenar birlikte değişir; kilitli komşu yerinde kalır. (0160)
 - “Kilitli komşuda durdur” açıkken ortak köşesi kilitli olan düzenleme hiç yazılmaz. (1261)
 - Komşunun değişen ya da birleşen kenarın içindeki köşesi kenarla gider; yaylı kenarlar birleşmez. (3400, 4200)
 - Paralel kaydır'da ortak sınır ve kenarın içindeki komşu köşeler birlikte kayar, önizleme taşınanları işaretler. (1960,

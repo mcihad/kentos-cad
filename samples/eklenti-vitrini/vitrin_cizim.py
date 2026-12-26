@@ -1,4 +1,4 @@
-"""Eklenti Vitrini'nin örnek çizimi: Örnek Belediyesi'nde iki ada, dört imar parseli ve beş yapı (yapay veri).
+"""Eklenti Vitrini'nin örnek çizimi: iki ada, dört parsel ve beş yapı (yapay veri).
 
 Depo kökünden çalıştırın:
 
@@ -9,7 +9,7 @@ Depo kökünden çalıştırın:
 - **parsel**: 101/1, 101/2, 101/3 (üst kenarı yay) ve 102/1; ``ada`` ve ``parsel`` alanlı.
 - **yapi**: beş yapı; biri 101/1 ile 101/2'ye taşar, biri 102/1'de TAKS'ı tam 0,40 yapar.
 
-Vitrin'in TAKS aracı, ada/parsel işlevi (etiket, kural, süzgeç), Yapıları numarala ve Yapı yerleştir bu katmanlarla
+Vitrin'in parsel kartı, Yapıları numarala ve Yapı yerleştir bu katmanlarla
 çalışır. Koordinatlar TUREF / TM36 (EPSG:5256).
 """
 

@@ -2,11 +2,10 @@
 //! docs/adr/9312): the one place a program asks for an install folder, so a packager copies exactly these.
 //!
 //! - **Programs** ([`program_dir`]): the running program's folder (Windows and Linux: the install folder; macOS:
-//!   `KentOS.app/Contents/MacOS`): kentos-cad, kentos-launcher, the modules' names, the command line.
+//!   `KentOS.app/Contents/MacOS`): kentos-cad, kentos-mcp, the command line.
 //! - **Resources** ([`resources`]): what the programs read and never write (Windows and Linux: the install folder;
 //!   macOS: `KentOS.app/Contents/Resources`). A checkout's are its `paket` folder, which the installer copies whole:
-//!   `fonts` (font files and their licences), `eklentiler` (the extensions KentOS brings, the sample Python
-//!   processing tool among them), `betikler` (sample Python scripts).
+//!   `fonts` (font files and their licences), `eklentiler` (the extensions KentOS brings), `betikler` (sample Python scripts).
 //! - **The user's folder** ([`user_root`]): what the user installs, writes and keeps (`kentos-cad` in the system's
 //!   application data folder): `eklentiler`, `fonts`, `betikler`, `python`, `desenler` (the personal hatch patterns,
 //!   docs/adr/9389).
