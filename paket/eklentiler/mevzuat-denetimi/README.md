@@ -41,11 +41,16 @@ Belediyesi İmar Yönetmeliği. Belediyenin yönetmeliği kendi yerinde geçerli
 “Sivas …” olunca denetime girer, başka kurumda kapalıdır. Her kurum kendi belgesini **Belgeler** panelinden ekler:
 
 - **Belge ekle:** PDF, Word (docx) ya da düz metin. Yönetmelik maddelerine ve fıkralarına, plan notu numaralarına ayrılır.
-  Taranmış PDF'te yazı yoktur; metnini ekleyin.
-- **Sınıflandır:** yapay zekâ hükümleri bir kez konularına ayırır; denetim ondan sonra yalnız ilgili hükümleri sorar.
+  Taranmış PDF'te yazı yoktur; metnini ekleyin. Belge değişince yenisini “yeni metni” diye ekleyin: sözü değişmeyen
+  hükümlerin konusu, kuralı ve onayı kalır.
+- **Yapay zekâ okusun:** hükümler bir kez konularına ayrılır, ölçülü olanlardan kural önerilir. Denetim ondan sonra yalnız
+  ilgili hükümleri sorar; sonradan da okutabilirsiniz (Öneriler sayfasında **Kuralları çıkar**).
+- **Öneriler:** önerilen her kuralı hükmüyle yan yana görür, onaylar, düzeltir ya da kendiniz yazarsınız. Onaylanan hüküm
+  yapay zekâya sorulmadan, hep aynı kuralla denetlenir. “Dikkat” diyeni iyi okuyun: yapay zekâ ikinci okumada başka
+  anlamıştır ya da kural başka bir maddeyle çelişir. Hükmü elle bakılacaklara ayırabilir, denetimden çıkarabilirsiniz.
 - **Kullan / kapat:** hangi belgelerin denetime gireceğini seçersiniz; eklentiyle gelenler de kapatılabilir.
-- **Kendi kuralım:** ölçüyü, sınırı ve nerede geçerli olduğunu seçersiniz (ör. ayrık nizamda yan bahçe en az 4,00 m); yapay
-  zekâ gerekmez.
+- **Kendi kuralım:** ölçüyü, sınırı ve nerede geçerli olduğunu yazarsınız (ör. ayrık nizamda yan bahçe en az 4,00 m, ya da
+  `3,00 + 0,50 × (kat adedi − 4)`); yapay zekâ gerekmez.
 
 Aynı ölçüye birden çok belge sınır koyarsa önce plan ve plan notu, sonra kurumun kendi kuralı, belediyenin yönetmeliği ve
 Planlı Alanlar İmar Yönetmeliği uygulanır (o yönetmeliğin 69. maddesi). Hüküm bir kez, bağlayan maddesiyle yazılır.

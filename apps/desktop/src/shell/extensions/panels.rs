@@ -447,6 +447,13 @@ impl OpenPanel {
         Ok(())
     }
 
+    /// Input `input` marked wrong, brought in sight, `why` said under it.
+    pub(crate) fn mark_invalid(&mut self, input: String, why: String) {
+        self.said = Some((words::Kind::Error, why.clone()));
+        self.reveal(&input);
+        self.invalid = Some((input, why));
+    }
+
     /// The wrong input changed by `event`: its words under it go (the next ask checks it again). While its command
     /// runs, the input is the user's: the code's value does not go over it (panel_session.rs).
     pub(crate) fn forget_invalid(&mut self, event: &PanelEvent) {
@@ -1407,7 +1414,11 @@ impl App {
                 panel.cursor.insert(id, row);
             }
             PanelEvent::Section(at) => panel.toggle_section(at),
-            PanelEvent::Tab(name) => panel.show_tab(&name),
+            PanelEvent::Tab(name) => {
+                panel.show_tab(&name);
+                // What was said was about the page left.
+                panel.said = None;
+            }
             PanelEvent::PickFile(id) => {
                 let Some(picker) = super::panel_files::picker_of(panel, &id) else {
                     return Task::none();
@@ -1684,9 +1695,7 @@ impl App {
                     params
                 }
                 Err((input, why)) => {
-                    panel.said = Some((words::Kind::Error, why.clone()));
-                    panel.reveal(&input);
-                    panel.invalid = Some((input, why));
+                    panel.mark_invalid(input, why);
                     return Task::none();
                 }
             }
@@ -1724,21 +1733,6 @@ impl App {
             .iter()
             .position(|c| c.ext == ext && c.command == command)?;
         Some(self.extensions.panel_calls.remove(at))
-    }
-
-    /// Whether a run started from `origin` is told by its panel alone (its running bar, its Durdur, its words): one a
-    /// change, a pressed row or a ribbon button started, in the panel shown. A notice at each row looked at would be in
-    /// the way.
-    pub(super) fn ext_panel_tells(&self, origin: &PanelOrigin) -> bool {
-        let Some(panel) = self.extensions.panel() else {
-            return false;
-        };
-        let button = panel
-            .definition
-            .body
-            .iter()
-            .any(|c| matches!(c, Component::Button { id, .. } if *id == origin.button));
-        panel.instance == origin.instance && !button
     }
 
     /// A panel call that did not start: the panel says why and its button can be pressed again.
@@ -1779,17 +1773,25 @@ impl App {
     /// A run started from a panel stopped with Durdur: said as the user's choice, not a failure (it was shown in red,
     /// real window, 14 November 2026), with what became of what it `wrote`; its table keeps what it showed.
     pub(crate) fn ext_panel_stopped(&mut self, origin: &PanelOrigin, wrote: bool) {
+        self.ext_panel_given_up(origin);
         if let Some(panel) = self.extensions.answered(origin) {
-            panel.running = None;
-            panel.touched.clear();
-            // A change that waited for it does not start it again: the user stopped it.
-            panel.rerun = None;
             let said = if wrote {
                 "Durduruldu; çizime yazdıkları geri alındı."
             } else {
                 "Durduruldu."
             };
             panel.said = Some((words::Kind::Info, said.to_owned()));
+        }
+    }
+
+    /// A run started from a panel ended as the user left the window its code asked in: the panel is as it was, and
+    /// there is nothing to say.
+    pub(super) fn ext_panel_given_up(&mut self, origin: &PanelOrigin) {
+        if let Some(panel) = self.extensions.answered(origin) {
+            panel.running = None;
+            panel.touched.clear();
+            // A change that waited for it does not start it again: the user stopped it.
+            panel.rerun = None;
         }
     }
 }

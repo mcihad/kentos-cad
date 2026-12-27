@@ -13,7 +13,7 @@ from kentos import ext
 
 from .documents import Clause, Document
 from .expression import Unknown, Wrong, names_in, work_out
-from .limits import limits_in, same
+from .limits import limits_in, quoted, same
 from .project import MEASURES, Item, Project
 from .rules import (
     AT_LEAST_OP,
@@ -54,8 +54,8 @@ KURALLAR
 - alinti, hükümden kelimesi kelimesine kısa bir parçadır.
 - gerekce ve oneri mimarın anlayacağı bir iki kısa Türkçe cümledir."""
 
-_OPS = {"en_az": AT_LEAST_OP, "en_cok": AT_MOST_OP, "var": PRESENT}
-_SCOPES = {"hepsi": "her", "dairede_en_az_biri": "daire"}
+OPS = {"en_az": AT_LEAST_OP, "en_cok": AT_MOST_OP, "var": PRESENT}
+SCOPES = {"hepsi": "her", "dairede_en_az_biri": "daire", "binada_en_az_biri": "bina"}
 _RESULTS = {"uygun": KEPT, "aykiri": BROKEN, "bilgi_eksik": LACKING, "kapsam_disi": OUTSIDE}
 
 
@@ -64,14 +64,15 @@ def _meaning(**words: str) -> dict[str, str]:
     return {word.strip(): option for option, listed in words.items() for word in listed.split(",")}
 
 
-_SAID_OPS = _meaning(
+SAID_OPS = _meaning(
     en_az="en azından, asgari, minimum, min, az olamaz, küçük olamaz, ≥, >=, >",
     en_cok="en fazla, azami, maksimum, maks, max, fazla olamaz, geçemez, aşamaz, ≤, <=, <",
     var="mevcut, bulunur, bulunmalı, olmalı, zorunlu",
 )
-_SAID_SCOPES = _meaning(
+SAID_SCOPES = _meaning(
     hepsi="tümü, tüm, her biri, hepsinde, bütün, her",
     dairede_en_az_biri="daire, dairede bir, her dairede, her dairede bir, en az biri, her konutta, dairede",
+    binada_en_az_biri="bina, binada, binada bir, binada en az bir, asansörlerden en az biri",
 )
 _SAID_RESULTS = _meaning(
     uygun="sağlanıyor, uyuyor, uygundur, olumlu",
@@ -79,6 +80,13 @@ _SAID_RESULTS = _meaning(
     bilgi_eksik="eksik, yetersiz bilgi, belirsiz, ölçülemiyor, veri yok",
     kapsam_disi="uygulanmaz, uygulanmıyor, geçerli değil, ilgisiz, muaf",
 )
+
+
+def scope_of(measure: str, said: str | None) -> str:
+    """Which of the things a measure is of has to keep a limit: only a room is looked for in each flat, and the
+    building itself is one thing."""
+    scope, kind = SCOPES[said or "hepsi"], MEASURES[measure].kind
+    return "her" if scope == "daire" and kind != "mahal" or scope == "bina" and kind == "proje" else scope
 
 
 @dataclass
@@ -151,7 +159,7 @@ class Desk:
         kinds: dict[str, list[float]] = defaultdict(list)
         for i in self.project.having(name):
             kinds[f"{i.role} {i.side}".strip()].append(i.values[name].amount)
-        head = f"{name}: {m.about.split('; tür:')[0]}"
+        head = f"{name}: {m.about}"
         told = []
         for role, values in kinds.items():
             span = metres(min(values), m.unit)
@@ -170,9 +178,9 @@ class Desk:
             fields={
                 "olcum": choice,
                 "tur": ext.Field("text", "Yalnız bir tür için: listedeki tur adlarından biri", required=False),
-                "kosul": ext.Field("choice", "Hüküm en az mı, en çok mu diyor; sayı vermeden yalnız bulunmasını istiyorsa var", options=list(_OPS), also=_SAID_OPS),
+                "kosul": ext.Field("choice", "Hüküm en az mı, en çok mu diyor; sayı vermeden yalnız bulunmasını istiyorsa var", options=list(OPS), also=SAID_OPS),
                 "sinir": ext.Field("number", "Hükümde yazan sınır, ölçünün biriminde (var için yazılmaz)", required=False),
-                "kapsam": ext.Field("choice", "Ölçülenlerin hepsi mi, her dairede en az biri mi sağlamalı", required=False, options=list(_SCOPES), also=_SAID_SCOPES),
+                "kapsam": ext.Field("choice", "Ölçülenlerin hepsi mi, her dairede en az biri mi sağlamalı", required=False, options=list(SCOPES), also=SAID_SCOPES),
                 "neden": ext.Field("text", "Bu sınır bu projeye neden uyuyor, birkaç sözcük"),
                 "hesap": ext.Field("text", "sinir hükümden hesaplandıysa işlemi, ör. 3.00 + 0.50 * 2", required=False),
             },
@@ -256,13 +264,11 @@ class Desk:
     def _take(self, i: int, row: dict[str, Any], made: dict[tuple[str, tuple[str, ...]], Condition]) -> None:
         """A row as a condition among the ones ``made``; :class:`ext.TryAgain` says what is wrong with it."""
         measure = MEASURES[row["olcum"]]
-        op = _OPS[row["kosul"]]
+        op = OPS[row["kosul"]]
         limit = 0.0 if op == PRESENT else self._limit(i, row, measure.unit)
         roles = self._role(measure.name, row.get("tur"))
-        scope = _SCOPES[row.get("kapsam") or "hepsi"]
-        if measure.kind != "mahal":
-            scope = "her"
-        key = (scope, tuple(roles)) if scope == "daire" else (f"her{i}", tuple(roles))
+        scope = scope_of(measure.name, row.get("kapsam"))
+        key = (scope, tuple(roles)) if scope != "her" else (f"her{i}", tuple(roles))
         title = f"{opening(', '.join(roles))}: {within(measure.title)}" if roles else measure.title
         if key in made:
             made[key].tests.append(Test(measure.name, op, limit))
@@ -297,7 +303,7 @@ class Desk:
             return float(worked)
         if found is None:
             raise ext.TryAgain(f"kosullar[{i}].sinir: {value:g} bu hükümde yazmıyor. {self._numbers()} Hüküm sayı vermeden bulunmasını istiyorsa kosul var olur.")
-        op = _OPS[row["kosul"]]
+        op = OPS[row["kosul"]]
         # The same number may stand in the clause twice, bound both ways.
         if found.op and all(x.op == found.op for x in self.limits if same(x, value, unit)) and found.op != op:
             right = "en_az" if found.op == AT_LEAST_OP else "en_cok"
@@ -352,24 +358,10 @@ class Desk:
         )
 
     def _quote(self, said: str) -> str:
-        """The clause's own words the model points at, found in the clause as they stand."""
-        flat = " ".join(self.clause.plain.split())
-        words = " ".join(said.replace("…", " ").replace("...", " ").strip(" \"“”'").split())
-        at = fold(flat).find(fold(words))
-        if len(words.split()) >= 3 and at >= 0 and len(fold(flat)) == len(flat):
-            return flat[at : at + len(words)]
-        # Quoted with a word left out: the longest run of its words that stands in the clause.
-        parts, plain = fold(words).split(), fold(flat)
-        best: list[str] = []
-        for i in range(len(parts)):
-            for j in range(len(parts), i + max(3, len(best)), -1):
-                if " ".join(parts[i:j]) in plain:
-                    best = parts[i:j]
-                    break
-        if len(best) >= 4 and len(best) * 2 >= len(parts):
-            at = plain.find(" ".join(best))
-            return flat[at : at + len(" ".join(best))] if len(plain) == len(flat) else " ".join(best)
-        raise ext.TryAgain(f"alinti hükümde geçmiyor. Hükümden olduğu gibi kopyala, ör. “{' '.join(flat.split()[:8])}”.")
+        found = quoted(self.clause.plain, said)
+        if found is None:
+            raise ext.TryAgain(f"alinti hükümde geçmiyor. Hükümden olduğu gibi kopyala, ör. “{' '.join(self.clause.plain.split()[:8])}”.")
+        return found
 
 
 def _short(outcomes: list[Outcome]) -> str:

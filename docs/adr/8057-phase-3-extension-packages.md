@@ -442,7 +442,7 @@ Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözü
 - Tablo, ağaç, kart ve gösterge satırı basılınca seçili kalır. `uid` nesneyi, `bbox` (dört sayı) çizimdeki yeri gösterir;
   `onSelect` bir komutu çalıştırır, satırın `key`'i bileşenin `ctx.params`'taki değeridir. Üçü sütun değildir. (9522)
 - Satırın komutu forma bağlı değildir: girdiler olduğu gibi verilir, zorunlu alan sorulmaz, satırları bir tabloya gitmez.
-  Panelin gösterdiği satır ve değişiklik çalışmaları ayrıca bildirim çıkarmaz; panel söyler. (9522)
+  Panelin gösterdiği çalışma ayrıca bildirim çıkarmaz (§136). (9522)
 - `ctx.panel.show(id)` bileşenin sekmesini öne getirir; `ctx.panel.set(id, value=key)` satırı koddan seçer. (9522)
 - `ctx.open_file(yol)` eklentinin yazdığı belgeyi bilgisayarın programında açar: yalnız bakılan türler (PDF, resim, metin,
   CSV, JSON, DOCX, XLSX), dosya izniyle, bir çalışmada bir dosya; çalıştırılabilir dosya açtırılmaz. (9522)
@@ -515,7 +515,7 @@ Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözü
   Yanlış bilgi panele dokunmadan geri çevrilir; dosya alanını yalnız kullanıcı doldurur. (9522)
 - Böyle çalışan komut çizime yazamaz: ajanın yazımı önce planlanıp gösterilir, eklenti komutunun planı yoktur. (9522)
 - Bir anda tek ajan çalışması olur. Asistan'ınki sohbettedir (ilerlemesi, sonucu, Durdur'u); bildirim çıkarmaz, sohbet
-  önde kalır. Bağlı ajanınki bildirimle görünür ve paneli öne gelir. (9522)
+  önde kalır. Bağlı ajanınkini öne gelen paneli, paneli yoksa bildirim söyler (§136). (9522)
 - Modelin aynı yanıtta istediği komutlar sırayla çalışır: ikincisi satırında “sırada” yazarak bekler, eklenti boşalınca
   kendiliğinden başlar; Durdur bekleyeni de bırakır. (Önce `busy` dönüyordu; gerçek denemede ikinci denetim böyle
   başarısız oldu.) Bağlı ajanın çağrıları zaten birer birer gelir; başka çalışma sürerken ona `busy` denir. (9522)
@@ -575,3 +575,36 @@ korur. (9522)
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|
 | Panel satırı | yok: görünüş kullanıcınındır | yok: aynı | yok: aynı | var, `row` |
+
+## §135. Tablonun sütunu taşıdığı söz kadar yer alır
+
+Sütunun payı en uzun hücresinden bulunur: kısa sütun (sayı, durum) yerini okunana bırakır, başlığından dar olmaz; uzun
+metin payını belli bir yere kadar büyütür, sonra alta geçer. Dar panelde eşit bölünen sütunlar asıl metni üç satıra
+kırıyordu. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Sütun genişliği | yok: görünüş kullanıcınındır | yok: aynı | yok: aynı | var, kendiliğinden |
+
+## §136. Çalışan iş bir yerde söylenir: önündeyken panelde, değilken bildirimde
+
+- Panelden başlayan çalışmayı (düğme, değişiklik, satır, şerit) panel söyler: ilerlemesi, Durdur'u ve sonucu oradadır.
+  Panel başka sekmenin arkasına geçer ya da kapanırsa bildirim o anki ilerlemesiyle gelir, panel öne dönünce gider;
+  görünmeden biten çalışmanın sonucunu bildirim söyler. Önce her düğme iki bildirim çıkarıyordu. (9522)
+- Kodun açtığı pencere kullanıcıyı beklerken çalışma bildirimi yoktur. Pencereden vazgeçince, geri alınan bir şey yoksa
+  hiçbir şey söylenmez; Durdur söylenir. (9522)
+- Panelin sözü söylendiği sayfanındır: kullanıcı başka sekmeye geçince silinir. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Çalışmanın bildirimi | yok: ajan yanıtını alır | yok: sohbet söyler | yok: konsol söyler | var, kendiliğinden |
+
+## §137. Yanlış yanıt alanında işaretlenip yeniden sorulur: `ctx.dialog(…, wrong=(alan, neden))`
+
+Yalnız kodun anlayacağı yanlış (okunmayan hesap, olmayan tür) için kod pencereyi yazılanlarla yeniden açar; KentOS alanı
+kendi denetimindeki gibi işaretler, nedenini altına yazar ve alan değişince siler. Sihirbazda o alanın adımı gösterilir.
+Pencerenin alanı olmayan ad çağrının hatasıdır. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Kullanıcıya yeniden sorma | yok: ajan sohbetinde sorar | yok: `askUser` ile sorar | yok: betik pencere açmaz | var, `ctx.dialog` |

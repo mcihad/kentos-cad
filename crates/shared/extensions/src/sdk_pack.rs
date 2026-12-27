@@ -146,7 +146,8 @@ bütün adlar `icons` bölümünde), ya da paketteki 20×20 çizgi SVG'si (`asse
 `ctx.message(metin)`, `ctx.cancelled()`, `ctx.open_file(yol)` (yazdığı PDF'i, resmi, metni ya da tabloyu bilgisayarın
 programında açar, bir çalışmada bir dosya; `files.userSelectedWrite` ister); kullanıcıya sormak için `ctx.dialog(başlık, alanlar, ok=…, cancel=…)` (alanlar
 bir panelin girdileri ve metinleri; düğme, komut, tablo, nesne/nokta/şekil seçici yok; Tamam değerleri kimlikleriyle,
-İptal None verir, çalışma yanıtı bekler; `steps=True`: sekmeler sihirbazın adımları), `ctx.confirm(metin)` (evet: True). Alanları ve seçenekleri elle JSON yerine `from kentos import ui_panel
+İptal None verir, çalışma yanıtı bekler; `steps=True`: sekmeler sihirbazın adımları; yanlış yanıtı `wrong=(alan,
+neden)` ile yeniden sorun: alan nedeniyle işaretlenir), `ctx.confirm(metin)` (evet: True). Alanları ve seçenekleri elle JSON yerine `from kentos import ui_panel
 as ui` ile yazın: bileşen başına bir işlev, gerekli anahtarlar sırayla, kalanı adıyla (`ui.text_field("onek", "Önek",
 value="Y-")`, `ui.number_field("ilk", "İlk numara", min=1, required=True)`, `ui.select("tur", "Tür", ["A", "B"])`,
 bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir, yanlış anahtar

@@ -450,7 +450,7 @@ fn a_panels_pickers_list_the_layers_fields_and_take_the_selection() {
 /// 2026) and, when a panel's button started it, in the panel with Durdur; its message leaves the panel's table as it
 /// was.
 #[test]
-fn a_commands_progress_shows_in_its_notice_and_its_panel() {
+fn a_commands_progress_shows_in_its_panel() {
     use super::panels::{PanelCall, PanelOrigin};
     use crate::python::host::Said;
     use serde_json::json;
@@ -512,7 +512,8 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
     let runner = &app.extensions.runners[VITRIN];
     let run = runner.run.as_ref().expect("running");
     assert_eq!(run.origin.as_ref(), Some(&origin), "started from the panel");
-    let (generation, id, notice) = (runner.generation, run.id, run.notice.expect("its notice"));
+    assert!(run.notice.is_none(), "its panel in sight tells of it");
+    let (generation, id) = (runner.generation, run.id);
     let _ = app.extension_panel_view();
     let _ = app.extensions_event(Event::Runner(
         VITRIN.into(),
@@ -520,14 +521,12 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
         Said::Message(json!({ "type": "progress", "id": id, "done": 2, "total": 5,
                              "text": "3. yapı numaralanıyor" })),
     ));
-    let toast = app
-        .toasts
-        .iter()
-        .find(|(t, _, _)| *t == notice)
-        .map(|(_, t, _)| t)
-        .expect("its notice stays");
-    assert_eq!(toast.description(), Some("%40 · 3. yapı numaralanıyor"));
-    assert_eq!(toast.progress_value(), Some(Some(0.4)));
+    let run = app.extensions.runners[VITRIN].run.as_ref().expect("runs");
+    let told = run.progress.as_ref().map(super::runner::progress_words);
+    assert_eq!(
+        told,
+        Some((Some(0.4), "%40 · 3. yapı numaralanıyor".into()))
+    );
     let _ = app.extension_panel_view();
     // Its message: said under the panel; the search's rows stay.
     let _ = app.extensions_event(Event::Runner(

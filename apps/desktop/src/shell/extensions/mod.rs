@@ -52,6 +52,7 @@ mod panels;
 mod problems;
 mod report;
 mod ribbon;
+mod run_notice;
 pub(crate) mod runner;
 mod search;
 pub(crate) mod setup;

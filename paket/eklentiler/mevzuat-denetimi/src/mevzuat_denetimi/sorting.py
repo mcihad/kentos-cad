@@ -7,10 +7,11 @@ from typing import Any
 
 from kentos import ext
 
+from .approving import is_left_out, is_left_to_person, keep
 from .documents import Clause, Document
 from .project import MEASURES
 from .stages import TOPICS, asks, subject
-from .store import write_json
+from .vocabulary import shortened
 
 #: How many clauses one question holds: few enough for a small model to keep apart.
 BATCH = 10
@@ -35,14 +36,20 @@ denetimi için onları sınıflandırırsın. Her hüküm için bir satır yaz:
 Hükümde yazmayanı ekleme. Emin değilsen bakis için cizimde_aranir yaz. Bütün hükümleri siniflandir aracıyla tek seferde bildir."""
 
 
+def unsorted(document: Document) -> list[Clause]:
+    """The clauses nothing is known of yet: all of a new document's, the changed ones of a renewed one's."""
+    return [c for c in document.clauses if c.id not in document.checks]
+
+
 def sort(ctx: Any, document: Document) -> str:
-    """Has the model sort the document's clauses and keeps what it says; what was done, in words. A clause nobody
-    answered for keeps the subject its words give."""
+    """Has the model sort the document's clauses, the new ones alone where the others are sorted, and keeps what it
+    says; what was done, in words. A clause nobody answered for keeps the subject its words give."""
     if document.folder is None:
         raise ValueError("Bu belge sınıflandırılmaz.")
-    asked = [c for c in document.clauses if asks(c.plain)]
+    mine = unsorted(document) or document.clauses
+    asked = [c for c in mine if asks(c.plain)]
     checks: dict[str, dict[str, Any]] = {
-        c.id: {"topic": subject(c.title, c.plain), "how": "ilgisiz", "why": "bir şey istemiyor"} for c in document.clauses if not asks(c.plain)
+        c.id: {"topic": subject(c.title, c.plain), "how": "ilgisiz", "why": "bir şey istemiyor"} for c in mine if not asks(c.plain)
     }
     groups = [asked[i : i + BATCH] for i in range(0, len(asked), BATCH)]
     agent = ctx.ai
@@ -53,12 +60,12 @@ def sort(ctx: Any, document: Document) -> str:
             checks[clause.id] = found.get(clause.id) or {"topic": subject(clause.title, clause.plain)}
         done += len(group)
         ctx.progress(done, len(asked), f"{document.label} sınıflandırılıyor")
-    # A ready condition somebody wrote for a clause stays.
+    # A clause that has its rules, whoever wrote them, stays as it is; so does one the person said how to look at.
     for id, known in document.checks.items():
-        if known.get("conditions") or known.get("code"):
+        if id not in checks or known.get("conditions") or known.get("code") or known.get("rules") is not None or is_left_out(known) or is_left_to_person(known):
             checks[id] = known
     document.checks = checks
-    write_json(document.folder / "denetimler.json", {"about": f"{agent.info().model} ile sınıflandırıldı.", "clauses": checks})
+    keep(document)
     papers = sum(1 for c in checks.values() if c.get("how") == "belge")
     idle = sum(1 for c in checks.values() if c.get("how") == "ilgisiz")
     return f"{len(checks) - papers - idle} hüküm çizimde denetlenecek, {papers} hüküm belgesinden bakılacak, {idle} hükmün bu denetimle ilgisi yok."
@@ -105,13 +112,8 @@ def _ask(agent: Any, document: Document, clauses: list[Clause]) -> dict[str, dic
             "ÖLÇÜLER: " + "; ".join(f"{m.name} ({m.title})" for m in MEASURES.values()),
             "",
             "HÜKÜMLER:",
-            *(f"{n}) [{c.ref}{f', {c.title}' if c.title else ''}] {_short(c.plain)}" for n, c in by_number.items()),
+            *(f"{n}) [{c.ref}{f', {c.title}' if c.title else ''}] {shortened(c.plain, MOST_WORDS)}" for n, c in by_number.items()),
         ]
     )
     reply = agent.ask(task, system=SYSTEM, finish=finish, max_calls=4)
     return reply.value or {}
-
-
-def _short(text: str) -> str:
-    flat = " ".join(text.split())
-    return flat if len(flat) <= MOST_WORDS else flat[:MOST_WORDS].rsplit(" ", 1)[0] + " …"

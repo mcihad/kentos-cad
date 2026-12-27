@@ -956,18 +956,26 @@ fn rows_table<'a>(
         .into();
     }
     let shown = p.columns_of(id, columns);
-    let mut table =
-        Table::new(shown.iter().map(|c| Col::new((*c).clone()).width(Fill))).empty("Satır yok.");
     let (start, end, page) =
         page_range(rows.len(), PAGE_ROWS, p.pages.get(id).copied().unwrap_or(0));
-    let cursor = p.marked(id, rows.len());
-    for (at, row) in rows.iter().enumerate().take(end).skip(start) {
-        let mut line = Row::new(
+    let cells: Vec<Vec<String>> = rows[start..end]
+        .iter()
+        .map(|row| {
             shown
                 .iter()
-                .map(|c| label::caption(cell_words(row.get(c.as_str()))).into()),
-        )
-        .selected(cursor == Some(at));
+                .map(|c| cell_words(row.get(c.as_str())))
+                .collect()
+        })
+        .collect();
+    let mut table = Table::new(shown.iter().enumerate().map(|(i, c)| {
+        let share = column_share(c, cells.iter().map(|row| row[i].as_str()));
+        Col::new((*c).clone()).width(iced::Length::FillPortion(share))
+    }))
+    .empty("Satır yok.");
+    let cursor = p.marked(id, rows.len());
+    for ((at, row), words) in rows.iter().enumerate().skip(start).zip(cells) {
+        let mut line = Row::new(words.into_iter().map(|w| label::caption(w).into()))
+            .selected(cursor == Some(at));
         if p.pressable(id, row) {
             line = line.on_press(press(id, at));
         }
@@ -983,6 +991,17 @@ fn rows_table<'a>(
         out = out.push(pager(id, page, start, end, rows.len()));
     }
     out.into()
+}
+
+/// A column's share of its table's width, by the longest words it holds: a short one (a number, a state) leaves the room
+/// to the one that is read. None is narrower than its heading, and a long text's grows no further: it wraps.
+fn column_share<'a>(heading: &str, cells: impl Iterator<Item = &'a str>) -> u16 {
+    const LEAST: usize = 5;
+    const MOST: usize = 30;
+    // A cell's own margins, in letters.
+    const MARGINS: usize = 4;
+    let longest = cells.map(|c| c.chars().count()).max().unwrap_or(0);
+    (longest.max(heading.chars().count()).clamp(LEAST, MOST) + MARGINS) as u16
 }
 
 /// Rows the keyboard walks (docs/adr/8057 §71): the list one stop of Tab's round; ↑ and ↓ move its cursor (the first
@@ -1494,6 +1513,23 @@ mod tests {
 
     /// Paging: a page's rows and the page clamped when the rows became fewer; counts written
     /// as Turkish writes them.
+    #[test]
+    fn a_columns_width_follows_what_it_holds() {
+        let share = |heading, cells: &[&'static str]| column_share(heading, cells.iter().copied());
+        let number = share("Madde", &["1", "12"]);
+        let words = share(
+            "Kural",
+            &["Yan bahçe mesafesi (4 kata kadar): en az 3,50 m"],
+        );
+        assert!(words > 3 * number, "{words} {number}");
+        assert_eq!(number, share("Madde", &[]), "its heading is always read");
+        assert_eq!(
+            words,
+            share("Kural", &["x".repeat(400).leak()]),
+            "a long text wraps"
+        );
+    }
+
     #[test]
     fn pages_go_through_every_row_and_counts_read_as_turkish() {
         assert_eq!(page_range(1234, 200, 0), (0, 200, 0));

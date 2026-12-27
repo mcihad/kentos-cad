@@ -35,12 +35,12 @@ STATES = {
     OUTSIDE: "Bu projede uygulanmaz",
 }
 
+#: Who judged a clause; where a ready check and the model both did, the two are joined.
 BY = {
     "kural": "hazır kural",
+    "kural:kurum": "kurumun kuralı",
     "model": "dil modeli",
     "öğrenilen": "öğrenilen denetim",
-    "kural+model": "hazır kural ve dil modeli",
-    "kural+öğrenilen": "hazır kural ve öğrenilen denetim",
     "yok": "denetlenemedi",
 }
 
@@ -315,7 +315,7 @@ def _finding(project: Project, v: Verdict, topic_id: str, today: str) -> Finding
         reason=v.reason,
         advice=v.advice,
         lacking=v.lacking,
-        by=BY.get(v.by, v.by),
+        by=listed([BY.get(who, who) for who in v.by.split("+")]),
         agree=v.agree,
         note=v.note,
         rows=rows,

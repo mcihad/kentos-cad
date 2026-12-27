@@ -110,6 +110,8 @@ class Context:
         self.package = host.folder
         self._host, self._answers = host, answers
         self.asked: list[tuple[str, Any]] = []
+        #: The field each window was asked again for, and why; None where it was asked first.
+        self.wrong: list[tuple[str, str] | None] = []
         self.opened: list[str] = []
         self.steps: list[str] = []
 
@@ -135,10 +137,12 @@ class Context:
     def cancelled(self) -> ext.CommandResult:
         return ext.CommandResult(cancelled=True)
 
-    def dialog(self, title: str, body: list[dict[str, Any]], ok: str = "Tamam", cancel: str = "İptal", steps: bool = False) -> Any:
+    def dialog(self, title: str, body: list[dict[str, Any]], ok: str = "Tamam", cancel: str = "İptal", steps: bool = False, wrong: tuple[str, str] | None = None) -> Any:
         for part in body:
             assert part["type"] != "select" or part["value"] in [o["value"] for o in part["options"]], part
+        assert wrong is None or wrong[0] in [part.get("id") for part in body], wrong
         self.asked.append((title, body))
+        self.wrong.append(wrong)
         return self._answers.pop(0) if self._answers else None
 
     def confirm(self, text: str, title: str = "Onay", ok: str = "Evet", cancel: str = "Hayır") -> bool:

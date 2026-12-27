@@ -4,50 +4,25 @@ documents, what was learnt, what they typed about each drawing, and the audits m
 from __future__ import annotations
 
 import hashlib
-import json
 import shutil
-from dataclasses import asdict, dataclass, field, fields, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from .documents import Document, load_all
+from .documents import SHIPPED, Document, load_all
+from .files import known, read_json, write_json
 from .learned import Learned
 from .result import Result, drawing_of, title_of
 from .rules import BROKEN
 from .stages import WHOLE
 from .vocabulary import fold
 
-#: The documents that come with the extension.
-SHIPPED = Path(__file__).parent / "belgeler"
 #: How many audits are kept; the oldest go first.
 KEPT_AUDITS = 40
 #: How many of the drawings opened last are remembered by their openings.
 OPENINGS = 200
 #: What the name of a drawing without a file begins with.
 UNSAVED = "yeni"
-
-
-def read_json(path: Path) -> dict[str, Any]:
-    """A file's object; empty when it is missing or broken: the audit goes on with what it was made with."""
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return raw if isinstance(raw, dict) else {}
-
-
-def write_json(path: Path, value: dict[str, Any]) -> None:
-    """Writes the whole file or leaves the old one: KentOS may be closed in the middle."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fresh = path.with_name(f"{path.name}.yeni")
-    fresh.write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
-    fresh.replace(path)
-
-
-def known(kind: type, raw: dict[str, Any]) -> Any:
-    """A dataclass from what was written, by an older or a newer version too: a key it does not have is left out."""
-    names = {f.name for f in fields(kind)}
-    return kind(**{k: v for k, v in raw.items() if k in names})
 
 
 @dataclass
@@ -112,9 +87,6 @@ class Store:
         """Every document there is, the one that goes first before the others."""
         return load_all(SHIPPED, self.own_documents)
 
-    def is_own(self, document: Document) -> bool:
-        return document.folder is not None and document.folder.parent == self.own_documents
-
     def binds_here(self, document: Document) -> bool:
         """Whether a document is used without being switched on: a municipality's own only in that municipality."""
         return fold(document.place) in fold(str(read_json(self.root / "kurum.json").get("name", "")))
@@ -134,7 +106,7 @@ class Store:
 
     def remove(self, document: Document) -> None:
         """Takes the person's own document away with what was learnt of it; never one that comes with the extension."""
-        if not self.is_own(document) or document.folder is None:
+        if not document.own or document.folder is None:
             raise ValueError("Eklentiyle gelen belge silinmez; kullanılmasını kapatabilirsiniz.")
         shutil.rmtree(document.folder)
         self.settings.switched.pop(document.id, None)

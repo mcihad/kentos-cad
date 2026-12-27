@@ -29,6 +29,7 @@ mod panel_document;
 mod python;
 mod report;
 mod retired;
+mod run_notice;
 
 fn temp(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("kentos-eklentiler-{name}-{}", std::process::id()));

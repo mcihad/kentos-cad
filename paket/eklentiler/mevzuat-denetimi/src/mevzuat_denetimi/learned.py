@@ -6,12 +6,12 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
-import re
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from .documents import Clause
+from .limits import numbers_in
 from .project import MEASURES, Project
 from .rules import Condition, names_of
 from .vocabulary import fold
@@ -19,7 +19,6 @@ from .vocabulary import fold
 #: Raised when the questions change so much that what was learnt by the older ones is to be asked again.
 VERSION = 1
 
-_WORDS = {w: n for n, w in enumerate(("sifir", "bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"))} | {"yirmi": 20, "otuz": 30}
 #: The project's own sizes: any of them may decide whether a clause holds.
 _SIZES = tuple(m.name for m in MEASURES.values() if m.kind == "proje")
 _KINDS = ("Kullanım", "Yapı nizamı", "Ön bahçe", "Yan bahçe", "Arka bahçe", "TAKS", "KAKS", "Kat adedi", "Yençok")
@@ -29,8 +28,7 @@ def signature(project: Project, clause: Clause, measures: Sequence[str], exact: 
     """The same for two projects a clause cannot tell apart: their use, what is measured in them, and each of their
     sizes on the same side of every number the clause writes (“10 kat ve üzeri”, “20’den fazla”). ``exact``: only for
     one with the same sizes, where a limit was worked out from them."""
-    words = fold(clause.plain)
-    numbers = sorted({float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", clause.plain)} | {float(_WORDS[w]) for w in re.findall(r"[a-z]+", words) if w in _WORDS})
+    numbers = sorted(numbers_in(clause.plain))
     names = names_of(project)
     said = [str(VERSION), clause.digest]
     for size in _SIZES:

@@ -269,6 +269,7 @@ cargo test --release -p kentos-desktop perf::frame -- --ignored --nocapture --te
 make test-python         # Python SDK: üretici güncel mi, maturin'le derleme (.run/py), testler (328 ortak komut durumu dahil), clippy (ADR 0131)
 cargo test -p kentos-desktop python:: -- --include-ignored   # masaüstünün Python konsolu; gerçek Python'la olanı .run/py ister (ADR 0132)
 cargo test -p kentos-desktop python::tests::screens -- --ignored --nocapture   # Python konsolu resimleri gerçek çalıştırmalarla, .run/shots/python-konsol-*
+python3 scripts/mevzuat/denetim_eklentisi.py --check; ./target/debug/kentos kek test paket/eklentiler/mevzuat-denetimi; PYTHONPATH=python .run/py/bin/python -m unittest python.tests.test_mevzuat_denetimi; cargo test -p kentos-desktop-arch --lib -- regulation_audit   # mevzuat denetimi: üretilen düğmeler ve paneller güncel mi, eklentinin kendi sınamaları, örnek projede bütün komutları, masaüstündeki şeridi (ADR 9522)
 cargo test -p kentos-mcp   # MCP sunucusu: yeni ve eski istemci, araçlar, redler, kaynaklar, stdio süreci (ADR 0133)
 claude mcp add kentos -- $PWD/target/debug/kentos-mcp   # MCP sunucusunu bir istemciye tanıtma örneği (önce cargo build -p kentos-mcp)
 python3 scripts/python/sdk.py   # katalog değişince kentos.cad'in tiplerini ve sarmalayıcılarını yeniden yaz; --check farkı arar

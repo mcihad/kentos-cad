@@ -17,6 +17,7 @@ KentOS, başlık KentOS CAD'dir.
 | Ürün komutları: `validate`, `plan`, `execute` | `crates/native/application/`, `fixtures/commands/` | [komutlar](../adr/komutlar.md) |
 | Araç oturumu: araçlar, kenet, tutamaçlar | `crates/native/interaction/`, `fixtures/interaction/` | [çizim araçları](../adr/cizim-araclari.md) |
 | Mimari: duvar, açıklık, mahal, merdiven, kat, aks, çizelge, ruhsat, denetim | `apps/desktop-arch/` | [dizin](../adr/README.md) |
+| Mevzuat denetimi eklentisi: aşamalar, kurumun belgeleri ve kuralları, PDF raporu | `paket/eklentiler/mevzuat-denetimi/`, `scripts/mevzuat/` | [denetim](../adr/mimari-denetim.md) |
 | IFC, dijital proje kuralları, model görüntüleyicisi | `crates/shared/ifc/`, `digital-project/`, `model-view/` | [3B ve IFC](../adr/mimari-3b-ifc.md) |
 | DXF, DWG ve NCZ | `crates/shared/formats/`, `crates/native/dwg/`, `crates/shared/ncz/` | [dosya biçimleri](../adr/dosya-bicimleri.md) |
 | Pafta ve baskı | `crates/shared/sheet/`, `crates/sheet-ui/`, `crates/native/plot/` | [pafta](../adr/pafta-yazdirma.md) |

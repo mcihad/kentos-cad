@@ -18,9 +18,9 @@
     },
     {
       "type": "button",
-      "id": "ayir",
-      "label": "Sınıflandır",
-      "command": "belge-ayir",
+      "id": "kurallari",
+      "label": "Kuralları…",
+      "command": "belge-kurallari",
       "tab": "Belgeler",
       "row": "is"
     },
@@ -42,6 +42,7 @@
     {
       "type": "card",
       "id": "belge",
+      "label": "Seçili belge",
       "title": "ad",
       "tag": "kullanım",
       "tab": "Belgeler"
@@ -49,6 +50,25 @@
     {
       "type": "text",
       "text": "Kurumunuzun yönetmeliğini, plan notunu ya da meclis kararını ekleyin: hükümlerine ayrılır ve sonraki denetimlerde kullanılır. Taranmış (resim) PDF okunmaz.",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "select",
+      "id": "yerine",
+      "label": "Ne ekleniyor?",
+      "options": [
+        {
+          "value": "-",
+          "label": "Yeni belge"
+        }
+      ],
+      "value": "-",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "text",
+      "text": "Belgenin yeni metni eskisinin yerine geçer: değişmeyen hükümlerin onaylı kuralları durur, yalnız yeni ve değişen hükümler yeniden okunur.",
+      "visibleWhen": "yerine != '-'",
       "tab": "Belge ekle"
     },
     {
@@ -72,6 +92,7 @@
       "id": "ad",
       "label": "Adı",
       "placeholder": "Merkez İmar Planı Notları",
+      "visibleWhen": "yerine = '-'",
       "tab": "Belge ekle"
     },
     {
@@ -79,6 +100,7 @@
       "id": "kisa",
       "label": "Kısa adı",
       "placeholder": "Raporda görünen ad: Plan notu",
+      "visibleWhen": "yerine = '-'",
       "tab": "Belge ekle"
     },
     {
@@ -108,6 +130,7 @@
         }
       ],
       "value": "yerel",
+      "visibleWhen": "yerine = '-'",
       "tab": "Belge ekle"
     },
     {
@@ -119,7 +142,7 @@
     {
       "type": "checkbox",
       "id": "siniflandir",
-      "label": "Yapay zekâ hükümleri konularına ayırsın (bir kez sorulur)",
+      "label": "Yapay zekâ okusun: hükümleri konularına ayırır, ölçülü olanlardan kural önerir (bir kez)",
       "value": true,
       "tab": "Belge ekle"
     },
@@ -130,6 +153,99 @@
       "command": "belge-ekle",
       "primary": true,
       "tab": "Belge ekle"
+    },
+    {
+      "type": "select",
+      "id": "oneri_belgesi",
+      "label": "Belge",
+      "options": [
+        {
+          "value": "-",
+          "label": "Belge yok"
+        }
+      ],
+      "value": "-",
+      "onChange": "oneri-ac",
+      "tab": "Öneriler"
+    },
+    {
+      "type": "text",
+      "text": "Yapay zekâ belgenizin ölçülü hükümlerinden kural çıkarır; onayladığınız kural her denetimde aynı uygulanır.",
+      "id": "oneri_sozu",
+      "tab": "Öneriler"
+    },
+    {
+      "type": "button",
+      "id": "cikar",
+      "label": "Kuralları çıkar",
+      "command": "oneri-cikar",
+      "tab": "Öneriler"
+    },
+    {
+      "type": "select",
+      "id": "oneri_goster",
+      "label": "Göster",
+      "options": [
+        {
+          "value": "bekleyen",
+          "label": "Onay bekleyenler"
+        },
+        {
+          "value": "onayli",
+          "label": "Onaylananlar"
+        },
+        {
+          "value": "kuralsiz",
+          "label": "Kuralı olmayan hükümler"
+        },
+        {
+          "value": "hepsi",
+          "label": "Hepsi"
+        }
+      ],
+      "value": "bekleyen",
+      "onChange": "oneri-ac",
+      "tab": "Öneriler"
+    },
+    {
+      "type": "button",
+      "id": "onayla",
+      "label": "Onayla",
+      "command": "oneri-onayla",
+      "primary": true,
+      "tab": "Öneriler",
+      "row": "oneri"
+    },
+    {
+      "type": "button",
+      "id": "duzelt",
+      "label": "Düzelt…",
+      "command": "oneri-duzelt",
+      "tab": "Öneriler",
+      "row": "oneri"
+    },
+    {
+      "type": "button",
+      "id": "diger",
+      "label": "Diğer…",
+      "command": "oneri-diger",
+      "tab": "Öneriler",
+      "row": "oneri"
+    },
+    {
+      "type": "card",
+      "id": "oneri",
+      "label": "Seçili kural",
+      "title": "ad",
+      "tag": "durum",
+      "tab": "Öneriler"
+    },
+    {
+      "type": "table",
+      "id": "oneriler",
+      "label": "Kurallar",
+      "onSelect": "oneri-sec",
+      "tab": "Öneriler"
     },
     {
       "type": "text",
@@ -576,7 +692,7 @@
     },
     {
       "type": "text",
-      "text": "Yapı ile parsel sınırı arasındaki en kısa uzaklık (m).",
+      "text": "Yapı ile parsel sınırı arasındaki en kısa uzaklık; yola bakan her kenar ön bahçedir (m).",
       "id": "olcu_sozu",
       "tab": "Kendi kuralım"
     },
@@ -615,19 +731,18 @@
       "tab": "Kendi kuralım"
     },
     {
-      "type": "numberField",
+      "type": "textField",
       "id": "sinir",
       "label": "Sınır",
-      "tab": "Kendi kuralım",
-      "row": "sinirlar"
+      "placeholder": "3,50 ya da 3,00 + 0,50 × (kat adedi − 4)",
+      "tab": "Kendi kuralım"
     },
     {
-      "type": "numberField",
+      "type": "textField",
       "id": "ust_sinir",
       "label": "Üst sınır",
       "visibleWhen": "kosul = 'arasında'",
-      "tab": "Kendi kuralım",
-      "row": "sinirlar"
+      "tab": "Kendi kuralım"
     },
     {
       "type": "select",
@@ -664,6 +779,13 @@
         }
       ],
       "value": "-",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "textField",
+      "id": "ek_kosul",
+      "label": "Başka koşul (varsa)",
+      "placeholder": "kat adedi > 4, parsel alanı 250-600",
       "tab": "Kendi kuralım"
     },
     {

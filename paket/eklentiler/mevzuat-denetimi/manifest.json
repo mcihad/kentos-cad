@@ -714,14 +714,44 @@
         "handler": "mevzuat_denetimi.commands:add_document"
       },
       {
-        "id": "belge-ayir",
-        "title": "Belgeyi sınıflandır",
-        "handler": "mevzuat_denetimi.commands:sort_document"
+        "id": "belge-kurallari",
+        "title": "Belgenin kurallarını göster",
+        "handler": "mevzuat_denetimi.commands:open_its_rules"
       },
       {
         "id": "belge-sil",
         "title": "Belgeyi sil",
         "handler": "mevzuat_denetimi.commands:remove_document"
+      },
+      {
+        "id": "oneri-ac",
+        "title": "Önerilen kuralları göster",
+        "handler": "mevzuat_denetimi.proposals:open_page"
+      },
+      {
+        "id": "oneri-sec",
+        "title": "Önerilen kuralı göster",
+        "handler": "mevzuat_denetimi.proposals:open_line"
+      },
+      {
+        "id": "oneri-cikar",
+        "title": "Belgeden kural çıkar",
+        "handler": "mevzuat_denetimi.proposals:make"
+      },
+      {
+        "id": "oneri-onayla",
+        "title": "Kuralı onayla",
+        "handler": "mevzuat_denetimi.proposals:approve"
+      },
+      {
+        "id": "oneri-duzelt",
+        "title": "Kuralı düzelt",
+        "handler": "mevzuat_denetimi.proposals:correct"
+      },
+      {
+        "id": "oneri-diger",
+        "title": "Hükümle ne yapılsın?",
+        "handler": "mevzuat_denetimi.proposals:else_with"
       },
       {
         "id": "kural-olcusu",

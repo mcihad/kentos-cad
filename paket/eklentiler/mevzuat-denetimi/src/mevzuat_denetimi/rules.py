@@ -9,7 +9,7 @@ from typing import Any
 
 from .expression import Unknown, work_out
 from .project import AT_LEAST, AT_MOST, MEASURES, Item, Project, Value
-from .vocabulary import fold, number, within
+from .vocabulary import fold, listed, number, within
 
 AT_LEAST_OP, AT_MOST_OP, BETWEEN, PRESENT = "en az", "en çok", "arasında", "var"
 #: How near to a limit still keeps it: a millimetre, what a drawing's own coordinates are good for.
@@ -331,7 +331,7 @@ def _per_flat(project: Project, condition: Condition, limits: list[tuple[float, 
             spare = condition.spare and work_out(condition.spare, {**names, "oda_sayisi": count})
             if not spare:
                 who = Item("", "mahal", f"{unit or 'Konut'}: {within(condition.title)}", storey=mine[0].storey, unit=unit, part=mine[0].part, shapes=[s for r in mine for s in r.shapes if s.kind == "area"][:1])
-                out.append(Outcome(REVIEW, condition, who, condition.tests[0], limit=limits[0][0], note="bu adla bir mahal bulunamadı"))
+                out.append(Outcome(REVIEW, condition, who, condition.tests[0], limit=limits[0][0], note=f"{listed(condition.roles)} adıyla bir mahal bulunamadı"))
             continue
         out += _best(condition, own, limits)
     return out

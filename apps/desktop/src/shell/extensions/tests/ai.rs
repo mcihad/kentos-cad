@@ -2,7 +2,7 @@
 //! tools, against a provider on this computer; who may ask, what is refused and in which words, Durdur; and the
 //! drawing's copy an extension works on. The extension's process is a file that keeps what KentOS writes to it.
 
-use iced::futures::StreamExt as _;
+use iced::futures::{FutureExt as _, StreamExt as _};
 use kentos_agent::ProviderKind;
 use serde_json::{Value, json};
 
@@ -173,14 +173,21 @@ fn an_extension_asks_the_users_agent_with_its_own_tools() {
     let turn = run.reply(2)["result"]["turn"].as_u64().expect("a turn");
     let mut events = iced_runtime::task::into_stream(task).expect("the agent's words");
     let mut step = |run: &mut Running, call: u64| -> Value {
-        while run.replied(call).is_none() {
-            let action = iced::futures::executor::block_on(events.next()).expect("still talking");
-            if let iced_runtime::Action::Output(message) = action {
-                let _ = run.app.update(message);
+        // The process writes down what it is told a little after it is told: the reply is looked for while the agent's
+        // next word is waited for, which after a call never comes.
+        for _ in 0..12_000 {
+            if let Some(reply) = run.replied(call) {
+                return reply["result"].clone();
             }
-            std::thread::sleep(std::time::Duration::from_millis(5));
+            match events.next().now_or_never() {
+                Some(Some(iced_runtime::Action::Output(message))) => {
+                    let _ = run.app.update(message);
+                }
+                Some(Some(_)) => {}
+                Some(None) | None => std::thread::sleep(std::time::Duration::from_millis(5)),
+            }
         }
-        run.reply(call)["result"].clone()
+        panic!("no reply to {call}: {}", run.all());
     };
     let _ = run.ask(3, "ai.next", json!({ "turn": turn }));
     let said = step(&mut run, 3);

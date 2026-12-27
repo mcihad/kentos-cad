@@ -68,6 +68,8 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(ext_look_tasks),
     // An extension's panel in sight is filled for the drawing in front (extensions/panel_document.rs).
     hook!(ext_document_tasks),
+    // A run of an extension's command is told by a notice while its panel is out of sight (extensions/run_notice.rs).
+    hook!(ext_run_notices).after(&["ext_document_tasks"]),
     hook!(follow_hover),
     hook!(follow_tracking),
     // The modules' work that follows the window: Mimari's underlay models read, their plan drawn (underlays.rs).

@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from .coded import MARK
 from .result import STATES, Finding, Result, Row, kept_words
 from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
-from .vocabulary import listed, opening, within
+from .vocabulary import listed, opening, shortened, within
 
 NOTICE = (
     "Bu rapor bir ön denetimdir: çizimden okunabilen hükümleri inceler, ruhsat onayı ya da idarenin kararı yerine "
@@ -329,13 +329,8 @@ def lacking_table(findings: list[Finding]) -> Table:
 
 def papers_table(result: Result) -> Table:
     """The list a person ticks: the clause in a few words, why the drawing does not answer it, and an empty box."""
-    rows = [[p.article, p.title, _brief(p.text), p.why, TICK] for p in result.papers]
+    rows = [[p.article, p.title, shortened(p.text, 230), p.why, TICK] for p in result.papers]
     return Table(["Hüküm", "Konu", "İstenen", "Neden", ""], rows, [0.17, 0.15, 0.38, 0.25, 0.05])
-
-
-def _brief(text: str, most: int = 230) -> str:
-    flat = " ".join(text.split())
-    return flat if len(flat) <= most else flat[:most].rsplit(" ", 1)[0] + " …"
 
 
 def measured_table(result: Result) -> Table:

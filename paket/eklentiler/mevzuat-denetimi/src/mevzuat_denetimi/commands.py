@@ -9,47 +9,25 @@ from typing import Any
 
 from kentos import ext
 
-from . import report_pdf, screens
+from . import proposals, report_pdf, screens
 from .answer import answer
+from .approving import waits
 from .conduct import NothingToAudit, conduct
-from .documents import add
+from .documents import RULES, add, renew
 from .forms import CHOSEN, NONE, REPORT, TYPED
-from .institution import Institution, add_rule, drop_rule, emblem_of, institution, own_rules, read_pack, roles_of, save_institution, write_pack
+from .institution import Institution, add_rule, drop_rule, emblem_of, institution, own_rules, read_pack, save_institution, write_pack
 from .report import About as ReportAbout
 from .result import STATES, Result
 from .rules import BROKEN, KEPT, REVIEW
-from .sorting import sort
 from .stages import WHOLE, scope, scopes
 from .store import Kept, Store
+from .telling import Told, store_of, told
 from .vocabulary import listed, within
 
 AUDIT, DOCUMENTS, INSTITUTION = "denetim", "belgeler", "kurum"
 
 #: What a person may say of a finding.
 DECISIONS = {"ayni": "", "aykiri": BROKEN, "uygun": KEPT, "inceleme": REVIEW}
-
-
-class Told(Exception):
-    """What keeps a command from its work, for the person: said, and nothing done."""
-
-
-def told(work: Any) -> Any:
-    """A command that says why it did nothing instead of failing."""
-
-    def run(ctx: ext.CommandContext) -> ext.CommandResult | None:
-        try:
-            return work(ctx)
-        except (Told, NothingToAudit) as why:
-            if ctx.panel is not None:
-                ctx.panel.say(str(why), "warning")
-            return ctx.message(str(why))
-
-    run.__name__, run.__doc__ = work.__name__, work.__doc__
-    return run
-
-
-def store_of(ctx: ext.CommandContext) -> Store:
-    return Store(ctx.data)
 
 
 def drawing(ctx: ext.CommandContext) -> Any:
@@ -436,7 +414,7 @@ def open_documents(ctx: ext.CommandContext) -> None:
     screens.show_documents(panel, store)
     screens.show_rules(panel, store)
     screens.show_roles(panel, "cekme_mesafesi")
-    panel.say(screens.documents_words(store))
+    proposals.show(panel, store)
 
 
 def _document(ctx: ext.CommandContext) -> tuple[Store, Any]:
@@ -452,6 +430,8 @@ def _document(ctx: ext.CommandContext) -> tuple[Store, Any]:
 def open_document(ctx: ext.CommandContext) -> None:
     store, document = _document(ctx)
     screens.show_document(ctx.panel, store, document)
+    if document.own:
+        proposals.show(ctx.panel, store, document.id)
 
 
 @ext.command("belge-kullan")
@@ -471,47 +451,47 @@ def add_document(ctx: ext.CommandContext) -> ext.CommandResult:
     if not p.get("dosya"):
         raise Told("Eklenecek belgeyi seçin: PDF, Word (docx) ya da düz metin.")
     ctx.progress(0, None, "Belge okunuyor")
+    file, date = Path(str(p["dosya"])), str(p.get("tarih") or "")
+    old = next((d for d in store.documents() if d.own and d.id == p.get("yerine")), None)
     try:
-        made = add(store.own_documents, Path(str(p["dosya"])), str(p.get("ad") or "").strip(), p.get("belge_turu") or "yerel", short=str(p.get("kisa") or "").strip(), date=str(p.get("tarih") or ""))
+        if old:
+            made, same = renew(old, file, date)
+            words = f"{made.label} yenilendi: {len(made.clauses)} hükmün {same} tanesi aynı kaldı, onların kuralları duruyor."
+        else:
+            made = add(store.own_documents, file, str(p.get("ad") or "").strip(), p.get("belge_turu") or "yerel", short=str(p.get("kisa") or "").strip(), date=date)
+            words = f"{made.label} eklendi: {len(made.clauses)} hüküm."
     except ValueError as why:
         raise Told(str(why)) from why
-    words = f"{made.label} eklendi: {len(made.clauses)} hüküm."
     if p.get("siniflandir"):
-        words += f" {_sorted(ctx, store, made)}"
+        words += f" {proposals.read(ctx, made)}"
     screens.show_documents(ctx.panel, store, made.id)
-    ctx.panel.show("belgeler")
+    proposals.show(ctx.panel, store, made.id)
+    ctx.panel.show("oneriler" if any(waits(k) for k in made.checks.values()) else "belgeler")
     return ctx.message(words)
 
 
-@ext.command("belge-ayir")
+@ext.command("belge-kurallari")
 @told
-def sort_document(ctx: ext.CommandContext) -> ext.CommandResult:
+def open_its_rules(ctx: ext.CommandContext) -> None:
     store, document = _document(ctx)
-    if not store.is_own(document):
-        raise Told("Eklentiyle gelen belgeler sınıflandırılmış gelir; bu iş sizin eklediğiniz belgeler içindir.")
-    words = _sorted(ctx, store, document)
-    screens.show_documents(ctx.panel, store, document.id)
-    return ctx.message(words)
-
-
-def _sorted(ctx: ext.CommandContext, store: Store, document: Any) -> str:
-    try:
-        return sort(ctx, document)
-    except ext.AgentFailed as failed:
-        return f"Sınıflandırılamadı: {failed} Belge yine kullanılır; konuları sözcüklerinden bulunur."
+    if not document.own:
+        raise Told("Eklentiyle gelen belgenin kuralları hazırdır, onay gerekmez.")
+    proposals.show(ctx.panel, store, document.id)
+    ctx.panel.show("kurallar" if document.id == RULES else "oneriler")
 
 
 @ext.command("belge-sil")
 @told
 def remove_document(ctx: ext.CommandContext) -> ext.CommandResult:
     store, document = _document(ctx)
-    if not store.is_own(document):
+    if not document.own:
         raise Told("Eklentiyle gelen belge silinmez; Kullan / kapat ile denetimden çıkarabilirsiniz.")
     if not ctx.confirm(f"“{document.name}” ve ondan öğrenilenler silinsin mi? Belgenin kendi dosyasına dokunulmaz.", "Belgeyi sil", "Sil", "Vazgeç"):
         return ctx.cancelled()
     store.remove(document)
     screens.show_documents(ctx.panel, store)
     screens.show_rules(ctx.panel, store)
+    proposals.show(ctx.panel, store)
     return ctx.message(f"{document.label} silindi.")
 
 
@@ -525,21 +505,18 @@ def choose_measure(ctx: ext.CommandContext) -> None:
 @told
 def add_own_rule(ctx: ext.CommandContext) -> ext.CommandResult:
     store, p = store_of(ctx), ctx.params
-    if p.get("sinir") is None:
-        raise Told("Kuralın sınırını yazın.")
-    measure = p.get("olcu") or "cekme_mesafesi"
-    role = p.get("tur") or ""
+    where = "" if p.get("ne_zaman") in (None, NONE) else str(p["ne_zaman"])
     try:
         add_rule(
             store,
             title=str(p.get("kural_adi") or ""),
             subject=p.get("konu") or "diğer",
-            measure=measure,
+            measure=p.get("olcu") or "cekme_mesafesi",
+            roles=str(p.get("tur") or ""),
             op=p.get("kosul") or "en az",
-            limit=float(p["sinir"]),
-            high=p.get("ust_sinir"),
-            role=role if role in roles_of(measure) else "",
-            when="" if p.get("ne_zaman") in (None, NONE) else str(p["ne_zaman"]),
+            limit=str(p.get("sinir") or ""),
+            high=str(p.get("ust_sinir") or ""),
+            when=", ".join(w for w in (where, str(p.get("ek_kosul") or "").strip()) if w),
             basis=str(p.get("dayanak") or ""),
         )
     except ValueError as why:

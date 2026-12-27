@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import unicodedata
 import zipfile
 from dataclasses import dataclass, field, replace
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
 
+from .files import read_json, write_json
 from .vocabulary import fold, sentence
 
 #: What a document is, the one that goes first when two of them say different things.
@@ -26,6 +28,9 @@ KINDS = {
 
 #: The document an institution's own rules are kept in; its rules go before the regulations.
 RULES = "kurum-kurallari"
+
+#: The documents that come with the extension.
+SHIPPED = Path(__file__).parent / "belgeler"
 
 #: A clause longer than this is asked item by item.
 LONG = 1500
@@ -83,6 +88,11 @@ class Document:
 
     def clause(self, id: str) -> Clause | None:
         return next((c for c in self.clauses if c.id == id), None)
+
+    @property
+    def own(self) -> bool:
+        """Whether the person added it; the others come with the extension."""
+        return self.folder is not None and self.folder.parent != SHIPPED
 
     @property
     def label(self) -> str:
@@ -164,7 +174,7 @@ def _is_row(line: str) -> bool:
 
 def parse(text: str, document: str) -> list[Clause]:
     """A text's clauses: a regulation's by its articles and paragraphs, a note's by its numbers, else by its lines."""
-    lines = clean(text).split("\n")
+    lines = [line for line in clean(text).split("\n") if line]
     if sum(1 for line in lines if _ARTICLE.match(line)) >= 2:
         return _regulation(lines, document)
     return _notes(lines, document)
@@ -348,10 +358,7 @@ def load_all(*folders: Path) -> list[Document]:
 
 def add(folder: Path, path: Path, name: str, kind: str, *, short: str = "", date: str = "") -> Document:
     """Takes a person's own document into ``folder``; refused when no clause can be read from it."""
-    text = text_of(path)
-    clauses = parse(text, "yeni")
-    if not clauses:
-        raise ValueError("Belgede okunacak bir hüküm bulunamadı.")
+    text = _clauses_of(path)
     stem = re.sub(r"[^a-z0-9]+", "-", fold(name or path.stem)).strip("-")[:40] or "belge"
     home = folder / stem
     count = 2
@@ -363,3 +370,31 @@ def add(folder: Path, path: Path, name: str, kind: str, *, short: str = "", date
     (home / "belge.json").write_text(json.dumps(about, ensure_ascii=False, indent=2), encoding="utf-8")
     (home / "metin.txt").write_text(text, encoding="utf-8")
     return load(home)
+
+
+def renew(old: Document, path: Path, date: str = "") -> tuple[Document, int]:
+    """The new text of a person's own document, in its place: what is known of the clauses that stayed word for word,
+    their rules among it, stays with them. The document, and how many of its clauses those are."""
+    assert old.folder is not None
+    text = _clauses_of(path)
+    known = {c.plain: old.checks[c.id] for c in reversed(old.clauses) if c.id in old.checks}
+    fresh = old.folder.with_name(f"{old.folder.name}.yeni")
+    shutil.rmtree(fresh, ignore_errors=True)
+    shutil.copytree(old.folder, fresh)
+    (fresh / "metin.txt").write_text(text, encoding="utf-8")
+    write_json(fresh / "belge.json", read_json(old.folder / "belge.json") | {"source": path.name, "date": date or old.date})
+    kept = {c.id: known[c.plain] for c in parse(text, old.id) if c.plain in known}
+    write_json(fresh / "denetimler.json", {"about": "Hükümlerin konusu ve kuralları.", "clauses": kept})
+    shutil.rmtree(old.folder)
+    fresh.rename(old.folder)
+    made = load(old.folder)
+    same = {c.plain for c in old.clauses}
+    return made, sum(1 for c in made.clauses if c.plain in same)
+
+
+def _clauses_of(path: Path) -> str:
+    """A file's words, in which at least one clause is found."""
+    text = text_of(path)
+    if not parse(text, "yeni"):
+        raise ValueError("Belgede okunacak bir hüküm bulunamadı.")
+    return text

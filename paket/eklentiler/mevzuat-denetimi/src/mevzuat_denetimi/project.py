@@ -126,45 +126,55 @@ class Measure:
     unit: str
     kind: str
     about: str
+    #: The kinds a rule may name of it (“yan” of a garden's), where it tells them apart; a room's are ``ROOMS``.
+    roles: tuple[str, ...] = ()
 
+
+_SIDES = ("ön", "yan", "arka")
+_STOREYS = ("bodrum kat", "zemin kat", "asma kat", "normal kat")
+_EXITS = ("bodrum kat", "zemin kat", "normal kat")
+_STAIRS = ("ortak merdiven", "iç merdiven", "yangın merdiveni")
+_PROJECTIONS = ("açık", "kapalı", "ön", "yan", "arka", "açık ön", "kapalı ön", "açık yan", "kapalı yan", "açık arka", "kapalı arka")
+_PLACES = ("otopark yeri", "engelli yeri", "elektrikli araç yeri")
+_RAMPS = ("otopark rampası", "giriş rampası")
 
 MEASURES: dict[str, Measure] = {
     m.name: m
     for m in (
-        Measure("cekme_mesafesi", "Bahçe (çekme) mesafesi", "m", "bahçe", "yapı ile parsel sınırı arasındaki en kısa uzaklık; tür: ön, yan, arka"),
-        Measure("mahal_alani", "Mahal net alanı", "m²", "mahal", "mahallin duvarlar arası net alanı; tür: mahallin cinsi"),
+        Measure("cekme_mesafesi", "Bahçe (çekme) mesafesi", "m", "bahçe", "yapı ile parsel sınırı arasındaki en kısa uzaklık; yola bakan her kenar ön bahçedir", _SIDES),
+        Measure("mahal_alani", "Mahal net alanı", "m²", "mahal", "mahallin duvarlar arası net alanı"),
         Measure("mahal_dar_kenar", "Mahal dar kenarı", "m", "mahal", "mahallin net dar kenarı; hol ve koridorda genişliği"),
         Measure("mahal_penceresi", "Mahallin pencere genişliği", "m", "mahal", "dış cepheye bakan pencerelerin toplam genişliği; yoksa 0"),
         Measure("mahal_ic_yuksekligi", "Mahallin iç yüksekliği", "m", "mahal", "mahallin bulunduğu katın kesitten okunan iç yüksekliği"),
         Measure("mahal_cikis_sayisi", "Mahallin çıkış sayısı", "adet", "mahal", "mahalden başka bir mekâna ya da dışarı çıkan kapıların sayısı; tuvalet, banyo ve depo kapıları sayılmaz"),
-        Measure("kapi_genisligi", "Kapı genişliği", "m", "kapı", "çizilen kapı açıklığı; tür: bina girişi, daire girişi, iç kapı, tuvalet kapısı, balkon kapısı, ortak alan kapısı, otopark kapısı"),
-        Measure("kat_yuksekligi", "Kat yüksekliği", "m", "kat", "döşeme üst kotundan döşeme üst kotuna"),
-        Measure("ic_yukseklik", "İç yükseklik", "m", "kat", "döşeme üstünden üst döşemenin altına"),
-        Measure("merdiven_kol_genisligi", "Merdiven kolu genişliği", "m", "merdiven", "bir kolun genişliği; tür: ortak merdiven, iç merdiven"),
-        Measure("sahanlik_genisligi", "Sahanlık genişliği", "m", "merdiven", "merdiven yuvasında kolların bitimindeki sahanlığın (ara sahanlık) derinliği"),
-        Measure("kat_sahanligi_genisligi", "Kat sahanlığı genişliği", "m", "merdiven", "kata varılan yerde, kolun ucundan karşı duvara derinlik"),
-        Measure("basamak_genisligi", "Basamak genişliği (b)", "m", "merdiven", "basılan yüzeyin derinliği"),
-        Measure("basamak_yuksekligi", "Basamak yüksekliği (a)", "m", "merdiven", "rıht yüksekliği"),
-        Measure("basamak_formulu", "2a+b", "cm", "merdiven", "iki basamak yüksekliği ile bir basamak genişliğinin toplamı"),
-        Measure("kol_basamak_sayisi", "Koldaki basamak sayısı", "adet", "merdiven", "iki sahanlık arasındaki basamakların sayısı"),
-        Measure("merdiven_cikis_uzakligi", "Merdivenden bina kapısına uzaklık", "m", "merdiven", "zemin katta merdivenin indiği yerden bina kapısına yürünen yol"),
-        Measure("merdivene_acilan_asansor", "Merdivene açılan asansör", "adet", "merdiven", "kapısı doğrudan merdiven yuvasına açılan asansörlerin sayısı"),
+        Measure("kapi_genisligi", "Kapı genişliği", "m", "kapı", "çizilen kapı açıklığı", ("bina girişi", "daire girişi", "iç kapı", "tuvalet kapısı", "balkon kapısı", "ortak alan kapısı", "otopark kapısı")),
+        Measure("kat_yuksekligi", "Kat yüksekliği", "m", "kat", "döşeme üst kotundan döşeme üst kotuna", _STOREYS),
+        Measure("ic_yukseklik", "İç yükseklik", "m", "kat", "döşeme üstünden üst döşemenin altına", _STOREYS),
+        Measure("merdiven_kol_genisligi", "Merdiven kolu genişliği", "m", "merdiven", "bir kolun genişliği", _STAIRS),
+        Measure("sahanlik_genisligi", "Sahanlık genişliği", "m", "merdiven", "merdiven yuvasında kolların bitimindeki sahanlığın (ara sahanlık) derinliği", _STAIRS),
+        Measure("kat_sahanligi_genisligi", "Kat sahanlığı genişliği", "m", "merdiven", "kata varılan yerde, kolun ucundan karşı duvara derinlik", _STAIRS),
+        Measure("basamak_genisligi", "Basamak genişliği (b)", "m", "merdiven", "basılan yüzeyin derinliği", _STAIRS),
+        Measure("basamak_yuksekligi", "Basamak yüksekliği (a)", "m", "merdiven", "rıht yüksekliği", _STAIRS),
+        Measure("basamak_formulu", "2a+b", "cm", "merdiven", "iki basamak yüksekliği ile bir basamak genişliğinin toplamı", _STAIRS),
+        Measure("kol_basamak_sayisi", "Koldaki basamak sayısı", "adet", "merdiven", "iki sahanlık arasındaki basamakların sayısı", _STAIRS),
+        Measure("merdiven_cikis_uzakligi", "Merdivenden bina kapısına uzaklık", "m", "merdiven", "zemin katta merdivenin indiği yerden bina kapısına yürünen yol", _STAIRS),
+        Measure("merdivene_acilan_asansor", "Merdivene açılan asansör", "adet", "merdiven", "kapısı doğrudan merdiven yuvasına açılan asansörlerin sayısı", _STAIRS),
         Measure("daire_brut_alani", "Daire brüt alanı", "m²", "daire", "dış duvarların dışından, komşu ve ortak duvarların ortasından; balkonlar dışında"),
         Measure("daire_net_alani", "Daire net alanı", "m²", "daire", "dairenin mahallerinin duvarlar arası alanı; balkonlar dışında"),
         Measure("oda_sayisi", "Dairedeki oda sayısı", "adet", "daire", "oturma odası, yatak odaları ve öteki odaların sayısı; mutfak, banyo ve hol sayılmaz"),
         Measure("yatak_odasi_sayisi", "Dairedeki yatak odası sayısı", "adet", "daire", "oturma odası sayılmadan yatak odalarının ve öteki odaların sayısı"),
         Measure("dukkan_brut_alani", "Dükkân brüt alanı", "m²", "dükkân", "dükkânın ve ona açılan mahallerinin brüt alanı"),
         Measure("kapiya_uzaklik", "Daire içinde kaçış uzaklığı", "m", "daire", "dairenin en uzak köşesinden dairenin kapısına yürünen yol"),
-        Measure("cikisa_uzaklik", "Kapıdan kat çıkışına uzaklık", "m", "daire", "dairenin kapısından merdivene ya da bina dışına yürünen yol; tür: konut, dükkân"),
-        Measure("cikisa_tek_yon", "Kapıdan tek yönde kaçış uzaklığı", "m", "daire", "bu yolun başka bir çıkışa sapılamayan bölümü"),
-        Measure("ulasilan_merdiven_sayisi", "Ulaşılan merdiven sayısı", "adet", "daire", "üst katta dairenin kapısından ulaşılan ortak merdivenlerin sayısı"),
+        Measure("cikisa_uzaklik", "Kapıdan kat çıkışına uzaklık", "m", "daire", "dairenin kapısından merdivene ya da bina dışına yürünen yol", ("konut", "dükkân")),
+        Measure("cikisa_tek_yon", "Kapıdan tek yönde kaçış uzaklığı", "m", "daire", "bu yolun başka bir çıkışa sapılamayan bölümü", ("konut", "dükkân")),
+        Measure("ulasilan_merdiven_sayisi", "Ulaşılan merdiven sayısı", "adet", "daire", "üst katta dairenin kapısından ulaşılan ortak merdivenlerin sayısı", ("konut", "dükkân")),
         Measure("kullanici_sayisi", "Kullanıcı sayısı", "adet", "dükkân", "net alanın kişi başına düşen alana bölümü"),
         Measure("dis_kapi_sayisi", "Dışarı açılan kapı sayısı", "adet", "dükkân", "dükkânın bina dışına açılan kapılarının sayısı"),
         Measure("dis_kapiya_uzaklik", "Dükkânda kaçış uzaklığı", "m", "dükkân", "dükkânın en uzak köşesinden dışarı açılan kapıya yürünen yol"),
-        Measure("merdiven_sayisi", "Kattaki ortak merdiven sayısı", "adet", "kat çıkışı", "kattan inilen ortak merdivenlerin sayısı; tür: bodrum kat, zemin kat, normal kat"),
-        Measure("kapali_merdiven_sayisi", "Kapalı merdiven yuvası sayısı", "adet", "kat çıkışı", "duvar ve kapıyla çevrili merdiven yuvalarının sayısı"),
-        Measure("guvenlik_holu_sayisi", "Yangın güvenlik holü sayısı", "adet", "kat çıkışı", "kattaki yangın güvenlik hollerinin sayısı"),
-        Measure("disari_acilan_merdiven_sayisi", "Doğrudan dışarı açılan merdiven sayısı", "adet", "kat çıkışı", "zemin katta kapısı bina dışına açılan merdivenlerin sayısı"),
+        Measure("merdiven_sayisi", "Kattaki ortak merdiven sayısı", "adet", "kat çıkışı", "kattan inilen ortak merdivenlerin sayısı", _EXITS),
+        Measure("kapali_merdiven_sayisi", "Kapalı merdiven yuvası sayısı", "adet", "kat çıkışı", "duvar ve kapıyla çevrili merdiven yuvalarının sayısı", _EXITS),
+        Measure("guvenlik_holu_sayisi", "Yangın güvenlik holü sayısı", "adet", "kat çıkışı", "kattaki yangın güvenlik hollerinin sayısı", _EXITS),
+        Measure("disari_acilan_merdiven_sayisi", "Doğrudan dışarı açılan merdiven sayısı", "adet", "kat çıkışı", "zemin katta kapısı bina dışına açılan merdivenlerin sayısı", _EXITS),
         Measure("kacis_yonu_boyu", "Kaçış yönündeki boy", "m", "mahal", "yangın güvenlik holünün merdiven kapısına dik ölçüsü"),
         Measure("asansor_dar_kenar", "Asansör dar kenarı", "m", "asansör", "çizilen kabinin, çizilmediyse kuyunun dar kenarı"),
         Measure("asansor_alani", "Asansör alanı", "m²", "asansör", "çizilen kabinin, çizilmediyse kuyunun alanı"),
@@ -172,16 +182,16 @@ MEASURES: dict[str, Measure] = {
         Measure("isiklik_alani", "Işıklık alanı", "m²", "ışıklık", "ışıklığın net alanı"),
         Measure("hava_bacasi_dar_kenar", "Hava bacası dar kenarı", "m", "hava bacası", "hava bacasının net dar kenarı"),
         Measure("hava_bacasi_alani", "Hava bacası alanı", "m²", "hava bacası", "hava bacasının net alanı"),
-        Measure("cikma_derinligi", "Çıkma derinliği", "m", "çıkma", "çıkmanın bina cephesinden taştığı uzaklık; tür: açık, kapalı"),
-        Measure("cikma_cephe_mesafesi", "Çıkmanın çıktığı cephenin parsel sınırına uzaklığı", "m", "çıkma", "yapının yaklaşma sınırından ne kadar içeride durduğunu gösterir"),
-        Measure("cikma_sinir_mesafesi", "Çıkmanın parsel sınırına uzaklığı", "m", "çıkma", "çıkmanın üstünde durduğu bahçenin parsel sınırına en yakın yeri; tür: açık, kapalı, ön, yan, arka"),
-        Measure("otopark_genisligi", "Otopark yeri genişliği", "m", "otopark", "bir otopark yerinin dar kenarı; tür: otopark yeri, engelli yeri, elektrikli araç yeri"),
-        Measure("otopark_uzunlugu", "Otopark yeri uzunluğu", "m", "otopark", "bir otopark yerinin uzun kenarı"),
+        Measure("cikma_derinligi", "Çıkma derinliği", "m", "çıkma", "çıkmanın bina cephesinden taştığı uzaklık", _PROJECTIONS),
+        Measure("cikma_cephe_mesafesi", "Çıkmanın çıktığı cephenin parsel sınırına uzaklığı", "m", "çıkma", "yapının yaklaşma sınırından ne kadar içeride durduğunu gösterir", _PROJECTIONS),
+        Measure("cikma_sinir_mesafesi", "Çıkmanın parsel sınırına uzaklığı", "m", "çıkma", "çıkmanın üstünde durduğu bahçenin parsel sınırına en yakın yeri", _PROJECTIONS),
+        Measure("otopark_genisligi", "Otopark yeri genişliği", "m", "otopark", "bir otopark yerinin dar kenarı", _PLACES),
+        Measure("otopark_uzunlugu", "Otopark yeri uzunluğu", "m", "otopark", "bir otopark yerinin uzun kenarı", _PLACES),
         Measure("otopark_yolu_genisligi", "Otopark yerinin önündeki yol", "m", "otopark", "yan yana dizilen yerlerin önünde yapıya, parsel sınırına ya da karşıdaki yere kadar açık kalan genişlik"),
-        Measure("otopark_yapiya_uzaklik", "Otopark yerinin yapıya uzaklığı", "m", "otopark", "açık otopark yerinin yapının cephesine en yakın yeri; tür: durduğu bahçe (ön, yan, arka)"),
+        Measure("otopark_yapiya_uzaklik", "Otopark yerinin yapıya uzaklığı", "m", "otopark", "açık otopark yerinin yapının cephesine en yakın yeri", _SIDES),
         Measure("otopark_yaninda_kalan", "Otopark yerinin yanında kalan bahçe", "m", "otopark", "yan bahçedeki otopark yerinden başka kalan bahçe genişliği"),
-        Measure("rampa_egimi", "Rampa eğimi", "%", "rampa", "rampada yazan eğim, yüzde; tür: otopark rampası, giriş rampası"),
-        Measure("rampa_genisligi", "Rampa genişliği", "m", "rampa", "çizilen rampanın dar kenarı; tür: otopark rampası, giriş rampası"),
+        Measure("rampa_egimi", "Rampa eğimi", "%", "rampa", "rampada yazan eğim, yüzde", _RAMPS),
+        Measure("rampa_genisligi", "Rampa genişliği", "m", "rampa", "çizilen rampanın dar kenarı", _RAMPS),
         Measure("kat_adedi", "Kat adedi", "adet", "proje", "bodrum dışındaki katların sayısı"),
         Measure("toplam_kat", "Bodrumlar dâhil kat adedi", "adet", "proje", "bodrum katlar dâhil bütün katların sayısı"),
         Measure("bahce_kat_adedi", "Bahçe hesabındaki kat adedi", "adet", "proje", "bodrum dışındaki katların toplam yüksekliği ÷ 3; 2,50 m'yi aşan artık bir kat sayılır"),

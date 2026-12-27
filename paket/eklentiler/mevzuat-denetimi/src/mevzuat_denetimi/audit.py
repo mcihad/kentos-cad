@@ -4,6 +4,7 @@ office's language model), and which document goes first where two of them speak 
 from __future__ import annotations
 
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -11,6 +12,7 @@ from typing import Any
 from kentos import ext
 
 from . import digital, escape, needs  # noqa: F401 — each puts its checks among the known ones
+from .approving import waits
 from .auditor import Desk, Verdict, audit
 from .coded import CHECKS
 from .documents import KINDS, RULES, Clause, Document
@@ -33,6 +35,7 @@ FIXED = {"1", "2", "3", "4", "5", "19", "20"} | {str(n) for n in range(54, 73)}
 
 #: Why a clause is left to a person where nothing was written of it.
 _PAPER, _NO_RULE = "çizimden değil, belgesinden denetlenir", "hazır kuralı yok; dil modeli açıkken denetlenir"
+_RULE_WAITS = "önerilen kuralı onay bekliyor"
 
 _PLAN = (
     ("TAKS", "taks", AT_MOST_OP, "Taban alanı kat sayısı", "Taban alanını küçültün."),
@@ -102,7 +105,7 @@ def by_rules(project: Project, document: Document, clause: Clause) -> Verdict | 
     if code := known.get("code"):
         return _coded(project, document, clause, code, known.get("advice", ""))
     raw = known.get("conditions")
-    return _judged(project, document, clause, [Condition.of(r) for r in raw], "kural") if raw else None
+    return _judged(project, document, clause, [Condition.of(r) for r in raw], "kural:kurum" if document.own else "kural") if raw else None
 
 
 def _coded(project: Project, document: Document, clause: Clause, code: str, advice: str) -> Verdict:
@@ -176,7 +179,11 @@ def told(outcomes: list[Outcome], state: str) -> str:
         said.append(f"{title}: {rule}, {places}{what}" + ("" if sure[0].state == BROKEN else " (kesin değil)"))
     if said:
         return ". ".join(said) + "."
-    return "Ölçülen değerler hükmün sınırları içinde." if state == KEPT else ""
+    if state == KEPT:
+        return "Ölçülen değerler hükmün sınırları içinde."
+    # Nothing was measured: what the rule is of was not found.
+    missing = Counter((o.condition.title, o.note) for o in outcomes if o.note)
+    return " ".join(f"{title}: {f'{n} yerde ' if n > 1 else ''}{note}." for (title, note), n in missing.items())
 
 
 #: The articles that only name things.
@@ -216,7 +223,7 @@ def jobs_of(project: Project, documents: list[Document], scope: Scope, method: s
                 papers.append(Paper(document, clause, topic, paper["why"]))
             ready = by_rules(project, document, clause)
             if ready is None and method == "kural":
-                papers.append(Paper(document, clause, topic, _NO_RULE))
+                papers.append(Paper(document, clause, topic, _RULE_WAITS if waits(known or {}) else _NO_RULE))
                 continue
             own = document.id == "imar-durumu" or "code" in (known or {})
             jobs.append(Job(document, clause, topic, ready, own))
@@ -227,9 +234,18 @@ def jobs_of(project: Project, documents: list[Document], scope: Scope, method: s
     return jobs, [p for p in papers if not _asked_before(papers, p)]
 
 
+def waiting(jobs: list[Job], papers: list[Paper], method: str) -> list[str]:
+    """What is said of the clauses that have rules nobody approved yet: they are not judged by them."""
+    found = {(x.document.label, x.clause.id) for x in (*jobs, *papers) if waits(x.document.checks.get(x.clause.id, {}))}
+    return [
+        f"{label}: {n} hükmün önerilen kuralı onayınızı bekliyor; {'bu denetimde uygulanmadı' if method == 'kural' else 'o zamana kadar yapay zekâya sorulur'}. Belgeler'in Öneriler sayfasından onaylanır."
+        for label, n in sorted(Counter(label for label, _ in found).items())
+    ]
+
+
 def _asked_before(papers: list[Paper], low: Paper) -> bool:
     """Whether a document that goes before this one asks for the same: a person looks at it once, by that one."""
-    if low.why in (_PAPER, _NO_RULE):
+    if low.why in (_PAPER, _NO_RULE, _RULE_WAITS):
         return False
     title = fold(low.clause.title)
     return any(_goes_first(p.document, low.document, low.clause) and p.why == low.why and fold(p.clause.title) == title for p in papers)

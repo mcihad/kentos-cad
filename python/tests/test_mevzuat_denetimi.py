@@ -155,7 +155,7 @@ class Case(unittest.TestCase):
         self.opened[id(doc)] = doc, {**told, **more, "path": file, "name": file.stem if file else "Yeni proje"}
 
     def result(self, host: Host, scope: str) -> Result:
-        store = Store(self.data)
+        store = Store(host.data)
         found = store.result(store.place(store.key(host.doc), scope))
         assert found is not None
         return found
@@ -636,22 +636,48 @@ class AnInstitution(Case):
                 take(satirlar=[{"no": 1, "konu": "bahçe", "bakis": "olculur"}])
             return take(satirlar=[{"no": 1, "konu": "bahçe", "bakis": "olculur", "olculer": ["cekme_mesafesi"]}, {"no": 2, "konu": "diğer", "bakis": "belge_ister"}])
 
-        kentos = self.host(agent=Scripted(sorts))
+        def once(task: str, tools: dict[str, ext.Tool]) -> Any:
+            if "siniflandir" in tools:
+                return sorts(task, tools)
+            raise ext.AgentFailed("network", "Sunucuya ulaşılamıyor.")
+
+        kentos = self.host(agent=Scripted(once))
         said = self.note(kentos, siniflandir=True)
         self.assertIn("1 hüküm çizimde denetlenecek, 1 hüküm belgesinden bakılacak", said)
-        self.assertIn("sınıflandırılmış gelir", str(kentos.run("belge-ayir", on="belgeler", belgeler="paiy").message))
+        self.assertIn("yarıda kaldı: Sunucuya ulaşılamıyor.", said, "its rules are made when the server is there again")
+
+    def test_a_documents_rules_are_opened_from_the_list(self) -> None:
+        kentos = self.host()
+        self.note(kentos)
+        panel = kentos.panel("belgeler")
+        own = panel.lists["belge"][0]
+        self.assertIn("henüz okumadı", own["Yapay zekâ"])
+        self.assertIn("kuralları hazırdır", str(kentos.run("belge-kurallari", on="belgeler", belgeler="paiy").message))
+        self.assertIsNone(kentos.run("belge-kurallari", on="belgeler", belgeler=panel.values["oneri_belgesi"]))
+        self.assertEqual((panel.tab, panel.parts["cikar"]["visible"]), ("Öneriler", True), "there it is read into rules")
 
     def test_an_own_rule_judges_without_an_agent(self) -> None:
         kentos = self.host()
         kentos.run("belgeler-ac")
-        given = {"kural_adi": "Kurum yan bahçesi", "konu": "bahçe", "olcu": "cekme_mesafesi", "tur": "yan", "kosul": "en az", "sinir": 3.5, "dayanak": "Meclis kararı 12"}
+        given = {"kural_adi": "Kurum yan bahçesi", "konu": "bahçe", "olcu": "cekme_mesafesi", "tur": "yan", "kosul": "en az", "sinir": "3,50", "dayanak": "Meclis kararı 12"}
         kentos.run("kural-olcusu", on="belgeler", olcu="cekme_mesafesi")
-        self.assertIn("ad yazın", str(kentos.run("kural-ekle", on="belgeler", **{**given, "kural_adi": ""}).message))
+        for wrong, said in (({"kural_adi": ""}, "ad yazın"), ({"sinir": ""}, "sınırını yazın"), ({"sinir": "çok"}, "okunamadı"), ({"ek_kosul": "deniz kenarı"}, "anlaşılmadı")):
+            with self.subTest(wrong):
+                self.assertIn(said, str(kentos.run("kural-ekle", on="belgeler", **{"ek_kosul": "", **given, **wrong}).message))
+        kentos.panel("belgeler").values["ek_kosul"] = ""
         kentos.run("kural-ekle", on="belgeler", **given)
         kentos.run("denetle-imar")
         found = next(f for f in self.result(kentos, "imar").of(BROKEN) if f.title == "Kurum yan bahçesi")
         self.assertEqual({(number(r.measured), number(r.wanted)) for r in found.rows if r.state == BROKEN}, {(2.6, 3.5), (3.0, 3.5)})
         self.assertIn("Meclis kararı 12", found.text)
+        self.assertEqual(found.by, "kurumun kuralı")
+        kentos.run("kural-sil", on="belgeler", kurallar=kentos.panel("belgeler").lists["kurallar"][0]["key"])
+        # The house has four storeys: the higher ones' rule asks 3,50 m of it.
+        kentos.run("kural-ekle", on="belgeler", **{**given, "sinir": "3,00 + 0,50 × (kat adedi − 3)", "ek_kosul": "kat adedi > 3", "dayanak": ""})
+        kentos.run("denetle-imar")
+        found = next(f for f in self.result(kentos, "imar").of(BROKEN) if f.title == "Kurum yan bahçesi")
+        self.assertEqual({number(r.wanted) for r in found.rows if r.state == BROKEN}, {3.5})
+        self.assertIn("kat adedi 4", found.reason, "what the limit was worked out from is said")
         kentos.run("kural-sil", on="belgeler", kurallar=kentos.panel("belgeler").lists["kurallar"][0]["key"])
         kentos.run("denetle-imar")
         self.assertNotIn("Kurum yan bahçesi", [f.title for f in self.result(kentos, "imar").findings])
@@ -672,7 +698,7 @@ class AnInstitution(Case):
         self.assertIn("Örnek Belediyesi", str(other.run("paket-al", on="kurum", paket_dosyasi=str(pack), answers=(True,)).message))
         self.assertEqual((other.panel("kurum").values["kurum_adi"], other.panel("kurum").values["kapi"]), ("Örnek Belediyesi", True))
         store = Store(other.data)
-        self.assertEqual([d.name for d in store.documents() if store.is_own(d)], ["Merkez Mahallesi plan notları"])
+        self.assertEqual([d.name for d in store.documents() if d.own], ["Merkez Mahallesi plan notları"])
         self.assertFalse(store.audits(), "the drawings audited stay where they are")
         wrong = self.out / "yanlis.kurum"
         wrong.write_bytes(b"PK")
@@ -705,6 +731,176 @@ class AnInstitution(Case):
         result = self.result(kentos, "tam")
         self.assertEqual({f.stage for f in result.findings}, {"imar"})
         self.assertTrue(any("sonraki aşamalara geçilmedi" in n for n in result.notes))
+
+
+#: A plan note with a clause for each way a rule comes out: read alike twice, read differently, no measure for it, a paper.
+MEASURED = """PLAN NOTLARI
+1- Yapıların yan bahçe mesafesi 4.00 metreden az olamaz.
+2- Kat yüksekliği en çok 3.50 metredir.
+3- Bina cephe uzunluğu 30.00 metreyi geçemez.
+4- Bina cephelerinde kullanılacak renkler belediyesince onaylanır.
+"""
+
+
+def row(ad: str, olcum: str, sinir: float, kosul: str = "en_az", tur: str = "hepsi") -> dict[str, Any]:
+    return {"ad": ad, "olcum": olcum, "tur": tur, "kosul": kosul, "sinir": sinir, "alinti": ""}
+
+
+class Lawyer(Scripted):
+    """A model that sorts the note, makes rules of its clauses and judges the ones an audit asks of it."""
+
+    def __init__(self) -> None:
+        super().__init__(self.reply)
+        self.read: Counter[str] = Counter()
+
+    def reply(self, task: str, tools: dict[str, ext.Tool]) -> Any:
+        if "siniflandir" in tools:
+            sorted_ = {
+                "4.00 metreden": {"konu": "bahçe", "bakis": "olculur", "olculer": ["cekme_mesafesi"]},
+                "3.50 metredir": {"konu": "kat yüksekliği", "bakis": "olculur", "olculer": ["kat_yuksekligi"]},
+                "30.00 metreyi": {"konu": "bahçe", "bakis": "olculur", "olculer": ["parsel_cephesi"]},
+            }
+            lines = task.split("\n")
+            found = [(int(m[1]), line) for line in lines if (m := re.match(r"\s*(\d+)[).\]:-]?\s", line))]
+            return tools["siniflandir"].run(satirlar=[{"no": n, **next((k for w, k in sorted_.items() if w in line), {"konu": "diğer", "bakis": "belge_ister"})} for n, line in found])
+        if "kurallari_bildir" not in tools:
+            if "4.00 metreden" in task:
+                return reads(task, tools)
+            quote = next(line.split(" ", 1)[1] for line in MEASURED.splitlines()[1:] if line.split(" ", 1)[1] in task)
+            return tools["sonuc_bildir"].run(sonuc="bilgi_eksik", gerekce="Çizimde yok.", alinti=quote, eksik="bu bilgi")
+        take = tools["kurallari_bildir"].run
+        clause = next(w for w in ("4.00 metreden", "3.50 metredir", "30.00 metreyi") if w in task)
+        self.read[clause] += 1
+        if clause == "4.00 metreden":
+            return take(kurallar=[row("Yan bahçe mesafesi", "cekme_mesafesi", 4.0, tur="yan")])
+        if clause == "3.50 metredir":
+            return take(kurallar=[row("Kat yüksekliği", "kat_yuksekligi", 3.5, "en_cok", "normal kat" if self.read[clause] == 1 else "hepsi")])
+        return take(kurallar=[], elle_bakilacak="cephe uzunluğu en çok 30,00 m")
+
+
+class RulesOfADocument(Case):
+    """An institution's document read into rules once: a person approves them, and the audits ask nobody any more."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.agent = Lawyer()
+        self.kentos = self.host(agent=self.agent)
+        self.kentos.run("belgeler-ac")
+        self.file = self.out / "plan-notu.txt"
+        self.file.write_text(MEASURED, encoding="utf-8")
+        self.said = str(self.kentos.run("belge-ekle", on="belgeler", dosya=str(self.file), ad="Merkez plan notları", kisa="Plan notu", belge_turu="plan", siniflandir=True).message)
+        self.panel = self.kentos.panel("belgeler")
+
+    def states(self) -> dict[str, str]:
+        return {r["key"]: r["Durum"] for r in self.panel.lists["oneriler"]}
+
+    def press(self, command: str, *answers: Any, **chosen: Any) -> str:
+        made = self.kentos.run(command, on="belgeler", answers=answers, **chosen)
+        return str(made.message) if made else ""
+
+    def found(self, article: str) -> Any:
+        self.kentos.run("denetle-tam")
+        return next((f for f in self.result(self.kentos, "tam").findings if f.article == f"Plan notu madde {article}"), None)
+
+    def test_its_rules_wait_for_a_person_and_then_judge_without_an_agent(self) -> None:
+        self.assertIn("3 ölçülü hükümden 2 kural çıkarıldı. 1 hükmü iki okuma ayrı anladı. 1 hükümden kural çıkmadı.", self.said)
+        self.assertEqual(self.panel.tab, "Öneriler")
+        self.assertEqual(self.states(), {"1#0": "Bekliyor", "2#0": "Dikkat"})
+        self.assertEqual(self.panel.values["oneriler"], "1#0")
+        asked = len(self.agent.asked)
+        self.kentos.run("denetle-imar")
+        self.assertGreater(len(self.agent.asked), asked, "a rule that waits judges nothing: the clause is asked as any other")
+        result = self.result(self.kentos, "imar")
+        self.assertTrue(any("1 hükmün önerilen kuralı onayınızı bekliyor" in n for n in result.notes), result.notes)
+        self.kentos.run("kurum-ac")
+        self.kentos.run("ogrenilen-sil", on="kurum", answers=(True,))
+
+        self.assertIn("Madde 1 bundan sonra yapay zekâya sorulmadan denetlenir", self.press("oneri-onayla"))
+        self.assertEqual(self.panel.values["oneriler"], "2#0", "the next one that waits is shown")
+        self.assertIn("ikinci okumada başka anladı", self.panel.lists["oneri"][0]["İkinci okuma"])
+        self.assertIn("zaten onaylı", self.press("oneri-onayla", oneriler="1#0"))
+        asked = len(self.agent.asked)
+        self.kentos.run("denetle-imar")
+        self.assertFalse([t for t in self.agent.asked[asked:] if "4.00 metreden" in t], "an approved rule asks nobody")
+        judged = next(f for f in self.result(self.kentos, "imar").of(BROKEN) if f.article == "Plan notu madde 1")
+        self.assertEqual({(number(r.measured), number(r.wanted)) for r in judged.rows if r.state == BROKEN}, {(2.6, 4.0), (3.0, 4.0)})
+        self.assertEqual(judged.by, "kurumun kuralı")
+
+    def test_a_person_corrects_a_rule_and_writes_one(self) -> None:
+        typed = {"ad": "Normal kat yüksekliği", "olcu": "kat_yuksekligi", "tur": "normal kat", "kosul": "en çok", "sinir": "2,80", "ust_sinir": "", "kapsam": "her", "yalniz": "konut", "istisna": ""}
+        said = self.press("oneri-duzelt", {**typed, "sinir": "iki seksen"}, typed, oneriler="2#0")
+        self.assertIn("Normal kat yüksekliği düzeltildi ve onaylandı", said)
+        assert self.kentos.context
+        first, second = (body for _, body in self.kentos.context.asked)
+        self.assertEqual([p["value"] for p in first if p.get("id") == "sinir"], ["3,5"], "the form opens with the rule as it is")
+        self.assertEqual(first[0], second[0], "the clause is there to be read again")
+        self.assertEqual([p["value"] for p in second if p.get("id") in ("ad", "sinir")], ["Normal kat yüksekliği", "iki seksen"])
+        self.assertIsNone(self.kentos.context.wrong[0])
+        field, why = self.kentos.context.wrong[1] or ("", "")
+        self.assertEqual(field, "sinir")
+        self.assertIn("“iki seksen” okunamadı", why)
+        judged = self.found("2")
+        self.assertEqual((judged.state, judged.by, {number(r.wanted) for r in judged.rows}), (BROKEN, "kurumun kuralı", {2.8}))
+
+        self.press("oneri-ac", oneri_goster="kuralsiz")
+        self.assertEqual(self.states(), {"3#0": "Kural yok"})
+        self.assertIn("“Düzelt…”", self.press("oneri-onayla"))
+        self.assertIn("cephe uzunluğu", self.panel.lists["oneri"][0]["Elle bakılacak"])
+        self.assertTrue(self.kentos.run("oneri-duzelt", on="belgeler").cancelled, "given up, nothing is written")
+        own = {**typed, "ad": "Parsel cephesi", "olcu": "parsel_cephesi", "tur": "", "sinir": "30", "yalniz": ""}
+        self.press("oneri-duzelt", own)
+        self.press("oneri-ac", oneri_goster="onayli")
+        self.press("oneri-diger", {"ne": "yaz"}, {**own, "kosul": "en az", "sinir": "12"}, oneriler="3#0")
+        self.assertEqual(self.states(), {"2#0": "Onaylı", "3#0": "Onaylı", "3#1": "Onaylı"})
+
+    def test_a_clause_is_left_to_a_person_left_out_or_read_again(self) -> None:
+        self.press("oneri-ac", oneri_goster="hepsi")
+        self.assertTrue(self.kentos.run("oneri-diger", on="belgeler", oneriler="1#0").cancelled)
+        self.press("oneri-diger", {"ne": "disi"}, oneriler="1#0")
+        self.press("oneri-diger", {"ne": "elle"}, oneriler="3#0")
+        self.press("oneri-diger", {"ne": "kural"}, oneriler="2#0")
+        self.assertEqual(self.states(), {"1#0": "Denetim dışı", "2#0": "Kural yok", "3#0": "Elle"})
+        self.press("oneri-diger", {"ne": "yeniden"}, oneriler="2#0")
+        self.assertNotIn("2#0", self.states())
+        asked = len(self.agent.asked)
+        self.assertIsNone(self.found("1"), "a clause left out is looked at no more")
+        self.assertFalse([t for t in self.agent.asked[asked:] if "4.00 metreden" in t or "30.00 metreyi" in t])
+        papers = {p.article: p.why for p in self.result(self.kentos, "tam").papers}
+        self.assertEqual(papers["Plan notu madde 3"], "cephe uzunluğu en çok 30,00 m")
+
+        self.assertIn("1 ölçülü hükümden", self.press("oneri-cikar"), "only what was forgotten is read again")
+        self.press("oneri-diger", {"ne": "al"}, oneriler="1#0", oneri_goster="hepsi")
+        self.assertEqual(self.states()["1#0"], "Bekliyor")
+        self.press("oneri-onayla", oneriler="1#0")
+        self.press("oneri-diger", {"ne": "onay"}, oneriler="1#0")
+        self.assertEqual(self.states()["1#0"], "Bekliyor")
+
+    def test_a_new_text_and_another_computer_keep_what_was_approved(self) -> None:
+        self.press("oneri-onayla", oneriler="1#0")
+        own = self.panel.values["oneri_belgesi"]
+        self.file.write_text(MEASURED.replace("3.50 metredir", "3.40 metredir"), encoding="utf-8")
+        said = self.press("belge-ekle", dosya=str(self.file), yerine=own, siniflandir=False)
+        self.assertIn("4 hükmün 3 tanesi aynı kaldı", said)
+        self.press("oneri-ac", oneri_belgesi=own, oneri_goster="hepsi")
+        self.assertEqual(self.states(), {"1#0": "Onaylı", "3#0": "Kural yok"}, "the changed clause is to be read again")
+        self.assertIn("1 hüküm yeni ya da değişti", self.panel.parts["oneri_sozu"]["text"])
+        self.assertEqual(self.found("1").by, "kurumun kuralı")
+
+        pack = self.out / "kurum.zip"
+        self.kentos.run("paket-yaz", on="kurum", paket_yeri=str(pack))
+        other = Host(FOLDER, self.kentos.doc, self.out / "oteki")
+        other.run("kurum-ac")
+        other.run("paket-al", on="kurum", paket_dosyasi=str(pack), answers=(True,))
+        other.run("denetle-imar")
+        self.assertEqual(next(f for f in self.result(other, "imar").of(BROKEN) if f.article == "Plan notu madde 1").by, "kurumun kuralı", "another computer needs no approval, and no agent")
+
+    def test_without_an_agent_a_document_is_added_all_the_same(self) -> None:
+        kentos = self.host()
+        kentos.run("belgeler-ac")
+        said = str(kentos.run("belge-ekle", on="belgeler", dosya=str(self.file), ad="Not", belge_turu="plan", siniflandir=True).message)
+        self.assertIn("4 hüküm. Yapay zekâ okumadı: Yapay zekâ ajanı ayarlı değil.", said)
+        self.assertEqual(kentos.panel("belgeler").tab, "Belgeler")
+        self.assertIn("kendi belgenizi ekleyin", str(kentos.run("oneri-onayla", on="belgeler", oneri_belgesi=NONE).message))
 
 
 class TheFiles(unittest.TestCase):

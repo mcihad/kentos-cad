@@ -72,7 +72,7 @@ pub(crate) struct ExtRun {
     /// What it was granted of the drawing.
     pub(crate) read: bool,
     pub(crate) write: bool,
-    /// The notice saying it runs, with its Durdur; none for a run its panel tells of alone ([`App::ext_panel_tells`]).
+    /// The notice saying it runs, with its Durdur; none while something in sight tells of it (run_notice.rs).
     pub(crate) notice: Option<kentos_ui::widget::toast::Id>,
     /// It had a file opened (`file.open`, panel_files.rs): one a run.
     pub(crate) opened: bool,
@@ -574,23 +574,6 @@ impl App {
         let panel = (call.kind == "command")
             .then(|| self.ext_panel_take(ext, local))
             .flatten();
-        // Asistan's chat says it runs, with its Durdur.
-        let told = call.by == By::Assistant
-            || panel
-                .as_ref()
-                .is_some_and(|p| self.ext_panel_tells(&p.origin));
-        let notice = (!told).then(|| {
-            self.toasts.push(
-                Toast::info(format!("{name}: “{}” çalışıyor", call.title))
-                    .body(if agents {
-                        "Bağlı ajan başlattı; ayrı süreçte çalışıyor."
-                    } else {
-                        "Ayrı süreçte, kendi Python ortamında."
-                    })
-                    .action("Durdur", msg(Event::StopRun(ext.to_owned())))
-                    .sticky(),
-            )
-        });
         let Some(runner) = self.extensions.runners.get_mut(ext) else {
             return task;
         };
@@ -646,12 +629,13 @@ impl App {
             progress: None,
             read: call.read,
             write: call.write,
-            notice,
+            notice: None,
             opened: false,
             showed: false,
             origin: panel.map(|p| p.origin),
             by: call.by,
         });
+        self.ext_run_notices();
         if let Some(registry) = self.extensions.registry.as_mut() {
             registry.write_log(
                 Record::info("run_started", "Çalıştırıldı.")
@@ -784,12 +768,6 @@ impl App {
             ));
         }
         Some(Task::none())
-    }
-
-    fn dismiss_notice(&mut self, run: &ExtRun) {
-        if let Some(id) = run.notice {
-            self.toasts.dismiss(id);
-        }
     }
 
     /// What an extension's process said.
@@ -1250,9 +1228,13 @@ impl App {
             return;
         };
         self.dismiss_notice(&run);
+        let unseen = !self.ext_run_in_sight(&run);
         let name = self.extension_name(ext);
         let part = format!("{}:{}", run.kind, run.local);
         let ok = m.get("ok").and_then(Value::as_bool) == Some(true);
+        let stopped = m.get("stopped").and_then(Value::as_bool) == Some(true);
+        // Stopped without Durdur: the user left the window its code asked in.
+        let given_up = stopped && run.stopping.is_none();
         let keep = ok && !run.poisoned;
         let wrote = self.ext_close(&mut run, keep);
         let seconds = kentos_ui::attribute::number::real(run.started.elapsed().as_secs_f64(), 1);
@@ -1263,7 +1245,9 @@ impl App {
         if let Some(origin) = run.origin.clone() {
             if ok {
                 self.ext_panel_answer(&origin, Ok(m.get("result").cloned().unwrap_or(Value::Null)));
-            } else if m.get("stopped").and_then(Value::as_bool) == Some(true) {
+            } else if given_up && !wrote {
+                self.ext_panel_given_up(&origin);
+            } else if stopped {
                 self.ext_panel_stopped(&origin, wrote);
             } else {
                 let said = m.get("message").and_then(Value::as_str).unwrap_or_default();
@@ -1312,18 +1296,19 @@ impl App {
                 body.push_str(" Bir grubu başarısız oldu: çizime yazdıkları geri alındı.");
             }
             self.extension_worked(ext, &part, "run_done", &format!("{said} ({seconds} sn)"));
-            if run.notice.is_some() && !shown || run.poisoned {
+            if unseen && !shown || run.poisoned {
                 self.toast(Toast::success(format!("{name}: {title}")).body(body));
             }
             self.extensions.result = Some((ext.to_owned(), title, result));
-        } else if m.get("stopped").and_then(Value::as_bool) == Some(true) {
-            self.extension_worked(
-                ext,
-                &part,
-                "run_stopped",
-                "Durdur'la durdu; yazdıkları geri alındı.",
-            );
-            if run.notice.is_some() {
+        } else if stopped {
+            let how = if given_up {
+                "Kullanıcı vazgeçti; yazdıkları geri alındı."
+            } else {
+                "Durdur'la durdu; yazdıkları geri alındı."
+            };
+            self.extension_worked(ext, &part, "run_stopped", how);
+            // The user who left its window knows, unless something of theirs changed back.
+            if unseen && (wrote || !given_up) {
                 self.toast(
                     Toast::info(format!("{name}: “{}” durduruldu", run.title)).body(if wrote {
                         "Çizime yazdıkları geri alındı."

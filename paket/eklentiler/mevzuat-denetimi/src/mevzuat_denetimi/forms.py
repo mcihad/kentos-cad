@@ -3,7 +3,7 @@ files are written from them (scripts/mevzuat/denetim_arayuzu.py)."""
 
 from __future__ import annotations
 
-from .rules import AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
+from .rules import AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW
 from .stages import STAGES, TOPICS, WHOLE, scope
 
 #: The value of a choice nothing is chosen in; no word, or an agent told “yağmurlama yok” would leave it to the drawing.
@@ -23,6 +23,17 @@ SHOWN: dict[str, tuple[str, tuple[str, ...]]] = {
     "uygun": ("Uygun", (KEPT,)),
     "belge": ("Belgesinden bakılacak", ()),
     "hepsi": ("Hepsi", (BROKEN, REVIEW, LACKING, KEPT, OUTSIDE)),
+}
+
+#: What the list of a document's rules says of each. “Dikkat” waits as well: something speaks against the rule, and its
+#: card says what. The last two are clauses no rule is wanted of: a person looks at the one, nobody at the other.
+WAITS, DOUBTED, APPROVED, NO_RULE, BY_HAND, LEFT = "Bekliyor", "Dikkat", "Onaylı", "Kural yok", "Elle", "Denetim dışı"
+#: What that list shows: a choice's name and the rules it lets through.
+PROPOSALS_SHOWN: dict[str, tuple[str, tuple[str, ...]]] = {
+    "bekleyen": ("Onay bekleyenler", (WAITS, DOUBTED)),
+    "onayli": ("Onaylananlar", (APPROVED,)),
+    "kuralsiz": ("Kuralı olmayan hükümler", (NO_RULE, BY_HAND, LEFT)),
+    "hepsi": ("Hepsi", (WAITS, DOUBTED, APPROVED, NO_RULE, BY_HAND, LEFT)),
 }
 
 #: The project's facts a person may write: the field's id, the fact's name, its choices.
@@ -61,8 +72,10 @@ WANTED = {
     "parsel_alani": frozenset({"imar", "otopark"}),
 }
 
-#: How an institution's own rule limits a measure, and where it holds.
+#: How a rule limits a measure, which of the measured things have to keep it, and where an institution's own holds.
 LIMITS = {AT_LEAST_OP: "En az", AT_MOST_OP: "En çok", BETWEEN: "Arasında"}
+RULE_LIMITS = LIMITS | {PRESENT: "Bulunmalı"}
+RULE_SCOPES = {"her": "Hepsi", "daire": "Her dairede en az biri", "bina": "Binada en az biri"}
 WHERE = {
     NONE: "Her projede",
     "konut": "Konutta",

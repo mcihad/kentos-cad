@@ -7,7 +7,7 @@ from typing import Any
 
 from kentos import ext
 
-from .audit import Count, Job, Paper, jobs_of, run, zoning
+from .audit import Count, Job, Paper, jobs_of, run, waiting, zoning
 from .auditor import Verdict
 from .reader import read_project
 from .result import Result, make
@@ -43,6 +43,7 @@ def conduct(ctx: Any, store: Store, scope: Scope) -> Result:
         )
     if missing:
         project.notes.append(f"Yapay zekâ ajanı kullanılamadı, yalnız hazır kurallarla denetlendi: {missing}")
+    project.notes += waiting(jobs, papers, method)
     count, jobs, papers = _judge(ctx, store, project, jobs, papers, method, gate=settings.gate and scope == WHOLE)
     id = store.place(key, scope.id)
     before = store.result(id)

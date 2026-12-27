@@ -42,6 +42,18 @@ def listed(words: list[str]) -> str:
     return " ve ".join(p for p in (", ".join(words[:-1]), words[-1]) if p) if words else ""
 
 
+def shortened(text: str, most: int) -> str:
+    """The text on one line, cut after a whole word where it is longer than ``most``."""
+    flat = " ".join(text.split())
+    return flat if len(flat) <= most else flat[:most].rsplit(" ", 1)[0] + " …"
+
+
+#: The numbers a clause writes in words, by Turkish: without its marks “ön” would be ten.
+NUMBER_WORDS = {w: n for n, w in enumerate(("sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"))} | {"yirmi": 20, "otuz": 30}
+#: The ones that are a word of their own as well: “bir kapı”, “zemin altı”.
+NUMBERS_TOO = frozenset({"bir", "iki", "altı", "on"})
+
+
 # ---------------------------------------------------------------- layers
 LAYERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("table", ("tablo", "cetvel", "antet")),

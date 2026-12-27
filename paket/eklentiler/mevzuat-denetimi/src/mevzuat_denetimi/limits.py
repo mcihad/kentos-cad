@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 
 from .rules import AT_LEAST_OP, AT_MOST_OP
-from .vocabulary import lower
+from .vocabulary import NUMBER_WORDS, NUMBERS_TOO, fold, lower
 
 _NUMBER = re.compile(
     r"(?<![\d/.,-])(?:(%|\byüzde)\s*)?(\d+(?:[.,]\d+)?)\s*(m2|m²|metrekare|metre|santimetre|cm|mm|m\b|%|kat\b|adet\b)?(?![\d/])", re.IGNORECASE
@@ -57,6 +57,35 @@ def limits_in(text: str) -> list[Limit]:
         around = flat[max(0, found.start() - 60) : found.end() + 40].strip()
         out.append(Limit(float(found[2].replace(",", ".")), unit, op, around))
     return out
+
+
+def numbers_in(text: str, sure: bool = False) -> set[float]:
+    """Every number a clause writes, in figures or in words (“dört kattan fazla”); ``sure``: without the words that may
+    be no number."""
+    figures = {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", text)}
+    return figures | {float(NUMBER_WORDS[w]) for w in re.findall(r"\w+", lower(text)) if w in NUMBER_WORDS and not (sure and w in NUMBERS_TOO)}
+
+
+def quoted(text: str, said: str) -> str | None:
+    """The clause's own words the model points at, as they stand in it; None when they do not."""
+    flat = " ".join(text.split())
+    words = " ".join(said.replace("…", " ").replace("...", " ").strip(" \"“”'").split())
+    plain = fold(flat)
+    at = plain.find(fold(words))
+    if len(words.split()) >= 3 and at >= 0 and len(plain) == len(flat):
+        return flat[at : at + len(words)]
+    # Quoted with a word left out: the longest run of its words that stands in the clause.
+    parts = fold(words).split()
+    best: list[str] = []
+    for i in range(len(parts)):
+        for j in range(len(parts), i + max(3, len(best)), -1):
+            if " ".join(parts[i:j]) in plain:
+                best = parts[i:j]
+                break
+    if len(best) < 4 or len(best) * 2 < len(parts):
+        return None
+    at = plain.find(" ".join(best))
+    return flat[at : at + len(" ".join(best))] if len(plain) == len(flat) else " ".join(best)
 
 
 def same(limit: Limit, value: float, unit: str) -> bool:

@@ -6,10 +6,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .approving import waits
 from .coded import MARK
 from .documents import KINDS, RULES, Document
 from .forms import CHOSEN, NONE, REPORT, SHOWN, TYPED
-from .institution import institution, roles_of
+from .institution import institution
 from .project import MEASURES
 from .report import decided, headline, nothing_measured, since_words
 from .result import STATES, Finding, Left, Result, kept_words
@@ -17,6 +18,7 @@ from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
 from .stages import STAGES, stage_of
 from .store import About, Kept, Store, slug
 from .vocabulary import opening, within
+from .wording import roles_of
 
 
 # ---------------------------------------------------------------- the audit's own page
@@ -250,6 +252,8 @@ def show_documents(panel: Any, store: Store, chosen: str | None = None) -> None:
         for d in documents
     ]
     panel.rows("belgeler", rows)
+    own = [d for d in documents if d.own and d.id != RULES]
+    panel.set("yerine", options=[{"value": NONE, "label": "Yeni belge"}, *({"value": d.id, "label": f"{d.label} belgesinin yeni metni"} for d in own)], value=NONE)
     found = next((d for d in documents if d.id == chosen), None)
     if found:
         panel.set("belgeler", value=found.id)
@@ -262,16 +266,18 @@ def show_document(panel: Any, store: Store, document: Document | None) -> None:
         return
     checks = document.checks.values()
     ready = sum(1 for c in checks if c.get("conditions") or c.get("code"))
+    waiting = sum(1 for c in checks if waits(c))
     row = {
         "ad": document.name,
         "kullanım": "Kullanılıyor" if store.uses(document) else "Kapalı",
         "Tür": KINDS[document.kind],
         "Kaynak": document.source,
         "Yürürlük": f"{document.since} gününde başlar" if document.since else "",
-        "Hüküm": f"{len(document.clauses)} hüküm, {ready} tanesinin hazır kuralı var" if ready else f"{len(document.clauses)} hüküm",
-        "Sınıflandırma": "" if document.checks else "yapılmadı: konular sözcüklerden bulunur, denetim bütün hükümleri sorar",
+        "Hüküm": f"{len(document.clauses)} hüküm, {ready} tanesinin {'onaylı' if document.own else 'hazır'} kuralı var" if ready else f"{len(document.clauses)} hüküm",
+        "Öneri": f"{waiting} hükmün önerilen kuralı onayınızı bekliyor: Öneriler sayfası" if waiting else "",
+        "Yapay zekâ": "" if document.checks else "henüz okumadı: konular sözcüklerden bulunur, denetim bütün hükümleri sorar; “Kuralları…” ile okutun",
         "Not": document.note,
-        "Geldiği yer": "sizin belgeniz" if store.is_own(document) else "eklentiyle gelir",
+        "Geldiği yer": "sizin belgeniz" if document.own else "eklentiyle gelir",
     }
     panel.rows("belge", [{k: v for k, v in row.items() if v}])
 
@@ -285,7 +291,7 @@ def show_rules(panel: Any, store: Store) -> None:
 def show_roles(panel: Any, measure: str) -> None:
     unit = MEASURES[measure].unit
     panel.set("tur", options=[{"value": NONE, "label": "Hepsi"}, *({"value": r, "label": r} for r in roles_of(measure))], value=NONE)
-    panel.set("olcu_sozu", text=f"{opening(MEASURES[measure].about.split('; tür:')[0])}{f' ({unit})' if unit and unit != 'adet' else ''}.")
+    panel.set("olcu_sozu", text=f"{opening(MEASURES[measure].about)}{f' ({unit})' if unit and unit != 'adet' else ''}.")
 
 
 def outcome_words(result: Result) -> str:

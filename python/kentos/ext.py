@@ -444,20 +444,29 @@ class CommandContext:
         return CommandResult(title=title, message=text, data=data)
 
     def dialog(
-        self, title: str, body: list[dict[str, Any]], ok: str = "Tamam", cancel: str = "İptal", steps: bool = False
+        self,
+        title: str,
+        body: list[dict[str, Any]],
+        ok: str = "Tamam",
+        cancel: str = "İptal",
+        steps: bool = False,
+        wrong: tuple[str, str] | None = None,
     ) -> dict[str, Any] | None:
         """Asks the user in a KentOS window over the drawing and waits for the answer (docs/adr/8057 §29): ``body`` is
         a panel's fields (``kentos.ui.panel`` components: ``text``, ``textField``, ``numberField``, ``dateField``,
         ``timeField``, ``dateTimeField``, ``select``, ``multiSelect``, ``checkbox``, ``layerPicker``, ``fieldPicker``),
         no buttons or commands. Tamam gives the values by id, as a panel's command gets them; İptal, Esc and Durdur give
         None (after Durdur the run stops: :class:`Stopped`). With ``steps=True`` it is a wizard (docs/adr/8057 §60):
-        the fields' ``tab``s are its steps, İleri checks a step's fields, the last step's button is ``ok``."""
+        the fields' ``tab``s are its steps, İleri checks a step's fields, the last step's button is ``ok``. What only
+        the code can judge is asked again with ``wrong``, a field's id and why: the field is marked with it."""
         self.check()
         if not isinstance(body, list) or not all(isinstance(c, dict) for c in body):
             raise TypeError("dialog: body bir alan listesi olmalı (her biri bir dict, ör. {'type': 'textField', …}).")
         asked: dict[str, Any] = {"title": str(title), "body": list(body), "ok": str(ok), "cancel": str(cancel)}
         if steps:
             asked["steps"] = True
+        if wrong is not None:
+            asked["wrong"] = {"id": str(wrong[0]), "why": str(wrong[1])}
         answer = self._link.ask("dialog", asked)
         self.check()
         return answer if isinstance(answer, dict) else None

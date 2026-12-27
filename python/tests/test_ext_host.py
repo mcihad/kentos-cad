@@ -103,6 +103,7 @@ def ask(ctx):
         [{"type": "textField", "id": "onek", "label": "Önek", "value": "Y-"},
          {"type": "numberField", "id": "ilk", "label": "İlk numara", "value": 1}],
         ok="Numarala",
+        wrong=("ilk", "Bu numara var.") if ctx.params.get("again") else None,
     )
     if values is None:
         return ctx.message("Vazgeçildi.")
@@ -399,6 +400,7 @@ class ExtHostTest(unittest.TestCase):
         first, second = self.kentos.dialogs
         self.assertEqual((first["title"], first["ok"], first["cancel"]), ("Numarala", "Numarala", "İptal"))
         self.assertNotIn("steps", first, "a dialog that is no wizard does not say so")
+        self.assertNotIn("wrong", first)
         self.assertEqual([c["id"] for c in first["body"]], ["onek", "ilk"])
         self.assertEqual(second["body"], [{"type": "text", "text": "A-7 ile başlansın mı?"}])
         self.assertEqual((second["ok"], second["cancel"]), ("Evet", "Hayır"))
@@ -406,6 +408,10 @@ class ExtHostTest(unittest.TestCase):
         self.kentos.dialog_answers = [None]
         done, _ = self.kentos.invoke("ask", "deneme.logic:ask")
         self.assertEqual(done["result"]["message"], "Vazgeçildi.")
+        # Asked again (docs/adr/8057 §137): the field the code found wrong, and why.
+        self.kentos.dialog_answers = [None]
+        self.kentos.invoke("ask", "deneme.logic:ask", params={"again": True})
+        self.assertEqual(self.kentos.dialogs[-1]["wrong"], {"id": "ilk", "why": "Bu numara var."})
         # Onaylanmadı: the second dialog's İptal.
         self.kentos.dialog_answers = [{"onek": "Y-", "ilk": 1}, None]
         done, _ = self.kentos.invoke("ask", "deneme.logic:ask")

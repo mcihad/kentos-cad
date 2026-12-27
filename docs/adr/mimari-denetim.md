@@ -83,6 +83,16 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
 - **§19 Panel öndeki çizimi gösterir.** Bilgiler ve denetimler çizimin dosyasıyla saklanır, kaydedilmemiş çizimde
   açılışıyla (8057 §133). Başka çizim öne gelince yazılanlar kendi çiziminde kalır. İlk kayıtta hepsi yeni dosyaya geçer;
   “Farklı kaydet”te yenisine kopyalanır, eskisi de kalır; üstüne yazılan dosyanınki gider. (9522)
+- **§20 Eklenen belgenin ölçülü hükmü kural olur.** Dil modeli her hükmü bir kez okur ve kuralı önerir; kod onu kurar,
+  hükümde yazmayan sınırı ve hiçbir yapıyı ayırmayan kuralı 384 kurmaca yapıda deneyip geri çevirir. Hüküm iki kez okutulur,
+  ayrılan okuma kuralın yanında yazar; başka maddeyle birlikte doğru olamayan kural da işaretlenir. Kuralı kişi tek tek
+  onaylar (Öneriler sayfası), düzeltir ya da kendi yazar. Onaylanan hüküm artık ajansız ve hep aynı kuralla denetlenir,
+  kurum paketiyle onaylı taşınır; onaylanmayan eskisi gibi ajana sorulur ve sonuç onu sayar. (9522)
+- **§21 Toplu onay yoktur.** Elle yazılmış kuralı olan 30 Sivas hükmü denendi (DeepSeek, 121 çağrı, 252 sn): 15'inin
+  kuralı birebir aynı çıktı; iki okumanın birleştiği 22 hükümden 9'u da elle yazılandan ayrıydı. Kurmaca 14 maddelik plan
+  notu 21 sn'de 13 kurala çevrildi; onaylanınca ajansız denetim 6 sn sürdü ve notun altı maddesine aykırılık yazdı. (9522)
+- **§22 Belgenin yeni metni eskisinin yerine geçer.** Sözü değişmeyen hükmün konusu, kuralı ve onayı kalır, maddenin
+  numarası değişse de; yalnız değişen ve yeni hüküm okunur. (9522)
 
 Kanıt: `samples/mevzuat_ornek.py` üç yapı çizer ve her birinin bilinen aykırılıklarını yazar; tam denetim hepsini bulur,
 başka aykırılık bulmaz. Dört katlısında 18 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan
@@ -94,6 +104,7 @@ denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5
 |---|---|---|---|---|
 | Denetim aşamaları, PDF raporu | var, `extension.run` | var | yok: betik `cad.arch.audit`'i çağırır | var |
 | Belge, kural ve kurum ayarı | yok: dosyayı ve kurumun kuralını kişi seçer | yok: aynı | yok: aynı | var |
+| Önerilen kuralı onaylama, düzeltme | yok: neye göre denetleneceğini kişi onaylar | yok: aynı | yok: aynı | var |
 | Eski kural denetimi (`cad.arch.audit`) | var | var | var | var |
 
 Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 28 (15), Sivas 30 (20), BYKHY 20 (22), Otopark 12 (8), Sığınak

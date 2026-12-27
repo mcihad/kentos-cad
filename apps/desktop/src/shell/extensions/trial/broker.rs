@@ -526,6 +526,9 @@ impl Broker<'_> {
             .filter_map(Component::id)
             .collect();
         let mut said = json!({ "title": panel.definition.title, "fields": fields });
+        if let Some((id, why)) = &panel.invalid {
+            said["wrong"] = json!(format!("{id}: {why}"));
+        }
         let picker = panel
             .definition
             .body

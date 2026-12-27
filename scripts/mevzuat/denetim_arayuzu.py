@@ -67,8 +67,8 @@ GROUPS = (
     ("Aşamalar", ("kutle", "ortak", "daire", "yangin", "erisim", "otopark", "dijital")),
     ("Tek konu", ("konu:bahçe", "konu:imar", "konu:kat yüksekliği", "konu:çıkma", "konu:merdiven", "konu:asansör", "konu:mahal", "konu:kapı", "konu:katman", "konu:çatı", "konu:giriş", "konu:ışıklık", "konu:yangın", "konu:otopark", "konu:sığınak", "konu:pafta", "konu:dosya")),
 )
-#: The commands the panels and the ribbon's last groups run: id, name, the function in commands.py, and what those on
-#: the ribbon do.
+#: The commands the panels and the ribbon's last groups run: id, name, the function in commands.py (another module's
+#: with its name before it), and what those on the ribbon do.
 COMMANDS = (
     ("panel-ac", "Denetim paneli", "open_audit_panel", "Çizimin son denetimini bulgularıyla, resimleriyle ve proje bilgileriyle gösteren paneli açar; yeniden denetlemez."),
     ("cizime-uy", "Öne gelen çizimi göster", "follow_drawing", ""),
@@ -87,8 +87,14 @@ COMMANDS = (
     ("belge-sec", "Belgeyi göster", "open_document", ""),
     ("belge-kullan", "Belgeyi kullan ya da kapat", "switch_document", ""),
     ("belge-ekle", "Belge ekle", "add_document", ""),
-    ("belge-ayir", "Belgeyi sınıflandır", "sort_document", ""),
+    ("belge-kurallari", "Belgenin kurallarını göster", "open_its_rules", ""),
     ("belge-sil", "Belgeyi sil", "remove_document", ""),
+    ("oneri-ac", "Önerilen kuralları göster", "proposals:open_page", ""),
+    ("oneri-sec", "Önerilen kuralı göster", "proposals:open_line", ""),
+    ("oneri-cikar", "Belgeden kural çıkar", "proposals:make", ""),
+    ("oneri-onayla", "Kuralı onayla", "proposals:approve", ""),
+    ("oneri-duzelt", "Kuralı düzelt", "proposals:correct", ""),
+    ("oneri-diger", "Hükümle ne yapılsın?", "proposals:else_with", ""),
     ("kural-olcusu", "Kuralın ölçüsünü seç", "choose_measure", ""),
     ("kural-ekle", "Kural ekle", "add_own_rule", ""),
     ("kural-sil", "Kuralı sil", "remove_own_rule", ""),
@@ -183,35 +189,47 @@ def audit_panel() -> dict[str, Any]:
 
 
 def documents_panel() -> dict[str, Any]:
-    one, two, three = "Belgeler", "Belge ekle", "Kendi kuralım"
-    first = "cekme_mesafesi"
+    one, two, offers, three = "Belgeler", "Belge ekle", "Öneriler", "Kendi kuralım"
+    first, new = "cekme_mesafesi", f"yerine = '{forms.NONE}'"
     return ui.panel(
         "Denetim belgeleri",
         [
             ui.text("Denetim, kullanılan belgelerin hükümlerine göre yapılır. Aynı konuda önce plan ve plan notu, sonra belediyenin yönetmeliği, sonra genel yönetmelik geçer.", tab=one),
             ui.button("kullan", "Kullan / kapat", "belge-kullan", tab=one, row="is"),
-            ui.button("ayir", "Sınıflandır", "belge-ayir", tab=one, row="is"),
+            ui.button("kurallari", "Kuralları…", "belge-kurallari", tab=one, row="is"),
             ui.button("sil", "Sil…", "belge-sil", tab=one, row="is"),
             ui.table("belgeler", label="Belgeler", on_select="belge-sec", tab=one),
-            ui.card("belge", title="ad", tag="kullanım", tab=one),
+            ui.card("belge", label="Seçili belge", title="ad", tag="kullanım", tab=one),
             ui.text("Kurumunuzun yönetmeliğini, plan notunu ya da meclis kararını ekleyin: hükümlerine ayrılır ve sonraki denetimlerde kullanılır. Taranmış (resim) PDF okunmaz.", tab=two),
+            ui.select("yerine", "Ne ekleniyor?", [ui.choice(forms.NONE, "Yeni belge")], value=forms.NONE, tab=two),
+            ui.text("Belgenin yeni metni eskisinin yerine geçer: değişmeyen hükümlerin onaylı kuralları durur, yalnız yeni ve değişen hükümler yeniden okunur.", visible_when=f"yerine != '{forms.NONE}'", tab=two),
             ui.file_picker("dosya", "Dosya", filters=[ui.file_filter("Belge", "pdf", "docx", "txt")], tab=two),
-            ui.text_field("ad", "Adı", placeholder="Merkez İmar Planı Notları", tab=two),
-            ui.text_field("kisa", "Kısa adı", placeholder="Raporda görünen ad: Plan notu", tab=two),
-            ui.select("belge_turu", "Türü", _choice(KINDS), value="yerel", tab=two),
+            ui.text_field("ad", "Adı", placeholder="Merkez İmar Planı Notları", visible_when=new, tab=two),
+            ui.text_field("kisa", "Kısa adı", placeholder="Raporda görünen ad: Plan notu", visible_when=new, tab=two),
+            ui.select("belge_turu", "Türü", _choice(KINDS), value="yerel", visible_when=new, tab=two),
             ui.date_field("tarih", "Tarihi", tab=two),
-            ui.checkbox("siniflandir", "Yapay zekâ hükümleri konularına ayırsın (bir kez sorulur)", value=True, tab=two),
+            ui.checkbox("siniflandir", "Yapay zekâ okusun: hükümleri konularına ayırır, ölçülü olanlardan kural önerir (bir kez)", value=True, tab=two),
             ui.button("ekle", "Belgeyi ekle", "belge-ekle", primary=True, tab=two),
+            ui.select("oneri_belgesi", "Belge", [ui.choice(forms.NONE, "Belge yok")], value=forms.NONE, on_change="oneri-ac", tab=offers),
+            ui.text("Yapay zekâ belgenizin ölçülü hükümlerinden kural çıkarır; onayladığınız kural her denetimde aynı uygulanır.", id="oneri_sozu", tab=offers),
+            ui.button("cikar", "Kuralları çıkar", "oneri-cikar", tab=offers),
+            ui.select("oneri_goster", "Göster", [ui.choice(k, title) for k, (title, _) in forms.PROPOSALS_SHOWN.items()], value=next(iter(forms.PROPOSALS_SHOWN)), on_change="oneri-ac", tab=offers),
+            ui.button("onayla", "Onayla", "oneri-onayla", primary=True, tab=offers, row="oneri"),
+            ui.button("duzelt", "Düzelt…", "oneri-duzelt", tab=offers, row="oneri"),
+            ui.button("diger", "Diğer…", "oneri-diger", tab=offers, row="oneri"),
+            ui.card("oneri", label="Seçili kural", title="ad", tag="durum", tab=offers),
+            ui.table("oneriler", label="Kurallar", on_select="oneri-sec", tab=offers),
             ui.text("Ölçüsü belli bir kural, belge ve yapay zekâ gerektirmeden denetlenir.", tab=three),
             ui.text_field("kural_adi", "Kuralın adı", placeholder="Ortak merdiven kolu genişliği", tab=three),
             ui.select("konu", "Konusu", [ui.choice(t.id, t.title) for t in TOPICS], value="bahçe", tab=three),
             ui.select("olcu", "Ölçüsü", [ui.choice(m.name, m.title) for m in MEASURES.values()], value=first, on_change="kural-olcusu", tab=three),
-            ui.text(opening(MEASURES[first].about.split("; tür:")[0]) + " (m).", id="olcu_sozu", tab=three),
+            ui.text(f"{opening(MEASURES[first].about)} (m).", id="olcu_sozu", tab=three),
             ui.select("tur", "Neyin", [ui.choice(forms.NONE, "Hepsi")], value=forms.NONE, tab=three),
             ui.select("kosul", "Koşul", _choice(forms.LIMITS), value="en az", tab=three),
-            ui.number_field("sinir", "Sınır", tab=three, row="sinirlar"),
-            ui.number_field("ust_sinir", "Üst sınır", visible_when="kosul = 'arasında'", tab=three, row="sinirlar"),
+            ui.text_field("sinir", "Sınır", placeholder="3,50 ya da 3,00 + 0,50 × (kat adedi − 4)", tab=three),
+            ui.text_field("ust_sinir", "Üst sınır", visible_when="kosul = 'arasında'", tab=three),
             ui.select("ne_zaman", "Nerede geçerli", _choice(forms.WHERE), value=forms.NONE, tab=three),
+            ui.text_field("ek_kosul", "Başka koşul (varsa)", placeholder="kat adedi > 4, parsel alanı 250-600", tab=three),
             ui.text_field("dayanak", "Dayanağı", placeholder="Belediye Meclisi 5.3.2026/42", tab=three),
             ui.button("kural_ekle", "Kuralı ekle", "kural-ekle", primary=True, tab=three, row="kural"),
             ui.button("kural_sil", "Seçileni sil", "kural-sil", tab=three, row="kural"),
@@ -297,7 +315,7 @@ def manifest() -> dict[str, Any]:
         {"id": command_of(id), "title": title_of(id), "description": about(id), "panel": "denetim", "inputs": FACTS, "handler": f"{package}.buttons:{command_of(id).replace('-', '_')}"}
         for id in scopes()
     ]
-    commands += [{"id": id, "title": title, **({"description": says} if says else {}), **GIVEN.get(id, {}), "handler": f"{package}.commands:{name}"} for id, title, name, says in COMMANDS]
+    commands += [{"id": id, "title": title, **({"description": says} if says else {}), **GIVEN.get(id, {}), "handler": f"{package}.{name if ':' in name else f'commands:{name}'}"} for id, title, name, says in COMMANDS]
     missing = set(BUTTONS) ^ set(scopes())
     if missing:
         raise SystemExit(f"BUTTONS ile stages.py ayrı: {sorted(missing)}")

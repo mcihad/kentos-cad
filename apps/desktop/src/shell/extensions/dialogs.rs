@@ -14,6 +14,8 @@
 //!   the order they first appear; İleri checks the step's fields (a wrong one is said under it and the step stays),
 //!   Geri goes back unchecked, the last step's button is the dialog's own (`ok`) and checks them all. At least two
 //!   steps; the fields without a tab are on every step.
+//! - **Asked again** (`wrong`, docs/adr/8057 §137): what only the code can judge (a formula, a name already taken) it
+//!   asks again, the field it found wrong marked with why, as the window marks one of its own.
 
 use iced::widget::column;
 use iced::{Element, Task};
@@ -158,6 +160,26 @@ pub(crate) fn dialog_panel(
         }
         panel.steps = true;
     }
+    if let Some(wrong) = params.get("wrong").filter(|w| !w.is_null()) {
+        let part = |key: &str| {
+            let words = wrong.get(key).and_then(Value::as_str).map(str::trim);
+            words.filter(|w| !w.is_empty()).map(str::to_owned)
+        };
+        let (Some(id), Some(why)) = (part("id"), part("why")) else {
+            return Err(refused(
+                "invalid_input",
+                "wrong: yanlış alanın kimliği (id) ve nedeni (why) gerekli.",
+            ));
+        };
+        let its_own = |c: &ui_panel::Component| c.is_input() && c.id() == Some(id.as_str());
+        if !panel.definition.body.iter().any(its_own) {
+            return Err(refused(
+                "invalid_input",
+                format!("wrong: “{id}” pencerenin bir alanı değil."),
+            ));
+        }
+        panel.mark_invalid(id, why);
+    }
     Ok((
         panel,
         words_of(params, "ok", "Tamam"),
@@ -259,9 +281,7 @@ impl App {
             match dialog.panel.check_params() {
                 Ok(values) => values,
                 Err((input, why)) => {
-                    dialog.panel.said = Some((words::Kind::Error, why.clone()));
-                    dialog.panel.reveal(&input);
-                    dialog.panel.invalid = Some((input, why));
+                    dialog.panel.mark_invalid(input, why);
                     return;
                 }
             }
@@ -290,8 +310,7 @@ impl App {
         let at = steps.iter().position(|s| *s == now).unwrap_or(0);
         if sign > 0 {
             if let Err((input, why)) = p.check_page(&now) {
-                p.said = Some((words::Kind::Error, why.clone()));
-                p.invalid = Some((input, why));
+                p.mark_invalid(input, why);
                 return;
             }
             p.invalid = None;
@@ -399,6 +418,7 @@ mod tests {
     use serde_json::json;
 
     use super::{ExtDialog, dialog_panel};
+    use crate::extensions::panels::PanelEvent;
 
     /// A wizard (docs/adr/8057 §60): its tabs are its steps; İleri checks the step's fields and stays on a wrong one,
     /// Geri goes back unchecked; one tab is no wizard.
@@ -437,6 +457,12 @@ mod tests {
         assert!(app.ext_dialog_view().is_some(), "drawn as KentOS's wizard");
         app.ext_dialog_step(-1);
         assert_eq!(step(&app).as_deref(), Some("Sütunlar"));
+        // The code asks again for a field of a later step: that step is shown.
+        let mut again = params.clone();
+        again["wrong"] = json!({ "id": "yer", "why": "Bu dosya var." });
+        let (panel, ..) = dialog_panel("tr.ornek.x", &again, &|_| true).expect("asked again");
+        assert_eq!(panel.active_tab(&panel.tabs()), Some("Dosya"));
+
         let one = json!({ "title": "Tek", "steps": true, "body": [
             { "type": "textField", "id": "a", "label": "A", "tab": "Bir" }
         ] });
@@ -446,5 +472,36 @@ mod tests {
             "{}",
             refused.message
         );
+    }
+
+    /// Asked again with what is wrong (docs/adr/8057 §137): the field is marked with why until the user changes it;
+    /// what is no field of the window is the code's mistake.
+    #[test]
+    fn a_window_asked_again_marks_the_wrong_field() {
+        let mut params = json!({ "title": "Kural", "body": [
+            { "type": "text", "id": "hukum", "text": "madde 2" },
+            { "type": "textField", "id": "sinir", "label": "Sınır", "value": "üç" }
+        ] });
+        let marked = |params: &serde_json::Value| dialog_panel("tr.ornek.x", params, &|_| true);
+        let (plain, ..) = marked(&params).expect("a window");
+        assert!(plain.invalid.is_none() && plain.said.is_none());
+
+        params["wrong"] = json!({ "id": "sinir", "why": "“üç” okunamadı." });
+        let (mut panel, ..) = marked(&params).expect("asked again");
+        let wrong = panel.invalid.clone().expect("marked");
+        assert_eq!(wrong, ("sinir".to_owned(), "“üç” okunamadı.".to_owned()));
+        assert_eq!(panel.texts["sinir"], "üç", "as it was written");
+        panel.forget_invalid(&PanelEvent::Text("sinir".into(), "3".into()));
+        assert!(panel.invalid.is_none() && panel.said.is_none());
+
+        for wrong in [
+            json!({ "id": "yok", "why": "x" }),
+            json!({ "id": "hukum", "why": "x" }),
+            json!({ "id": "sinir" }),
+        ] {
+            params["wrong"] = wrong;
+            let refused = marked(&params).expect_err("refused");
+            assert_eq!(refused.code, "invalid_input", "{}", refused.message);
+        }
     }
 }

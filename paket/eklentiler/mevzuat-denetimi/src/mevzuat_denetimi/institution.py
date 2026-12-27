@@ -11,20 +11,18 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from .approving import written
 from .documents import RULES, Document
-from .project import MEASURES
-from .rules import AT_LEAST_OP, AT_MOST_OP, BETWEEN
+from .files import known, read_json, write_json
 from .stages import topic
-from .store import Store, known, read_json, slug, write_json
-from .vocabulary import ROOMS, within
+from .store import Store, slug
+from .wording import rule_words
 
 FORMAT = "kentos.mevzuat.kurum"
 #: What the set-up file holds of the extension's folder. The drawings audited and their results stay where they are.
 CARRIED = ("kurum.json", "ayarlar.json", "ogrenilen.json", "amblem.png", "belgeler/")
 #: A set-up larger than this is refused: a wrong file, or one made to fill the disk.
 MOST_BYTES = 200_000_000
-
-_ROLES = re.compile(r"tür: (.+)$")
 
 
 @dataclass
@@ -56,36 +54,18 @@ def emblem_of(store: Store) -> Path:
 
 
 # ---------------------------------------------------------------- its own rules
-def roles_of(measure: str) -> list[str]:
-    """The kinds a measure tells apart: a room's, or the ones its own words list (“tür: ön, yan, arka”)."""
-    m = MEASURES[measure]
-    if m.kind == "mahal":
-        return [kind for kind, _ in ROOMS]
-    found = _ROLES.search(m.about)
-    return [r.strip() for r in found[1].split(",")] if found else []
-
-
-def add_rule(store: Store, *, title: str, subject: str, measure: str, op: str, limit: float, high: float | None = None, role: str = "", when: str = "", basis: str = "") -> str:
+def add_rule(store: Store, *, title: str, subject: str, measure: str, op: str, limit: str, high: str = "", roles: str = "", when: str = "", basis: str = "") -> str:
     """Writes one rule of the institution's own; its name in the document. What is wrong with it is said in words."""
-    if not title.strip():
-        raise ValueError("Kurala bir ad yazın: raporda bu adla görünür.")
-    if op == BETWEEN and (high is None or high <= limit):
-        raise ValueError("Arasında için üst sınırı da yazın; alt sınırdan büyük olmalı.")
+    (rule,) = written(None, None, title=title, measure=measure, roles=roles, op=op, limit=limit, high=high, when=when)
     folder = store.own_documents / RULES
     about = read_json(folder / "belge.json") or {"name": "Kurum kuralları", "short": "Kurum kuralı", "kind": "yerel", "source": "kurumun yazdığı kurallar"}
     checks = read_json(folder / "denetimler.json").get("clauses", {})
     lines = _lines(folder)
     number = max((int(n) for n in lines), default=0) + 1
-    m = MEASURES[measure]
-    bound = {AT_LEAST_OP: f"en az {limit:g}", AT_MOST_OP: f"en çok {limit:g}", BETWEEN: f"{limit:g} ile {high or 0:g} arasında"}[op]
-    text = f"{title.strip()}: {within(m.title)}{f' ({role})' if role else ''} {bound} {'' if m.unit == 'adet' else m.unit}".rstrip() + "."
+    text = f"{rule['title']}: {rule_words(rule)}."
+    rule["quote"] = text
     lines[str(number)] = text + (f" Dayanak: {basis.strip().rstrip('.')}." if basis.strip() else "")
-    condition: dict[str, Any] = {"title": title.strip(), "measure": measure, "roles": [role] if role else [], "op": op, "limit": limit, "quote": text}
-    if op == BETWEEN:
-        condition["high"] = high
-    if when:
-        condition["when"] = when
-    checks[str(number)] = {"topic": topic(subject).id, "measures": [measure], "conditions": [condition]}
+    checks[str(number)] = {"topic": topic(subject).id, "measures": [measure], "conditions": [rule]}
     _write_rules(folder, about, lines, checks)
     return str(number)
 
