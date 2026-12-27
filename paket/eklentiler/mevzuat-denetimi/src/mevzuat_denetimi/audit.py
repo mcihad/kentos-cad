@@ -16,10 +16,10 @@ from .approving import waits
 from .auditor import Desk, Verdict, audit
 from .coded import CHECKS
 from .documents import KINDS, RULES, Clause, Document
-from .expression import Unknown, names_read, work_out
+from .expression import Unknown, names_read, reckoned, work_out
 from .learned import Learned, signature
 from .project import MEASURES, Project
-from .rules import AT_LEAST_OP, AT_MOST_OP, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, Outcome, check, kinds_of, measured, settle, told_as, wanted
+from .rules import AT_LEAST_OP, AT_MOST_OP, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, Outcome, check, kinds_of, measured, metres, settle, told_as, wanted
 from .stages import Scope, asks, binds, order, subject
 from .vocabulary import fold, listed, number, within
 
@@ -139,19 +139,28 @@ def _tell(project: Project, verdict: Verdict) -> None:
 
 
 def _because(project: Project, outcomes: list[Outcome], state: str) -> str:
-    """The sizes the limit was worked out from, with how they were found: why it is this limit here."""
+    """Why it is this limit here: the sum it came from, and the sizes in it with how they were found."""
     said: dict[str, None] = {}
+    sums: dict[str, None] = {}
     sizes = project.sizes()
     for o in outcomes if state in (BROKEN, REVIEW) else []:
         if o.state != state or o.test is None or o.by_plan:
             continue
         own = sizes | (o.item.values if o.item else {})
         names = kinds_of(project) | {n: v.amount for n, v in own.items()}
+        if o.limit is not None and (how := reckoned(o.test.limit, names, _figure)):
+            sums[f"{how} = {told_as(o.test.measure, o.limit)}"] = None
         for name in names_read(o.test.limit, names):
-            if name in own and name != o.test.measure:
+            if name in own and name != o.test.measure and own[name].amount:
                 value = own[name]
                 said[f"{within(MEASURES[name].title)} {told_as(name, value.amount)}" + (f" ({value.note})" if value.note else "")] = None
-    return f" Sınırı belirleyen: {listed(list(said)[:3])}." if said else ""
+    return (f" Sınırın hesabı: {'; '.join(list(sums)[:3])}." if sums else "") + (f" Sınırı belirleyen: {listed(list(said)[:3])}." if said else "")
+
+
+def _figure(name: str, value: float) -> str:
+    """A project's value inside a sum: a count as it is, a size with its decimals and without its unit."""
+    measure = MEASURES.get(name.removeprefix("plan_"))
+    return metres(value, "adet" if measure and measure.unit == "adet" else "")
 
 
 def told(outcomes: list[Outcome], state: str) -> str:

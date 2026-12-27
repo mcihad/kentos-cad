@@ -29,7 +29,7 @@ class Stage:
 
 
 STAGES: tuple[Stage, ...] = (
-    Stage("imar", "İmar ve yaklaşma mesafeleri", "Yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS ve kat adedi"),
+    Stage("imar", "İmar ve yaklaşma mesafeleri", "Parselin ölçüleri, yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS ve kat adedi"),
     Stage("kutle", "Yükseklik, çatı ve çıkmalar", "Kat ve bina yükseklikleri, çıkmalar, saçak ve mahya"),
     Stage("ortak", "Giriş, merdiven ve asansör", "Bina girişi, ortak merdiven, asansör, ışıklık ve hava bacaları"),
     Stage("daire", "Bağımsız bölümler", "Odaların ölçüleri, koridorlar, kapı ve pencereler"),
@@ -44,10 +44,10 @@ STAGES: tuple[Stage, ...] = (
 #: ones carry the more telling words.
 TOPICS: tuple[Topic, ...] = (
     Topic("bahçe", "Yaklaşma mesafeleri", "imar", "Yapının ön, yan ve arka bahçe mesafeleri", ("bahce mesafe", "cekme mesafe", "yaklasma mesafe", "yaklasma sinir", "komsu mesafe", "bina derinli")),
-    Topic("imar", "TAKS, KAKS ve kat adedi", "imar", "Taban alanı (TAKS), inşaat alanı (KAKS, emsal) ve kat adedi, imar durumundaki değerlere göre", ("taks", "kaks", "emsal", "taban alani", "kat adedi", "insaat alani", "yapi nizam", "parsel buyuk", "ifraz")),
-    Topic("kat yüksekliği", "Kat ve bina yükseklikleri", "kutle", "Kat yükseklikleri, katların iç yüksekliği ve bina yüksekliği", ("kat yuksekli", "bina yuksekli", "ic yuksekli", "yapi yuksekli", "su basman", "subasman", "yencok", "sacak seviye")),
-    Topic("çıkma", "Çıkmalar", "kutle", "Balkonların ve kapalı çıkmaların yola, yan ve arka bahçeye taşması", ("cikma", "balkon", "teras")),
-    Topic("çatı", "Çatı ve saçak", "kutle", "Mahya yüksekliği ve çatı eğimi", ("cati", "sacak", "mahya", "parapet")),
+    Topic("imar", "TAKS, KAKS ve kat adedi", "imar", "Parselin genişliği, derinliği ve alanı; taban alanı (TAKS), inşaat alanı (KAKS, emsal) ve kat adedi, imar durumundaki değerlere göre", ("taks", "kaks", "emsal", "taban alani", "kat adedi", "insaat alani", "yapi nizam", "parsel buyuk", "parsel genis", "parsel derin", "ifraz")),
+    Topic("kat yüksekliği", "Kat ve bina yükseklikleri", "kutle", "Kat yükseklikleri, katların iç yüksekliği, su basman ve bina yüksekliği", ("kat yuksekli", "bina yuksekli", "ic yuksekli", "yapi yuksekli", "su basman", "subasman", "yencok", "sacak seviye")),
+    Topic("çıkma", "Çıkmalar", "kutle", "Balkonların ve kapalı çıkmaların yola, yan ve arka bahçeye taşması, zeminden yüksekliği", ("cikma", "balkon", "teras")),
+    Topic("çatı", "Çatı ve saçak", "kutle", "Mahya yüksekliği, çatı eğimi ve saçak genişliği", ("cati", "sacak", "mahya", "parapet")),
     Topic("kaçış", "Yangın merdiveni ve kaçış yolu", "yangin", "Kaçış merdivenlerinin sayısı, genişliği ve basamakları, kaçış uzaklıkları, çıkışlar ve yangın güvenlik holü", ("kacis", "yangin merdiven", "acil cikis", "yangin guvenlik hol", "cikis kapi")),
     Topic("yangın", "Yangın bölmeleri", "yangin", "Yangın duvarları, kapıları ve bölmeleriyle ilgili hükümler; çoğuna belgesinden bakılır", ("yangin", "itfaiye", "duman", "yagmurlama")),
     Topic("erişilebilirlik", "Engelli erişimi ve rampalar", "erisim", "Bina girişine engelli erişimi ve giriş rampasının eğimi", ("engelli", "erisilebilir", "tekerlekli")),

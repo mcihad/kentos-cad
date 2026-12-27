@@ -408,6 +408,8 @@ _BESIDE = {
     "otopark": ("parsel_alani", "parsel_cephesi", "otopark_sayisi", "gereken_otopark", "gereken_otopark_ust", "on_bahce_otopark", "arka_bahce_otopark", "engelli_otopark", "sarjli_otopark", "kapali_otopark_sayisi", "kapali_otopark_alani"),
     "sığınak": ("siginak_alani", "siginak_kisi_sayisi", "gereken_siginak_alani", "gereken_siginak_ust", "kapali_otopark_alani"),
 }
+#: What few buildings have: told only where it is drawn.
+_WHERE_FOUND = frozenset({"kapici_dairesi_sayisi", "bekci_odasi_sayisi", "kulube_sayisi", "yan_yol_sayisi"})
 #: The other reading of a size: told only where the two differ.
 _UPPER = {"gereken_otopark_ust": "gereken_otopark", "gereken_siginak_ust": "gereken_siginak_alani"}
 
@@ -420,6 +422,8 @@ def _measures(project: Project, topics: frozenset[str]) -> list[tuple[str, str, 
     out = []
     for name, value in sizes.items():
         same = sizes.get(_UPPER.get(name, ""))
+        if name in _WHERE_FOUND and not value.amount:
+            continue
         if (wide or name in asked) and (same is None or same.amount != value.amount):
             out.append((MEASURES[name].title, told_as(name, value.amount), value.note))
     if wide or topics & {"otopark", "sığınak"}:

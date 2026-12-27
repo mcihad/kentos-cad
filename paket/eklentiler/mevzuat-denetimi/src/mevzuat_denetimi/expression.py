@@ -7,7 +7,8 @@ from __future__ import annotations
 import ast
 import math
 import operator
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
+from functools import lru_cache
 from typing import Any
 
 
@@ -36,14 +37,19 @@ def work_out(text: str | float, names: Mapping[str, Any]) -> Any:
     if isinstance(text, int | float):
         return text
     try:
-        tree = ast.parse(text.replace(",", ".") if "(" not in text else text, mode="eval")
-    except SyntaxError as error:
+        return _value(_read(text), names, text)
+    except (ZeroDivisionError, OverflowError, ValueError) as error:
         raise Wrong(text) from error
+
+
+@lru_cache(maxsize=1024)
+def _read(text: str) -> ast.expr:
+    """The expression's tree: a rule is worked out for thing after thing, and tried on many a building."""
     if len(text) > 300:
         raise Wrong(text)
     try:
-        return _value(tree.body, names, text)
-    except (ZeroDivisionError, OverflowError, ValueError) as error:
+        return ast.parse(text.replace(",", ".") if "(" not in text else text, mode="eval").body
+    except SyntaxError as error:
         raise Wrong(text) from error
 
 
@@ -103,16 +109,75 @@ def names_read(text: str | float, names: Mapping[str, Any]) -> list[str]:
             case ast.IfExp(test=test, body=yes, orelse=no):
                 return of(test) + of(yes if _value(test, names, text) else no)
             case ast.Call(func=ast.Name(id="known"), args=tries):
-                for attempt in tries:
-                    try:
-                        _value(attempt, names, text)
-                    except Unknown:
-                        continue
-                    return of(attempt)
-                return []
+                return of(_known(tries, names, text))
         return [name for child in ast.iter_child_nodes(node) if isinstance(child, ast.expr) for name in of(child)]
 
     return list(dict.fromkeys(of(ast.parse(text, mode="eval").body)))
+
+
+def _known(tries: Sequence[ast.expr], names: Mapping[str, Any], text: str) -> ast.expr:
+    """Of ``known(a, b)`` the first the project has, else the last."""
+    for attempt in tries[:-1]:
+        try:
+            _value(attempt, names, text)
+        except Unknown:
+            continue
+        return attempt
+    return tries[-1]
+
+
+class _Rounded(Exception):
+    """A step that is no sum: what it gave cannot be followed from the figures."""
+
+
+def reckoned(text: str | float, names: Mapping[str, Any], told: Callable[[str, Any], str]) -> str:
+    """The sum a limit came from, the project's values put in as ``told`` writes them: “3,00 + 0,50 × (6 − 4)”. Only what
+    was taken stands in it: of ``known`` the value there is, of an if-else its side, of ``max`` the greatest, and nothing
+    that adds nothing. Empty where the limit is no sum, hangs on nothing or was rounded."""
+    if not names_in(text):
+        return ""
+    assert isinstance(text, str)
+
+    def of(node: ast.expr) -> tuple[Any, str, int]:
+        """A part's value, how it is written, and how closely that holds together: 1 a sum, 2 a product, 3 a value."""
+        value = _value(node, names, text)
+        match node:
+            case ast.Constant():
+                figure = f"{value:.2f}" if isinstance(value, float) and round(value, 2) == value else str(value)
+                return value, figure.replace(".", ","), 3
+            case ast.Name(id=name):
+                return value, told(name, value), 3
+            case ast.IfExp(test=test, body=yes, orelse=no):
+                return of(yes if _value(test, names, text) else no)
+            case ast.Call(func=ast.Name(id="known"), args=tries):
+                return of(_known(tries, names, text))
+            case ast.Call(func=ast.Name(id="min" | "max"), args=args):
+                return of(next(a for a in args if _value(a, names, text) == value))
+            case ast.BinOp(left=a, op=ast.Add() | ast.Sub() as op, right=b):
+                (x, left, _), (y, right, close) = one, other = of(a), of(b)
+                if not y:
+                    return one
+                if isinstance(op, ast.Add):
+                    return (value, f"{left} + {right}", 1) if x else other
+                return value, f"{left} − {right if close > 1 else f'({right})'}", 1
+            case ast.BinOp(left=a, op=ast.Mult() | ast.Div() as op, right=b):
+                (x, left, near), (y, right, close) = one, other = of(a), of(b)
+                if not value:
+                    return value, "0", 3
+                if (y, close) == (1, 3):
+                    return one
+                if isinstance(op, ast.Mult) and (x, near) == (1, 3):
+                    return other
+                sign = "×" if isinstance(op, ast.Mult) else "÷"
+                closest = 2 if isinstance(op, ast.Mult) else 3
+                return value, f"{left if near > 1 else f'({left})'} {sign} {right if close >= closest else f'({right})'}", 2
+        raise _Rounded
+
+    try:
+        _, words, close = of(_read(text))
+    except _Rounded:
+        return ""
+    return words if close < 3 else ""
 
 
 def names_in(text: str | float) -> set[str]:

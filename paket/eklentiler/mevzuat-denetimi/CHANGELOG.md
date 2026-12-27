@@ -6,6 +6,8 @@
 - Planlı Alanlar İmar Yönetmeliği, Binaların Yangından Korunması Hakkında Yönetmelik, Otopark ve Sığınak yönetmelikleri
   ve Dijital Proje (BIM) Yönetmeliği ekleriyle gelir. Kurum kendi yönetmeliğini, plan notunu ve kurallarını ekler, tek
   paketle başka bilgisayara taşır.
+- Parselin genişliği, derinliği ve alanı, su basman, saçak ve çıkma yüksekliği, kapıcı dairesi, bekçi odası, kontrol
+  kulübesi, dükkân ve pasaj da denetlenir. Sınırı hesapla bulunan hükümde hesabın kendisi yazar.
 - Hükümleri KentOS'ta seçilen yapay zekâ ajanı yorumlar; hazır kurallar ajansız da çalışır.
 - Eklediğiniz belgenin ölçülü hükümlerinden kural önerilir; **Öneriler** sayfasında onayladığınız hüküm artık yapay zekâya
   sorulmadan denetlenir. Belgenin yeni metni gelince değişmeyen hükümlerin onayı kalır.

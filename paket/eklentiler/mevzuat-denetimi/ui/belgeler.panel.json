@@ -370,6 +370,10 @@
           "label": "Mahallin pencere genişliği"
         },
         {
+          "value": "mahal_uzunlugu",
+          "label": "Mahallin uzunluğu"
+        },
+        {
           "value": "mahal_ic_yuksekligi",
           "label": "Mahallin iç yüksekliği"
         },
@@ -444,6 +448,10 @@
         {
           "value": "dukkan_brut_alani",
           "label": "Dükkân brüt alanı"
+        },
+        {
+          "value": "dukkan_tuvalet_sayisi",
+          "label": "Dükkândaki tuvalet sayısı"
         },
         {
           "value": "kapiya_uzaklik",
@@ -530,6 +538,22 @@
           "label": "Çıkmanın parsel sınırına uzaklığı"
         },
         {
+          "value": "cikma_alti_yuksekligi",
+          "label": "Çıkma altı yüksekliği"
+        },
+        {
+          "value": "sacak_genisligi",
+          "label": "Saçak genişliği"
+        },
+        {
+          "value": "kulube_alani",
+          "label": "Kontrol kulübesinin alanı"
+        },
+        {
+          "value": "kulube_yapiya_uzaklik",
+          "label": "Kontrol kulübesinin yapıya uzaklığı"
+        },
+        {
           "value": "otopark_genisligi",
           "label": "Otopark yeri genişliği"
         },
@@ -578,6 +602,10 @@
           "label": "Yapı yüksekliği"
         },
         {
+          "value": "su_basman_yuksekligi",
+          "label": "Su basman yüksekliği"
+        },
+        {
           "value": "mahya_yuksekligi",
           "label": "Mahya yüksekliği"
         },
@@ -592,6 +620,22 @@
         {
           "value": "parsel_cephesi",
           "label": "Parsel cephesi"
+        },
+        {
+          "value": "parsel_derinligi",
+          "label": "Parsel derinliği"
+        },
+        {
+          "value": "yan_bahce_sayisi",
+          "label": "Yan bahçe sayısı"
+        },
+        {
+          "value": "yol_sayisi",
+          "label": "Parselin baktığı yol sayısı"
+        },
+        {
+          "value": "yan_yol_sayisi",
+          "label": "Yola bakan yan kenar sayısı"
         },
         {
           "value": "insaat_alani",
@@ -612,6 +656,22 @@
         {
           "value": "bagimsiz_bolum_sayisi",
           "label": "Bağımsız bölüm sayısı"
+        },
+        {
+          "value": "konut_sayisi",
+          "label": "Konut sayısı"
+        },
+        {
+          "value": "kapici_dairesi_sayisi",
+          "label": "Kapıcı dairesi sayısı"
+        },
+        {
+          "value": "bekci_odasi_sayisi",
+          "label": "Bekçi odası sayısı"
+        },
+        {
+          "value": "kulube_sayisi",
+          "label": "Kontrol kulübesi sayısı"
         },
         {
           "value": "ust_kat_konut_sayisi",

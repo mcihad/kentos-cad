@@ -4,21 +4,25 @@ extension's environment; what is read out of a drawing is tried in KentOS's own 
 
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import mevzuat_denetimi
-from mevzuat_denetimi import layer_names, report, stages
+from mevzuat_denetimi import layer_names, marks, report, stages
 from mevzuat_denetimi.audit import by_rules, jobs_of, precede
 from mevzuat_denetimi.auditor import Verdict
 from mevzuat_denetimi.documents import RULES, Clause, Document, load_all, parse
-from mevzuat_denetimi.expression import Unknown, Wrong, names_in, names_read, work_out
+from mevzuat_denetimi.expression import Unknown, Wrong, names_in, names_read, reckoned, work_out
 from mevzuat_denetimi.geometry import area, free_way, inside, narrowest
 from mevzuat_denetimi.layer_names import better, fault
 from mevzuat_denetimi.limits import limits_in, same
-from mevzuat_denetimi.project import AT_LEAST, AT_MOST, MEASURES, Item, Layer, Project, Value
+from mevzuat_denetimi.project import AT_LEAST, AT_MOST, MEASURES, Item, Layer, Part, Project, Shape, Value
 from mevzuat_denetimi.result import Finding, Row, _measures
 from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, check, matches, measured, metres, settle, told_as
 from mevzuat_denetimi.section import counted
 from mevzuat_denetimi.vocabulary import number, room_kind, storeys_of, title_kind
+
+#: The documents that come with the extension.
+SHIPPED = Path(mevzuat_denetimi.__file__).parent / "belgeler"
 
 
 def room(name: str, role: str, unit: str, width: float, space: float) -> Item:
@@ -27,7 +31,7 @@ def room(name: str, role: str, unit: str, width: float, space: float) -> Item:
 
 
 def garden(side: str, metres_: float, bound: str = "") -> Item:
-    return Item(side, "cekme", f"{side} bahçe", role=side, part=0, values={"cekme_mesafesi": Value(metres_, bound)})
+    return Item(side, "bahçe", f"{side} bahçe", role=side, part=0, values={"cekme_mesafesi": Value(metres_, bound)})
 
 
 class Expressions(unittest.TestCase):
@@ -61,6 +65,62 @@ class Expressions(unittest.TestCase):
         for text in ("__import__('os')", "(1).__class__", "open('x')", "[1, 2]", "9 ** 9 ** 9", "1 +", "1 / 0", "lambda: 1"):
             with self.subTest(text), self.assertRaises(Wrong):
                 work_out(text, {})
+
+
+class Sums(unittest.TestCase):
+    """How a limit that was worked out tells where it came from."""
+
+    WIDTH = "6.00 + 0.60 * (kat_adedi - 4) + known(plan_yan_bahce, 3.00 + 0.50 * max(0, kat_adedi - 4)) * yan_bahce_sayisi + 5.00 * yan_yol_sayisi"
+
+    def told(self, text: str | float, **names: float) -> str:
+        return reckoned(text, names, lambda name, value: str(value) if name.endswith(("adedi", "sayisi")) else metres(value, ""))
+
+    def test_the_sum_has_what_was_taken_and_nothing_else(self) -> None:
+        self.assertEqual(self.told(self.WIDTH, kat_adedi=6, yan_bahce_sayisi=2, yan_yol_sayisi=0), "6,00 + 0,60 × (6 − 4) + (3,00 + 0,50 × (6 − 4)) × 2")
+        self.assertEqual(self.told(self.WIDTH, kat_adedi=6, yan_bahce_sayisi=1, yan_yol_sayisi=1, plan_yan_bahce=4.0), "6,00 + 0,60 × (6 − 4) + 4,00 + 5,00")
+        self.assertEqual(self.told(self.WIDTH, kat_adedi=4, yan_bahce_sayisi=2, yan_yol_sayisi=0), "6,00 + 3,00 × 2")
+        self.assertEqual(self.told("max(3.00, bina_yuksekligi / 2)", bina_yuksekligi=13.5), "13,50 ÷ 2")
+        self.assertEqual(self.told("1.50 - (kat_adedi - 2) * (kat_adedi - 1) / (kat_adedi + 1)", kat_adedi=3), "1,50 − (3 − 2) × (3 − 1) ÷ (3 + 1)")
+
+    def test_what_is_no_sum_is_not_told_as_one(self) -> None:
+        for text in (3, 3.5, "100 / 12", "1.20 if kat_adedi else 1.50", "plan_yan_bahce", "2 * ceil(kat_adedi / 20)", "max(3.00, plan_yan_bahce)"):
+            with self.subTest(text):
+                self.assertEqual(self.told(text, kat_adedi=6, plan_yan_bahce=4.0), "")
+
+    def test_it_comes_to_the_limit_it_explains(self) -> None:
+        """Every sum of the shipped documents, read back, is the limit; ``tried`` has the buildings they are tried on."""
+        limits = {t.limit for d in load_all(SHIPPED) for known in d.checks.values() for raw in known.get("conditions") or [] for t in Condition.of(raw).tests if isinstance(t.limit, str)}
+        sums = 0
+        for storeys in (2, 4, 5, 9, 12):
+            for roads in (0, 1):
+                names = dict.fromkeys(set().union(*(names_in(t) for t in limits)), 1.0) | {"kat_adedi": storeys, "plan_kat_adedi": storeys, "bahce_kat_adedi": storeys, "bina_yuksekligi": 62.0 + storeys, "yapi_yuksekligi": 3.0 * storeys, "yan_yol_sayisi": roads, "yan_bahce_sayisi": 2 - roads, "ayrik": True, "plan_yan_bahce": None, "plan_on_bahce": None, "plan_arka_bahce": None, "cikma_cephe_mesafesi": 5.25}
+                for text in limits:
+                    if said := reckoned(text, names, lambda name, value: metres(value, "")):
+                        sums += 1
+                        back = said.replace(",", ".").replace("−", "-").replace("×", "*").replace("÷", "/")
+                        self.assertAlmostEqual(work_out(f"({back})", {}), work_out(text, names), places=2, msg=f"{text}: {said}")
+        self.assertGreater(sums, 100)
+
+    def test_a_finding_tells_its_sum(self) -> None:
+        project = Project(items=[Item("P1", "proje", "Proje", values={"parsel_cephesi": Value(12.0), "bina_yuksekligi": Value(30.0, note="kesitten")})])
+        clause = Clause("d", "1", text="Hüküm.")
+        rule = {"title": "Genişlik", "measure": "parsel_cephesi", "op": AT_LEAST_OP, "limit": "bina_yuksekligi / 2"}
+        made = by_rules(project, Document("d", "Belge", "Belge", clauses=[clause], checks={"1": {"conditions": [rule]}}), clause)
+        assert made is not None
+        self.assertEqual(made.reason, "Genişlik: en az 15,00 m istenir, 12,00 m ölçüldü. Sınırın hesabı: 30,00 ÷ 2 = 15,00 m. Sınırı belirleyen: bina yüksekliği 30,00 m (kesitten).")
+
+
+class Pictures(unittest.TestCase):
+    def test_a_parcel_s_width_is_shown_on_the_whole_parcel(self) -> None:
+        parcel = [(0.0, 0.0), (12.0, 0.0), (12.0, 30.0), (0.0, 30.0)]
+        project = Project(parts=[Part("vaziyet", "VAZİYET PLANI", (-20.0, -15.0, 60.0, 45.0))])
+        item = Item("P1", "proje", "Proje", part=0, shapes=[Shape("line", [(0.0, 0.0), (12.0, 0.0)]), Shape("around", parcel)])
+        seen: list[tuple[float, float, float, float]] = []
+        doc = mock.Mock(picture=lambda bbox, side: seen.append(bbox))
+        with mock.patch.object(marks, "_draw", return_value=b""):
+            marks.pictures(doc, project, [marks.Mark(1, item, "12,00 m", shapes=item.shapes)])
+        ((x0, y0, x1, y1),) = seen
+        self.assertTrue(x0 < 0 and y0 < 0 and x1 > 12 and y1 > 30, seen)
 
 
 class Limits(unittest.TestCase):
@@ -227,7 +287,7 @@ class Documents(unittest.TestCase):
 class Shipped(unittest.TestCase):
     """The documents that come with the extension, and which of two goes first."""
 
-    DOCUMENTS = {d.id: d for d in load_all(Path(mevzuat_denetimi.__file__).parent / "belgeler")}
+    DOCUMENTS = {d.id: d for d in load_all(SHIPPED)}
 
     def test_every_ready_check_stands_on_its_clause(self) -> None:
         subjects = {t.id for t in stages.TOPICS}
@@ -332,6 +392,123 @@ class Shipped(unittest.TestCase):
         project = Project(items=[garden("yan", 2.6)])
         national = self.limit(project, "yonetmelik", 3.0)
         self.assertEqual(self.judged(project, self.limit(project, "yerel", 2.0), national), [(KEPT, 1), (BROKEN, 1)])
+
+
+class Reckoned(unittest.TestCase):
+    """The clauses whose limits hang on the building: on its parcel, on who looks after it, on its shops."""
+
+    #: A room by which one knows that a floor plan was read.
+    HALL = Item("M9", "mahal", "HOL", role="kat holü")
+
+    def judged(self, clause: str, *things: Item, document: str = "paiy", facts: dict[str, str] | None = None, **sizes: float) -> list[tuple[str, float | None]]:
+        """What each place comes to under the clause and the limit it is held to; without what does not apply."""
+        shipped = Shipped.DOCUMENTS[document]
+        found = shipped.clause(clause)
+        assert found is not None
+        own = [Item("P1", "proje", "Proje", values={n: Value(v) for n, v in sizes.items()})] if sizes else []
+        made = by_rules(Project(items=[*own, *things], facts=facts or {}), shipped, found)
+        assert made is not None
+        return [(o.state, None if o.limit is None else round(o.limit, 3)) for o in made.outcomes if o.state != OUTSIDE]
+
+    def asked(self, clause: str, storeys: int, use: str = "Konut", order: str = "Ayrık", document: str = "paiy", gardens: int = 2, roads: int = 0, **plan: str) -> float | None:
+        """How wide or deep the parcel of such a building has to be; the plan's own values by their names."""
+        said = {"Kullanım": use, "Yapı nizamı": order} | {name.replace("_", " "): value for name, value in plan.items()}
+        found = self.judged(clause, document=document, facts=said, kat_adedi=storeys, parsel_cephesi=99.0, parsel_derinligi=99.0, yan_bahce_sayisi=gardens, yan_yol_sayisi=roads)
+        self.assertLessEqual(len(found), 1, "one rule at a time holds for a building")
+        return found[0][1] if found else None
+
+    def test_how_wide_a_parcel_has_to_be(self) -> None:
+        # 6/2: what the building needs, and the gardens beside it; those widen by half a metre a storey over the fourth.
+        for storeys, general, local in ((1, 12.0, 12.0), (4, 12.0, 12.0), (5, 13.6, 16.0), (6, 15.2, 17.0), (9, 20.0, 20.0), (10, 24.0, 24.0), (12, 26.0, 26.0)):
+            with self.subTest(storeys=storeys):
+                self.assertEqual((self.asked("6-2", storeys), self.asked("6-2", storeys, document="sivas")), (general, local))
+        self.assertEqual(self.asked("6-2", 4, order="Bitişik", gardens=0), 6.0)
+        self.assertEqual(self.asked("6-2", 4, order="Blok", gardens=1), 9.0, "at the end of a block one garden")
+        self.assertEqual(self.asked("6-2", 4, gardens=1), 12.0, "a free standing house owes both, built against a neighbour or not")
+        self.assertEqual(self.asked("6-2", 4, gardens=1, roads=1), 14.0, "along a second road the front garden's depth (6/2-e)")
+        self.assertEqual(self.asked("6-2", 4, gardens=1, roads=1, Ön_bahçe="3.00", Yan_bahçe="4.00"), 13.0)
+        self.assertEqual(self.asked("6-2", 4, Kat_adedi="6"), 15.2, "by the storeys the plan allows, not the ones drawn")
+        self.assertEqual(self.asked("6-2", 1, "Ticaret"), 11.0)
+        self.assertEqual(self.asked("6-2", 1, "Konut ve ticaret"), 12.0)
+
+    def test_how_deep_a_parcel_has_to_be(self) -> None:
+        self.assertEqual((self.asked("6-3", 4), self.asked("6-3", 4, Ön_bahçe="3.00")), (18.0, 16.0))
+        self.assertEqual(self.asked("6-3", 4, order="Bitişik", gardens=0), 13.0)
+        self.assertEqual((self.asked("6-3", 1, "Ticaret"), self.asked("6-3", 3, "Küçük sanayi")), (10.0, 11.0))
+
+    def test_a_parcel_by_what_stands_on_it(self) -> None:
+        for use, wide, deep in (("Sanayi", 30.0, 30.0), ("Akaryakıt istasyonu", 40.0, 40.0), ("Konut dışı kentsel çalışma", 40.0, 40.0), ("İlkokul", None, None)):
+            with self.subTest(use):
+                self.assertEqual((self.asked("6-2", 2, use), self.asked("6-3", 2, use)), (wide, deep))
+        self.assertEqual(self.judged("6-4", facts={"Kullanım": "Konut dışı kentsel çalışma"}, parsel_alani=1500.0), [(REVIEW, 2000.0)])
+        self.assertEqual(self.judged("6-4", facts={"Kullanım": "Konut"}, parsel_alani=500.0), [])
+
+    def test_a_small_parcel_is_looked_at(self) -> None:
+        # Between built neighbours it may stay as it is (8/4): no drawing shows that.
+        small = {"kat_adedi": 3, "parsel_cephesi": 10.0, "yan_bahce_sayisi": 2, "yan_yol_sayisi": 0}
+        self.assertEqual(self.judged("6-2", facts={"Kullanım": "Konut", "Yapı nizamı": "Ayrık"}, **small), [(REVIEW, 12.0)])
+        self.assertEqual([state for state, _ in self.judged("6-2", **small)], [LACKING] * 7, "its use is not told")
+
+    def test_who_looks_after_the_building(self) -> None:
+        for flats, asked in ((40, []), (41, [(REVIEW, 1)]), (60, [(REVIEW, 1)]), (61, [(BROKEN, 1)]), (150, [(BROKEN, 1)]), (151, [(BROKEN, 2)]), (301, [(BROKEN, 3)])):
+            with self.subTest(flats=flats):
+                self.assertEqual(self.judged("44-1", facts={"Kullanım": "Konut"}, konut_sayisi=flats, kapici_dairesi_sayisi=0), asked)
+        self.assertEqual(self.judged("44-1", facts={"Kullanım": "Konut"}, konut_sayisi=160, kapici_dairesi_sayisi=2), [(KEPT, 2)])
+        offices = {"konut_sayisi": 0, "kapici_dairesi_sayisi": 0, "bekci_odasi_sayisi": 0}
+        self.assertEqual(self.judged("44-1", facts={"Kullanım": "İşyeri ve büro (ticaret)"}, insaat_alani=2400.0, **offices), [(BROKEN, 1)])
+        self.assertEqual(self.judged("44-1", facts={"Kullanım": "Ticaret"}, insaat_alani=1900.0, **offices), [])
+
+    def test_a_shop_s_washrooms(self) -> None:
+        def shop(area_: float, wcs: int) -> Item:
+            return Item("T1", "dükkân", "DÜKKÂN", role="dükkân", values={"dukkan_brut_alani": Value(area_), "dukkan_tuvalet_sayisi": Value(wcs)})
+
+        def judged(area_: float, wcs: int, use: str = "Ticaret") -> list[tuple[str, float | None]]:
+            return self.judged("29-9", shop(area_, wcs), self.HALL, document="sivas", facts={"Kullanım": use})
+
+        # The other two rules of the clause are of the shop's own room, which the plan shows none of.
+        self.assertEqual([judged(*s) for s in ((12.0, 0), (40.0, 0), (40.0, 1), (200.0, 1), (200.0, 2))], [[(REVIEW, 1)], [(BROKEN, 1)], [(KEPT, 1)], [(BROKEN, 2)], [(KEPT, 2)]])
+        self.assertEqual(judged(40.0, 0, "Pasaj (ticaret)"), [])
+
+    def test_what_is_there_without_its_measure_is_not_told_as_absent(self) -> None:
+        stair = Item("S1", "merdiven", "Merdiven", role="ortak merdiven", values={"merdiven_kol_genisligi": Value(1.5)})
+        def landings(*things: Item, storeys: int = 1) -> set[str]:
+            return {state for state, _ in self.judged("41-4", *things, document="bykhy", facts={"Kullanım": "Ticaret"}, toplam_kat=storeys)}
+
+        self.assertEqual(landings(self.HALL, stair), {LACKING}, "its landings could not be read")
+        self.assertEqual(landings(self.HALL), set(), "a shop on the ground has none")
+        self.assertEqual(landings(self.HALL, storeys=3), {LACKING}, "somewhere there is one")
+        # What shows a thing may be missing itself: a plan for a stair, a section for an eave, the site plan for a booth.
+        storey = Item("Z1", "kat", "Zemin kat", values={"kat_yuksekligi": Value(3.0)})
+        self.assertEqual(landings(), {LACKING})
+        self.assertEqual((self.judged("42-1"), self.judged("42-1", storey)), ([(LACKING, 1.0)], []))
+        self.assertEqual(({s for s, _ in self.judged("44-4", self.HALL)}, self.judged("44-4", self.HALL, garden("yan", 3.0))), ({LACKING}, []))
+
+    def test_a_shop_that_opens_to_a_passage(self) -> None:
+        def ways(**sizes: float) -> list[tuple[str, float | None]]:
+            shop = Item("T1", "dükkân", "DÜKKÂN", role="dükkân", values={n: Value(v) for n, v in sizes.items()})
+            return self.judged("32-8", shop, self.HALL, document="bykhy")
+
+        self.assertEqual(ways(dis_kapi_sayisi=1, kullanici_sayisi=9, dis_kapiya_uzaklik=27.0), [(BROKEN, 25.0)])
+        self.assertEqual(ways(dis_kapi_sayisi=0, kullanici_sayisi=9), [], "it has no door to the street")
+        self.assertEqual([state for state, _ in ways(dis_kapi_sayisi=1, kullanici_sayisi=9)], [LACKING], "its way out could not be walked")
+
+    def test_a_shop_is_no_home(self) -> None:
+        shop = [Item(f"M{n}", "mahal", name, role=role, values={"mahal_alani": Value(20.0), "mahal_dar_kenar": Value(3.0), "mahal_penceresi": Value(1.0)}) for n, (name, role) in enumerate((("DÜKKÂN 1", "dükkân"), ("WC", "tuvalet")))]
+        for clause in ("29-1", "29-3", "32-1"):
+            with self.subTest(clause):
+                self.assertEqual(self.judged(clause, *shop, facts={"Kullanım": "Ticaret"}), [], "nobody lives there")
+        self.assertEqual([state for state, _ in self.judged("29-3", *shop, facts={"Kullanım": "Konut"})], [LACKING], "a home has a hall")
+        # Under flats a shop is asked for no bedroom either.
+        flat = [Item(f"D{n}", "mahal", role, role=role, unit="Daire 1", home="k1-0", values={"mahal_alani": Value(20.0), "mahal_dar_kenar": Value(3.0)}) for n, role in enumerate(("oturma odası", "yatak odası", "mutfak", "banyo", "tuvalet"))]
+        self.assertEqual({state for state, _ in self.judged("29-1", *flat, *shop, facts={"Kullanım": "Konut ve ticaret"})}, {KEPT})
+
+    def test_a_parcel_between_roads_has_no_rear_garden(self) -> None:
+        sides = [garden("ön", 5.0), garden("yan", 3.0)]
+        for document in ("paiy", "sivas"):
+            with self.subTest(document):
+                self.assertEqual(self.judged("23-1-c", *sides, document=document, yol_sayisi=2, bina_yuksekligi=6.0), [])
+                self.assertEqual(self.judged("23-1-c", *sides, document=document, yol_sayisi=1, bina_yuksekligi=6.0), [(LACKING, 3.0)])
+                self.assertEqual(self.judged("23-1-c", document=document, bina_yuksekligi=6.0), [(LACKING, 3.0)], "no site plan")
 
 
 class Reports(unittest.TestCase):

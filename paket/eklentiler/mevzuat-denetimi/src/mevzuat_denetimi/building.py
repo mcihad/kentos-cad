@@ -14,6 +14,15 @@ from .sheets import Thing
 from .vocabulary import fold, layer_role, listed, number, opening, storey_key, within
 
 ROAD_WORDS = re.compile(r"\b(sokak|sokagi|cadde|caddesi|bulvar|bulvari|yol|yolu|kaldirim|tretuvar)\b")
+#: A road's width beside its name: “LALE CADDESİ (10.00 m)”, “7 metrelik yol”.
+_WIDE = re.compile(r"\b(\d{1,2}(?:[.,]\d+)?)\s*(?:m|mt|metre\w*)\b")
+#: How near to a neighbour's side a building stands against it.
+AGAINST = 0.10
+#: How far back a piece of the parcel's front may stand and still be on its road.
+STEP = 2.0
+#: The names of a control booth, and what is too large to be one.
+_BOOTH = re.compile(r"\b(?:kontrol|guvenlik|bekci|nobetci)\b.*\bkulube|\bnizamiye\b")
+BOOTH = 60.0
 
 
 def rings_of(things: list[Thing]) -> list[Thing]:
@@ -44,20 +53,40 @@ def read_site(project: Project, part: Part, index: int, things: list[Thing], out
     ring = built.points if built else outline
     whole = area(parcel.points)
     values = {"parsel_alani": Value(round(whole, 2))}
+    shapes = [Shape("area", parcel.points, of=("parsel_alani", "emsal", "insaat_alani"))]
     if ring and len(ring) >= 3 and any(inside(parcel.points, p) for p in ring):
         foot = area(ring)
         values["taban_alani"] = Value(round(foot, 2))
         values["taks"] = Value(round(foot / whole, 3))
-        if front := _gardens(project, index, parcel, ring, things):
-            values["parsel_cephesi"] = Value(round(front, 3))
+        shapes.append(Shape("area", list(ring), of=("taban_alani", "taks")))
+        own, shown = _gardens(project, index, parcel, ring, things)
+        shapes.append(Shape("around", parcel.points, of=("parsel_cephesi", "parsel_derinligi")))
+        values |= own
+        shapes += shown
     else:
         ring = None
         project.notes.append("Vaziyet planında yapının oturumu bulunamadı: yapıyı kapalı bir çizgiyle “YAPI” adlı bir katmana çizin.")
-    shapes = [Shape("area", parcel.points, of=("parsel_alani", "emsal", "insaat_alani"))]
-    if ring:
-        shapes.append(Shape("area", list(ring), of=("taban_alani", "taks")))
+    values |= _booths(project, index, rings, things, list(ring or []))
     merge(project, values, shapes, index)
     return Site(index, things, parcel.points, list(ring or []))
+
+
+def _booths(project: Project, index: int, rings: list[Thing], things: list[Thing], building: list[Point]) -> dict[str, Value]:
+    """The control booths that stand in the gardens, by the name in them; gives how many."""
+    named = [centre(t.box) for t in things if any(_BOOTH.search(fold(w)) for w in t.words)]
+    found = 0
+    for at in named:
+        ring = min((t for t in rings if inside(t.points, at) and area(t.points) < BOOTH), key=lambda t: area(t.points), default=None)
+        if ring is None or ring.points == building:
+            continue
+        found += 1
+        item = Item(f"Y{found}", "kulübe", "Kontrol kulübesi", role="kulübe", part=index, values={"kulube_alani": Value(round(area(ring.points), 2))}, shapes=[Shape("area", ring.points, of=("kulube_alani",))], uids=[ring.uid])
+        if building:
+            reach, a, b = min((edge_to_ring(side, building) for side in edges(ring.points)), key=lambda r: r[0])
+            item.values["kulube_yapiya_uzaklik"] = Value(round(reach, 3))
+            item.shapes.append(Shape("line", [a, b], of=("kulube_yapiya_uzaklik",)))
+        project.items.append(item)
+    return {"kulube_sayisi": Value(found)}
 
 
 def garden_at(at: Point, site: Site, gardens: list[Item]) -> Item | None:
@@ -100,22 +129,30 @@ def frame(box: Box) -> list[Point]:
     return [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
 
 
-def _gardens(project: Project, index: int, parcel: Thing, building: list[Point], things: list[Thing]) -> float:
-    """The distance to each side of the parcel, by the garden it is; gives how long the parcel stands on its road."""
+def _gardens(project: Project, index: int, parcel: Thing, building: list[Point], things: list[Thing]) -> tuple[dict[str, Value], list[Shape]]:
+    """The distance to each side of the parcel, by the garden it is; gives the parcel's sizes by its own front, and what
+    shows them."""
     sides = edges(parcel.points)
     normals = [outward(e, parcel.points) for e in sides]
     fronts = _fronts(sides, normals, parcel, things)
     if not fronts:
         project.notes.append("Parselin yola bakan kenarı bulunamadı: yolu “YOL” adlı bir katmana çizin ya da yol kenarına yolun adını yazın.")
+    # A side drawn in pieces is one side: the roads' own, each with its pieces.
+    roads: list[list[int]] = []
+    for i in fronts:
+        same = next((r for r in roads if along(normals[i], normals[r[0]]) > 0.98), None)
+        same.append(i) if same else roads.append([i])
     serial = 0
+    left: dict[int, float] = {}
     for i, side in enumerate(sides):
         if i in fronts:
             role = "ön"
-        elif len(fronts) == 1 and _against(normals[i], normals[next(iter(fronts))]):
+        elif len(roads) == 1 and _against(normals[i], normals[roads[0][0]]):
             role = "arka"
         else:
             role = "yan" if fronts else "yönü belirsiz"
         reach, on_side, on_building = edge_to_ring(side, building)
+        left[i] = reach
         serial += 1
         way = _compass(normals[i])
         item = Item(f"B{serial}", "bahçe", f"{opening(role)} bahçe ({way})", role=role, part=index)
@@ -123,23 +160,66 @@ def _gardens(project: Project, index: int, parcel: Thing, building: list[Point],
         item.shapes = [Shape("line", [on_side, on_building]), Shape("edge", list(side))]
         item.uids = [parcel.uid]
         project.items.append(item)
-    # A side drawn in pieces is one front.
-    return max((math.fsum(distance(*sides[j]) for j in fronts if along(normals[i], normals[j]) > 0.98) for i in fronts), default=0.0)
+    return _by_front(project, sides, normals, roads, fronts, left) if roads else ({}, [])
 
 
-def _fronts(sides: list[tuple[Point, Point]], normals: list[Point], parcel: Thing, things: list[Thing]) -> set[int]:
-    """The sides a road runs along: its lines or its name lie beyond them."""
-    marks: list[Point] = []
+def _by_front(project: Project, sides: list[tuple[Point, Point]], normals: list[Point], roads: list[list[int]], widths: dict[int, float], left: dict[int, float]) -> tuple[dict[str, Value], list[Shape]]:
+    """What is measured from the parcel's front: how long it is, how deep the parcel lies behind it, how many
+    neighbours stand beside it with a garden between. Of several sides on a road the front is the wider road's; at a
+    corner, and where the roads are alike, the shorter side (PAİY 4/1-kkk, lll)."""
+    corner = any(_across(normals[a[0]], normals[b[0]]) for a in roads for b in roads)
+    project.flags["kose"] = corner
+    long = [math.fsum(distance(*sides[i]) for i in road) for road in roads]
+    wide = [max(widths[i] for i in road) for road in roads]
+    own, note = long.index(min(long)), ""
+    if corner:
+        note = "köşe başı parselde dar kenar"
+    elif len(roads) > 1 and all(wide) and max(wide) > min(wide):
+        own, note = wide.index(max(wide)), "geniş yol üzerindeki kenar"
+    elif len(roads) > 1:
+        note = "iki yola cepheli parselde dar kenar" + ("" if all(wide) else "; yolların genişliği yazılı değil")
+    way = normals[roads[own][0]]
+    line = max(along(p, way) for i in roads[own] for p in sides[i])
+    corners = {p for side in sides for p in side}
+    rear = {p for i, side in enumerate(sides) if _against(normals[i], way) for p in side} or {min(corners, key=lambda p: along(p, way))}
+    beside = [[i for i, n in enumerate(normals) if _across(n, way) and (n[0] * way[1] > n[1] * way[0]) is right] for right in (False, True)]
+    gardens = [[left[i] for i in run if i not in widths] for run in beside]
+    # As deep as the middle of the rear corners lies behind the front's line.
+    back = (math.fsum(p[0] for p in rear) / len(rear), math.fsum(p[1] for p in rear) / len(rear))
+    deep = line - along(back, way)
+    ends = [p for i in roads[own] for p in sides[i]]
+    shown = [
+        Shape("line", [min(ends, key=lambda p: way[0] * p[1] - way[1] * p[0]), max(ends, key=lambda p: way[0] * p[1] - way[1] * p[0])], of=("parsel_cephesi",)),
+        Shape("line", [back, (back[0] + way[0] * deep, back[1] + way[1] * deep)], of=("parsel_derinligi",)),
+    ]
+    return {
+        "parsel_cephesi": Value(round(long[own], 3), note=note),
+        "parsel_derinligi": Value(round(deep, 3), note="arka köşelerden ön cephe hattına inen diklerin ortalaması"),
+        "yol_sayisi": Value(len(roads)),
+        "yan_bahce_sayisi": Value(sum(bool(found) and min(found) > AGAINST for found in gardens)),
+        "yan_yol_sayisi": Value(sum(any(i in widths for i in run) for run in beside)),
+    }, shown
+
+
+def _across(a: Point, b: Point) -> bool:
+    """Whether two sides stand at an angle: neither the same way nor opposite."""
+    return abs(along(a, b)) < 0.7
+
+
+def _fronts(sides: list[tuple[Point, Point]], normals: list[Point], parcel: Thing, things: list[Thing]) -> dict[int, float]:
+    """The sides a road runs along, its lines or its name lying beyond them, with the width its name writes (0 where it
+    writes none)."""
+    marks: list[tuple[Point, float]] = []
     for t in things:
-        if layer_role(t.layer) == "road":
-            if t.kind in ("line", "polyline", "polygon"):
-                marks += [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(t.points, t.points[1:], strict=False)]
-            else:
-                marks.append(centre(t.box))
-        elif any(ROAD_WORDS.search(fold(w)) for w in t.words):
-            marks.append(centre(t.box))
-    fronts = set()
-    for p in marks:
+        of_road = layer_role(t.layer) == "road"
+        if of_road and t.kind in ("line", "polyline", "polygon"):
+            marks += [(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), 0.0) for a, b in zip(t.points, t.points[1:], strict=False)]
+        elif named := [w for w in map(fold, t.words) if of_road or ROAD_WORDS.search(w)]:
+            marks.append((centre(t.box), max((number(m[1]) or 0.0 for w in named if (m := _WIDE.search(w))), default=0.0)))
+        elif of_road:
+            marks.append((centre(t.box), 0.0))
+    fronts: dict[int, float] = {}
+    for p, width in marks:
         if inside(parcel.points, p):
             continue
         best, reach = None, math.inf
@@ -150,8 +230,26 @@ def _fronts(sides: list[tuple[Point, Point]], normals: list[Point], parcel: Thin
             if beyond > 0 and -0.1 * length <= along <= 1.1 * length and beyond < reach:
                 best, reach = i, beyond
         if best is not None and reach < 25:
-            fronts.add(best)
-    return fronts
+            fronts[best] = max(width, fronts.get(best, 0.0))
+    return fronts | _pieces(sides, normals, fronts)
+
+
+def _pieces(sides: list[tuple[Point, Point]], normals: list[Point], fronts: dict[int, float]) -> dict[int, float]:
+    """The other pieces of a side drawn in several, or with a slight bend or step in it: a road's line stands for one
+    mark and so meets one of them alone."""
+    more: dict[int, float] = {}
+    grown = True
+    while grown:
+        grown = False
+        for i, width in fronts.items():
+            line = along(sides[i][0], normals[i])
+            for j, side in enumerate(sides):
+                if j in fronts or j in more or along(normals[i], normals[j]) < 0.98:
+                    continue
+                joined = any({*sides[k]} & {*side} for k in (*fronts, *more))
+                if joined or all(abs(along(p, normals[i]) - line) < STEP for p in side):
+                    more[j], grown = width, True
+    return more
 
 
 def _against(a: Point, b: Point) -> bool:

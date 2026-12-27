@@ -37,7 +37,9 @@ FEW, SMALL = 10, 1500.0
 def add_needs(project: Project, floors: list[Floor]) -> None:
     """Writes the amounts into the project; what cannot be known from the drawing is left out, and its note says why."""
     _shelter(project, floors)
-    homes = [(h, max(1, len(f.part.storeys))) for f in floors for h in f.homes if h.of is None]
+    every = [(h, max(1, len(f.part.storeys))) for f in floors for h in f.homes if h.of is None]
+    # The caretaker's flat is no unit: it needs no place of its own, and its people are counted only at the most.
+    homes = [(h, n) for h, n in every if not h.keeper]
     if not homes:
         return
     if names_of(project).get("umumi"):
@@ -46,7 +48,7 @@ def add_needs(project: Project, floors: list[Floor]) -> None:
     if any(h.item is None or not h.item.values.keys() & {"daire_brut_alani", "dukkan_brut_alani"} for h, _ in homes):
         return
     _parking(project, homes)
-    _people(project, homes)
+    _people(project, homes, [(h, n) for h, n in every if h.keeper and h.item and "oda_sayisi" in h.item.values])
 
 
 # ---------------------------------------------------------------- the parking places
@@ -101,7 +103,7 @@ def _exempt(project: Project, homes: list[tuple[Home, int]]) -> str | None:
     return f"{flats} konut, {shops} dükkân, bütün inşaat {built.amount:.0f} m²: emsal alanı 1500 m²’den az, sığınak aranmaz (7/{'c' if flats else 'b'})"
 
 
-def _people(project: Project, homes: list[tuple[Home, int]]) -> None:
+def _people(project: Project, homes: list[tuple[Home, int]], keepers: list[tuple[Home, int]]) -> None:
     why = _exempt(project, homes)
     if why is None:
         project.notes.append("Emsal hesabına konu alan 1500 m²’ye yakın ya da üstünde: sığınağın aranıp aranmayacağı emsal hesabı görülmeden söylenemez.")
@@ -120,10 +122,11 @@ def _people(project: Project, homes: list[tuple[Home, int]]) -> None:
             # The area for the ratio, by twenty; the shop's gross area stands for it.
             people = math.ceil(values["dukkan_brut_alani"].amount / 20 - 1e-9)
             least, most = least + times * people, most + times * people
+    most += sum(n * persons(int(h.item.values["oda_sayisi"].amount)) for h, n in keepers if h.item)
     said = "kişi başına 1 m²; oturma odası oda sayılmadan"
     merge(project, {"siginak_kisi_sayisi": Value(least, note="Sığınak Yönetmeliği 8/a; oturma odası oda sayılmadan"), "gereken_siginak_alani": Value(least, note=f"{least} kişi, {said}")})
     if most > least:
-        merge(project, {"gereken_siginak_ust": Value(most, note=f"{most} kişi, oturma odası da oda sayılınca")})
+        merge(project, {"gereken_siginak_ust": Value(most, note=f"{most} kişi, oturma odası da oda sayılınca{', kapıcı dairesiyle' if keepers else ''}")})
 
 
 def _shelter(project: Project, floors: list[Floor]) -> None:

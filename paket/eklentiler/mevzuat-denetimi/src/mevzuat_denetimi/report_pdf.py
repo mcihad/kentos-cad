@@ -294,8 +294,9 @@ class _Page:
         return [_photo(file, self.text(shot.title, size=8, color=SOFT, after=0, alignment=1), most * 700)] if file.exists() else []
 
 
-#: A figure with its unit, a storey's number with its name, and a limit with its figure.
-_FIGURES = re.compile(r"(?<=\d) (?=(?:m²|m|cm|mm)\b)|(?<=\d\.) (?=kat\b)|(?<=\ben) (?=(?:az|çok) [%\d])|(?<=\ben az) (?=[%\d])|(?<=\ben çok) (?=[%\d])")
+#: A figure with its unit, a storey's number with its name, a limit with its figure, and what a sum multiplies or takes
+#: away with its two sides.
+_FIGURES = re.compile(r" (?=[×÷−])|(?<=[×÷−]) |(?<=\d) (?=(?:m²|m|cm|mm)\b)|(?<=\d\.) (?=kat\b)|(?<=\ben) (?=(?:az|çok) [%\d])|(?<=\ben az) (?=[%\d])|(?<=\ben çok) (?=[%\d])")
 
 
 def _whole(words: str) -> str:

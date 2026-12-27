@@ -54,9 +54,8 @@ Hedef: proje imar durumundan başlayarak aşama aşama denetlenir; her belediye 
   (TS 9111'in metni beklenir, `BIM-22`).
 - [ ] `MEV-04` 1.1.2028'de yürürlüğe girecek Bina Yangın Yönetmeliği (RG 27.11.2026/33443) kendi belgesi ve kurallarıyla
   gelir; projenin tarihine göre eskisi ya da yenisi uygulanır.
-- [ ] `MEV-05` PAİY'nin ölçülebilen kalan hükümleri (6/2–4, 39/6, 40/5, 40/12, 41/2, 42/1, 42/3, 43/1, 44/2–4, 47/1) ve
-  Sivas 29/9-a.
-- [ ] `MEV-06` Çizimden okuma: dubleks daire, döşemesi çizilmemiş kesit, konut dışı kullanımların otopark sayısı.
+- [ ] `MEV-06` Çizimden okuma: dubleks daire, döşemesi çizilmemiş kesit, kotu yazılmamış mahya, çatı planı (PAİY 40/5,
+  40/12, 42/2), konut dışı kullanımların otopark sayısı.
 - [ ] `MEV-08` `cad.arch.audit`'in mevzuat kuralları eklentiye geçer; aynı hüküm iki yerde durmaz (`BIM-13` burada biter).
 
 ## 2. Dağıtım

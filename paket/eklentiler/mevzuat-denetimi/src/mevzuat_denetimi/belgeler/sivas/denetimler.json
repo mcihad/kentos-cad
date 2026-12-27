@@ -58,6 +58,8 @@
      "limit": 3.0,
      "when": "known(bina_yuksekligi, 0) <= 6",
      "plan": "Arka bahçe",
+     "absent": "Arka bahçe yok: parsel köşe başında ya da iki yol arasında",
+     "needed": "known(yol_sayisi, 1) < 2",
      "advice": "Yapıyı arka parsel sınırından geri çekin.",
      "quote": "Arka bahçe mesafesi h/2 uygulanacak olup en az 3.00 metredir"
     },
@@ -71,6 +73,8 @@
      "limit": "bina_yuksekligi / 2",
      "when": "known(bina_yuksekligi, 0 if known(plan_arka_bahce, 0) > 0 else bina_yuksekligi) > 6",
      "plan": "Arka bahçe",
+     "absent": "Arka bahçe yok: parsel köşe başında ya da iki yol arasında",
+     "needed": "known(yol_sayisi, 1) < 2",
      "advice": "Yapıyı arka parsel sınırından yüksekliğinin yarısı kadar çekin.",
      "quote": "Arka bahçe mesafesi h/2 uygulanacak olup en az 3.00 metredir"
     }
@@ -173,6 +177,8 @@
      "op": "en çok",
      "limit": "3.60 if konut else 4.00",
      "when": "ticaret",
+     "absent": "Zemin katın üstünde kat yok",
+     "needed": "kat_adedi > 1",
      "advice": "Kat yüksekliğini düşürün.",
      "quote": "diğer katlar konut ise 3.60 metre, konut harici ise 4.00 metre"
     }
@@ -328,6 +334,8 @@
      ],
      "op": "en az",
      "limit": 1.2,
+     "absent": "Planlarda hol ya da koridor yok",
+     "needed": "konut",
      "advice": "Holü en dar yerinde en az 1,20 m genişletin.",
      "quote": "Hol ve koridor genişlikleri 1.20 metreden az olamaz"
     }
@@ -337,7 +345,9 @@
    "topic": "mahal",
    "measures": [
     "mahal_alani",
-    "mahal_dar_kenar"
+    "mahal_dar_kenar",
+    "dukkan_tuvalet_sayisi",
+    "dukkan_brut_alani"
    ],
    "conditions": [
     {
@@ -363,6 +373,27 @@
      "absent": "Yapıda dükkân ya da büro yok",
      "advice": "Dükkânı büyütün.",
      "quote": "Dükkan ve büroların dar kenarı 2.00 metreden az olmamak üzere alanı 8.00 metrekareden az olamaz"
+    },
+    {
+     "title": "Dükkândaki tuvalet sayısı",
+     "measure": "dukkan_tuvalet_sayisi",
+     "op": "en az",
+     "limit": "2 if dukkan_brut_alani >= 200 else 1",
+     "when": "not known(pasaj, 0) and dukkan_brut_alani >= 16",
+     "absent": "Yapıda dükkân ya da büro yok",
+     "advice": "Dükkâna tuvalet ekleyin; 200 m² ve üzerinde bay ve bayan için ayrı ayrı.",
+     "quote": "Pasajlar ve kapalı çarşılar hariç her dükkan için 1 adet tuvalet düzenlenecektir. 200 m² ve üzeri dükkanlarda 1bay/1 bayan olmak üzere en az 2 wc olmalıdır"
+    },
+    {
+     "title": "Küçük dükkânda tuvalet",
+     "measure": "dukkan_tuvalet_sayisi",
+     "op": "en az",
+     "limit": 1,
+     "when": "not known(pasaj, 0) and dukkan_brut_alani < 16",
+     "doubt": "her üç dükkâna bir ortak tuvalet ve lavabo yapılmışsa aranmaz",
+     "absent": "Yapıda dükkân ya da büro yok",
+     "advice": "Dükkâna tuvalet ekleyin ya da her üç dükkâna bir ortak tuvalet ve lavabo yapın.",
+     "quote": "16.00 m²’nin altında ve her üç dükkana bir ortak tuvalet ve lavabo oluşturulması halinde dükkanlarda ayrı ayrı tuvalet aranmaz"
     }
    ]
   },
@@ -381,8 +412,8 @@
      ],
      "op": "en az",
      "limit": "2.20 if umumi else 1.50",
-     "absent": "Tek bağımsız bölümlü yapıda ortak giriş koridoru yok",
-     "needed": "bagimsiz_bolum_sayisi > 1",
+     "absent": "Tek katlı ya da tek bağımsız bölümlü yapıda ortak giriş koridoru yok",
+     "needed": "bagimsiz_bolum_sayisi > 1 and known(kat_adedi, 2) > 1",
      "advice": "Girişten merdivene ve asansöre kadar koridoru genişletin.",
      "quote": "umumi binalarda en az 2.20 metre, diğer binalarda ise en az 1.50 metredir"
     }
@@ -517,6 +548,7 @@
       "oturma odası"
      ],
      "op": "var",
+     "when": "konut",
      "advice": "Oturma odasına dış cepheye bakan pencere açın.",
      "quote": "en az 1 oturma odası ile yatak odalarının doğrudan doğruya cepheden ışık ve hava almaları gereklidir"
     },
@@ -527,6 +559,7 @@
       "yatak odası"
      ],
      "op": "var",
+     "when": "konut",
      "advice": "Yatak odasına dış cepheye bakan pencere açın.",
      "quote": "en az 1 oturma odası ile yatak odalarının doğrudan doğruya cepheden ışık ve hava almaları gereklidir"
     }
@@ -1028,8 +1061,27 @@
   },
   "39-6": {
    "topic": "kapı",
-   "how": "belge",
-   "why": "havalandırma penceresinin ölçüsü kapı ve pencere listesinde yazılır"
+   "measures": [
+    "mahal_penceresi"
+   ],
+   "conditions": [
+    {
+     "title": "Banyo ve tuvaletin havalandırma penceresi",
+     "measure": "mahal_penceresi",
+     "roles": [
+      "banyo",
+      "tuvalet"
+     ],
+     "op": "en az",
+     "limit": 0.3,
+     "when": "mahal_penceresi > 0",
+     "advice": "Pencereyi net en az 0,30 × 0,30 m yapın ya da mekanik havalandırmayı projede gösterin.",
+     "quote": "yapılacak havalandırma penceresinin ölçüsü net 0.30 metre x 0.30 metreden az olamaz"
+    }
+   ],
+   "paper": {
+    "why": "havalandırma penceresinin yüksekliği kapı ve pencere listesinde yazılır"
+   }
   },
   "40-5-g": {
    "topic": "çatı",
@@ -1061,18 +1113,66 @@
   },
   "41-2": {
    "topic": "çıkma",
-   "how": "belge",
-   "why": "çıkma altının zeminden yüksekliği kesitte ve görünüşte yazılır"
+   "measures": [
+    "cikma_alti_yuksekligi"
+   ],
+   "conditions": [
+    {
+     "title": "Çıkma altının zeminden yüksekliği",
+     "measure": "cikma_alti_yuksekligi",
+     "op": "en az",
+     "limit": 2.4,
+     "absent": "Zemin katın üstünde çıkma yok",
+     "needed": "known(cikmali, 0)",
+     "advice": "Çıkmayı kaldırın ya da altında en az 2,40 m bırakacak biçimde yükseltin.",
+     "quote": "çıkma altına kadar en yakın şakûli mesafesi en az 2.40 metre olmak zorundadır"
+    }
+   ],
+   "paper": {
+    "when": "known(cikmali, 1)",
+    "why": "ön bahçeye taşan çıkmanın altının yol kotundan yüksekliği kesitte ve görünüşte yazılır"
+   }
   },
   "42-1": {
    "topic": "çatı",
-   "how": "belge",
-   "why": "saçağın genişliği çatı planında ve kesitte yazılır"
+   "measures": [
+    "sacak_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Saçak genişliği",
+     "measure": "sacak_genisligi",
+     "roles": [
+      "cepheden"
+     ],
+     "op": "en çok",
+     "limit": 1.0,
+     "doubt": "imar planı ya da mimari estetik komisyonu kararı başka bir genişlik belirlediyse o uygulanır",
+     "absent": "Kesitte cephenin önüne taşan saçak yok",
+     "advice": "Saçağı en çok 1,00 m yapın.",
+     "quote": "Uygulama imar planında belirlenmemiş ise 1.00 metreyi geçmeyen saçak yapılabilir"
+    }
+   ]
   },
   "42-3": {
    "topic": "çatı",
-   "how": "belge",
-   "why": "çıkmanın önündeki saçağın genişliği çatı planında ve kesitte yazılır"
+   "measures": [
+    "sacak_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Çıkmanın önündeki saçak",
+     "measure": "sacak_genisligi",
+     "roles": [
+      "çıkmadan"
+     ],
+     "op": "en çok",
+     "limit": 0.5,
+     "absent": "Kesitte çıkmanın önüne taşan saçak yok",
+     "advice": "Saçağı çıkmanın önünde en çok 0,50 m yapın.",
+     "quote": "saçak genişliği çıkmadan itibaren 0.50 metreyi aşamaz"
+    }
+   ]
   },
   "42-5": {
    "topic": "çatı",
@@ -1088,6 +1188,422 @@
    "topic": "bahçe",
    "how": "belge",
    "why": "itfaiye için bahçe kapısı vaziyet planında gösterilir"
+  },
+  "6-2": {
+   "topic": "imar",
+   "measures": [
+    "parsel_cephesi"
+   ],
+   "conditions": [
+    {
+     "title": "Parselin genişliği (4 kata kadar)",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": "6.00 + known(plan_yan_bahce, 3.00 + 0.50 * max(0, known(plan_kat_adedi, kat_adedi) - 4)) * (2 - yan_yol_sayisi if known(ayrik, 0) else yan_bahce_sayisi) + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0) * yan_yol_sayisi",
+     "when": "(konut or ticaret) and known(plan_kat_adedi, kat_adedi) <= 4 and (konut or known(plan_kat_adedi, kat_adedi) > 1)",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ayrık nizamda: Yan bahçe mesafeleri toplamı + (6.00) metreden, az olamaz"
+    },
+    {
+     "title": "Parselin genişliği (5–9 kat)",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": "9.00 + known(plan_yan_bahce, 3.00 + 0.50 * max(0, known(plan_kat_adedi, kat_adedi) - 4)) * (2 - yan_yol_sayisi if known(ayrik, 0) else yan_bahce_sayisi) + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0) * yan_yol_sayisi",
+     "when": "(konut or ticaret) and 5 <= known(plan_kat_adedi, kat_adedi) <= 9",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ayrık nizamda: Yan bahçe mesafeleri toplamı + (9.00) metreden, az olamaz"
+    },
+    {
+     "title": "Parselin genişliği (10 kat ve üzeri)",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": "12.00 + known(plan_yan_bahce, 3.00 + 0.50 * max(0, known(plan_kat_adedi, kat_adedi) - 4)) * (2 - yan_yol_sayisi if known(ayrik, 0) else yan_bahce_sayisi) + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0) * yan_yol_sayisi",
+     "when": "(konut or ticaret) and known(plan_kat_adedi, kat_adedi) >= 10",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ayrık nizamda: Yan bahçe mesafeleri toplamı + (12.00) metreden, az olamaz"
+    },
+    {
+     "title": "Tek katlı dükkânın parsel genişliği",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": "5.00 + known(plan_yan_bahce, 3.00 + 0.50 * max(0, known(plan_kat_adedi, kat_adedi) - 4)) * (2 - yan_yol_sayisi if known(ayrik, 0) else yan_bahce_sayisi) + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0) * yan_yol_sayisi",
+     "when": "(ticaret or kucuk_sanayi) and not konut and known(plan_kat_adedi, kat_adedi) == 1",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ayrık nizamda: Yan bahçe mesafeleri toplamı + (5.00) metreden, az olamaz"
+    },
+    {
+     "title": "Sanayi bölgesinde parselin genişliği",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": 30.0,
+     "when": "sanayi",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Sanayi bölgelerinde, 30.00 metreden az olamaz"
+    },
+    {
+     "title": "Akaryakıt istasyonunun parsel genişliği",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": 40.0,
+     "when": "akaryakit",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Akaryakıt istasyonlarında 40.00 metreden az olamaz"
+    },
+    {
+     "title": "Konut dışı kentsel çalışma alanında parselin genişliği",
+     "measure": "parsel_cephesi",
+     "op": "en az",
+     "limit": 40.0,
+     "when": "kentsel_calisma",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Konut dışı kentsel çalışma alanlarında, 40.00 metreden az olamaz"
+    }
+   ]
+  },
+  "6-3": {
+   "topic": "imar",
+   "measures": [
+    "parsel_derinligi"
+   ],
+   "conditions": [
+    {
+     "title": "Parselin derinliği",
+     "measure": "parsel_derinligi",
+     "op": "en az",
+     "limit": "13.00 + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0)",
+     "when": "(konut or ticaret) and (konut or known(plan_kat_adedi, kat_adedi) > 1)",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ön bahçe mesafesi + (13.00) metreden, az olamaz"
+    },
+    {
+     "title": "Tek katlı dükkânın parsel derinliği",
+     "measure": "parsel_derinligi",
+     "op": "en az",
+     "limit": "5.00 + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0)",
+     "when": "ticaret and not konut and known(plan_kat_adedi, kat_adedi) == 1",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ön bahçe mesafesi + (5.00) metreden, az olamaz"
+    },
+    {
+     "title": "Küçük sanayi bölgesinde parselin derinliği",
+     "measure": "parsel_derinligi",
+     "op": "en az",
+     "limit": "6.00 + known(plan_on_bahce, 5.00 if known(ayrik, 1) else 0)",
+     "when": "kucuk_sanayi",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Ön bahçe mesafesi + (6.00) metreden, az olamaz"
+    },
+    {
+     "title": "Sanayi bölgesinde parselin derinliği",
+     "measure": "parsel_derinligi",
+     "op": "en az",
+     "limit": 30.0,
+     "when": "sanayi",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Sanayi bölgelerinde, 30.00 metreden az olamaz"
+    },
+    {
+     "title": "Akaryakıt istasyonunun parsel derinliği",
+     "measure": "parsel_derinligi",
+     "op": "en az",
+     "limit": 40.0,
+     "when": "akaryakit",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Akaryakıt istasyonlarında 40.00 metreden az olamaz"
+    },
+    {
+     "title": "Konut dışı kentsel çalışma alanında parselin derinliği",
+     "measure": "parsel_derinligi",
+     "op": "en az",
+     "limit": 40.0,
+     "when": "kentsel_calisma",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "Konut dışı kentsel çalışma alanlarında, 40.00 metreden az olamaz"
+    }
+   ]
+  },
+  "6-4": {
+   "topic": "imar",
+   "measures": [
+    "parsel_alani"
+   ],
+   "conditions": [
+    {
+     "title": "Konut dışı kentsel çalışma alanında parselin alanı",
+     "measure": "parsel_alani",
+     "op": "en az",
+     "limit": 2000.0,
+     "when": "kentsel_calisma",
+     "doubt": "komşu parseller yapılaşmışsa (madde 8/4) ya da imar planı başka bir ölçü getirdiyse aranmaz",
+     "advice": "Parseli komşusuyla birleştirin; bu ölçüyü sağlamayan parselde ruhsat düzenlenemez (madde 6/5).",
+     "quote": "konut dışı kentsel çalışmaları alanlarında 2000 m²’den az olamaz"
+    }
+   ]
+  },
+  "42-2": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "bitişik ve blok nizamda saçağın parsel sınırını aşmadığına çatı planında bakılır",
+   "when": "not known(ayrik, 0)"
+  },
+  "44-1": {
+   "topic": "mahal",
+   "measures": [
+    "kapici_dairesi_sayisi",
+    "bekci_odasi_sayisi"
+   ],
+   "conditions": [
+    {
+     "title": "Kapıcı dairesi sayısı",
+     "measure": "kapici_dairesi_sayisi",
+     "op": "en az",
+     "limit": "ceil(konut_sayisi / 150)",
+     "when": "konut_sayisi > 60",
+     "advice": "Kapıcı dairesi ekleyin; çizdiyseniz planda içine “KAPICI DAİRESİ” yazın.",
+     "quote": "bağımsız bölüm sayısının 60’tan fazla olması halinde bir, 150’den fazla olması halinde 2 kapıcı dairesi yapılması zorunludur"
+    },
+    {
+     "title": "Katı yakıtla ısınan binada kapıcı dairesi",
+     "measure": "kapici_dairesi_sayisi",
+     "op": "en az",
+     "limit": 1,
+     "when": "konut_sayisi > 40 and konut_sayisi <= 60",
+     "doubt": "yalnız katı yakıtla ısıtılan binada aranır",
+     "advice": "Katı yakıt kullanılacaksa bir kapıcı dairesi ekleyin.",
+     "quote": "Konut kullanımlı bağımsız bölüm sayısı 40’tan fazla olan ve katı yakıt kullanan kaloriferli veya kalorifersiz binalar için bir adet kapıcı dairesi yapılması zorunludur"
+    },
+    {
+     "title": "Bekçi odası",
+     "measure": "bekci_odasi_sayisi",
+     "op": "en az",
+     "limit": 1,
+     "when": "ticaret and not konut and insaat_alani > 2000",
+     "advice": "Bir bekçi odası ekleyin; çizdiyseniz planda adını yazın.",
+     "quote": "Yapı inşaat alanı 2000 m²’den fazla olan işyeri ve büro olarak kullanılan binalarda bekçi odası yapılması şarttır"
+    }
+   ]
+  },
+  "44-2": {
+   "topic": "mahal",
+   "measures": [
+    "daire_brut_alani",
+    "yatak_odasi_sayisi",
+    "mahal_alani",
+    "mahal_dar_kenar"
+   ],
+   "conditions": [
+    {
+     "title": "Kapıcı dairesinin brüt alanı",
+     "measure": "daire_brut_alani",
+     "roles": [
+      "kapıcı dairesi"
+     ],
+     "op": "en az",
+     "limit": 50.0,
+     "absent": "Projede kapıcı dairesi yok",
+     "advice": "Kapıcı dairesini brüt en az 50 m² yapın.",
+     "quote": "Bina içinde düzenlenen kapıcı daireleri, en az brüt 50 m²’dir"
+    },
+    {
+     "title": "Kapıcı dairesinin yatak odası sayısı",
+     "measure": "yatak_odasi_sayisi",
+     "roles": [
+      "kapıcı dairesi"
+     ],
+     "op": "en az",
+     "limit": 2,
+     "absent": "Projede kapıcı dairesi yok",
+     "advice": "Kapıcı dairesine ikinci bir yatak odası ekleyin.",
+     "quote": "olmak üzere 2 yatak odası"
+    },
+    {
+     "title": "Kapıcı dairesinin yatak odası",
+     "tests": [
+      {
+       "measure": "mahal_alani",
+       "op": "en az",
+       "limit": 9.0
+      },
+      {
+       "measure": "mahal_dar_kenar",
+       "op": "en az",
+       "limit": 2.5
+      }
+     ],
+     "roles": [
+      "yatak odası kapıcı dairesi"
+     ],
+     "absent": "Projede kapıcı dairesi yok",
+     "advice": "Kapıcı dairesinin yatak odalarını en az 9 m² ve 2,50 m genişliğinde yapın.",
+     "quote": "her birisi en az 9 m² ve dar kenarı en az 2.50 metre olmak üzere 2 yatak odası"
+    },
+    {
+     "title": "Kapıcı dairesinin oturma odası",
+     "measure": "mahal_alani",
+     "roles": [
+      "oturma odası kapıcı dairesi"
+     ],
+     "op": "en az",
+     "limit": 12.0,
+     "absent": "Projede kapıcı dairesi yok",
+     "advice": "Kapıcı dairesinin oturma odasını en az 12 m² yapın.",
+     "quote": "12 m²’den az olmamak üzere 1 oturma odası"
+    },
+    {
+     "title": "Kapıcı dairesinin mutfağı",
+     "measure": "mahal_alani",
+     "roles": [
+      "mutfak kapıcı dairesi"
+     ],
+     "op": "en az",
+     "limit": 3.3,
+     "absent": "Projede kapıcı dairesi yok",
+     "advice": "Kapıcı dairesinin mutfağını en az 3,30 m² yapın.",
+     "quote": "en az 3.3 m² mutfak"
+    }
+   ],
+   "paper": {
+    "when": "known(kapici_dairesi_sayisi, 0) > 0",
+    "why": "kapıcı dairesinin toprağa dayalı katta zemine gömülmediği ve su taşkınına karşı yüksekliği kesitte görülür; bina dışındaysa brüt 40 m²’yi geçemez"
+   }
+  },
+  "44-3": {
+   "topic": "mahal",
+   "measures": [
+    "mahal_alani",
+    "mahal_penceresi"
+   ],
+   "conditions": [
+    {
+     "title": "Bekçi odasının alanı",
+     "measure": "mahal_alani",
+     "roles": [
+      "bekçi odası"
+     ],
+     "op": "en az",
+     "limit": 4.0,
+     "absent": "Projede bekçi odası yok",
+     "advice": "Bekçi odasını en az 4 m² yapın.",
+     "quote": "Bekçi odası en az 4 m² büyüklüğünde"
+    },
+    {
+     "title": "Bekçi odasının penceresi",
+     "measure": "mahal_penceresi",
+     "roles": [
+      "bekçi odası"
+     ],
+     "op": "var",
+     "absent": "Projede bekçi odası yok",
+     "advice": "Bekçi odasına dışarı bakan bir pencere açın.",
+     "quote": "doğrudan ışık ve hava alabilecek şekilde düzenlenir"
+    }
+   ],
+   "paper": {
+    "when": "known(bekci_odasi_sayisi, 0) > 0",
+    "why": "bekçi odasında en az 1,5 m² tuvalet bulunduğuna planda bakılır"
+   }
+  },
+  "44-4": {
+   "topic": "mahal",
+   "measures": [
+    "kulube_alani",
+    "kulube_yapiya_uzaklik",
+    "parsel_alani"
+   ],
+   "conditions": [
+    {
+     "title": "Kontrol kulübesinin alanı",
+     "measure": "kulube_alani",
+     "op": "en çok",
+     "limit": 9.0,
+     "absent": "Vaziyet planında kontrol kulübesi yok",
+     "advice": "Kulübeyi en çok 9 m² yapın.",
+     "quote": "Kontrol kulübesi 9 m²’yi geçemez"
+    },
+    {
+     "title": "Kontrol kulübesinin yapıya uzaklığı",
+     "measure": "kulube_yapiya_uzaklik",
+     "op": "en az",
+     "limit": 2.0,
+     "absent": "Vaziyet planında kontrol kulübesi yok",
+     "advice": "Kulübeyi binadan en az 2,00 m uzağa alın.",
+     "quote": "Kontrol kulübesi ile esas bina arasındaki mesafe 2.00 metreden az olamaz"
+    },
+    {
+     "title": "Kontrol kulübesi yapılan parselin alanı",
+     "measure": "parsel_alani",
+     "op": "en az",
+     "limit": 1000.0,
+     "when": "known(kulube_sayisi, 0) > 0",
+     "doubt": "madde 23 (5) bahçelerde güvenlik kulübesine parselin büyüklüğünü aramadan izin veriyor; idareye sorun",
+     "advice": "Bu parselde kontrol kulübesi için idarenin görüşünü alın.",
+     "quote": "yüzölçümü en az 1000 m² olan parsellerde"
+    }
+   ],
+   "paper": {
+    "when": "known(kulube_sayisi, 0) > 0",
+    "why": "kontrol kulübesinin yüksekliğine (en çok 4,00 m) görünüşte ve kesitte bakılır"
+   }
+  },
+  "47-1": {
+   "topic": "mahal",
+   "measures": [
+    "mahal_ic_yuksekligi",
+    "mahal_uzunlugu"
+   ],
+   "conditions": [
+    {
+     "title": "Pasajın iç yüksekliği",
+     "measure": "mahal_ic_yuksekligi",
+     "roles": [
+      "pasaj"
+     ],
+     "op": "en az",
+     "limit": 3.5,
+     "absent": "Projede pasaj yok",
+     "advice": "Pasajın iç yüksekliğini en az 3,50 m yapın.",
+     "quote": "yüksekliğinin 3.50 metreden, uzunluğunun 30.00 metreden az olmaması"
+    },
+    {
+     "title": "Pasajın uzunluğu",
+     "measure": "mahal_uzunlugu",
+     "roles": [
+      "pasaj"
+     ],
+     "op": "en az",
+     "limit": 30.0,
+     "absent": "Projede pasaj yok",
+     "advice": "Pasajı en az 30,00 m uzunluğunda düzenleyin.",
+     "quote": "yüksekliğinin 3.50 metreden, uzunluğunun 30.00 metreden az olmaması"
+    }
+   ],
+   "paper": {
+    "when": "known(pasaj, 0)",
+    "why": "pasajın en az 1,50 m genişliğinde iki giriş-çıkışına, havalandırmasına, katlar arası merdivenine, tuvalet ve mescidine projede bakılır"
+   }
+  },
+  "40-5-a": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "çatı arasında teras bulunmadığına çatı planında ve kesitte bakılır"
+  },
+  "40-5-b": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "yapının aynı kottaki çatısının tek tip olduğuna çatı planında bakılır"
   }
  }
 }

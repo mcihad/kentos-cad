@@ -91,10 +91,12 @@ ROOMS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("sığınak", ("siginak",)),
     ("banyo", ("banyo", "dus", "yikanma")),
     ("tuvalet", ("wc", "tuvalet", "lavabo")),
+    ("bekçi odası", ("bekci", "guvenlik")),
     ("yatak odası", ("yatak", "ebeveyn", "cocuk od", "genc od", "misafir od", "bebek od")),
     ("oturma odası", ("salon", "oturma", "yasam")),
     ("mutfak", ("mutfak", "yemek pisirme")),
     ("balkon", ("balkon", "teras", "veranda", "loca")),
+    ("pasaj", ("pasaj",)),
     ("hol", ("hol", "koridor", "antre", "gecis")),
     ("kiler", ("kiler",)),
     ("depo", ("depo", "sandik", "komurluk", "ardiye")),
@@ -107,7 +109,7 @@ ROOMS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 #: The kinds that belong to the whole building, not to a flat.
-COMMON = {"asansör", "merdiven", "ışıklık", "hava bacası", "bina girişi", "yangın güvenlik holü", "kat holü", "sığınak", "teknik hacim", "ortak alan"}
+COMMON = {"asansör", "merdiven", "ışıklık", "hava bacası", "bina girişi", "yangın güvenlik holü", "kat holü", "sığınak", "teknik hacim", "ortak alan", "bekçi odası", "pasaj"}
 
 #: What stands apart from the flats and the shops it opens to, though a house may have one of its own.
 APART = COMMON | {"otopark", "rampa"}

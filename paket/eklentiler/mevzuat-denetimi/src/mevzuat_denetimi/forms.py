@@ -60,14 +60,14 @@ REPORT = ("proje", "yer", "parsel", "muellif", "aciklama")
 #: The subjects each of these facts bears on: without it their audit has only the regulation's own limits to go by.
 WANTED = {
     "kullanim": frozenset({"imar", "kat yüksekliği", "kaçış", "asansör", "otopark", "sığınak"}),
-    "nizam": frozenset({"bahçe", "çıkma"}),
+    "nizam": frozenset({"bahçe", "imar", "çıkma"}),
     "yagmurlama": frozenset({"kaçış"}),
     "taks": frozenset({"imar"}),
     "kaks": frozenset({"imar"}),
     "kat_adedi": frozenset({"imar"}),
     "yencok": frozenset({"kat yüksekliği"}),
-    "on_bahce": frozenset({"bahçe"}),
-    "yan_bahce": frozenset({"bahçe"}),
+    "on_bahce": frozenset({"bahçe", "imar"}),
+    "yan_bahce": frozenset({"bahçe", "imar"}),
     "arka_bahce": frozenset({"bahçe"}),
     "parsel_alani": frozenset({"imar", "otopark"}),
 }

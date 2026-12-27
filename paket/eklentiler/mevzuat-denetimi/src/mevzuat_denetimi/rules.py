@@ -3,6 +3,7 @@ limits and how; whether each door and each room keeps it is worked out here, alw
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
@@ -162,6 +163,10 @@ PLAN_NAMES = {
 }
 
 
+#: The uses that are no dwelling though they name one: “konut dışı kentsel çalışma alanı”.
+_NO_HOME = re.compile(r"\b(?:konut|mesken)\s*(?:disi|harici)\w*")
+
+
 def names_of(project: Project) -> dict[str, Any]:
     """The names a limit may use: the project's values, and what kind of building it is."""
     out: dict[str, Any] = {}
@@ -170,9 +175,14 @@ def names_of(project: Project) -> dict[str, Any]:
     rooms = {i.role for i in project.of("mahal")}
     if use or rooms:
         shops = any(w in use for w in ("ticar", "dukkan", "ofis", "buro")) or "dükkân" in rooms
-        homes = "konut" in use or "mesken" in use or not use and "yatak odası" in rooms
+        homes = any(w in _NO_HOME.sub(" ", use) for w in ("konut", "mesken")) or not use and "yatak odası" in rooms
         out["konut"], out["ticaret"] = homes, shops
         out["umumi"] = any(w in use for w in ("okul", "egitim", "saglik", "hastane", "otel", "umumi", "resmi", "yurt", "avm"))
+        small = "kucuk sanayi" in use
+        out["kucuk_sanayi"], out["sanayi"] = small, "sanayi" in use and not small
+        out["akaryakit"], out["kentsel_calisma"] = "akaryakit" in use, "kentsel calisma" in use
+        out["pasaj"] = "pasaj" in use or "pasaj" in rooms
+    out |= project.flags
     if "asansor_sayisi" in out:
         out["asansorlu"] = out["asansor_sayisi"] > 0
     # Without a word of it there is none: the stricter limits hold.
@@ -250,6 +260,13 @@ ASKED = {
     "konut": "Yapının kullanımı",
     "ticaret": "Yapının kullanımı",
     "umumi": "Yapının kullanımı",
+    "sanayi": "Yapının kullanımı",
+    "kucuk_sanayi": "Yapının kullanımı",
+    "akaryakit": "Yapının kullanımı",
+    "kentsel_calisma": "Yapının kullanımı",
+    "pasaj": "Yapının kullanımı",
+    "kose": "Parselin baktığı yollar",
+    "cikmali": "Kat planlarındaki çıkmalar",
     "asansorlu": "Asansör",
     "ayrik": "Yapı nizamı",
     "bitisik": "Yapı nizamı",
@@ -267,7 +284,7 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
     first = condition.tests[0]
     items = [i for i in project.having(first.measure) if matches(i, condition.roles)]
     try:
-        if not items and condition.absent and not (condition.needed and work_out(condition.needed, kinds)):
+        if not items and condition.absent and not _unmeasured(project, condition, kinds) and not (condition.needed and work_out(condition.needed, kinds)):
             return [Outcome(OUTSIDE, condition, note=condition.absent)]
         if condition.scope != "her" or not items:
             limits = _limits(condition, names, kinds, own)
@@ -299,6 +316,28 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
     return out or [_unknown(condition, name) for name in unread] or [Outcome(OUTSIDE, condition)]
 
 
+#: Which drawing shows a kind of thing, by what else is read from it: a section, the site plan, a floor plan.
+_SHOWN_WITH = {"saçak": "kat", "kat": "kat", "kulübe": "bahçe", "bahçe": "bahçe"} | dict.fromkeys(
+    ("mahal", "kapı", "merdiven", "asansör", "ışıklık", "hava bacası", "daire", "dükkân", "çıkma"), "mahal"
+)
+
+
+def _unmeasured(project: Project, condition: Condition, names: dict[str, Any]) -> bool:
+    """Whether nobody can say that what the rule speaks of is not there: the drawing that would show it is missing, or it
+    is drawn and only this measure is not, as with a stair whose landing could not be read."""
+    kind = MEASURES[condition.tests[0].measure].kind
+    if kind in _SHOWN_WITH and not project.of(_SHOWN_WITH[kind]):
+        return True
+
+    def bound(item: Item) -> bool:
+        try:
+            return not condition.when or bool(work_out(condition.when, names | {n: v.amount for n, v in item.values.items()}))
+        except Unknown:
+            return True
+
+    return bool(condition.roles) and any(matches(i, condition.roles) and bound(i) for i in project.of(kind))
+
+
 def _outcome(condition: Condition, item: Item, test: Test, value: Value, limit: float, high: float | None, by_plan: bool = False) -> Outcome:
     """One value against one limit; what an exception the drawing cannot show may allow is only to be looked at."""
     state, note = judge(value, test, limit, high), value.note
@@ -318,6 +357,8 @@ def _per_flat(project: Project, condition: Condition, limits: list[tuple[float, 
     flats: dict[tuple[str, int, str], list[Item]] = defaultdict(list)
     rooms = project.of("mahal")
     many = any(r.home or r.unit for r in rooms)
+    if not many and names.get("konut") is False:
+        return [Outcome(OUTSIDE, condition, note="Yapıda konut yok")]
     for room in rooms:
         if room.home:
             flats[room.home, -1, room.unit].append(room)

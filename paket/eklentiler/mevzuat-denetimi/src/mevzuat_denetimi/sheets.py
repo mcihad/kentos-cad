@@ -10,7 +10,7 @@ from typing import Any
 
 from .geometry import Box, Point, box_of, centre, grown, in_box, join, within
 from .project import Part
-from .vocabulary import FLOOR, OTHER, SITE, TABLE, fold, storeys_of, title_kind
+from .vocabulary import FLOOR, OTHER, SITE, TABLE, fold, layer_role, storeys_of, title_kind
 
 
 @dataclass
@@ -137,7 +137,7 @@ def _split(things: list[Thing], gap: float) -> list[list[Thing]]:
             continue
         if gap >= 0.6:
             parts = _split(group, gap / 2)
-            if sum(1 for p in parts if _titles(p) and len(p) > 12) >= 2:
+            if sum(1 for p in parts if _titles(p) and _is_drawing(p)) >= 2:
                 out.extend(parts)
                 continue
         nearest = defaultdict(list)
@@ -159,12 +159,39 @@ def _looks_like_table(group: list[Thing]) -> bool:
     return sum(k in words for k in ("taks", "kaks", "emsal", "kat adedi", "yapi nizami", "insaat alani")) >= 2
 
 
+def _is_drawing(group: list[Thing]) -> bool:
+    """Whether objects that lie together are a drawing of their own, no loose title or note. One with a title may be a
+    few lines alone: a parcel, the building on it and its road."""
+    return (
+        len(group) > 12
+        or _looks_like_table(group)
+        or bool(_titles(group))
+        and any(t.kind != "text" and layer_role(t.layer) and min(t.box[2] - t.box[0], t.box[3] - t.box[1]) > 1.0 for t in group)
+    )
+
+
+def _gathered(groups: list[list[Thing]]) -> list[list[Thing]]:
+    """The groups, a loose title put together with the few lines nearest to it until they make a drawing: a parcel whose
+    road and title stand apart. A title nearest to a whole drawing stays one that is given to it."""
+    left = [(g, join(t.box for t in g)) for g in groups]
+    for group in groups:
+        while _titles(group) and not _is_drawing(group):
+            box = join(t.box for t in group)
+            assert box is not None
+            near = min((g for g in left if g[0] is not group), key=lambda g: _gap(box, g[1]), default=None)
+            if near is None or _is_drawing(near[0]) or _titles(near[0]):
+                break
+            group.extend(near[0])
+            left = [g for g in left if g is not near]
+    return [g for g, _ in left]
+
+
 def parts_of(things: list[Thing]) -> list[tuple[Part, list[Thing]]]:
     """The sheet's drawings with their objects, the site plan first, the storeys from below."""
     titles = _titles(things)
     loose = [t for t in things if not _is_frame(t, titles)]
-    groups = _split(loose, 5.0)
-    whole = [g for g in groups if len(g) > 12 or _looks_like_table(g)]
+    groups = _gathered(_split(loose, 5.0))
+    whole = [g for g in groups if _is_drawing(g)]
     # A title or a note that lies apart belongs to the drawing it is nearest to.
     for group in groups:
         if any(group is g for g in whole) or not whole:

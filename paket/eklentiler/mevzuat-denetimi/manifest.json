@@ -73,7 +73,7 @@
       {
         "id": "denetle-imar",
         "title": "İmar ve yaklaşma mesafeleri denetimi",
-        "description": "Yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS ve kat adedi: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "description": "Parselin ölçüleri, yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS ve kat adedi: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
         "panel": "denetim",
         "inputs": [
           "kullanim",
@@ -113,7 +113,7 @@
       {
         "id": "denetle-konu-imar",
         "title": "TAKS, KAKS ve kat adedi denetimi",
-        "description": "Taban alanı (TAKS), inşaat alanı (KAKS, emsal) ve kat adedi, imar durumundaki değerlere göre: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "description": "Parselin genişliği, derinliği ve alanı; taban alanı (TAKS), inşaat alanı (KAKS, emsal) ve kat adedi, imar durumundaki değerlere göre: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
         "panel": "denetim",
         "inputs": [
           "kullanim",
@@ -153,7 +153,7 @@
       {
         "id": "denetle-konu-kat-yuksekligi",
         "title": "Kat ve bina yükseklikleri denetimi",
-        "description": "Kat yükseklikleri, katların iç yüksekliği ve bina yüksekliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "description": "Kat yükseklikleri, katların iç yüksekliği, su basman ve bina yüksekliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
         "panel": "denetim",
         "inputs": [
           "kullanim",
@@ -173,7 +173,7 @@
       {
         "id": "denetle-konu-cikma",
         "title": "Çıkmalar denetimi",
-        "description": "Balkonların ve kapalı çıkmaların yola, yan ve arka bahçeye taşması: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "description": "Balkonların ve kapalı çıkmaların yola, yan ve arka bahçeye taşması, zeminden yüksekliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
         "panel": "denetim",
         "inputs": [
           "kullanim",
@@ -193,7 +193,7 @@
       {
         "id": "denetle-konu-cati",
         "title": "Çatı ve saçak denetimi",
-        "description": "Mahya yüksekliği ve çatı eğimi: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "description": "Mahya yüksekliği, çatı eğimi ve saçak genişliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
         "panel": "denetim",
         "inputs": [
           "kullanim",

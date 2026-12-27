@@ -17,6 +17,13 @@ FLAGS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "konut": ("konutu olan yapı", "konutu olmayan yapı", ("konut", "mesken")),
     "ticaret": ("dükkânı olan yapı", "dükkânı olmayan yapı", ("ticar", "dukkan", "isyeri", "is yeri", "buro", "ofis")),
     "umumi": ("umumi bina", "umumi olmayan bina", ("umumi", "kamu")),
+    "sanayi": ("sanayi yapısı", "sanayi yapısı olmayan yapı", ("sanayi", "fabrika", "imalathane")),
+    "kucuk_sanayi": ("küçük sanayi yapısı", "küçük sanayi yapısı olmayan yapı", ("kucuk sanayi",)),
+    "akaryakit": ("akaryakıt istasyonu", "akaryakıt istasyonu olmayan yapı", ("akaryakit", "benzin istasyon")),
+    "kentsel_calisma": ("konut dışı kentsel çalışma yapısı", "konut dışı kentsel çalışma yapısı olmayan yapı", ("konut disi kentsel calisma", "kentsel calisma")),
+    "pasaj": ("pasajı olan yapı", "pasajı olmayan yapı", ("pasaj",)),
+    "kose": ("köşe başı parsel", "köşe başı olmayan parsel", ("kose basi", "kose parsel", "kosede", "kose")),
+    "cikmali": ("çıkması olan yapı", "çıkması olmayan yapı", ("cikma", "balkon")),
     "asansorlu": ("asansörlü yapı", "asansörsüz yapı", ("asansor",)),
     "ayrik": ("ayrık nizam", "ayrık olmayan nizam", ("ayrik",)),
     "bitisik": ("bitişik nizam", "bitişik olmayan nizam", ("bitisik", "blok")),
@@ -51,10 +58,13 @@ def part(text: str) -> str:
     if _OR.search(plain):
         raise ValueError(f"“{text}” iki ayrı durumdur: “ya da” ile ayrılan her durum için ayrı kural yazın.")
     if not re.search(r"\d", plain):
-        names = [n for n, (_, _, words) in FLAGS.items() if any(w in plain for w in words)]
+        found = {n: max(said, key=len) for n, (_, _, words) in FLAGS.items() if (said := [w for w in words if w in plain])}
+        # “küçük sanayi” speaks of no other industry, “konut dışı kentsel çalışma” of no dwelling.
+        names = [n for n, word in found.items() if not any(word in other and word != other for other in found.values())]
         if len(names) != 1:
             raise ValueError(f"“{text}” anlaşılmadı. {HOW}")
-        return f"not {names[0]}" if _NOT.search(plain) else names[0]
+        rest = plain.replace(found[names[0]], "x" * len(found[names[0]]))
+        return f"not {names[0]}" if _NOT.search(rest) else names[0]
     size = _size(plain)
     if size is None:
         raise ValueError(f"“{text}” hangi ölçüyü sınırlıyor, anlaşılmadı. {HOW}")

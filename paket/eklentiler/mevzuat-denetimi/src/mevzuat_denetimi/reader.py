@@ -96,6 +96,9 @@ def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = 
     join_storeys(project, plans)
     for floor in plans:
         floor.write()
+    if plans:
+        over = {f.index for f in plans if f.raised}
+        project.flags["cikmali"] = any(i.part in over for i in project.of("çıkma"))
     count_homes(project, plans)
     if plans and _OF_HOMES & set(topics):
         say("Daireler ve kaçış yolları ölçülüyor")

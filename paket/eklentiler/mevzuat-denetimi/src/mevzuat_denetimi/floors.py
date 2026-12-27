@@ -22,7 +22,7 @@ from .geometry import (
     narrowest,
     to_ring,
 )
-from .project import AT_MOST, Item, Part, Project, Shape, Value
+from .project import AT_LEAST, AT_MOST, Item, Part, Project, Shape, Value
 from .sheets import Thing
 from .vocabulary import APART, AREA, COMMON, UNIT, fold, is_name, layer_role, number, room_kind, storey_key
 
@@ -37,6 +37,9 @@ NUMBERS = re.compile(r"(?=.*\d)(?=.*[A-Z_-])[A-Z]{0,3}\d{1,3}(?:[-_.][A-Z]{0,3}\
 FRAME = 0.15
 #: What makes joined rooms a flat: rooms one lives in. Stores and washrooms by themselves are none.
 LIVED = {"yatak odası", "oturma odası", "mutfak", "oda", ""}
+#: The flat of the one who looks after the building: a common part of it, no unit of its own.
+KEEPER, KEEPERS = "kapıcı dairesi", "Kapıcı dairesi"
+_KEEPER = re.compile(r"\bkapici|\bapartman gorevli|\bgorevli (?:daire|konut)")
 #: What a door leads out of a room to is no way out of it.
 CLOSETS = {"tuvalet", "banyo", "depo", "kiler", "hava bacası", "ışıklık", "asansör"}
 OPEN = "bitişik mahalle arasında duvar yok; alan çizimde yazılandan alındı"
@@ -84,6 +87,8 @@ class Home:
     unit: str = ""
     #: The home this is a further storey of, where one lives on two.
     of: Home | None = field(default=None, repr=False)
+    #: Whether it is the caretaker's.
+    keeper: bool = False
     #: What tells it from every other home of the project.
     key: str = ""
     item: Item | None = None
@@ -271,13 +276,15 @@ class Floor:
             if room.kind not in APART:
                 joined[find(i)].append(room)
         labels = [(m[1].strip(" ,.-"), centre(t.box)) for t in self.things for w in t.words if (m := UNIT.search(w))]
+        keepers = [centre(t.box) for t in self.things if any(_KEEPER.search(fold(w)) for w in t.words)]
         for rooms in joined.values():
             kinds = {k for r in rooms for k in r.kinds}
             if "dükkân" in kinds and not kinds & {"yatak odası", "oturma odası"}:
                 self.homes.append(Home("dükkân", rooms))
             elif len(rooms) > 1 and kinds & LIVED:
                 label = next((n for n, p in labels if any(r.has(p) for r in rooms)), "")
-                self.homes.append(Home("daire", rooms, f"Daire {label}" if label else ""))
+                keeper = any(r.has(p) for p in keepers for r in rooms)
+                self.homes.append(Home("daire", rooms, KEEPERS if keeper else f"Daire {label}" if label else "", keeper=keeper))
         flats = [h for h in self.homes if h.kind == "daire"]
         self.flats = len(flats)
         for n, home in enumerate(flats, start=1):
@@ -315,8 +322,10 @@ class Floor:
                 values = {"mahal_alani": Value(room.written, note=OPEN)} if room.written is not None else {}
             elif room.written is not None and abs(room.written - room.net) > max(0.1, 0.02 * room.net):
                 values["mahal_alani"].note = f"çizimde {room.written:.2f} m² yazılı"
-            if room.kind not in COMMON and room.kind != "balkon":
+            if room.kind not in COMMON - {"bekçi odası"} and room.kind != "balkon":
                 values["mahal_penceresi"] = Value(round(room.windows, 3))
+            if room.kind == "pasaj":
+                values["mahal_uzunlugu"] = _length(room)
             values |= self._height(room)
             if not room.lived and room.kind not in COMMON - {"sığınak", "ortak alan", "teknik hacim"}:
                 values["mahal_cikis_sayisi"] = Value(self._ways_out(room))
@@ -326,11 +335,11 @@ class Floor:
             if across:
                 shapes.append(Shape("line", list(across), of=("mahal_dar_kenar",)))
             words = {k: v for k, v in (("ad", room.name), ("mahal_no", room.number)) if v}
-            home = room.home.whole.key if room.home else ""
-            self.add("M", "mahal", room.name or "Adsız mahal", role=room.kind or "adsız", unit=room.unit, home=home, values=values, shapes=shapes, uids=room.uids, words=words)
+            whose = {"unit": room.unit, "home": room.home.whole.key if room.home and room.lived else "", "side": KEEPER if room.home and room.home.whole.keeper else ""}
+            self.add("M", "mahal", room.name or "Adsız mahal", role=room.kind or "adsız", values=values, shapes=shapes, uids=room.uids, words=words, **whose)
             for name, kind, area_ in room.more:
                 own = {"mahal_alani": Value(area_, note=OPEN), "mahal_penceresi": Value(round(room.windows, 3))}
-                self.add("M", "mahal", name, role=kind, unit=room.unit, home=home, values=own, shapes=shapes, uids=room.uids)
+                self.add("M", "mahal", name, role=kind, values=own, shapes=shapes, uids=room.uids, **whose)
 
     def _height(self, room: Room) -> dict[str, Value]:
         """The storey's inner height; under a car park's beams it is less."""
@@ -368,6 +377,8 @@ class Floor:
                 return "iç kapı", "Kapı", ""
             if room.kind in ("otopark", "rampa"):
                 return "otopark kapısı", f"{room.name} kapısı", ""
+            if room.kind == "bekçi odası":
+                return "ortak alan kapısı", f"{room.name} kapısı", ""
             if room.kind in COMMON or room.kind in ("hol", "giriş") and not self.common:
                 return "bina girişi", "Bina giriş kapısı", room.unit
             if room.kind == "dükkân":
@@ -386,7 +397,8 @@ class Floor:
             return role, f"{own.name or 'Mahal'} kapısı", own.unit
         if "balkon" in (a.kind, b.kind):
             return "balkon kapısı", "Balkon kapısı", a.unit or b.unit
-        room = a if b.kind == "hol" or not b.kind else b
+        # It is the door of the room it leads into: the smaller one, unless that is the hall.
+        room = min((r for r in (a, b) if r.kind not in ("hol", "")), key=lambda r: r.net, default=b)
         return "tuvalet kapısı" if room.kind == "tuvalet" else "iç kapı", f"{room.name or 'Mahal'} kapısı", room.unit
 
     # ---- stairs
@@ -479,7 +491,38 @@ class Floor:
             words = [w for t in self.things for w in t.words if in_box(centre(t.box), thing.box) and room_kind(w)]
             name = words[0] if words else "Çıkma"
             role = "açık" if room_kind(name) == "balkon" else "kapalı"
-            self.add("C", "çıkma", name, role=role, values={"cikma_derinligi": Value(round(deep, 3))}, shapes=[Shape("area", thing.points)], uids=[thing.uid])
+            values = {"cikma_derinligi": Value(round(deep, 3))} | self._over_ground()
+            self.add("C", "çıkma", name, role=role, values=values, shapes=[Shape("area", thing.points)], uids=[thing.uid])
+
+    @property
+    def raised(self) -> bool:
+        """Whether what stands out of its walls hangs over the ground: a terrace or a canopy of the ground floor is no
+        projection (PAİY 41/3)."""
+        return bool(self.part.storeys) and storey_key(self.part.storeys[0])[0] not in "zb"
+
+    def _over_ground(self) -> dict[str, Value]:
+        """How high the underside of this plan's projections lies over the natural ground, by its lowest storey."""
+        if not self.raised or (key := storey_key(self.part.storeys[0])) not in self.project.floors:
+            return {}
+        level, slab = self.project.floors[key]
+        ground = self.project.ground
+        if ground is None and slab is None:
+            return {}
+        high = round(level - (slab or 0.0) - (ground or 0.0), 3)
+        if slab is None:
+            return {"cikma_alti_yuksekligi": Value(high, AT_MOST, "çıkma döşemesinin kalınlığı kesitte çizili değil; düşülmedi")}
+        if ground is None:
+            return {"cikma_alti_yuksekligi": Value(high, AT_LEAST, "tabii zemin kotu kesitte yazılı değil; ±0.00 kotundan ölçüldü")}
+        return {"cikma_alti_yuksekligi": Value(high, note=f"{ground:+.2f} kotundaki tabii zeminden çıkma döşemesinin altına")}
+
+
+def _length(room: Room) -> Value:
+    """How long a passage is: its area by its width. Where it widens on the way that is the most it can be."""
+    box = box_of(p for ring in room.rings for p in ring)
+    assert box is not None
+    long = room.net / max(room.narrow, 0.1)
+    even = len(room.rings) == 1 and room.net > 0.98 * (box[2] - box[0]) * (box[3] - box[1])
+    return Value(round(long, 2)) if even else Value(round(long, 2), AT_MOST, "alanının dar kenarına bölümü; genişlediği yer varsa boyu bundan azdır")
 
 
 @dataclass

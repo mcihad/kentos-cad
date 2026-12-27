@@ -53,10 +53,13 @@
     {
      "title": "Tek kapılı dükkânda kaçış uzaklığı",
      "measure": "dis_kapiya_uzaklik",
+     "roles": [
+      "dükkân"
+     ],
      "op": "en çok",
      "limit": 25.0,
      "when": "dis_kapi_sayisi == 1 and kullanici_sayisi <= 50",
-     "absent": "Çizimde dükkân ya da ofis yok",
+     "absent": "Çizimde kapısı doğrudan dışarı açılan dükkân ya da ofis yok",
      "advice": "Dükkâna ikinci bir dış kapı açın.",
      "quote": "bina dışına tek çıkış yeterli kabul edilir"
     }
@@ -74,11 +77,14 @@
      "measure": "mahal_dar_kenar",
      "roles": [
       "kat holü",
-      "bina girişi"
+      "bina girişi",
+      "pasaj"
      ],
      "op": "en az",
      "limit": 1.1,
      "when": "not konut or toplam_kat > 4",
+     "absent": "Planlarda ortak hol ya da koridor yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Merdivene ve çıkışa götüren holü en dar yerinde en az 1,10 m yapın.",
      "quote": "yapının mekânlarına hizmet veren koridor ve hol olarak kullanılıyor ise 110 cm’den az genişlikte olamaz"
     },
@@ -118,6 +124,7 @@
      "limit": 1.2,
      "when": "yapi_yuksekligi > 30.50 or bina_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Merdiven kollarını en az 1,20 m yapın.",
      "quote": "kaçış yollarının ve merdivenlerin genişliği 120 cm’den az olamaz"
     },
@@ -126,7 +133,8 @@
      "measure": "mahal_dar_kenar",
      "roles": [
       "kat holü",
-      "bina girişi"
+      "bina girişi",
+      "pasaj"
      ],
      "op": "en az",
      "limit": 1.2,
@@ -153,6 +161,7 @@
      "limit": 2.0,
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "doubt": "kol, araya konan korkulukla 1,00–1,60 m genişliğinde parçalara ayrılmışsa uygundur; planda korkuluğa bakın",
      "quote": "Genişliği 200 cm’yi aşan merdivenler, korkuluklar ile 100 cm’den az olmayan ve 160 cm’den fazla olmayan parçalara ayrılır"
     }
@@ -260,6 +269,9 @@
     {
      "title": "50 kişiyi aşan dükkânda çıkış sayısı",
      "measure": "dis_kapi_sayisi",
+     "roles": [
+      "dükkân"
+     ],
      "op": "en az",
      "limit": "2 if kullanici_sayisi <= 500 else 3 if kullanici_sayisi <= 1000 else 4",
      "when": "kullanici_sayisi > 50",
@@ -318,6 +330,7 @@
      "limit": "15 if yagmurlama else 10",
      "when": "(not konut or yapi_yuksekligi > 21.50) and toplam_kat > 2",
      "absent": "Çizimde zemin kata inen merdiven bulunamadı",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Merdiveni bina kapısına yaklaştırın ya da doğrudan dışarı açın.",
      "quote": "10 m’yi aşamaz"
     }
@@ -341,6 +354,7 @@
      "high": 17,
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Kolu en çok 17 basamakta bir sahanlıkla bölün.",
      "quote": "17 basamaktan çok olmayan ve 4 basamaktan az olmayan aralıkla sahanlıklar düzenlenir"
     }
@@ -364,6 +378,7 @@
      "limit": "merdiven_kol_genisligi",
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Sahanlığı en az merdiven kolu kadar derin yapın.",
      "quote": "Sahanlığın en az genişliği ve uzunluğu, merdivenin genişliğinden az olamaz"
     },
@@ -378,6 +393,7 @@
      "limit": "merdiven_kol_genisligi",
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Merdivenin kata vardığı yerde en az merdiven kolu kadar derinliği boş bırakın.",
      "quote": "Sahanlığın en az genişliği ve uzunluğu, merdivenin genişliğinden az olamaz"
     }
@@ -407,6 +423,7 @@
      "limit": 0.175,
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Basamak sayısını artırarak rıhtı en çok 17,5 cm yapın.",
      "quote": "basamak yüksekliği 175 mm’den çok ve basamak genişliği 250 mm’den az olamaz"
     },
@@ -421,6 +438,7 @@
      "limit": 0.25,
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Basamakları en az 25 cm yapın.",
      "quote": "basamak yüksekliği 175 mm’den çok ve basamak genişliği 250 mm’den az olamaz"
     }
@@ -731,6 +749,7 @@
      "limit": 0,
      "when": "not konut or yapi_yuksekligi > 21.50",
      "absent": "Çizimde ortak merdiven yok",
+     "needed": "known(toplam_kat, 1) > 1",
      "advice": "Asansörü merdiven yuvasına değil, kat holüne açın.",
      "quote": "Asansör kapısı, yangın merdiven yuvasına açılamaz"
     }

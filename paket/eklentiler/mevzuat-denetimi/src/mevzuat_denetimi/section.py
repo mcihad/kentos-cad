@@ -32,6 +32,8 @@ LOWEST, HIGHEST = 2.2, 5.5
 OUTSIDE = -1.5
 #: A slab's thickness, and how far over its line a level's number may stand.
 THIN, THICK, OVER = 0.08, 0.6, 0.6
+#: The least that stands out of a wall for an eave or a projection, and more than any eave: a neighbour's roof, a tree.
+STANDS_OUT, NO_EAVE = 0.05, 3.0
 
 
 @dataclass(frozen=True, order=True)
@@ -85,6 +87,9 @@ def read_sections(project: Project, drawings: list[tuple[int, Part, list[Thing]]
         if not section.sized:
             project.notes.append(f"{section.title}: yazılan kotlarla çizilen yükseklikler uyuşmuyor; kat yükseklikleri yazılan kotlardan alındı.")
         storeys += _add(project, section, storeys)
+    for section in told:
+        for s in section.storeys:
+            project.floors.setdefault(storey_key(s.name), (s.floor.value, section.slabs.get(s.floor)))
     main = told[0]
     if missing := [a for a, b in zip(main.storeys, main.storeys[1:], strict=False) if b.floor.value - a.top.value > 0.5]:
         project.notes.append(f"Kesitte {sentence(missing[0].name)} ile üstündeki adı yazılı kat arasında adı yazılmamış kat var; kat adedine katılmadı.")
@@ -126,6 +131,7 @@ def _heights(project: Project, main: Section, storeys: list[Item], ground: Level
     outside = ground or max((v for v in main.levels if deepest <= v.value < 0 and v.value not in used), default=None)
     zero = next((v.y for v in main.levels if v.value == 0), first.floor.y)
     base, top = outside or Level(0.0, zero), last.top
+    project.ground = outside.value if outside else None
     above = [k for k in storeys if k.role != "bodrum kat"]
     values = {
         "kat_adedi": Value(len(above)),
@@ -140,11 +146,64 @@ def _heights(project: Project, main: Section, storeys: list[Item], ground: Level
         Shape("line", [(side, zero + base.value if main.sized else base.y), (side, top.y)], of=("bina_yuksekligi",)),
         Shape("line", [(side, foot), (side, top.y)], of=("yapi_yuksekligi",)),
     ]
+    entered = next((s.floor for s in main.storeys if storey_key(s.name) == "z"), None)
+    if entered and (outside or entered.value):
+        # Without the ground's own mark it is told from the level the building's heights begin at.
+        values["su_basman_yuksekligi"] = Value(round(entered.value - base.value, 3), note=f"{_mark(base.value)} kotundan zemin kat döşemesine")
+        shapes.append(Shape("line", [(side, zero + base.value if main.sized else base.y), (side, entered.y)], of=("su_basman_yuksekligi",)))
     merge(project, values, shapes, main.index)
 
 
+def _eaves(project: Project, section: Section) -> None:
+    """How far the roof stands out of the walls of the last storey, or of a projection that storey has, at each end of
+    the section (PAİY 42)."""
+    last = section.storeys[-1]
+    if not section.sized:
+        return
+    third = 0.3 * (last.top.y - last.floor.y)
+    walls = _reach(section, last.floor.y + third, last.top.y - third)
+    # Rafters come down over the wall beside the slab they stand on.
+    roof = _reach(section, last.top.y - 2 * (section.slabs.get(last.top) or THIN), section.levels[-1].y + 0.5)
+    # What passes the wall at the ground floor is a terrace, no projection (PAİY 41/3).
+    floor = None if storey_key(last.name) in ("z", "b1") else _reach(section, last.floor.y - (section.slabs.get(last.floor) or THIN), last.floor.y)
+    if walls is None or roof is None:
+        return
+    for sign, side in ((-1, "sol"), (1, "sağ")):
+        end = 0 if sign < 0 else 1
+        wall, out = walls[end], floor[end] if floor and STANDS_OUT < sign * (floor[end] - walls[end]) < NO_EAVE else walls[end]
+        width = sign * (roof[end] - out)
+        if not STANDS_OUT < width < NO_EAVE:
+            continue
+        role = "cepheden" if out == wall else "çıkmadan"
+        line = Shape("line", [(out, last.top.y), (roof[end], last.top.y)])
+        project.items.append(Item(f"E{len(project.of('saçak')) + 1}", "saçak", f"{section.title}, {side} saçak", role=role, part=section.index, values={"sacak_genisligi": Value(round(width, 3))}, shapes=[line]))
+
+
+def _reach(section: Section, low: float, high: float) -> tuple[float, float] | None:
+    """How far to the left and to the right what the section cuts stands between two heights."""
+    xs: list[float] = []
+    for t in section.things:
+        if t.kind not in ("line", "polyline", "polygon") or not _is_cut(t):
+            continue
+        ends = [*t.points, t.points[0]] if t.kind == "polygon" else t.points
+        for (ax, ay), (bx, by) in zip(ends, ends[1:], strict=False):
+            if max(ay, by) < low or min(ay, by) > high:
+                continue
+            for y in (max(low, min(ay, by)), min(high, max(ay, by))):
+                xs.append(ax if ay == by else ax + (bx - ax) * (y - ay) / (by - ay))
+                if ay == by:
+                    xs.append(bx)
+    return (min(xs), max(xs)) if xs else None
+
+
+def _is_cut(t: Thing) -> bool:
+    """Whether a thing is of the building the section cuts, not of the ground, a dimension or what is seen behind it."""
+    return layer_role(t.layer) == "section" or any(w in fold(t.layer) for w in ("cati", "sacak"))
+
+
 def _over(project: Project, section: Section) -> None:
-    """The roof over the last floor: its ridge and its slope."""
+    """The roof over the last floor: its ridge, its slope and its eaves."""
+    _eaves(project, section)
     top, highest = section.storeys[-1].top, section.levels[-1]
     if highest.value > top.value:
         middle = (section.drawn[0] + section.drawn[2]) / 2

@@ -22,6 +22,9 @@ RED, AMBER = (200, 24, 32), (184, 104, 0)
 WHITE, INK = (255, 255, 255), (32, 32, 36)
 #: The least part of the plan a picture shows, in metres: a door alone says nothing of where it is.
 LEAST_VIEW = 9.0
+#: How high a picture is at most where it is shown as wide as the page (``report_pdf``), by that width: a taller one is
+#: shown smaller there, and what is written on it is written larger to be read.
+TALL = 0.61
 
 
 @dataclass
@@ -148,6 +151,8 @@ def _draw(photo: Any, marks: list[Mark], around: Box | None = None) -> bytes:
     for mark in sorted(marks, key=lambda m: m.sure):
         color = RED if mark.sure else AMBER
         for shape in mark.shapes:
+            if shape.kind == "around":
+                continue
             pts = [photo.pixel(x, y) for x, y in shape.points]
             if shape.kind == "area" and len(pts) >= 3:
                 paint.polygon(pts, fill=(*color, 46))
@@ -172,11 +177,15 @@ def _draw(photo: Any, marks: list[Mark], around: Box | None = None) -> bytes:
     base = Image.alpha_composite(base, veil)
     paint = ImageDraw.Draw(base)
     taken: list[tuple[float, float, float, float]] = []
+    high = min(base.height, photo.pixel(around[0], around[1])[1] - photo.pixel(around[2], around[3])[1]) if around else base.height
+    # A few places leave room to write them so that the panel, which shows the picture small, can be read too.
+    few = len(marks) <= 6
+    letters = max(scale, high / TALL / 1500) * (1.3 if few else 1.0)
     for mark in sorted(marks, key=lambda m: not m.sure):
         told = mark.label if len(marks) <= 24 else ""
-        if told and mark.wanted and len(marks) <= 6:
+        if told and mark.wanted and few:
             told = f"{told}  ({mark.wanted})"
-        _tag(paint, photo, mark, told, boxes, taken, base.size, scale)
+        _tag(paint, photo, mark, told, boxes, taken, base.size, letters if told else scale)
     if around:
         # The sheet's empty margins round the part that was asked for.
         (x0, y1), (x1, y0) = photo.pixel(around[0], around[1]), photo.pixel(around[2], around[3])
@@ -192,7 +201,7 @@ def _draw(photo: Any, marks: list[Mark], around: Box | None = None) -> bytes:
 
 def _own(photo: Any, mark: Mark) -> Box | None:
     """Where the mark stands on the picture; a boundary's edge only shows which side is meant."""
-    return box_of(photo.pixel(x, y) for s in mark.shapes if s.kind != "edge" for x, y in s.points)
+    return box_of(photo.pixel(x, y) for s in mark.shapes if s.kind not in ("edge", "around") for x, y in s.points)
 
 
 def _measure_line(paint: Any, a: Point, b: Point, color: tuple[int, int, int], scale: float) -> None:

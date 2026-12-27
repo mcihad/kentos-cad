@@ -14,7 +14,7 @@ from mevzuat_denetimi.parking import DISABLED, ELECTRIC, read_places
 from mevzuat_denetimi.project import AT_LEAST, Item, Part, Project, Value
 from mevzuat_denetimi.ramps import CARS, PEOPLE, read_ramps
 from mevzuat_denetimi.section import is_storey, read_sections
-from mevzuat_denetimi.sheets import Thing
+from mevzuat_denetimi.sheets import Thing, parts_of
 from mevzuat_denetimi.vocabulary import percent, room_kind, storey_key, storeys_of
 
 _IDS = count(1)
@@ -141,6 +141,44 @@ class Sections(unittest.TestCase):
         self.assertEqual(self.size(self.read([*body, *drawn, text("ÇATI EĞİMİ % 33", 4, 4)]), "cati_egimi"), 33.0)
         self.assertIsNone(self.size(self.read([*body, text("RAMPA EĞİMİ %15", 4, 4)]), "cati_egimi"))
 
+    def test_how_high_the_ground_floor_stands(self) -> None:
+        above = [*self.names(("ZEMİN KAT", 1.5), ("1. KAT", 4.5)), *self.slabs(0.0, 3.0, 6.0)]
+        self.assertEqual(self.size(self.read([*self.marks(-0.6, 0.0, 3.0, 6.0), *above]), "su_basman_yuksekligi"), 0.6)
+        self.assertIsNone(self.size(self.read([*self.marks(0.0, 3.0, 6.0), *above]), "su_basman_yuksekligi"), "without the ground's mark ±0.00 may be the floor's own")
+        raised = [*self.marks(0.45, 3.45, 6.45), text("±0.00", 11, 0), *self.names(("ZEMİN KAT", 1.9), ("1. KAT", 4.9)), *self.slabs(0.45, 3.45, 6.45)]
+        self.assertEqual(self.size(self.read(raised), "su_basman_yuksekligi"), 0.45)
+        # Below the ground it is less than nothing, not missing.
+        self.assertEqual(self.size(self.read([*self.marks(-0.6, 0.0, 3.0), text("TABİİ ZEMİN", 12.5, 0.0), *self.names(("ZEMİN KAT", 1.0)), *self.slabs(-0.6, 3.0)]), "su_basman_yuksekligi"), -0.6)
+
+    def eaves(self, *roof: Thing, floor: float = 0.0) -> list[tuple[str, float]]:
+        """The eaves of a house of two storeys between walls at 0 and 10, whose last floor goes ``floor`` past the left
+        one."""
+        walls = [rect("KESIT", x, low, x + 0.25, low + 2.85) for x in (0.0, 9.75) for low in (0.0, 3.0)]
+        slabs = [*self.slabs(0.0, 6.0), rect("KESIT", -floor, 2.85, 10, 3.0)]
+        project = self.read([*self.marks(0.0, 3.0, 6.0), *self.names(("ZEMİN KAT", 1.5), ("1. KAT", 4.5)), *walls, *slabs, *roof])
+        return [(i.role, i.values["sacak_genisligi"].amount) for i in project.of("saçak")]
+
+    def test_how_far_the_roof_stands_out(self) -> None:
+        self.assertEqual(self.eaves(thing("polygon", "KESIT", [(-0.6, 6.0), (11.2, 6.0), (5, 8.0)])), [("cepheden", 0.6), ("cepheden", 1.2)])
+        self.assertEqual(self.eaves(line("CATI", -1.1, 5.7, 5, 8.0), line("CATI", 5, 8.0, 10, 6.0)), [("cepheden", 1.1)], "a rafter comes down beside the slab")
+        self.assertEqual(self.eaves(), [], "a flat roof has none")
+        # Before a storey that stands out of the wall it is told from there.
+        self.assertEqual(self.eaves(thing("polygon", "KESIT", [(-2.0, 6.0), (10.5, 6.0), (5, 8.0)]), floor=1.5), [("çıkmadan", 0.5), ("cepheden", 0.5)])
+        # What stands beside the house is no part of it.
+        self.assertEqual(self.eaves(line("YOL", -6, 6.2, -2, 6.2), rect("AGAC", 11, 5, 13, 7)), [])
+
+    def test_a_drawing_of_a_few_lines_is_one_of_its_own(self) -> None:
+        site = [rect("PARSEL", 0, 0, 38, 23), rect("YAPI", 4, 5, 34, 18), line("YOL", -3, -2, 41, -2), text("VAZİYET PLANI", 15, -5), line("BASLIK", 14, -5.2, 24, -5.2)]
+        plan = [line("DUVAR", 60, y, 90, y) for y in range(15)] + [text("ZEMİN KAT PLANI", 72, -3)]
+        self.assertEqual([(p.kind, p.box[2] <= 41) for p, _ in parts_of([*site, *plan])], [("vaziyet", True), ("kat", False)])
+        # Its road and its title may lie apart from it, and each be nothing by itself.
+        apart = [*site[:3], line("YOL", -3, -10, 41, -10), text("VAZİYET PLANI", 15, -14)]
+        self.assertEqual([(p.kind, len(group)) for p, group in parts_of([*apart, *plan])], [("vaziyet", 5), ("kat", 16)])
+        # A title that lies apart with its line belongs to the drawing it is nearest to.
+        walls = [thing for thing in plan if thing.kind == "line"]
+        loose = [text("ZEMİN KAT PLANI", 72, -9), line("DUVAR", 71, -9.2, 80, -9.2)]
+        self.assertEqual([(p.kind, len(group)) for p, group in parts_of([*site, *walls, *loose])], [("vaziyet", 5), ("kat", 17)])
+
     def test_the_names_of_storeys(self) -> None:
         for name in ("ZEMİN KAT", "1. NORMAL KAT", "KAT 2 (TİPİK)", "BİRİNCİ KAT", "2.BODRUM KAT", "ZEMİN", "1. - 5. NORMAL KAT"):
             with self.subTest(name):
@@ -172,6 +210,54 @@ class Parcel(unittest.TestCase):
 
     def counted(self, project: Project, *names: str) -> list[float]:
         return [project.sizes()[n].amount for n in names]
+
+    #: The parcel's own sizes: its width and depth, the neighbours it leaves a garden to, the roads beside its front.
+    OWN = ("parsel_cephesi", "parsel_derinligi", "yan_bahce_sayisi", "yan_yol_sayisi")
+    #: How many of the parcel's sides lie on a road.
+    ROADS = "yol_sayisi"
+
+    def own(self, parcel: list[Point] | None, *things: Thing, building: tuple[float, float, float, float] = (4, 5, 16, 17)) -> tuple[Project, list[float]]:
+        ring = thing("polygon", "PARSEL", parcel or [(0, 0), (20, 0), (20, 30), (0, 30)])
+        project = Project()
+        site = read_site(project, Part("vaziyet", "VAZİYET PLANI", (-5, -2, 25, 30)), 0, [ring, rect("YAPI", *building), *things], None)
+        assert site is not None
+        return project, self.counted(project, *self.OWN) if "parsel_cephesi" in project.sizes() else []
+
+    ROAD = (-5, -2, 25, -2)
+
+    def test_the_parcel_s_own_sizes(self) -> None:
+        south = line("YOL", *self.ROAD)
+        project, sizes = self.own(None, south)
+        self.assertEqual((sizes, project.flags), ([20, 30, 2, 0], {"kose": False}))
+        shown = {s.of: s.points for i in project.of("proje") for s in i.shapes if s.of and s.of[0].startswith("parsel_") and s.kind == "line"}
+        self.assertEqual({frozenset(p) for p in shown.values()}, {frozenset({(0, 0), (20, 0)}), frozenset({(10, 30), (10, 0)})}, "both are drawn on its picture")
+        self.assertEqual(self.own([(0, 0), (8, 0), (20, 0), (20, 30), (0, 30)], south)[1], [20, 30, 2, 0], "a front drawn in two pieces is one")
+        self.assertEqual(self.own([(0, 0), (20, 0), (20, 26), (0, 30)], south)[1][:2], [20, 28], "a slanting rear side lies in the middle of its corners")
+        self.assertEqual(self.own(None, south, building=(0, 5, 16, 17))[1][2], 1, "built against one neighbour")
+        project, sizes = self.own(None)
+        self.assertEqual((sizes, len(project.notes)), ([], 1), "without a road nobody knows its front")
+
+    def test_a_parcel_on_two_roads(self) -> None:
+        south, east = line("YOL", *self.ROAD), line("YOL", 22, -2, 22, 32)
+        project, sizes = self.own(None, south, east)
+        self.assertEqual((sizes, project.flags), ([20, 30, 1, 1], {"kose": True}), "the shorter side of a corner is its front")
+        self.assertEqual((self.counted(project, self.ROADS), [i.role for i in project.of("bahçe")]), ([2], ["ön", "ön", "yan", "yan"]))
+        self.assertEqual(self.own([(0, 0), (40, 0), (40, 25), (0, 25)], line("YOL", -5, -2, 45, -2), line("YOL", 42, -2, 42, 32))[1], [25, 40, 1, 1])
+        # Between two roads the wider one's side is the front, where the plan writes how wide they are.
+        ring = [(0.0, 0.0), (20.0, 0.0), (24.0, 30.0), (0.0, 30.0)]
+        streets = [text("LALE CADDESİ 12.00 m", 9, 34), text("GÜL SOKAK (7 M)", 9, -4)]
+        self.assertEqual(self.own(ring, *streets)[1][:2], [24, 30])
+        project, sizes = self.own(ring, text("LALE CADDESİ", 9, 34), text("GÜL SOKAK", 9, -4))
+        self.assertEqual((sizes, project.flags, self.counted(project, self.ROADS)), ([20, 30, 2, 0], {"kose": False}, [2]))
+        self.assertIn("genişliği yazılı değil", project.sizes()["parsel_cephesi"].note)
+
+    def test_a_booth_in_the_garden(self) -> None:
+        project, _ = self.own(None, line("YOL", *self.ROAD), rect("YAPI", 0.5, 0.5, 3.5, 3.0), text("GÜVENLİK KULÜBESİ", 1, 1.7))
+        (booth,) = project.of("kulübe")
+        self.assertEqual({n: v.amount for n, v in booth.values.items()}, {"kulube_alani": 7.5, "kulube_yapiya_uzaklik": 2.062})
+        self.assertEqual(self.counted(project, "kulube_sayisi", "taban_alani"), [1, 144])
+        project, _ = self.own(None, line("YOL", *self.ROAD), text("GÜVENLİK KULÜBESİ YAPILACAKTIR", 1, 1.7))
+        self.assertEqual((project.of("kulübe"), self.counted(project, "kulube_sayisi")), ([], [0]), "a note about one is none")
 
     ROW = [(4.0 + 2.5 * n, 24.0) for n in range(4)]
 
@@ -260,7 +346,7 @@ class Needs(unittest.TestCase):
         for name, gross, rooms, beds in homes:
             flat = name == "Daire"
             values = {"daire_brut_alani": Value(gross), "oda_sayisi": Value(rooms), "yatak_odasi_sayisi": Value(beds)} if flat else {"dukkan_brut_alani": Value(gross)}
-            own.append(SimpleNamespace(of=None, kind="daire" if flat else "dükkân", item=Item("D", "daire" if flat else "dükkân", name, values=values)))
+            own.append(SimpleNamespace(of=None, keeper=False, kind="daire" if flat else "dükkân", item=Item("D", "daire" if flat else "dükkân", name, values=values)))
         floor = SimpleNamespace(part=Part("kat", "", (0, 0, 1, 1), [f"{n + 1}. kat" for n in range(storeys)]), homes=own, rooms=[], openings=[])
         add_needs(project, [floor])  # type: ignore[list-item]
         return project

@@ -36,7 +36,7 @@ from mevzuat_denetimi import answer as answering  # noqa: E402
 from mevzuat_denetimi.answer import WRITES_REPORT  # noqa: E402
 from mevzuat_denetimi.forms import NONE  # noqa: E402
 from mevzuat_denetimi.result import Result  # noqa: E402
-from mevzuat_denetimi.rules import BROKEN, KEPT, REVIEW  # noqa: E402
+from mevzuat_denetimi.rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW  # noqa: E402
 from mevzuat_denetimi.store import About, Store  # noqa: E402
 
 from kentos import ext, ext_ai  # noqa: E402
@@ -199,6 +199,141 @@ class TheSample(Case):
         told = {title: value for title, value, _ in result.measures}
         self.assertEqual((told["Otopark yeri sayısı"], told["Kapalı otopark yeri"], told["Bodrumlar dâhil kat adedi"]), ("6", "2", "7"))
         self.assertFalse([n for n in result.notes if "tutmuyor" in n], "what the sheet writes agrees with what it shows")
+
+
+class OtherBuildings(Case):
+    """Two buildings unlike the sample, drawn here with its pen: its house at a corner with a caretaker's flat and a
+    booth in the garden, and a row of shops on a passage."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.known = sample()
+
+    def audited(self, pen: Any, *used: str) -> Result:
+        kentos = Host(FOLDER, pen.doc, self.data, None)
+        for document in used:
+            kentos.run("belgeler-ac")
+            kentos.run("belge-kullan", on="belgeler", belgeler=document)
+        kentos.run("denetle-tam")
+        return self.result(kentos, "tam")
+
+    def told(self, result: Result, state: str) -> set[tuple[str, str]]:
+        """The articles that came out so, but for the digital project's."""
+        return {article(f.article) for f in result.of(state) if f.stage != "dijital"}
+
+    def corner(self) -> Any:
+        m = self.known
+        pen = m.Office()
+        m.site_plan(pen, 4)
+        wide, deep = m.PARCEL
+        for x in (wide + 1.5, wide + 8.5):
+            pen.line("yol", (x, -3), (x, deep + 3))
+        pen.text("yol", (wide + 5, deep / 2), "GÜL SOKAK (7.00 m)", 0.45)
+        pen.poly("yapi", m.rect(0.3, 0.3, 3.8, 3.3))
+        pen.text("mahal", (2.0, 1.8), "GÜVENLİK KULÜBESİ", 0.2)
+        pen.origin = (40.0, 5.0)
+        m.floor_plan(pen, True, 4)
+        pen.text("mahal", (2.3, 1.2), "KAPICI DAİRESİ", 0.2)
+        pen.origin = (65.0, 5.0)
+        m.floor_plan(pen, False, 4)
+        pen.origin = (92.0, 5.0)
+        m.section(pen, 4)
+        pen.origin = (118.0, 8.0)
+        m.zoning_table(pen, 4)
+        pen.flush()
+        return pen
+
+    def passage(self) -> Any:
+        """Six shops 5 m deep on both sides of a passage 3 m wide and 29.50 m long, one storey 3.30 m high."""
+        m = self.known
+        rect, e, wide, deep = m.rect, m.E, 30.0, 13.0
+        pen = m.Office()
+        pen.poly("parsel", rect(0, 0, 38, 23))
+        pen.poly("yapi", rect(4, 5, 4 + wide, 5 + deep))
+        for y in (-1.5, -8.5):
+            pen.line("yol", (-3, y), (41, y))
+        pen.text("yol", (19, -5), "LALE CADDESİ (10.00 m)", 0.45)
+        pen.title(19, -11.0, "VAZİYET PLANI", "1/200")
+        pen.origin = (60.0, 5.0)
+        walls = [(0, 0, wide, e), (0, deep - e, wide, deep), (0, 0, e, deep), (wide - e, 0, wide, deep), (e, 5.0, wide - e, 5.1), (e, 8.1, wide - e, 8.2)]
+        doors = [((0.0, 5.8, e, 7.4), "a", +1), ((wide - e, 5.8, wide, 7.4), "a", -1)]
+        windows, rooms = [], [("PASAJ", [(e, 5.1, wide - e, 8.1)], (15, 6.6))]
+        for n in range(3):
+            x0, x1 = e + 9.8 * n, e + 9.8 * (n + 1) - 0.1
+            if n:
+                walls += [(x0 - 0.1, e, x0, 5.0), (x0 - 0.1, 8.2, x0, deep - e)]
+            rooms.append((f"DÜKKÂN {n + 1}", [(x0, e, x1, 5.0)], (x0 + 4.5, 2.5)))
+            doors += [((x0 + 3, 5.0, x0 + 4, 5.1), "a", +1), ((x0 + 3, 8.1, x0 + 4, 8.2), "a", +1)]
+            windows += [(x0 + 1, 0, x0 + 4, e), (x0 + 3, deep - e, x0 + 6, deep)]
+            if n < 2:
+                walls += [(x1 - 1.6, 11.0, x1 - 1.5, deep - e), (x1 - 1.5, 11.0, x1, 11.1)]
+                doors.append(((x1 - 1.6, 11.5, x1 - 1.5, 12.3), "a", +1))
+                rooms += [("WC", [(x1 - 1.5, 11.1, x1, deep - e)], (x1 - 0.75, 11.9)), (f"DÜKKÂN {n + 4}", [(x0, 8.2, x1, deep - e)], (x0 + 3.5, 10))]
+            else:
+                walls += [(x0 + 1.8, 8.2, x0 + 1.9, deep - e), (x0, 10.2, x0 + 1.8, 10.3)]
+                doors.append(((x0 + 0.4, 8.1, x0 + 1.3, 8.2), "a", +1))
+                rooms += [("BEKÇİ ODASI", [(x0, 8.2, x0 + 1.8, 10.2)], (x0 + 0.9, 9.2)), ("DEPO", [(x0, 10.3, x0 + 1.8, deep - e)], (x0 + 0.9, 11.5)), ("DÜKKÂN 6", [(x0 + 1.9, 8.2, x1, deep - e)], (x0 + 5, 10))]
+        m.drawn(pen, walls, doors, windows, rooms)
+        pen.title(wide / 2, -2.0, "ZEMİN KAT PLANI", "1/50")
+        pen.origin = (100.0, 5.0)
+        pen.line("kesit", (-3, -1.40), (deep + 3, -1.40))
+        for at, words in ((-1.40, "-1.40"), (0.0, "±0.00"), (3.30, "+3.30"), (5.80, "+5.80")):
+            pen.text("kot", (deep + 3.2, at), words, 0.2, "middleLeft")
+        pen.text("mahal", (deep + 4.4, -1.40), "TABİİ ZEMİN", 0.18, "middleLeft")
+        pen.text("mahal", (deep / 2, 1.4), "ZEMİN KAT", 0.25)
+        for at in (0.0, 3.30):
+            pen.poly("kesit", rect(0, at - 0.15, deep, at))
+        for x in (0.0, deep - e):
+            pen.poly("kesit", rect(x, 0, x + e, 3.15))
+        pen.poly("kesit", [(-1.2, 3.30), (deep + 1.2, 3.30), (deep / 2, 5.80)])
+        pen.title(deep / 2, -4.0, "A-A KESİTİ", "1/50")
+        pen.origin = (130.0, 8.0)
+        for i, (name, value) in enumerate((("YAPI NİZAMI", "AYRIK"), ("KULLANIM", "TİCARET (PASAJ)"), ("KAT ADEDİ", "1"), ("TOPLAM İNŞAAT ALANI", "390,00 m²"))):
+            pen.text("tablo", (0.2, 5 - 0.6 * i), name, 0.2, "middleLeft")
+            pen.text("tablo", (5.4, 5 - 0.6 * i), value, 0.2, "middleLeft")
+        pen.flush()
+        return pen
+
+    def test_a_house_at_a_corner_with_a_caretaker_and_a_booth(self) -> None:
+        result = self.audited(self.corner())
+        # What the sample breaks inside, and what is new: its east side is a front now.
+        own = [
+            ("PAİY 23/1-a", "doğudaki yol tarafındaki bahçe", 2.60, 5.00),
+            ("PAİY 44/2-ç", "kapıcı dairesinin ikinci yatak odası", 2.40, 2.50),
+            ("PAİY 44/2-ç", "kapıcı dairesinin ikinci yatak odası", 8.40, 9.00),
+            ("PAİY 44/4-b", "kulübenin alanı", 10.50, 9.00),
+            ("PAİY 44/4-ç", "kulübenin yapıya uzaklığı", 1.70, 2.00),
+        ]
+        self.assertEqual(broken(result), faults(self.known.INSIDE, own, [k for k in self.known.KNOWN if k[0].startswith("Otopark")]))
+        kept = {f.clause[1]: f.kept for f in result.of(KEPT) if f.clause[0] == "paiy"}
+        self.assertIn("22,00 m (en az 14,00 m)", kept["6-2"], "6 m, the neighbour's 3 m and the road's 5 m")
+        self.assertIn("24,00 m (en az 18,00 m)", kept["6-3"])
+        (rear,) = (f for f in result.of(OUTSIDE) if f.clause == ("paiy", "23-1-c"))
+        self.assertIn("köşe başında", rear.reason)
+        told = {title: value for title, value, _ in result.measures}
+        self.assertEqual((told["Bağımsız bölüm sayısı"], told["Kapıcı dairesi sayısı"]), ("7", "1"), "the caretaker's flat is no unit")
+
+    def test_shops_on_a_passage(self) -> None:
+        result = self.audited(self.passage())
+        own = [
+            ("PAİY 39/1-c", "WC kapısı", 0.80, 0.90),
+            ("PAİY 44/3", "bekçi odasının alanı", 3.60, 4.00),
+            ("PAİY 44/3", "bekçi odasının penceresi", 0, 0),
+            ("PAİY 47/1-a", "pasajın iç yüksekliği", 3.15, 3.50),
+            ("PAİY 47/1-a", "pasajın uzunluğu", 29.50, 30.00),
+            ("Otopark 8/1", "otopark yeri sayısı", 0, 7),
+        ]
+        self.assertEqual(broken(result), faults(own))
+        # What no drawing decides is left to a person; nobody asks a shop for a bedroom or for a storey over it.
+        looked = {("PAİY", "4/1"), ("PAİY", "42/1"), ("PAİY", "32/9"), ("PAİY", "30/11"), ("BYKHY", "47/1")}
+        self.assertEqual((self.told(result, REVIEW), self.told(result, LACKING)), (looked, set()))
+        self.assertLessEqual({("PAİY", "29/1"), ("PAİY", "29/3"), ("PAİY", "32/1"), ("PAİY", "30/1"), ("BYKHY", "32/8")}, self.told(result, OUTSIDE))
+
+    def test_the_municipality_lets_a_washroom_s_door_be_narrower(self) -> None:
+        result = self.audited(self.passage(), "sivas")
+        self.assertEqual({f.clause[0] for f in result.of(BROKEN) if f.clause[0] in ("sivas", "paiy")}, {"sivas"})
+        self.assertNotIn(("Sivas", "39/1"), self.told(result, BROKEN))
+        self.assertNotIn(("Sivas", "29/9"), self.told(result, BROKEN), "in a passage a shop needs no washroom of its own")
 
 
 class TheCommands(Case):

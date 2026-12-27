@@ -256,8 +256,8 @@ def _count(project: Project, count: Counter[str], loose: bool, roofed: float, sh
     values = {"otopark_sayisi": total}
     if found:
         values |= {"engelli_otopark": Value(count[DISABLED]), "sarjli_otopark": Value(count[ELECTRIC])}
-        if site is not None:
-            values |= {"on_bahce_otopark": Value(count["ön"]), "arka_bahce_otopark": Value(count["arka"])}
+    if site is not None and (found or not total.amount and not total.bound):
+        values |= {"on_bahce_otopark": Value(count["ön"]), "arka_bahce_otopark": Value(count["arka"])}
     if count["kapalı"] or roofed:
         values |= {"kapali_otopark_sayisi": Value(count["kapalı"], AT_LEAST if loose else ""), "kapali_otopark_alani": Value(round(roofed, 2))}
     # One picture shows them: the site plan, else the first storey they stand on.

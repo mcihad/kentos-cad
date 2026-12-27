@@ -27,7 +27,7 @@ class Value:
 @dataclass
 class Shape:
     """What is painted on the picture: an ``area``'s ring, a measured ``line``'s two ends, the ``edge`` it is measured
-    from, a ``path`` that is walked, or a ``spot``."""
+    from, a ``path`` that is walked, or a ``spot``; what is ``around`` it is not painted, the picture only takes it in."""
 
     kind: str
     points: list[Point]
@@ -46,7 +46,7 @@ class Item:
     side: str = ""
     storey: str = ""
     unit: str = ""
-    #: What tells the home a room belongs to from every other one, on whichever storey the room is.
+    #: What tells the home a room belongs to from every other one, on whichever storey the room is; a shop is none.
     home: str = ""
     part: int = -1
     values: dict[str, Value] = field(default_factory=dict)
@@ -145,6 +145,7 @@ MEASURES: dict[str, Measure] = {
         Measure("mahal_alani", "Mahal net alanı", "m²", "mahal", "mahallin duvarlar arası net alanı"),
         Measure("mahal_dar_kenar", "Mahal dar kenarı", "m", "mahal", "mahallin net dar kenarı; hol ve koridorda genişliği"),
         Measure("mahal_penceresi", "Mahallin pencere genişliği", "m", "mahal", "dış cepheye bakan pencerelerin toplam genişliği; yoksa 0"),
+        Measure("mahal_uzunlugu", "Mahallin uzunluğu", "m", "mahal", "yalnız pasajda: net alanının dar kenarına bölümü"),
         Measure("mahal_ic_yuksekligi", "Mahallin iç yüksekliği", "m", "mahal", "mahallin bulunduğu katın kesitten okunan iç yüksekliği"),
         Measure("mahal_cikis_sayisi", "Mahallin çıkış sayısı", "adet", "mahal", "mahalden başka bir mekâna ya da dışarı çıkan kapıların sayısı; tuvalet, banyo ve depo kapıları sayılmaz"),
         Measure("kapi_genisligi", "Kapı genişliği", "m", "kapı", "çizilen kapı açıklığı", ("bina girişi", "daire girişi", "iç kapı", "tuvalet kapısı", "balkon kapısı", "ortak alan kapısı", "otopark kapısı")),
@@ -164,6 +165,7 @@ MEASURES: dict[str, Measure] = {
         Measure("oda_sayisi", "Dairedeki oda sayısı", "adet", "daire", "oturma odası, yatak odaları ve öteki odaların sayısı; mutfak, banyo ve hol sayılmaz"),
         Measure("yatak_odasi_sayisi", "Dairedeki yatak odası sayısı", "adet", "daire", "oturma odası sayılmadan yatak odalarının ve öteki odaların sayısı"),
         Measure("dukkan_brut_alani", "Dükkân brüt alanı", "m²", "dükkân", "dükkânın ve ona açılan mahallerinin brüt alanı"),
+        Measure("dukkan_tuvalet_sayisi", "Dükkândaki tuvalet sayısı", "adet", "dükkân", "dükkânın içindeki tuvaletlerin sayısı"),
         Measure("kapiya_uzaklik", "Daire içinde kaçış uzaklığı", "m", "daire", "dairenin en uzak köşesinden dairenin kapısına yürünen yol"),
         Measure("cikisa_uzaklik", "Kapıdan kat çıkışına uzaklık", "m", "daire", "dairenin kapısından merdivene ya da bina dışına yürünen yol", ("konut", "dükkân")),
         Measure("cikisa_tek_yon", "Kapıdan tek yönde kaçış uzaklığı", "m", "daire", "bu yolun başka bir çıkışa sapılamayan bölümü", ("konut", "dükkân")),
@@ -185,6 +187,10 @@ MEASURES: dict[str, Measure] = {
         Measure("cikma_derinligi", "Çıkma derinliği", "m", "çıkma", "çıkmanın bina cephesinden taştığı uzaklık", _PROJECTIONS),
         Measure("cikma_cephe_mesafesi", "Çıkmanın çıktığı cephenin parsel sınırına uzaklığı", "m", "çıkma", "yapının yaklaşma sınırından ne kadar içeride durduğunu gösterir", _PROJECTIONS),
         Measure("cikma_sinir_mesafesi", "Çıkmanın parsel sınırına uzaklığı", "m", "çıkma", "çıkmanın üstünde durduğu bahçenin parsel sınırına en yakın yeri", _PROJECTIONS),
+        Measure("cikma_alti_yuksekligi", "Çıkma altı yüksekliği", "m", "çıkma", "zemin katın üstündeki çıkmanın altından tabii zemine düşey uzaklık", _PROJECTIONS),
+        Measure("sacak_genisligi", "Saçak genişliği", "m", "saçak", "çatının bina cephesinden, son katta çıkma varsa çıkmadan taştığı uzaklık; kesitten", ("cepheden", "çıkmadan")),
+        Measure("kulube_alani", "Kontrol kulübesinin alanı", "m²", "kulübe", "vaziyet planındaki kontrol ya da güvenlik kulübesinin alanı"),
+        Measure("kulube_yapiya_uzaklik", "Kontrol kulübesinin yapıya uzaklığı", "m", "kulübe", "kulübe ile esas yapı arasındaki en kısa uzaklık"),
         Measure("otopark_genisligi", "Otopark yeri genişliği", "m", "otopark", "bir otopark yerinin dar kenarı", _PLACES),
         Measure("otopark_uzunlugu", "Otopark yeri uzunluğu", "m", "otopark", "bir otopark yerinin uzun kenarı", _PLACES),
         Measure("otopark_yolu_genisligi", "Otopark yerinin önündeki yol", "m", "otopark", "yan yana dizilen yerlerin önünde yapıya, parsel sınırına ya da karşıdaki yere kadar açık kalan genişlik"),
@@ -197,15 +203,24 @@ MEASURES: dict[str, Measure] = {
         Measure("bahce_kat_adedi", "Bahçe hesabındaki kat adedi", "adet", "proje", "bodrum dışındaki katların toplam yüksekliği ÷ 3; 2,50 m'yi aşan artık bir kat sayılır"),
         Measure("bina_yuksekligi", "Bina yüksekliği", "m", "proje", "tabii zeminden son katın tavan döşemesinin üstüne"),
         Measure("yapi_yuksekligi", "Yapı yüksekliği", "m", "proje", "bodrum ve asma katlar dâhil bütün katların toplam yüksekliği"),
+        Measure("su_basman_yuksekligi", "Su basman yüksekliği", "m", "proje", "zemin kat döşemesinin üstünün tabii zeminden, kesitte zemin kotu yoksa ±0.00 kotundan yüksekliği"),
         Measure("mahya_yuksekligi", "Mahya yüksekliği", "m", "proje", "çatının son kat döşemesi üstünden yüksekliği"),
         Measure("cati_egimi", "Çatı eğimi", "%", "proje", "çatı yüzeyinin eğimi, yüzde; kesitte yazılan, yazmıyorsa çizilen"),
         Measure("parsel_alani", "Parsel alanı", "m²", "proje", "çizilen parselin alanı"),
-        Measure("parsel_cephesi", "Parsel cephesi", "m", "proje", "parselin yola bakan kenarının uzunluğu; birden çoksa en uzunu"),
+        Measure("parsel_cephesi", "Parsel cephesi", "m", "proje", "parselin genişliği: yola bakan ön kenarının uzunluğu; köşe başında dar kenar"),
+        Measure("parsel_derinligi", "Parsel derinliği", "m", "proje", "arka köşelerden ön cephe hattına inen diklerin ortalaması"),
+        Measure("yan_bahce_sayisi", "Yan bahçe sayısı", "adet", "proje", "parselin komşuya bakan yan kenarlarından yapının bitişmediklerinin sayısı"),
+        Measure("yol_sayisi", "Parselin baktığı yol sayısı", "adet", "proje", "parselin yola bakan kenarlarının sayısı; köşe başında ve iki yol arasında 2"),
+        Measure("yan_yol_sayisi", "Yola bakan yan kenar sayısı", "adet", "proje", "parselin ön cephesinden başka yola bakan yan kenarlarının sayısı; köşe başında 1"),
         Measure("insaat_alani", "Toplam inşaat alanı", "m²", "proje", "bütün katların alanı; çizimde yazılıysa yazılan"),
         Measure("taban_alani", "Taban alanı", "m²", "proje", "vaziyet planındaki yapı oturumunun alanı"),
         Measure("taks", "TAKS", "", "proje", "taban alanının parsel alanına oranı"),
         Measure("emsal", "KAKS (emsal)", "", "proje", "katlar alanının parsel alanına oranı; emsal dışı alanlar düşülmeden"),
-        Measure("bagimsiz_bolum_sayisi", "Bağımsız bölüm sayısı", "adet", "proje", "projedeki dairelerin ve dükkânların sayısı"),
+        Measure("bagimsiz_bolum_sayisi", "Bağımsız bölüm sayısı", "adet", "proje", "projedeki dairelerin ve dükkânların sayısı; kapıcı dairesi sayılmaz"),
+        Measure("konut_sayisi", "Konut sayısı", "adet", "proje", "projedeki dairelerin sayısı; dükkânlar ve kapıcı dairesi sayılmaz"),
+        Measure("kapici_dairesi_sayisi", "Kapıcı dairesi sayısı", "adet", "proje", "içinde “KAPICI DAİRESİ” yazan dairelerin sayısı"),
+        Measure("bekci_odasi_sayisi", "Bekçi odası sayısı", "adet", "proje", "adı bekçi ya da güvenlik odası olan mahallerin sayısı"),
+        Measure("kulube_sayisi", "Kontrol kulübesi sayısı", "adet", "proje", "vaziyet planında adı yazılı kontrol, güvenlik ya da bekçi kulübelerinin sayısı"),
         Measure("ust_kat_konut_sayisi", "Zemin kat üstündeki konut sayısı", "adet", "proje", "zemin katın üstündeki katlarda bulunan dairelerin sayısı"),
         Measure("otopark_sayisi", "Otopark yeri sayısı", "adet", "proje", "çizilen otopark yerlerinin sayısı"),
         Measure("gereken_otopark", "Gereken otopark yeri", "adet", "proje", "dairelerin ve dükkânların brüt alanına göre Otopark Yönetmeliği Ek-1'in istediği en az sayı"),
@@ -238,6 +253,12 @@ class Project:
     items: list[Item] = field(default_factory=list)
     #: What the drawing writes or the person has typed: “TAKS” → “0.40”, “Kullanım” → “KONUT”.
     facts: dict[str, str] = field(default_factory=dict)
+    #: What kind of parcel and building the drawing itself shows, by the names an “only when” may use: “kose”, “cikmali”.
+    flags: dict[str, bool] = field(default_factory=dict)
+    #: The storeys' floors as a section marks them, by the storey's key: the level, and the slab under it where one is
+    #: drawn. ``ground`` is the natural ground's level, where one is marked.
+    floors: dict[str, tuple[float, float | None]] = field(default_factory=dict)
+    ground: float | None = None
     texts: list[tuple[str, Point, int]] = field(default_factory=list)
     #: What could not be read, and what the person can do about it.
     notes: list[str] = field(default_factory=list)

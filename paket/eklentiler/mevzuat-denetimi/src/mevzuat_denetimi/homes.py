@@ -7,10 +7,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .building import merge
-from .floors import Floor, Home, Opening, Room
+from .building import merge, unseen
+from .floors import KEEPER, Floor, Home, Opening, Room
 from .geometry import Point, box_of, centre, distance
-from .project import Project, Shape, Value
+from .project import AT_LEAST, Project, Shape, Value
 from .vocabulary import fold, storey_key
 
 #: How KentOS is told that a stair's further pieces, and the stair where the street is the way out, are no exits.
@@ -106,15 +106,22 @@ def _place(floor: Floor, home: Home) -> Point:
 
 
 def count_homes(project: Project, floors: list[Floor]) -> None:
-    """The flats and the shops of every storey a plan stands for."""
-    every = above = 0
+    """The flats and the shops of every storey a plan stands for, and who looks after them: the caretaker's flat and
+    the guard's room are the building's own, no unit of it."""
+    every = above = flats = keepers = guards = 0
     for floor in floors:
-        storeys = floor.part.storeys
-        own = [h for h in floor.homes if h.of is None]
-        every += len(own) * max(1, len(storeys))
+        storeys, times = floor.part.storeys, max(1, len(floor.part.storeys))
+        own = [h for h in floor.homes if h.of is None and not h.keeper]
+        every += len(own) * times
+        flats += sum(h.kind == "daire" for h in own) * times
         above += sum(h.kind == "daire" for h in own) * sum(storey_key(s)[0] not in "zab" for s in storeys)
-    if every:
-        merge(project, {"bagimsiz_bolum_sayisi": Value(every), "ust_kat_konut_sayisi": Value(above)})
+        keepers += sum(h.keeper for h in floor.homes if h.of is None) * times
+        guards += sum(r.kind == "bekçi odası" for r in floor.rooms) * times
+    if not every:
+        return
+    why = unseen(project)
+    merge(project, {"bagimsiz_bolum_sayisi": Value(every), "ust_kat_konut_sayisi": Value(above), "konut_sayisi": Value(flats)})
+    merge(project, {name: Value(n, "" if n or not why else AT_LEAST, "" if n else why) for name, n in (("kapici_dairesi_sayisi", keepers), ("bekci_odasi_sayisi", guards))})
 
 
 def _rooms(home: Home) -> list[str]:
@@ -146,11 +153,12 @@ def read_homes(copy: Any, project: Project, floors: list[Floor]) -> dict[str, di
                 rooms = [k for h in storeys for k in _rooms(h)]
                 values |= {"oda_sayisi": Value(len(rooms)), "yatak_odasi_sayisi": Value(len(rooms) - rooms.count("oturma odası"))}
             shapes = [Shape("area", ring, of=tuple(values)) for ring in rings] if values else []
-            home.item = floor.add("D", "daire", home.unit or "Konut", role="konut", unit=home.unit, values=values, shapes=shapes, uids=uids)
+            home.item = floor.add("D", "daire", home.unit or "Konut", role="konut", side=KEEPER if home.whole.keeper else "", unit=home.unit, values=values, shapes=shapes, uids=uids)
         else:
             shop = next(r for r in home.rooms if "dükkân" in r.kinds)
             values = {"dukkan_brut_alani": Value(round(gross, 2))} if gross else {}
-            shapes = [Shape("area", ring, of=("dukkan_brut_alani",)) for ring in rings]
+            values["dukkan_tuvalet_sayisi"] = Value(sum(kind == "tuvalet" for r in home.rooms for kind in (r.kind, *(k for _, k, _ in r.more))))
+            shapes = [Shape("area", ring, of=("dukkan_brut_alani", "dukkan_tuvalet_sayisi")) for ring in rings]
             home.item = floor.add("T", "dükkân", shop.name, role="dükkân", unit=home.unit, values=values, shapes=shapes, uids=uids)
     return walks
 

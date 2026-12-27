@@ -93,11 +93,32 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
   notu 21 sn'de 13 kurala çevrildi; onaylanınca ajansız denetim 6 sn sürdü ve notun altı maddesine aykırılık yazdı. (9522)
 - **§22 Belgenin yeni metni eskisinin yerine geçer.** Sözü değişmeyen hükmün konusu, kuralı ve onayı kalır, maddenin
   numarası değişse de; yalnız değişen ve yeni hüküm okunur. (9522)
+- **§23 Parselin kendisi de denetlenir** (PAİY 6/2–4). Genişlik ön cephenin uzunluğu, derinlik arka köşelerden ön cephe
+  hattına inen diklerin ortalamasıdır; parça parça çizilmiş, aynı yöne bakan ve 2 m'den az geri duran cephe tektir.
+  Köşe başında dar kenar cephedir, yola bakan yanda ön bahçe ölçüsü aranır, arka bahçe yoktur (4/1-b). En az ölçü
+  belgedeki formüldür, kod yalnız ölçer: kurum değiştirebilir. Komşusu yapılaşmış parselde ya da planın kendi ölçüsünde
+  aranmadığından (8/4) eksik ölçü aykırılık değil incelemedir. (9522)
+- **§24 Ortak ve küçük yapılar.** Kapıcı dairesi, bekçi odası, kontrol kulübesi ve pasaj içlerinde yazan addan tanınır.
+  Kapıcı dairesi bağımsız bölüm sayılmaz: otopark gerektirmez, sığınakta yalnız kişi sayısının üst okumasına girer. Su
+  basman, saçak genişliği, çıkmanın zeminden yüksekliği ve dükkânların tuvaleti de ölçülür. Kulübenin parsel büyüklüğü
+  (44/4) 23/5'le çeliştiği için incelemedir. Elle bakılan: bahçe duvarı (43/1), saçağın parsel sınırı (42/2), çatıyı aşan
+  baca ve duvarlar (40/5). Çatı terasları (40/12) sorulmaz; çatı planı okunmuyor. (9522)
+- **§25 “Yok” demek için bakılmış olmak gerekir.** Bir şey, ancak onu gösterecek çizim okunduysa yoktur; çizimi olmayan
+  ya da çizilip ölçülemeyen “bilgi eksik”tir. Daire hükümleri (29, 30/1, 32/1) dükkâna sorulmaz; merdiven, hol ve üst kat
+  hükümleri tek katlı yapıda aranmaz. (İlk biçimi pasajlı bir yapıda dükkânlardan yatak odası ve mutfak istiyordu.) (9522)
+- **§26 Az çizgili çizim de çizimdir.** Başlığı olan ve parsel, yapı, yol gibi tanınan bir katmanda çizgi taşıyan küçük
+  vaziyet planı kendi resmine girer; önce yanındaki kat planına katılıyor, resim okunmaz küçülüyordu. (9522)
+- **§27 Sınır, hesabını söyler.** Formülden gelen sınır projenin değerleriyle yazılır: “6,00 + 0,60 × (5 − 4) + (3,00 +
+  0,50 × (5 − 4)) × 2 = 13,60 m”. Yalnız alınan değer yazılır: planın kendi ölçüsü varsa o. Kurumun yazdığı formül de
+  böyle anlatılır. Parselin ölçüsü bütün parselde gösterilir; dik resmin yazısı, sayfada küçüldüğü kadar büyütülür, en
+  çok altı yer işaretli resminki panelin küçük resminde de okunur. (9522)
 
 Kanıt: `samples/mevzuat_ornek.py` üç yapı çizer ve her birinin bilinen aykırılıklarını yazar; tam denetim hepsini bulur,
 başka aykırılık bulmaz. Dört katlısında 18 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan
 sekiz ölçü daha; bodrumlusunda (kapalı otopark, sığınak, iki rampa) ilkinin iç ölçüleri ve sekiz ölçü. Kurum Sivas olunca
-ilkinin yan bahçesi yalnız belediyenin maddesiyle söylenir, arka bahçesi de kalır (6,60 m; istenen h/2 = 6,75 m). Tam
+ilkinin yan bahçesi yalnız belediyenin maddesiyle söylenir, arka bahçesi de kalır (6,60 m; istenen h/2 = 6,75 m).
+Sınama iki yapı daha çizer: köşe başında kapıcı daireli ve kulübeli ev, pasajlı tek katlı dükkânlar. İkisinde de bilinen
+aykırılıklar bulunur, başkası bulunmaz; Sivas'ta dükkânın 0,80 m'lik tuvalet kapısı aykırı değildir (39/1). Tam
 denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5 sn'ye indi.
 
 | İş | MCP | Asistan | Python | Eklenti |
@@ -107,8 +128,11 @@ denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5
 | Önerilen kuralı onaylama, düzeltme | yok: neye göre denetleneceğini kişi onaylar | yok: aynı | yok: aynı | var |
 | Eski kural denetimi (`cad.arch.audit`) | var | var | var | var |
 
-Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 28 (15), Sivas 30 (20), BYKHY 20 (22), Otopark 12 (8), Sığınak
-3 (5). PAİY'nin son eklenenleri 15/7, 28/6, 30/11–13, 34/9–10, 39/2 ve 48/5; Sivas'ın 40/5-g'si (çatı eğimi en çok %40).
+Yeni ölçü ve hükümler aynı denetim komutlarından geçer: kanalların durumu değişmez, kurum onları kendi kuralında da kullanır.
+
+Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 41 (20), Sivas 42 (25), BYKHY 20 (22), Otopark 12 (8), Sığınak
+3 (5). İkisinde de son eklenenler 6/2–4, 39/6, 41/2, 42/1, 42/3, 44/1–4 ve 47/1; PAİY'de su basman (4/1-yyy), Sivas'ta
+dükkânın tuvaleti (29/9-a).
 
 Kaynaklar: PAİY (RG 3.7.2017/30113, son değişiklik RG 24.12.2026/33470), BYKHY (RG 19.12.2007/26735, son değişiklik
 RG 1.7.2025/32943), [Otopark Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.24408.pdf) ve

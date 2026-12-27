@@ -21,10 +21,10 @@ resmi üzerinde kırmızıyla gösterir ve maddesiyle birlikte **PDF rapor** yaz
 
 | Sıra | Aşama | Bakılan |
 |---|---|---|
-| 1 | İmar ve yaklaşma mesafeleri | Yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS, kat adedi |
-| 2 | Yükseklik, çatı ve çıkmalar | Kat ve bina yükseklikleri, çıkma, saçak, mahya, çatı eğimi |
+| 1 | İmar ve yaklaşma mesafeleri | Parselin genişliği, derinliği ve alanı; yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS, kat adedi |
+| 2 | Yükseklik, çatı ve çıkmalar | Su basman, kat ve bina yükseklikleri, çıkma, saçak, mahya, çatı eğimi |
 | 3 | Giriş, merdiven ve asansör | Bina girişi, ortak merdiven, asansör, ışıklık ve hava bacaları |
-| 4 | Bağımsız bölümler | Mahal ölçüleri, koridorlar, kapı ve pencereler |
+| 4 | Bağımsız bölümler | Mahal ölçüleri, koridorlar, kapı ve pencereler; kapıcı dairesi, bekçi odası, kontrol kulübesi, dükkân ve pasaj |
 | 5 | Yangın ve kaçış | Kaçış merdiveni, kaçış uzaklığı, çıkışlar, yangın bölmeleri |
 | 6 | Erişilebilirlik | Bina girişine engelli erişimi, giriş rampasının eğimi |
 | 7 | Otopark ve sığınak | Otopark yerlerinin sayısı, ölçüsü ve önündeki yol; otopark kapısı ve rampası; sığınağın gerekip gerekmediği, alanı, yüksekliği |
@@ -32,6 +32,20 @@ resmi üzerinde kırmızıyla gösterir ve maddesiyle birlikte **PDF rapor** yaz
 
 Çizimde yazmayan ya da yanlış okunan bilgiyi (kullanım, nizam, TAKS, bahçe mesafeleri …) panele yazarsınız; sizin
 yazdığınız önce gelir ve o çizim için saklanır.
+
+### Çizim nasıl okunur
+
+Projenin KentOS'ta çizilmiş olması gerekmez: denetim, çizgilerin katman adına ve içlerindeki yazıya bakar. Büyük küçük
+harf ve Türkçe işaretler fark etmez.
+
+| Aranan | Nasıl tanınır |
+|---|---|
+| Hangi çizim olduğu | başlığından: VAZİYET PLANI, ZEMİN KAT PLANI, 1.–3. KAT PLANI, A-A KESİTİ |
+| Parsel, yapı, yol | katmanının adından: PARSEL ya da ARSA; YAPI, BİNA ya da OTURUM; YOL. Parsel ve yapı kapalı çizgi olmalıdır |
+| Çıkma, otopark yeri, kesit, kot | katmanının adından: ÇIKMA ya da BALKON; OTOPARK; KESİT; KOT |
+| Mahal | içindeki addan: SALON, YATAK ODASI, MUTFAK, WC, KAT HOLÜ, IŞIKLIK, DÜKKÂN, PASAJ, SIĞINAK … |
+| Kapıcı dairesi, bekçi odası, kontrol kulübesi | içine yazılan addan |
+| İmar durumu | çizimdeki tablodan (YAPI NİZAMI, KULLANIM, KAT ADEDİ, TAKS, KAKS …); yoksa panele yazarsınız |
 
 ## Belgeler: kendi yönetmeliğiniz ve plan notunuz
 
@@ -84,8 +98,9 @@ belgeler, `denetimler/` son 40 denetim ve resimleri, `projeler/` çizim başına
 ## Sınırlar
 
 - Rapor ön denetimdir; ilgili idarenin incelemesinin ve onayının yerine geçmez.
-- Çizimde gösterilmeyen şey denetlenmez, “çizimde bilgisi eksik” diye yazılır. Rapor, hesap, malzeme ve tesisat isteyen
-  hükümler “belgesinden bakılacak” listesindedir.
+- Çizimde gösterilmeyen şey denetlenmez, “çizimde bilgisi eksik” diye yazılır: bir şeye “yok” denmesi için onu gösterecek
+  çizim dosyada olmalıdır. Rapor, hesap, malzeme ve tesisat isteyen hükümler “belgesinden bakılacak” listesindedir.
+- Çatı planı okunmaz: saçağın parsel sınırına, çatıyı aşan bacalara ve çatı teraslarına elle bakılır.
 - Gereken otopark ve sığınak konut ve dükkân için hesaplanır; başka kullanımda (okul, otel, hastane …) gereken sayı
   yönetmeliğin o kullanıma ayırdığı satırdan elle bulunur.
 - TS 9111 gibi standartların metni eklentiyle gelmez (dağıtımı serbest değildir). Erişilebilirlik, gelen belgelerin

@@ -4,35 +4,42 @@ the code a rule that another one always outdoes."""
 from __future__ import annotations
 
 from collections.abc import Iterable
-from functools import cache
+from functools import cache, lru_cache
 from itertools import product
 from typing import Any
 
-from .expression import Unknown, Wrong, work_out
+from .expression import Unknown, Wrong, names_in, work_out
 from .project import MEASURES
 from .rules import AT_LEAST_OP, AT_MOST_OP, BETWEEN, PRESENT
 from .wording import roles_of
 
 #: A storey's height and a flat's area in the made-up buildings.
 _STOREY, _FLAT = 3.0, 110.0
-_USES = {"konut": (True, False, False), "dükkânlı konut": (True, True, False), "ticaret": (False, True, False), "umumi bina": (False, False, True)}
+#: What a building is for, by the kinds it is of.
+_USES: dict[str, tuple[str, ...]] = {
+    "konut": ("konut",),
+    "dükkânlı konut": ("konut", "ticaret"),
+    "ticaret": ("ticaret",),
+    "umumi bina": ("umumi",),
+}
+#: The uses few rules speak of: a rule is tried on them where it names one, by the last of their kinds.
+_RARE: dict[str, tuple[str, ...]] = {"sanayi": ("sanayi",), "küçük sanayi": ("kucuk_sanayi",), "akaryakıt istasyonu": ("akaryakit",), "konut dışı kentsel çalışma": ("kentsel_calisma",), "pasaj": ("ticaret", "pasaj")}
+#: What a building of any use may be or not, as most of them are.
+_MOSTLY = {"ayrik": True, "kose": False, "cikmali": True, "yagmurlama": False}
 
 
-def building(storeys: int, use: str = "konut", parcel: float = 600.0, detached: bool = True, sprinkled: bool = False) -> dict[str, Any]:
-    """One building's sizes and kinds, by the names a rule may use."""
-    homes, shops, public = _USES[use]
+def building(storeys: int, use: str = "konut", parcel: float = 600.0, **ways: bool) -> dict[str, Any]:
+    """One building's sizes and kinds, by the names a rule may use; ``ways`` are the ones of ``_MOSTLY`` it is not like
+    the others in."""
+    kinds, ways = (_USES | _RARE)[use], _MOSTLY | ways
+    homes = "konut" in kinds
     ground = parcel * 0.35
     units = 1 if storeys <= 2 and parcel < 500 else max(1, int(ground / _FLAT)) * storeys
     lifts = 0 if storeys < 3 else 1 if storeys < 10 else 2
     out: dict[str, Any] = {m.name: 1.0 for m in MEASURES.values() if m.kind == "proje"}
-    return out | {
-        "konut": homes,
-        "ticaret": shops,
-        "umumi": public,
+    return out | {name: name in kinds for uses in (_USES, _RARE) for own in uses.values() for name in own} | ways | {
         "asansorlu": lifts > 0,
-        "yagmurlama": sprinkled,
-        "ayrik": detached,
-        "bitisik": not detached,
+        "bitisik": not ways["ayrik"],
         "kat_adedi": storeys,
         "toplam_kat": storeys + 1,
         "bahce_kat_adedi": storeys,
@@ -40,21 +47,36 @@ def building(storeys: int, use: str = "konut", parcel: float = 600.0, detached: 
         "yapi_yuksekligi": _STOREY * (storeys + 1),
         "parsel_alani": parcel,
         "parsel_cephesi": round(parcel**0.5, 2),
+        "parsel_derinligi": round(parcel**0.5, 2),
+        "yol_sayisi": 1 + ways["kose"],
+        "yan_yol_sayisi": int(ways["kose"]),
+        "yan_bahce_sayisi": 2 - ways["kose"] if ways["ayrik"] else 0,
         "taban_alani": ground,
         "insaat_alani": ground * storeys,
         "taks": 0.35,
         "emsal": 0.35 * storeys,
         "bagimsiz_bolum_sayisi": units,
+        "konut_sayisi": units if homes else 0,
         "ust_kat_konut_sayisi": units - units // storeys if homes else 0,
         "asansor_sayisi": lifts,
         "otopark_sayisi": units,
     }
 
 
+def _named(*rules: dict[str, Any]) -> frozenset[str]:
+    """What the rules hang on that is no size of every building: the kinds they name."""
+    names = {n for r in rules for text in (r.get("when", ""), r["tests"][0].get("limit", 0.0)) if text for n in names_in(text)}
+    return frozenset(({"ayrik"} if "bitisik" in names else set()) | names & {*_MOSTLY, *(own[-1] for own in _RARE.values())})
+
+
 @cache
-def _buildings() -> list[dict[str, Any]]:
-    storeys, parcels, either = (1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 21, 25), (200.0, 400.0, 1000.0, 3000.0), (True, False)
-    return [building(*one) for one in product(storeys, _USES, parcels, either, either)]
+def _buildings(named: frozenset[str]) -> list[dict[str, Any]]:
+    """Every height, use and parcel, each kind the rules name both ways."""
+    storeys, parcels = (1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 21, 25), (200.0, 400.0, 1000.0, 3000.0)
+    uses = [*_USES, *(use for use, own in _RARE.items() if own[-1] in named)]
+    either = [n for n in _MOSTLY if n in named]
+    ways = [dict(zip(either, way, strict=True)) for way in product((True, False), repeat=len(either))]
+    return [building(*one, **way) for *one, way in product(storeys, uses, parcels, ways)]
 
 
 def _worked(when: str, limit: float | str, names: dict[str, Any]) -> float | None:
@@ -65,18 +87,18 @@ def _worked(when: str, limit: float | str, names: dict[str, Any]) -> float | Non
         return None
 
 
-@cache
-def _everywhere(when: str, limit: float | str) -> tuple[float | None, ...]:
-    return tuple(_worked(when, limit, names) for names in _buildings())
+@lru_cache(maxsize=512)
+def _everywhere(when: str, limit: float | str, named: frozenset[str]) -> tuple[float | None, ...]:
+    return tuple(_worked(when, limit, names) for names in _buildings(named))
 
 
-def _asked(rule: dict[str, Any]) -> tuple[float | None, ...]:
-    """What the rule asks of each made-up building."""
-    return _everywhere(rule.get("when", ""), rule["tests"][0].get("limit", 0.0))
+def _asked(rule: dict[str, Any], named: frozenset[str]) -> tuple[float | None, ...]:
+    """What the rule asks of each made-up building of the kinds named."""
+    return _everywhere(rule.get("when", ""), rule["tests"][0].get("limit", 0.0), named)
 
 
 def holds_somewhere(rule: dict[str, Any]) -> bool:
-    return any(limit is not None for limit in _asked(rule))
+    return any(limit is not None for limit in _asked(rule, _named(rule)))
 
 
 def outdone(rules: list[dict[str, Any]]) -> dict[int, int]:
@@ -100,9 +122,10 @@ def outdoes(tight: dict[str, Any], loose: dict[str, Any]) -> bool:
     # Under a limit with an exception, one without any still tells a sure breach.
     if tight.get("doubt") and not loose.get("doubt"):
         return False
+    named = _named(tight, loose)
     return all(
         own is None or other is not None and (other >= own if a["op"] == AT_LEAST_OP else other <= own)
-        for own, other in zip(_asked(loose), _asked(tight), strict=True)
+        for own, other in zip(_asked(loose, named), _asked(tight, named), strict=True)
     )
 
 
@@ -118,19 +141,27 @@ _OF_HOMES = {"yatak odası", "oturma odası", "mutfak", "banyo", "hol", "oda", "
 
 def alike(one: list[dict[str, Any]], other: list[dict[str, Any]]) -> bool:
     """Whether two readings of a clause ask the same of every made-up building."""
-    return all(_all_asked(one, n, names) == _all_asked(other, n, names) for n, names in enumerate(_buildings()))
+    return all(mine == theirs for mine, theirs in _of_each(one, other))
 
 
 def agreed(rule: dict[str, Any], other: list[dict[str, Any]]) -> bool:
     """Whether another reading has this rule: in one of its own, or in several together."""
-    return any(alike([rule], [o]) for o in other) or all(_all_asked([rule], n, names).items() <= _all_asked(other, n, names).items() for n, names in enumerate(_buildings()))
+    return any(alike([rule], [o]) for o in other) or all(mine.items() <= theirs.items() for mine, theirs in _of_each([rule], other))
 
 
-def _all_asked(rules: list[dict[str, Any]], n: int, names: dict[str, Any]) -> dict[tuple[str, ...], Any]:
-    """The tightest limit of each kind of thing in the building ``n``; under an exception and without one apart."""
+def _of_each(one: list[dict[str, Any]], other: list[dict[str, Any]]) -> Iterable[tuple[dict[tuple[str, ...], Any], dict[tuple[str, ...], Any]]]:
+    """What two sets of rules ask of one building after the other."""
+    named = _named(*one, *other)
+    asked = [[(r, _asked(r, named)) for r in rules] for rules in (one, other)]
+    for n, names in enumerate(_buildings(named)):
+        yield tuple(_all_asked([(r, limits[n]) for r, limits in rules], names) for rules in asked)  # type: ignore[misc]
+
+
+def _all_asked(rules: list[tuple[dict[str, Any], float | None]], names: dict[str, Any]) -> dict[tuple[str, ...], Any]:
+    """The tightest limit of each kind of thing in one building; under an exception and without one apart."""
     out: dict[tuple[str, ...], Any] = {}
-    for rule in rules:
-        if (limit := _asked(rule)[n]) is None:
+    for rule, limit in rules:
+        if limit is None:
             continue
         test = rule["tests"][0]
         own = limit if test["op"] != BETWEEN else (limit, test.get("high"))
