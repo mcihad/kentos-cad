@@ -86,11 +86,12 @@ impl App {
         Ok(json!({ "status": "running", "rule": id }))
     }
 
-    /// The runs an agent started (an audit, a trial: trial.rs), for the runtime: none when it started none.
+    /// The runs an agent started (an audit, a trial: trial.rs, a command: agent_runs.rs), for the runtime: none when it
+    /// started none.
     pub(crate) fn take_agent_runs(&mut self) -> Task<Message> {
-        let audit = self.extensions.audit_job.take().unwrap_or_else(Task::none);
-        let trial = self.extensions.trial_job.take().unwrap_or_else(Task::none);
-        Task::batch([audit, trial])
+        let x = &mut self.extensions;
+        let jobs = [x.audit_job.take(), x.trial_job.take(), x.agent_job.take()];
+        Task::batch(jobs.into_iter().flatten())
     }
 
     /// `audit_report`: the last run as an agent reads it, its findings past `offset`: each with its number (`finding`,
@@ -217,8 +218,8 @@ impl App {
     }
 }
 
-/// A rule's local id, its contribution id (`ext.<extension>.<local>`) without its extension's prefix.
-fn local_of<'a>(id: &'a str, ext: &str) -> &'a str {
+/// A contribution's local id: its id (`ext.<extension>.<local>`) without its extension's prefix.
+pub(super) fn local_of<'a>(id: &'a str, ext: &str) -> &'a str {
     id.strip_prefix("ext.")
         .and_then(|rest| rest.strip_prefix(ext))
         .and_then(|rest| rest.strip_prefix('.'))

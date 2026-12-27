@@ -197,7 +197,7 @@ impl App {
             Key::Audit => self.ext_audit_stop(),
             Key::Trial => self.ext_trial_stop(),
             Key::Job(id) => self.agent_job_stop(&id),
-            Key::Assistant => self.assistant_stop(),
+            Key::Assistant => return self.assistant_stop(),
             Key::Console => return self.python_event(crate::python::Event::Stop),
             Key::Install => {
                 return self

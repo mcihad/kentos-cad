@@ -109,6 +109,25 @@ pub(crate) fn calls(id: &str, name: &str, input: &Value) -> (u16, String) {
     (200, sse.concat())
 }
 
+/// An answer that calls several tools at once: `(id, tool, input)` each.
+pub(crate) fn calls_together(asked: &[(&str, &str, Value)]) -> (u16, String) {
+    let asked: Vec<Value> = asked
+        .iter()
+        .enumerate()
+        .map(|(i, (id, name, input))| {
+            json!({ "index": i, "id": id, "type": "function",
+                    "function": { "name": name, "arguments": input.to_string() } })
+        })
+        .collect();
+    let open = json!({ "role": "assistant", "content": null, "tool_calls": asked });
+    let sse = [
+        chunk(open, None),
+        chunk(json!({}), Some("tool_calls")),
+        "data: [DONE]\n\n".to_owned(),
+    ];
+    (200, sse.concat())
+}
+
 /// An answer in words.
 pub(crate) fn says(words: &str) -> (u16, String) {
     let sse = [
@@ -151,7 +170,7 @@ pub(crate) fn chatting_in(mut app: App, provider: &Provider) -> App {
     app
 }
 
-pub(super) fn send(app: &mut App, words: &str) -> (u64, iced::Task<Message>) {
+pub(crate) fn send(app: &mut App, words: &str) -> (u64, iced::Task<Message>) {
     app.assistant.chat.prompt = PromptState::with_text(words);
     let task = app.update(msg(Event::Chat(AiEvent::Submit)));
     let message = app.assistant.chat.pending().expect("a turn under way");
@@ -522,16 +541,16 @@ fn a_write_waits_for_the_user_only_when_it_takes_away() {
     }
 }
 
-/// The two doors: the core's commands and the architecture's.
+/// The doors the agent works through: the core's commands, the architecture's and the installed extensions'.
 #[test]
-fn the_program_offers_its_two_doors() {
+fn the_program_offers_its_doors() {
     let mut app = app_with_drawing();
     let doors: Vec<_> = super::tool_specs(&mut app)
         .into_iter()
         .map(|t| t.name)
         .filter(|n| n.ends_with(".run") && !n.starts_with("audit."))
         .collect();
-    assert_eq!(doors, ["cad.run", "arch.run"]);
+    assert_eq!(doors, ["cad.run", "arch.run", "extension.run"]);
 }
 
 /// docs/adr/8057 §22: Asistan's extension workshop is beside this app's extension folder; the package it makes there

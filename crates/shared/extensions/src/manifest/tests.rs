@@ -488,6 +488,37 @@ fn contributions_point_at_what_exists() {
         size,
     );
     assert_eq!(found(&with(mahal(), size, json!(440))), []);
+    // A command says what it does and names the panel whose form it reads (docs/adr/8057 §131–132).
+    let command = "/entrypoints/commands/1";
+    let form = with(mahal(), &format!("{command}/panel"), json!("search-dock"));
+    let said = with(
+        form.clone(),
+        &format!("{command}/description"),
+        json!("Odaları adıyla arar."),
+    );
+    assert_eq!(found(&said), []);
+    refused(
+        &with(form.clone(), &format!("{command}/panel"), json!("search")),
+        "manifest_command_panel",
+        &format!("{command}/panel"),
+    );
+    // Its inputs are that panel's (which ones it has, the package's check says: archive).
+    let inputs = format!("{command}/inputs");
+    assert_eq!(found(&with(form.clone(), &inputs, json!(["query"]))), []);
+    refused(
+        &with(mahal(), &inputs, json!(["query"])),
+        "manifest_command_panel",
+        &inputs,
+    );
+    refused(
+        &with(
+            form,
+            &format!("{command}/description"),
+            json!("uzun ".repeat(60).trim()),
+        ),
+        "manifest_text",
+        &format!("{command}/description"),
+    );
     assert_eq!(
         found(&with(
             mahal(),

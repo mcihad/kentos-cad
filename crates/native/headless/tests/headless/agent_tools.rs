@@ -1320,6 +1320,114 @@ fn an_extensions_audit_rule_runs_through_the_agents_checks() {
     );
 }
 
+/// A desktop with an extension whose command takes a form's values (docs/adr/8057 §131): the run goes for one report.
+struct RunningDesktop {
+    drawing: Session,
+    looks: usize,
+    given: Vec<Value>,
+}
+
+const COMMAND: &str = "ext.tr.ornek.vitrin.denetle-imar";
+
+impl Host for RunningDesktop {
+    fn request(&mut self, method: &str, params: &Value) -> Result<Value, HeadlessError> {
+        match method {
+            "extensions" => Ok(json!({ "extensions": [
+                { "id": "tr.ornek.vitrin", "name": "Eklenti Vitrini", "summary": "Projeyi denetler.",
+                  "enabled": true, "keywords": ["mevzuat"], "contributions": [
+                    { "kind": "command", "id": COMMAND, "title": "İmar denetimi", "use": "extension.run çalıştırır.",
+                      "description": "Çekme mesafelerini ve kat adedini denetler." },
+                    { "kind": "command", "id": "ext.tr.ornek.vitrin.kurum-ac", "title": "Kurum",
+                      "use": "extension.run çalıştırır." }] },
+                { "id": "tr.ornek.kapali", "name": "Kapalı", "summary": "Kapalı eklenti.", "enabled": false,
+                  "contributions": [{ "kind": "command", "id": "ext.tr.ornek.kapali.x", "title": "X" }] }] })),
+            "audits" => Ok(json!({ "rules": [] })),
+            "extension_command" if params["command"] == COMMAND => Ok(json!({ "command": COMMAND,
+                "door": "extension.run", "params": { "type": "object", "properties": {
+                    "kat": { "type": "number", "title": "Kat adedi" } } } })),
+            "extension_command" => Err(HeadlessError::new(
+                "unknown_command",
+                "Böyle bir komut yok.",
+            )),
+            "extension_run" => {
+                self.given.push(params["params"].clone());
+                Ok(json!({ "status": "running" }))
+            }
+            "extension_run_report" => {
+                self.looks += 1;
+                Ok(if self.looks == 1 {
+                    json!({ "status": "running" })
+                } else {
+                    json!({ "status": "done", "message": "2 aykırı", "data": { "aykiri": 2 } })
+                })
+            }
+            _ => self.drawing.request(method, params),
+        }
+    }
+}
+
+#[test]
+fn an_extensions_command_is_found_described_and_run() {
+    let mut desktop = RunningDesktop {
+        drawing: drawing(),
+        looks: 0,
+        given: Vec::new(),
+    };
+    let mut guard = Guard::new();
+    let mut call = |desktop: &mut RunningDesktop, name: &str, args: Value| {
+        agent_tools::call(desktop, &mut guard, name, &args)
+    };
+    // An agent is told beside its user's words that the extension is there, a closed one is not named.
+    let told = agent_tools::context(&mut desktop).expect("a drawing");
+    assert!(
+        told.contains("Eklenti Vitrini: Projeyi denetler (") && told.contains("extension.run"),
+        "{told}"
+    );
+    assert!(!told.contains("Kapalı"), "{told}");
+    // Found by what it does; a word of its own name goes before a word of what it does.
+    let found = call(
+        &mut desktop,
+        "catalog.search",
+        json!({ "query": "çekme mesafesi imar denetimi", "kinds": ["extension"] }),
+    )
+    .unwrap();
+    let first = &found["others"][0];
+    assert_eq!(first["id"], COMMAND, "{found:#}");
+    assert_eq!(found["how"]["command"], "extension.run çalıştırır.");
+    assert!(first.get("next").is_none(), "said once: {found:#}");
+    assert!(first["summary"].as_str().unwrap().contains("Çekme"));
+    let described = call(
+        &mut desktop,
+        "catalog.describe",
+        json!({ "command": COMMAND }),
+    )
+    .unwrap();
+    assert_eq!(described["door"], "extension.run");
+    assert_eq!(
+        described["params"]["properties"]["kat"]["title"],
+        "Kat adedi"
+    );
+    let unknown = json!({ "command": "ext.tr.ornek.vitrin.yok" });
+    assert_eq!(
+        code(call(&mut desktop, "catalog.describe", unknown)),
+        "unknown_command"
+    );
+    // Run once, asked until it ends, with what the user said.
+    let done = call(
+        &mut desktop,
+        "extension.run",
+        json!({ "command": COMMAND, "params": { "kat": 4 } }),
+    )
+    .unwrap();
+    assert_eq!(done["data"]["aykiri"], 2, "{done:#}");
+    assert_eq!(desktop.given, [json!({ "kat": 4 })]);
+    assert_eq!(desktop.looks, 2);
+    assert_eq!(
+        agent_tools::call_words("extension.run", &json!({ "command": COMMAND })),
+        "Eklenti komutunu çalıştır · denetle-imar"
+    );
+}
+
 #[test]
 fn a_drawing_of_the_servers_own_has_no_extension_audits() {
     // docs/adr/8057 §27: the server's drawings have no extensions; their checks are the built-in ones, and an
@@ -1341,6 +1449,7 @@ fn a_drawing_of_the_servers_own_has_no_extension_audits() {
     for (name, args) in [
         ("audit.run", json!({ "command": RULE })),
         ("audit.report", json!({})),
+        ("extension.run", json!({ "command": COMMAND })),
     ] {
         let refused = tool(&mut s, &mut guard, name, args);
         assert!(

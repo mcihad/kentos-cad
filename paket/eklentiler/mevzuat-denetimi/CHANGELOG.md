@@ -7,3 +7,7 @@
   ve Dijital Proje (BIM) Yönetmeliği ekleriyle gelir. Kurum kendi yönetmeliğini, plan notunu ve kurallarını ekler, tek
   paketle başka bilgisayara taşır.
 - Hükümleri KentOS'ta seçilen yapay zekâ ajanı yorumlar; hazır kurallar ajansız da çalışır.
+- Asistan ve bağlı ajanlar da denetler: konuyu sözle istersiniz, bulguları maddesi ve ölçüsüyle söyler, her denetimin
+  PDF raporunu yazar.
+- Panel öndeki çizimi gösterir. Yazdığınız proje bilgileri ve denetimler çizimin dosyasıyla saklanır; “Farklı kaydet”te
+  yeni dosyaya da geçer.

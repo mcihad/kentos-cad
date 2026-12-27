@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import base64
 import builtins
+import dataclasses
 import importlib
 import importlib.util
 import io
 import json
 import re
+import shutil
 import subprocess
 import symtable
 import sys
@@ -30,9 +32,12 @@ sys.path[:0] = [str(FOLDER / "src"), str(ROOT / "python" / "tests")]
 
 from ext_double import Host  # noqa: E402
 from mevzuat_denetimi import layer_names  # noqa: E402
+from mevzuat_denetimi import answer as answering  # noqa: E402
+from mevzuat_denetimi.answer import WRITES_REPORT  # noqa: E402
+from mevzuat_denetimi.forms import NONE  # noqa: E402
 from mevzuat_denetimi.result import Result  # noqa: E402
 from mevzuat_denetimi.rules import BROKEN, KEPT, REVIEW  # noqa: E402
-from mevzuat_denetimi.store import Store  # noqa: E402
+from mevzuat_denetimi.store import About, Store  # noqa: E402
 
 from kentos import ext, ext_ai  # noqa: E402
 from kentos.cad import Document  # noqa: E402
@@ -128,18 +133,36 @@ class Case(unittest.TestCase):
         self.addCleanup(self._folder.cleanup)
         self.data = Path(self._folder.name) / "veri"
         self.out = Path(self._folder.name)
-        light = mock.patch.object(Document, "picture", blank)
-        light.start()
-        self.addCleanup(light.stop)
+        self.opened: dict[int, tuple[Document, dict[str, Any]]] = {}
+        real = Document.info
+        told = lambda doc: dataclasses.replace(real(doc), **self.opened.get(id(doc), (doc, {}))[1])  # noqa: E731
+        for name, stand_in in (("picture", blank), ("info", told)):
+            light = mock.patch.object(Document, name, stand_in)
+            light.start()
+            self.addCleanup(light.stop)
 
     def host(self, drawing: str = "mevzuat-ornek.dwg", agent: Any = None) -> Host:
         return Host(FOLDER, Document.open(SAMPLES / drawing), self.data, agent)
 
+    def front(self, opening: str, file: Path | None, drawing: str = "mevzuat-ornek.dwg") -> Document:
+        """A drawing as KentOS has it open: under a name for this opening of it, with the file it is saved to."""
+        doc = Document.open(SAMPLES / drawing)
+        self.saved(doc, file, opening=opening)
+        return doc
+
+    def saved(self, doc: Document, file: Path | None, **more: Any) -> None:
+        told = self.opened.get(id(doc), (doc, {}))[1]
+        self.opened[id(doc)] = doc, {**told, **more, "path": file, "name": file.stem if file else "Yeni proje"}
+
     def result(self, host: Host, scope: str) -> Result:
         store = Store(self.data)
-        found = store.result(store.place(host.doc, scope))
+        found = store.result(store.place(store.key(host.doc), scope))
         assert found is not None
         return found
+
+    def about(self, doc: Document) -> About:
+        store = Store(self.data)
+        return store.about(store.key(doc))
 
 
 class TheSample(Case):
@@ -153,6 +176,8 @@ class TheSample(Case):
         self.assertEqual(len(digital), len(known.DIGITAL), digital)
         self.assertIn(f"{len(result.of(BROKEN))} aykırı", str(said.message))
         self.assertEqual(host.doc.revision, revision, "an audit writes nothing into the drawing")
+        written = json.dumps(dataclasses.asdict(result), ensure_ascii=False)
+        self.assertNotIn("\u0307", written, "“İ” in lower case is “i”, not “i” with a second dot")
 
     def test_the_taller_one_breaks_what_is_asked_of_a_taller_house(self) -> None:
         host, known = self.host("mevzuat-ornek-9-kat.dwg"), sample()
@@ -261,35 +286,161 @@ class TheCommands(Case):
         shown["yer"] = "Merkez Mahallesi"
         self.kentos.run("sonuc-ac", on="denetim", denetim_secimi=zoning)
         self.assertEqual((shown["denetim_secimi"], shown["yer"]), (zoning, "Merkez Mahallesi"))
-        self.assertEqual(set(Store(self.data).about(self.kentos.doc).report), {"yer", "muellif", "klasor"}, "what the drawing says itself is not written over it")
+        self.assertEqual(set(self.about(self.kentos.doc).report), {"yer", "muellif", "klasor"}, "what the drawing says itself is not written over it")
 
     def test_one_drawing_s_panel_says_nothing_of_another(self) -> None:
-        shown = self.panel.values
-        shown.update(yan_bahce=2.5, proje="Lale", dosya=str(self.out / "lale.pdf"))
-        lale, self.kentos.doc = self.kentos.doc, Document.open(SAMPLES / "konut-3-1.dwg")
-        store = Store(self.data)
+        shown, lale, house = self.panel.values, self.kentos.doc, Document.open(SAMPLES / "konut-3-1.dwg")
+        typed = {"yan_bahce": 2.5, "proje": "Lale", "dosya": str(self.out / "lale.pdf")}
         for command, given in (("rapor-yaz", {}), ("bilgileri-kaydet", {}), ("karar-ver", {"bulgular": "0"}), ("bulgu-ac", {"bulgular": "0"})):
             with self.subTest(command):
                 self.kentos.doc = lale
                 self.kentos.run("panel-ac")
-                shown.update(yan_bahce=2.5, proje="Lale", dosya=str(self.out / "lale.pdf"))
-                self.kentos.doc = Document.open(SAMPLES / "konut-3-1.dwg")
+                shown.update(typed)
+                self.kentos.doc = house
                 said = self.kentos.run(command, on="denetim", **given)
                 self.assertIn("Panel önceki çizimi gösteriyordu", str(said.message))
                 self.assertEqual((shown["yan_bahce"], shown["proje"], self.panel.lists["bulgular"]), (None, "", []))
         self.assertFalse((self.out / "lale.pdf").exists())
         self.kentos.doc = lale
         self.kentos.run("panel-ac")
-        shown["yan_bahce"] = 2.5
-        house = self.kentos.doc = Document.open(SAMPLES / "konut-3-1.dwg")
+        self.assertEqual((shown["yan_bahce"], shown["proje"], Path(shown["dosya"]).parent), (2.5, "Lale", self.out), "what was typed waits for its own drawing")
+        shown["yan_bahce"] = 2.4
+        self.kentos.doc = house
         self.kentos.run("denetle", on="denetim", kapsam="imar")
-        self.assertFalse(store.about(house).facts, "the other drawing's side garden is not this one's")
+        self.assertFalse(self.about(house).facts, "the other drawing's side garden is not this one's")
         self.assertTrue(self.result(self.kentos, "imar"))
+        self.assertEqual(self.about(lale).facts, {"Yan bahçe": "2.4"})
 
     def test_an_audit_without_the_panel_leaves_the_facts_as_they_are(self) -> None:
         self.kentos.run("bilgileri-kaydet", on="denetim", yan_bahce=2.5)
         self.kentos.run("denetle", kapsam="imar")
         self.assertEqual(self.result(self.kentos, "imar").facts["Yan bahçe"], "2.5")
+
+    def test_a_ribbon_button_goes_by_what_is_typed_in_the_open_panel(self) -> None:
+        self.panel.set("yan_bahce", value=2.5)
+        self.kentos.run("denetle-imar")
+        self.assertEqual(self.result(self.kentos, "imar").facts["Yan bahçe"], "2.5")
+        self.assertEqual(self.about(self.kentos.doc).facts, {"Yan bahçe": "2.5"}, "kept for the drawing")
+
+    def test_a_panel_nothing_was_filled_in_loses_nothing(self) -> None:
+        self.kentos.run("bilgileri-kaydet", on="denetim", yan_bahce=2.5)
+        fresh = Host(FOLDER, self.kentos.doc, self.data)
+        fresh.panel("denetim").set("on_bahce", value=5.0)
+        fresh.run("denetle-imar")
+        self.assertEqual(self.about(self.kentos.doc).facts, {"Yan bahçe": "2.5", "Ön bahçe": "5"})
+
+    def test_an_agent_is_answered_with_what_was_found(self) -> None:
+        said = self.kentos.ask("denetle-imar").data
+        self.assertLess(len(json.dumps(said, ensure_ascii=False)), 4000, "a small model reads all of it")
+        self.assertEqual(said["counts"]["Aykırı"], 1)
+        side = said["findings"][0]
+        self.assertEqual((side["state"], side["title"]), ("Aykırı", "Yan bahçe mesafesi"))
+        self.assertIn("23 (1)", side["article"])
+        self.assertEqual((side["found"], side["where"]), ("en az 3,00 m istenir, 2,60 m ölçüldü.", "Yan bahçe (doğu)"))
+        self.assertIn("yan_bahce", said["askUser"], "the drawing does not say it")
+        self.assertFalse({"taks", "yencok"} & said["askUser"].keys(), "the drawing says the one, the other is not looked at")
+        self.assertIn("PDF", said["next"])
+        # What was found is read again without another audit, the person's word on it with it.
+        self.kentos.run("karar-ver", on="denetim", answers=({"karar": "inceleme", "aciklama": "Bitişik parselle birleşecek."},))
+        again = self.kentos.ask("panel-ac")
+        self.assertIn("Son denetim: İmar", str(again.message))
+        self.assertEqual([f.get("reviewer") for f in again.data["findings"]], ["Bitişik parselle birleşecek."])
+        fresh = Host(FOLDER, Document.open(SAMPLES / "konut-3-1.dwg"), self.data).ask("panel-ac")
+        self.assertEqual((fresh.message, fresh.data), ("Bu çizim henüz denetlenmedi.", None))
+
+    def test_an_agent_gives_what_the_user_told_it(self) -> None:
+        said = self.kentos.ask("denetle-imar", yan_bahce=4).data
+        self.assertNotIn("yan_bahce", said["askUser"])
+        self.assertIn("en az 4,00 m", said["findings"][0]["found"])
+        self.assertEqual(self.panel.values["yan_bahce"], 4, "the person sees what was given")
+        self.assertEqual(self.about(self.kentos.doc).facts, {"Yan bahçe": "4"})
+        # On another drawing's panel only what was given now is this one's.
+        lale, house = self.kentos.doc, Document.open(SAMPLES / "konut-3-1.dwg")
+        self.kentos.doc = house
+        self.kentos.ask("denetle-imar", kat_adedi=2)
+        self.assertEqual(self.about(house).facts, {"Kat adedi": "2"})
+        self.assertEqual(self.about(lale).facts, {"Yan bahçe": "4"})
+
+    def test_an_agents_zero_is_not_the_plans(self) -> None:
+        self.kentos.ask("denetle-imar", yan_bahce=4)
+        said = self.kentos.ask("denetle-imar", yan_bahce=0, arka_bahce=0, kat_adedi=4, yagmurlama="Yok").data
+        self.assertEqual(self.about(self.kentos.doc).facts, {"Yan bahçe": "4", "Kat adedi": "4", "Yağmurlama sistemi": "Yok"})
+        self.assertIn("(Yan bahçe, Arka bahçe)", said["notTaken"])
+        self.assertIn("en az 4,00 m", said["findings"][0]["found"], "what was told before holds")
+        self.assertEqual((self.panel.values["yan_bahce"], self.panel.values["arka_bahce"]), (4, None))
+        self.assertNotIn("notTaken", self.kentos.ask("denetle-imar", yan_bahce=3).data)
+        # The person's own 0 is the plan's.
+        self.kentos.run("bilgileri-kaydet", on="denetim", arka_bahce=0)
+        self.assertEqual(self.about(self.kentos.doc).facts["Arka bahçe"], "0")
+
+    def test_an_agent_has_the_report_written_beside_what_is_there(self) -> None:
+        manifest = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(WRITES_REPORT, f"ext.{manifest['id']}.rapor-yaz")
+        here = self.out / "proje"
+        here.mkdir()
+        (here / "lale.dwg").write_bytes((SAMPLES / "mevzuat-ornek.dwg").read_bytes())
+        kentos = Host(FOLDER, Document.open(here / "lale.dwg"), self.data)
+        self.assertIn("denetim yapılmadı", str(kentos.ask("rapor-yaz").message))
+        kentos.ask("denetle-imar")
+        first = kentos.ask("rapor-yaz", muellif="A. Kaya").data["file"]
+        self.assertEqual(Path(first), here / "lale-imar-ve-yaklasma-mesafeleri.pdf")
+        size = Path(first).stat().st_size
+        # Another's panel, or one never filled: the report is this drawing's all the same.
+        again = Host(FOLDER, kentos.doc, self.data)
+        second = again.ask("rapor-yaz").data["file"]
+        self.assertEqual(Path(second), here / "lale-imar-ve-yaklasma-mesafeleri-2.pdf", "nothing is written over")
+        self.assertEqual(Path(first).stat().st_size, size)
+        self.assertEqual(again.panel("denetim").values["muellif"], "A. Kaya", "kept for the drawing")
+
+    def test_an_agent_has_each_audits_report_written(self) -> None:
+        here = self.out / "proje"
+        here.mkdir()
+        (here / "lale.dwg").write_bytes((SAMPLES / "mevzuat-ornek.dwg").read_bytes())
+        kentos = Host(FOLDER, Document.open(here / "lale.dwg"), self.data)
+        kentos.ask("denetle-imar")
+        self.assertNotIn("others", kentos.ask("rapor-yaz").data)
+        kentos.ask("denetle-konu-kacis")
+        # The person looks at the first again; an agent that names none means the last one made.
+        store = Store(self.data)
+        kentos.run("sonuc-ac", on="denetim", denetim_secimi=store.place(store.key(kentos.doc), "imar"))
+        said = kentos.ask("rapor-yaz").data
+        self.assertEqual(Path(said["file"]).name, "lale-yangin-merdiveni-ve-kacis-yolu.pdf")
+        self.assertEqual([(o["kapsam"], o["audit"]) for o in said["others"]], [("imar", "İmar ve yaklaşma mesafeleri")])
+        named = kentos.ask("rapor-yaz", kapsam="imar").data
+        self.assertEqual((Path(named["file"]).name, named["audit"]), ("lale-imar-ve-yaklasma-mesafeleri-2.pdf", "İmar ve yaklaşma mesafeleri"))
+        self.assertEqual(named["others"][0]["kapsam"], "konu:kaçış")
+        self.assertIn("denetlenmedi. Denetlenenler: ", str(kentos.ask("rapor-yaz", kapsam="otopark").message))
+        self.assertEqual(len(list(here.glob("*.pdf"))), 3)
+
+    def test_opening_a_panel_loses_nothing_typed_in_it(self) -> None:
+        key = self.panel.lists["bulgular"][-1]["key"]
+        self.kentos.run("bulgu-suz", on="denetim", goster="hepsi")
+        self.panel.values.update(yan_bahce=2.5, muellif="A. Kaya", bulgular=key)
+        for command, words in (("panel-ac", "Son denetim: İmar"), ("rapor-ac", "PDF raporu yaz")):
+            with self.subTest(command):
+                self.assertIsNone(self.kentos.run(command), "it is seen, not told")
+                self.assertIn(words, self.panel.said[-1][1])
+                shown = self.panel.values
+                self.assertEqual((shown["yan_bahce"], shown["muellif"], shown["goster"], shown["bulgular"]), (2.5, "A. Kaya", "hepsi", key))
+        self.kentos.ask("rapor-ac", yer="Merkez")
+        self.assertEqual((self.panel.values["yer"], self.about(self.kentos.doc).report["yer"]), ("Merkez", "Merkez"))
+
+    def test_a_whole_audits_answer_tells_every_finding(self) -> None:
+        said = self.kentos.ask("denetle-tam").data
+        self.assertLess(len(json.dumps(said, ensure_ascii=False)), 11000)
+        pressing = sum(said["counts"].get(state, 0) for state in ("Aykırı", "Uzman incelemesi"))
+        self.assertEqual(pressing, len(said["findings"]))
+        self.assertTrue(all(f.get("where") or f.get("rows") for f in said["findings"]))
+        layers = next(f for f in said["findings"] if f["title"] == "Katman adı")
+        self.assertEqual((len(layers["rows"]), layers["moreRows"]), (3, 12))
+        self.assertIn("notJudged", said)
+        # Of a project with more of them the last stages' are counted, with the audits that tell them.
+        with mock.patch.object(answering, "MOST", 12):
+            short = answering.answer(self.result(self.kentos, "tam"))
+        self.assertEqual(len(short["findings"]) + sum(short["moreFindings"].values()), pressing)
+        manifest = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))
+        ids = {f"ext.{manifest['id']}.{c['id']}" for c in manifest["entrypoints"]["commands"]}
+        self.assertLessEqual(short["moreFindings"].keys(), ids)
 
     def test_a_report_is_not_written_without_an_audit_or_a_place(self) -> None:
         self.kentos.run("rapor-ac", on="denetim")
@@ -306,6 +457,101 @@ class TheCommands(Case):
         self.assertIn("ajansız da çalışır", str(self.kentos.run("ajani-dene", on="denetim").message))
         self.kentos.agent = Scripted(lambda *_: None)
         self.assertIn("yanıt verdi", str(self.kentos.run("ajani-dene", on="denetim").message))
+
+
+class TheDrawingInFront(Case):
+    """KentOS runs the panel's ``onDocument`` when another drawing comes to the front and when this one is saved as another
+    file."""
+
+    def shown(self, kentos: Host) -> dict[str, Any]:
+        self.assertIsNone(kentos.run("cizime-uy", on="denetim"), "nobody asked for it, so nothing is told")
+        return kentos.panel("denetim").values
+
+    def test_the_panel_follows_it_and_what_is_typed_waits(self) -> None:
+        kentos = self.host()
+        lale, house = kentos.doc, self.front("a-2", self.out / "ev.dwg", "konut-3-1.dwg")
+        self.assertEqual(self.shown(kentos)["denetim_secimi"], NONE, "opened by hand, it is filled")
+        kentos.run("denetle", on="denetim", kapsam="imar")
+        kentos.panel("denetim").values.update(yan_bahce=2.5, kullanim="Konut", muellif="A. Kaya", denetleyen="D. Yılmaz")
+        kentos.doc = house
+        shown = self.shown(kentos)
+        self.assertEqual((shown["yan_bahce"], shown["kullanim"], shown["muellif"], shown["proje"]), (None, NONE, "", ""))
+        self.assertEqual((shown["denetleyen"], kentos.panel("denetim").lists["bulgular"]), ("D. Yılmaz", []))
+        shown.update(yan_bahce=4.0, yer="Merkez")
+        kentos.doc = lale
+        shown = self.shown(kentos)
+        self.assertEqual((shown["yan_bahce"], shown["kullanim"], shown["muellif"], shown["yer"]), (2.5, "Konut", "A. Kaya", ""))
+        self.assertTrue(kentos.panel("denetim").lists["bulgular"])
+        self.assertEqual((self.about(house).facts, self.about(house).report), ({"Yan bahçe": "4"}, {"yer": "Merkez"}), "typed before any audit")
+
+    def test_the_first_save_takes_what_was_kept_along(self) -> None:
+        kentos = self.host()
+        new = kentos.doc = self.front("a-1", None)
+        kentos.run("denetle-imar")
+        kentos.run("bulgu-suz", on="denetim", goster="hepsi")
+        panel = kentos.panel("denetim")
+        self.assertEqual((panel.values["proje"], Path(panel.values["dosya"])), ("Yeni proje", Path.home() / "yeni-proje-imar-ve-yaklasma-mesafeleri.pdf"))
+        chosen = panel.lists["bulgular"][-1]["key"]
+        kentos.run("bulgu-ac", on="denetim", bulgular=chosen)
+        panel.values.update(yan_bahce=2.5, muellif="A. Kaya")
+        self.saved(new, self.out / "lale.dwg")
+        shown = self.shown(kentos)
+        self.assertEqual((shown["proje"], Path(shown["dosya"])), ("lale", self.out / "lale-imar-ve-yaklasma-mesafeleri.pdf"))
+        self.assertEqual((shown["yan_bahce"], shown["muellif"]), (2.5, "A. Kaya"))
+        self.assertEqual((shown["goster"], shown["bulgular"]), ("hepsi", chosen), "it is the same drawing: the panel stays as it was")
+        self.assertEqual(self.result(kentos, "imar").drawing, str(self.out / "lale.dwg"))
+        kentos.run("bulgu-ac", on="denetim", bulgular=chosen)
+        store = Store(self.data)
+        self.assertEqual({k.of for k in store.audits()}, {store.key(new)})
+        self.assertFalse([p for p in self.data.rglob("yeni*")], "the drawing without a name leaves nothing behind")
+
+    def test_saved_as_another_file_it_has_its_audits_there_too(self) -> None:
+        kentos = self.host()
+        first, second = self.out / "lale.dwg", self.out / "tadilat" / "lale-2.dwg"
+        doc = kentos.doc = self.front("a-1", first)
+        kentos.run("denetle", on="denetim", kapsam="imar", yan_bahce=2.5)
+        # What was kept for a file written over goes with it.
+        old = kentos.doc = self.front("a-0", second, "konut-3-1.dwg")
+        kentos.run("denetle", on="denetim", kapsam="konu:kapı")
+        kentos.run("bilgileri-kaydet", on="denetim", kat_adedi=2)
+        kentos.doc = doc
+        self.shown(kentos)
+        self.saved(doc, second)
+        shown = self.shown(kentos)
+        self.assertEqual((shown["yan_bahce"], shown["kat_adedi"], Path(shown["dosya"]).parent), (2.5, None, second.parent))
+        self.assertEqual([o["label"].split(",")[0] for o in kentos.panel("denetim").parts["denetim_secimi"]["options"]], ["İmar ve yaklaşma mesafeleri"])
+        # The first file is as it was, opened again under another name.
+        kentos.doc = self.front("a-3", first)
+        self.assertEqual((self.shown(kentos)["yan_bahce"], self.result(kentos, "imar").drawing), (2.5, str(first)))
+        self.assertEqual(old.info().path, second)
+
+    def test_drawings_without_a_file_share_nothing(self) -> None:
+        kentos = self.host()
+        one, two = self.front("a-1", None), self.front("a-2", None)
+        kentos.doc = one
+        kentos.run("denetle", on="denetim", kapsam="imar", yan_bahce=2.5)
+        kentos.doc = two
+        self.assertEqual((self.shown(kentos)["yan_bahce"], kentos.panel("denetim").lists["bulgular"]), (None, []))
+        self.assertIn("denetim yapılmadı", str(kentos.run("rapor-ac").message))
+
+    def test_a_save_no_one_was_told_of_is_found_at_the_next_press(self) -> None:
+        """The panel was out of sight when the drawing was saved: a button of the ribbon comes first."""
+        kentos = self.host()
+        doc = kentos.doc = self.front("a-1", None)
+        kentos.run("denetle", on="denetim", kapsam="imar")
+        kentos.panel("denetim").values.update(yan_bahce=2.5)
+        self.saved(doc, self.out / "lale.dwg")
+        kentos.run("denetle-konu-kapi")
+        self.assertEqual(self.about(doc).facts, {"Yan bahçe": "2.5"}, "typed for this drawing, whatever it was called then")
+        self.assertEqual(len(Store(self.data).audits_of(Store(self.data).key(doc))), 2)
+
+    def test_a_folder_taken_away_by_hand_stops_nothing(self) -> None:
+        kentos = self.host()
+        doc = kentos.doc = self.front("a-1", None)
+        kentos.run("denetle", on="denetim", kapsam="imar")
+        shutil.rmtree(self.data / "denetimler" / Store(self.data).audits()[0].id)
+        self.saved(doc, self.out / "lale.dwg")
+        self.assertEqual(self.shown(kentos)["denetim_secimi"], NONE)
 
 
 NOTE = """PLAN NOTLARI
@@ -497,7 +743,7 @@ class TheFiles(unittest.TestCase):
         commands = {c["id"] for c in manifest["entrypoints"]["commands"]}
         used = {str(v).rsplit("/", 1)[-1] for v in _values(manifest["contributions"], "command")}
         for file in sorted((FOLDER / "ui").glob("*.panel.json")):
-            used |= {str(v) for key in ("command", "onChange", "onSelect") for v in _values(json.loads(file.read_text(encoding="utf-8")), key)}
+            used |= {str(v) for key in ("command", "onChange", "onSelect", "onDocument") for v in _values(json.loads(file.read_text(encoding="utf-8")), key)}
         self.assertEqual(commands, used)
 
 

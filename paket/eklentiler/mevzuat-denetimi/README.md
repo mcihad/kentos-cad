@@ -12,7 +12,12 @@ resmi üzerinde kırmızıyla gösterir ve maddesiyle birlikte **PDF rapor** yaz
 - **Denetim paneli** sonucu gösterir: aşamalarına göre bulgular, işaretli resim, maddenin metni, ölçülen ve istenen değer.
   Bulguya ya da yerine basınca çizim oraya gider. **Karar ver** ile bir bulguya kendi kararınızı ve gerekçenizi yazarsınız;
   rapora ikisi birlikte girer, aynı bulgu sürdükçe karar da kalır.
+  Panel öndeki çizimi gösterir; başka çizime geçince yazdıklarınız kendi çiziminde kalır, “Farklı kaydet”te yeni dosyaya
+  da geçer.
 - **Rapor al** denetimin PDF'ini yazar.
+- **Asistan** aynı denetimleri sözle yapar: “Bu projeyi imar mevzuatına göre denetle”, “Yangın merdivenini denetle ve
+  raporunu yaz”. Düğmenin kendisini çalıştırır; sonuç yine paneldedir. İmar durumunu söylerseniz (ön bahçe 5 m, Yençok
+  12,50 m …) panele yazıp ona göre denetler.
 
 | Sıra | Aşama | Bakılan |
 |---|---|---|

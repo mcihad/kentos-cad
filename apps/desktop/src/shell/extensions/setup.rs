@@ -324,9 +324,10 @@ impl App {
         let Some(Pressed { kind, local, on }) = pressed else {
             return Task::none();
         };
-        if let Some(on) = on {
-            self.extensions.target_params = Some((ext.to_owned(), local.clone(), on));
-        }
+        let Some(on) = on else {
+            return self.ext_command(ext, &kind, &local);
+        };
+        self.extensions.target_params = Some((ext.to_owned(), local.clone(), on));
         self.ext_run(ext, &kind, &local)
     }
 

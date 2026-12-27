@@ -72,6 +72,17 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
   (8057 §130). Kurumun belgeleri, kuralları ve kararları eklentinin güncellenmesinden etkilenmez. (9522)
 - **§17 Panel, dolduğu çizime aittir.** Başka çizim öndeyken panelin bilgisi, sonucu ve raporu o çizim için kullanılmaz;
   denetim yeniden yapılınca panel yeni çizimin olur. (9522)
+- **§18 Asistan da denetler.** Şeritteki her denetim ajanın komutudur (8057 §131): Asistan ya da bağlı ajan istenen
+  konununkini çalıştırır. Yanıt kısa ama tamdır: her bulgunun maddesi, ölçülen ve istenen, yeri, yapılacak iş; 30'dan
+  çoksa kalanların sayısı ve onları anlatan aşama. (İlk biçimi 16 bulguyu anlatıp kalanını sayıyordu; gerçek denemede
+  model kalanı aramaya çıktı.) `panel-ac` son denetimi yeniden denetlemeden okutur. Hükmü yine eklenti verir, model
+  aktarır. Çizimde yazmayan imar bilgisi `askUser`'dadır: kullanıcının söylediği aynı komuta verilir, panelde görünür ve
+  o çizim için saklanır. Ajanın yazdığı 0 alınmaz: küçük model bilmediğine 0 yazar, 0 m bahçe de her uzaklığı
+  geçirirdi. Raporu `rapor-yaz` yazar: son denetiminkini, `kapsam` verilirse onunkini; yanıtı çizimin öbür denetimlerini
+  de sayar, ajan istenen her raporu ayrı yazar. Var olan dosyanın üstüne yazmaz, yeni ad verir. (9522)
+- **§19 Panel öndeki çizimi gösterir.** Bilgiler ve denetimler çizimin dosyasıyla saklanır, kaydedilmemiş çizimde
+  açılışıyla (8057 §133). Başka çizim öne gelince yazılanlar kendi çiziminde kalır. İlk kayıtta hepsi yeni dosyaya geçer;
+  “Farklı kaydet”te yenisine kopyalanır, eskisi de kalır; üstüne yazılan dosyanınki gider. (9522)
 
 Kanıt: `samples/mevzuat_ornek.py` üç yapı çizer ve her birinin bilinen aykırılıklarını yazar; tam denetim hepsini bulur,
 başka aykırılık bulmaz. Dört katlısında 18 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan
@@ -81,7 +92,8 @@ denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5
 
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|
-| Denetim aşamaları | yok: sonraki dilimde eklenti komutu çalıştırma ile | yok: aynı | yok: betik `cad.arch.audit`'i çağırır | var |
+| Denetim aşamaları, PDF raporu | var, `extension.run` | var | yok: betik `cad.arch.audit`'i çağırır | var |
+| Belge, kural ve kurum ayarı | yok: dosyayı ve kurumun kuralını kişi seçer | yok: aynı | yok: aynı | var |
 | Eski kural denetimi (`cad.arch.audit`) | var | var | var | var |
 
 Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 28 (15), Sivas 30 (20), BYKHY 20 (22), Otopark 12 (8), Sığınak

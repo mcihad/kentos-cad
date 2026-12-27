@@ -1,11 +1,11 @@
 //! The agents' common catalog (PY-AI-01: "eklenti/araç/form/ortam keşfi, yetenekler,
 //! şemalar, bağımlılıklar, örnekler ve hata kodları ortak katalogda"; docs/adr/8057 §109). `catalog.search` finds,
-//! beside the commands, the installed extensions and what they bring (rules, panels …) and the answers' codes, each
-//! with what to call next; `catalog.describe` describes an
+//! beside the commands, the installed extensions and what they bring (commands, rules, panels …) and the answers'
+//! codes, each with what to call next; `catalog.describe` describes an
 //! extension (its capabilities asked and given, the Python it needs and whether that is ready, its parts) and a code
 //! (what it means, whether calling again may help). An error's code had no meaning to look up.
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use super::{Host, lower, text};
 use crate::HeadlessError;
@@ -46,9 +46,11 @@ impl Kinds {
     }
 }
 
-/// A found thing: how many of the words it holds, its kind's order, and what the answer says of it.
+/// A found thing: how many of the words it holds, how many of them its name does, its kind's order, and what the answer
+/// says of it.
 struct Found {
     held: usize,
+    named: usize,
     order: u8,
     value: Value,
 }
@@ -56,6 +58,15 @@ struct Found {
 /// How many of `words` `hay` holds.
 fn held(hay: &str, words: &[String]) -> usize {
     words.iter().filter(|w| hay.contains(w.as_str())).count()
+}
+
+/// How many of `words` a thing holds in its name or its other words, and how many in its name.
+fn held_by(name: &str, others: &str, words: &[String]) -> (usize, usize) {
+    let (name, others) = (lower(name), lower(others));
+    let all = words
+        .iter()
+        .filter(|w| name.contains(w.as_str()) || others.contains(w.as_str()));
+    (all.count(), held(&name, words))
 }
 
 /// What `catalog.search` finds besides the commands, the best first, a page of `limit` from `offset`; how many in all;
@@ -86,6 +97,7 @@ pub(super) fn others(
     found.sort_by(|a, b| {
         b.held
             .cmp(&a.held)
+            .then(b.named.cmp(&a.named))
             .then(a.order.cmp(&b.order))
             .then_with(|| a.value["id"].as_str().cmp(&b.value["id"].as_str()))
     });
@@ -99,6 +111,19 @@ pub(super) fn others(
     (list, total, notes)
 }
 
+/// What to call next for each kind of the found, taken from them and said once: twenty commands of one extension would
+/// each repeat the same words.
+pub(super) fn how(found: &mut [Value]) -> Map<String, Value> {
+    let mut how = Map::new();
+    for one in found {
+        let next = one.as_object_mut().and_then(|fields| fields.remove("next"));
+        if let (Some(next), Some(kind)) = (next, one["kind"].as_str()) {
+            how.entry(kind).or_insert(next);
+        }
+    }
+    how
+}
+
 /// The installed extensions and their parts holding a word, from the host's `extensions` answer.
 fn extensions(answer: &Value, words: &[String]) -> Vec<Found> {
     let mut out = Vec::new();
@@ -110,16 +135,17 @@ fn extensions(answer: &Value, words: &[String]) -> Vec<Found> {
             .flatten()
             .filter_map(Value::as_str)
             .collect();
-        let hay = lower(&format!(
-            "{id} {} {} {}",
-            ext["name"].as_str().unwrap_or_default(),
+        let name = format!("{id} {}", ext["name"].as_str().unwrap_or_default());
+        let others = format!(
+            "{} {}",
             ext["summary"].as_str().unwrap_or_default(),
             keywords.join(" ")
-        ));
-        let n = held(&hay, words);
+        );
+        let (n, named) = held_by(&name, &others, words);
         if n > 0 {
             out.push(Found {
                 held: n,
+                named,
                 order: 0,
                 value: json!({
                     "kind": "extension",
@@ -132,23 +158,31 @@ fn extensions(answer: &Value, words: &[String]) -> Vec<Found> {
             });
         }
         for part in ext["contributions"].as_array().into_iter().flatten() {
-            let hay = lower(&format!(
-                "{} {}",
-                part["id"].as_str().unwrap_or_default(),
-                part["title"].as_str().unwrap_or_default()
-            ));
-            let n = held(&hay, words);
+            // By its own name: every part's id holds the extension's, whose words find the extension.
+            let whole = part["id"].as_str().unwrap_or_default();
+            let local = whole
+                .strip_prefix("ext.")
+                .and_then(|rest| rest.strip_prefix(id))
+                .unwrap_or(whole);
+            let name = format!("{local} {}", part["title"].as_str().unwrap_or_default());
+            let does = part["description"].as_str();
+            let (n, named) = held_by(&name, does.unwrap_or_default(), words);
             if n > 0 {
+                let mut value = json!({
+                    "kind": part["kind"],
+                    "id": part["id"],
+                    "title": part["title"],
+                    "extension": id,
+                    "next": part["use"],
+                });
+                if let Some(does) = does {
+                    value["summary"] = json!(does);
+                }
                 out.push(Found {
                     held: n,
+                    named,
                     order: 1,
-                    value: json!({
-                        "kind": part["kind"],
-                        "id": part["id"],
-                        "title": part["title"],
-                        "extension": id,
-                        "next": part["use"],
-                    }),
+                    value,
                 });
             }
         }
@@ -165,6 +199,7 @@ fn codes(words: &[String]) -> Vec<Found> {
             let n = held(c.code, words) + held(&lower(c.meaning), words);
             (exact || n > 0).then(|| Found {
                 held: if exact { words.len() + 1 } else { n },
+                named: held(c.code, words),
                 order: 2,
                 value: json!({
                     "kind": "code",

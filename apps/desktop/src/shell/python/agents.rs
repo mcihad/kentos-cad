@@ -118,6 +118,24 @@ impl App {
         }
     }
 
+    /// An extension's words about the drawing on their way to an agent: they go through the agent's veil as an answer of
+    /// the drawing's does (docs/adr/8057 §103); `everything`: as if every field were hidden.
+    fn veiled(&self, answer: Value, everything: bool) -> Value {
+        let veil = self
+            .document
+            .as_ref()
+            .and_then(|d| kentos_headless::Veil::for_agent(&d.model, everything));
+        match veil {
+            Some(veil) => veil.cut(answer),
+            None => answer,
+        }
+    }
+
+    /// The same for Asistan's calls answered later than they were asked (a run's end).
+    pub(crate) fn veiled_for_assistant(&self, answer: Value) -> Value {
+        self.veiled(answer, self.assistant.withholds_values())
+    }
+
     pub(crate) fn agents_answer(&mut self, request: &Value) -> Result<Value, (String, String)> {
         if self.python.link.is_none() {
             return Err(refused("closed", "Ajan bağlantısı kapatıldı."));
@@ -284,8 +302,9 @@ impl App {
             }
             _ => {}
         }
-        // An extension's audit rules (extensions/audit_agents.rs, docs/adr/8057 §27): a run reads the front drawing.
-        // A trial (extensions/trial.rs, §37) reads none: it runs on a synthetic drawing of its own.
+        // An extension's audit rules (extensions/audit_agents.rs, docs/adr/8057 §27) and commands (agent_runs.rs, §131):
+        // a run reads the front drawing. A trial (extensions/trial.rs, §37) reads none: it runs on a synthetic drawing of
+        // its own.
         match method {
             "trial" => {
                 let started = self
@@ -314,29 +333,40 @@ impl App {
                         &format!("“{id}” kurulu bir eklenti değil: catalog.search kurulu eklentileri bulur."),
                     )
                 })?;
-                let answer = json!({ "id": id, "report": report });
-                let veil = self
-                    .document
-                    .as_ref()
-                    .and_then(|d| kentos_headless::Veil::for_agent(&d.model, everything));
-                return Ok(match veil {
-                    Some(veil) => veil.cut(answer),
-                    None => answer,
-                });
+                return Ok(self.veiled(json!({ "id": id, "report": report }), everything));
             }
             "audit_report" => {
                 let offset = params.get("offset").and_then(Value::as_u64).unwrap_or(0);
                 let report = self.ext_audit_report(usize::try_from(offset).unwrap_or(usize::MAX));
-                // An extension's findings are its own words about the drawing: they go through the agent's veil as an
-                // answer of the drawing's does (docs/adr/8057 §103).
-                let veil = self
-                    .document
-                    .as_ref()
-                    .and_then(|d| kentos_headless::Veil::for_agent(&d.model, everything));
-                return Ok(match veil {
-                    Some(veil) => veil.cut(report),
-                    None => report,
-                });
+                return Ok(self.veiled(report, everything));
+            }
+            // An extension's command (extensions/agent_runs.rs, §131): what it is and takes, started on the front
+            // drawing, and its answer.
+            "extension_command" | "extension_run" | "extension_run_report" => {
+                let command = params
+                    .get("command")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| {
+                        refused(
+                            "invalid_request",
+                            "command gerekli: eklenti komutunun kimliği (ext.<eklenti>.<komut>).",
+                        )
+                    })?;
+                let answer = match method {
+                    "extension_command" => self.ext_command_card(command),
+                    "extension_run_report" => self.ext_agent_report(command),
+                    _ if named.is_some() && named != front => Err((
+                        "not_in_front",
+                        "Eklenti komutu öndeki çizimde çalışır: çizimi öne getirin.".to_owned(),
+                    )),
+                    _ => {
+                        let by = crate::works::By::of(who);
+                        self.ext_agent_run(command, params.get("params"), by)
+                    }
+                };
+                return answer
+                    .map(|answer| self.veiled(answer, everything))
+                    .map_err(|(code, why)| (code.to_owned(), why));
             }
             "audit" | "audit_fixed" => {
                 if named.is_some() && named != front {
@@ -409,7 +439,7 @@ impl App {
                     everything,
                 )
                 .map_err(|e| (e.code.to_owned(), e.message))?;
-                kentos_headless::rpc::with_file(method, &mut answer, doc.path.as_deref());
+                doc.tell_files(method, &mut answer);
                 if method == "summary"
                     && let Some(fields) = answer.as_object_mut()
                 {

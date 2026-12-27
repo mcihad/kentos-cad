@@ -284,12 +284,12 @@ impl App {
             // folded section (`drawn`, §38), nor one on another tab's page (§43).
             let drawn = p.drawn(at, c) && p.on_page(at, page);
             let row = if drawn { p.row_at(at) } else { None };
-            if drawn && let Some(bounds) = rows.end_unless(row, form.line_count()) {
-                form = form.cells(&bounds);
+            if drawn && let Some(ended) = rows.end_unless(row, form.line_count()) {
+                form = ended.gather(form);
             }
             if bar && p.tab_at(at).is_some_and(|t| tabs.contains(&t)) {
-                if let Some(bounds) = rows.end(form.line_count()) {
-                    form = form.cells(&bounds);
+                if let Some(ended) = rows.end(form.line_count()) {
+                    form = ended.gather(form);
                 }
                 form = form.wide(super::panel_tabs::tab_bar(&tabs, page, event));
                 bar = false;
@@ -297,7 +297,11 @@ impl App {
             if !drawn {
                 continue;
             }
-            rows.go_on(row, form.line_count());
+            rows.go_on(
+                row,
+                form.line_count(),
+                matches!(c, Component::Button { .. }),
+            );
             // One its rule or its code turned off is shown faded and takes no keys.
             let usable = p.usable(at, c);
             let on = |_: &str| usable;
@@ -818,8 +822,8 @@ impl App {
                 form = form.error(wrong);
             }
         }
-        if let Some(bounds) = rows.end(form.line_count()) {
-            form = form.cells(&bounds);
+        if let Some(ended) = rows.end(form.line_count()) {
+            form = ended.gather(form);
         }
         (form, tables)
     }

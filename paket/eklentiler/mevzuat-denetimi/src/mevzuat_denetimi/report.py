@@ -7,7 +7,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from .coded import MARK
-from .result import STATES, Finding, Result, Row
+from .result import STATES, Finding, Result, Row, kept_words
 from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
 from .vocabulary import listed, opening, within
 
@@ -318,7 +318,7 @@ def judged_by(finding: Finding) -> str:
 
 
 def kept_table(findings: list[Finding]) -> Table:
-    rows = [[f.article, f.title, decided(f) or f.kept or f.reason] for f in findings]
+    rows = [[f.article, f.title, decided(f) or kept_words(f) or f.reason] for f in findings]
     return Table(["Hüküm", "Konu", "Ölçülen (istenen)"], rows, [0.22, 0.24, 0.54], [KEPT] * len(rows))
 
 

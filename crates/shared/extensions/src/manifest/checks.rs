@@ -352,8 +352,31 @@ impl Manifest {
             let at = format!("/entrypoints/commands/{i}");
             claim(c, at.clone(), &entry.id, Kind::Command);
             c.line(&format!("{at}/title"), "Başlık", &entry.title, 80);
+            if let Some(description) = &entry.description {
+                c.line(&format!("{at}/description"), "Açıklama", description, 240);
+            }
             if let Some(icon) = &entry.icon {
                 c.icon(&format!("{at}/icon"), icon);
+            }
+            if let Some(panel) = &entry.panel
+                && !e.panels.iter().any(|p| p.id == *panel)
+            {
+                c.add(
+                    "manifest_command_panel",
+                    format!("{at}/panel"),
+                    format!(
+                        "“{panel}” bu eklentinin bir paneli değil: komutun formunu okuduğu panelin kimliği \
+                         (entrypoints.panels)."
+                    ),
+                );
+            }
+            // Which of the panel's inputs they are is checked with the panel's file (archive.rs).
+            if entry.panel.is_none() && !entry.inputs.is_empty() {
+                c.add(
+                    "manifest_command_panel",
+                    format!("{at}/inputs"),
+                    "inputs, komutun panelinin (panel) girdileridir: paneli de yazın.".to_owned(),
+                );
             }
             c.handler(&format!("{at}/handler"), &entry.handler);
         }

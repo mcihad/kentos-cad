@@ -105,6 +105,28 @@ fn typed(c: &Component) -> bool {
     )
 }
 
+/// The most choices a refusal counts.
+const TOLD: usize = 20;
+
+/// Why `given` is not taken: it is none of `options`, which are told.
+fn not_among(given: &str, options: &[Choice]) -> String {
+    let told: Vec<String> = options
+        .iter()
+        .take(TOLD)
+        .map(|o| match o.label == o.value {
+            true => o.value.clone(),
+            false => format!("{} ({})", o.value, o.label),
+        })
+        .collect();
+    let more = if options.len() > TOLD { ", …" } else { "" };
+    let told = if told.is_empty() {
+        "yok".to_owned()
+    } else {
+        told.join(", ")
+    };
+    format!("“{given}” seçeneklerde yok. Seçenekler: {told}{more}")
+}
+
 /// Options as the code gives them: `[{"value": …, "label": …}]` or values alone.
 fn options_of(id: &str, given: &Value) -> Result<Vec<Choice>, HeadlessError> {
     let wrong = || {
@@ -194,7 +216,7 @@ fn typed_words(c: &Component, value: &Value) -> Result<String, String> {
 }
 
 /// The drawing's layer ids, for a layer picker's value; none without a drawing.
-fn layer_ids(app: &App) -> Option<Vec<String>> {
+pub(super) fn layer_ids(app: &App) -> Option<Vec<String>> {
     let doc = &app.document.as_ref()?.model;
     Some(
         doc.layers()
@@ -351,7 +373,7 @@ pub(super) fn set(
                     .as_deref()
                     .unwrap_or_else(|| panel.options_of(&id, defined));
                 if !now.iter().any(|o| o.value == choice) {
-                    return Err(wrong(format!("“{choice}” seçeneklerde yok")));
+                    return Err(wrong(not_among(choice, now)));
                 }
                 Given::Choice(choice.to_owned())
             }
@@ -370,7 +392,7 @@ pub(super) fn set(
                         wrong("value seçenek değerlerinin listesi olmalı".to_owned())
                     })?;
                     if !now.iter().any(|o| o.value == v) {
-                        return Err(wrong(format!("“{v}” seçeneklerde yok")));
+                        return Err(wrong(not_among(v, now)));
                     }
                     chosen.push(v.to_owned());
                 }
@@ -678,7 +700,7 @@ impl App {
             .get(ext)
             .and_then(|r| r.run.as_ref())
             .ok_or_else(|| refused("busy", "Eklentinin çalışan bir işlevi yok."))?;
-        let origin = run.origin.clone();
+        let (origin, on) = (run.origin.clone(), run.session);
         // The panel the run started from, by its own number: closed and opened again, it is another (§117).
         let started_from = origin.as_ref().map(|o| o.instance);
         let named = params.get("panel").and_then(Value::as_str).is_some();
@@ -717,11 +739,23 @@ impl App {
                 )
             })?;
             self.extensions.panels[at].held = true;
+            self.ext_panel_filled(at, on);
+            if let Some(run) = self
+                .extensions
+                .runners
+                .get_mut(ext)
+                .and_then(|r| r.run.as_mut())
+            {
+                run.showed = true;
+            }
             return Ok(json!({ "applied": true }));
         }
         let Some(at) = open(self) else {
             return Ok(json!({ "applied": false, "closed": true }));
         };
+        if matches!(method, "panel.set" | "panel.rows") {
+            self.ext_panel_filled(at, on);
+        }
         let origin = super::panels::PanelOrigin {
             ext: ext.to_owned(),
             panel: local.clone(),
@@ -1000,7 +1034,7 @@ mod tests {
         assert_eq!(p.options_of("mahalle", &[]).len(), 2);
         assert_eq!(
             code(set(&mut p, &json!({ "id": "mahalle", "value": "a" }), None)),
-            "invalid_input: “mahalle” (select): “a” seçeneklerde yok."
+            "invalid_input: “mahalle” (select): “a” seçeneklerde yok. Seçenekler: Merkez, yeni (Yeni Mahalle)."
         );
         assert_eq!(
             code(set(

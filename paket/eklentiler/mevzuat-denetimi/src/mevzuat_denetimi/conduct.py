@@ -26,7 +26,8 @@ class NothingToAudit(Exception):
 def conduct(ctx: Any, store: Store, scope: Scope) -> Result:
     """Audits the drawing that is open. Nothing is written into it."""
     doc = ctx.doc
-    settings, about = store.settings, store.about(doc)
+    key = store.key(doc)
+    settings, about = store.settings, store.about(key)
 
     def tell(words: str) -> None:
         ctx.progress(0, None, words)
@@ -43,9 +44,9 @@ def conduct(ctx: Any, store: Store, scope: Scope) -> Result:
     if missing:
         project.notes.append(f"Yapay zekâ ajanı kullanılamadı, yalnız hazır kurallarla denetlendi: {missing}")
     count, jobs, papers = _judge(ctx, store, project, jobs, papers, method, gate=settings.gate and scope == WHOLE)
-    id = store.place(doc, scope.id)
+    id = store.place(key, scope.id)
     before = store.result(id)
-    result = make(doc, project, jobs, papers, count, documents, store.fresh(id), scope=scope, title=_title(doc), method=method, model=model, say=tell)
+    result = make(doc, project, jobs, papers, count, documents, store.fresh(id), scope=scope, method=method, model=model, say=tell)
     if before is not None:
         result.follow(before)
     return store.keep(id, result)
@@ -77,9 +78,3 @@ def _judge(ctx: Any, store: Store, project: Any, jobs: list[Job], papers: list[P
         return count, first, [p for p in papers if stage_of(p.topic).id == GATE]
     rest = [j for j in jobs if stage_of(j.topic).id != GATE]
     return count.joined(run(ctx, project, rest, method, learned, heard)), jobs, papers
-
-
-def _title(doc: Any) -> str:
-    """The project's name until the person writes one: the file's."""
-    name = str(doc.path or doc.name or "Adsız çizim").replace("\\", "/").rsplit("/", 1)[-1]
-    return name.rsplit(".", 1)[0] or name

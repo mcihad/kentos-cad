@@ -1,6 +1,6 @@
 //! What an agent is told of the drawing beside each message of its user (docs/adr/9520 §4): the unit, the active layer,
-//! the layers, what is drawn and where, what is selected and what the user sees. An agent that starts with these draws
-//! in its first call instead of asking them one by one.
+//! the layers, what is drawn and where, what is selected and what the user sees, and the installed extensions whose
+//! commands it can run. An agent that starts with these draws in its first call instead of asking them one by one.
 
 use std::fmt::Write as _;
 
@@ -12,6 +12,8 @@ use super::Host;
 const MOST_LAYERS: usize = 40;
 /// The most selected objects named.
 const MOST_SELECTED: usize = 20;
+/// The most installed extensions named.
+const MOST_EXTENSIONS: usize = 8;
 
 /// The drawing's state in a few lines, as the host lets an agent see it; none when no drawing is open.
 pub fn context(host: &mut dyn Host) -> Option<String> {
@@ -77,6 +79,25 @@ pub fn context(host: &mut dyn Host) -> Option<String> {
             let _ = write!(out, " {} {uid};", kind.as_deref().unwrap_or("nesne"));
         }
         out.push('\n');
+    }
+    // What the extensions here can do, for a request the catalog's own commands do not answer (docs/adr/8057 §131).
+    if let Ok(answer) = host.request("extensions", &none) {
+        let running = answer["extensions"].as_array().into_iter().flatten();
+        let runs = running.filter(|e| {
+            let parts = e["contributions"].as_array();
+            e["enabled"] == true && parts.is_some_and(|p| p.iter().any(|c| c["kind"] == "command"))
+        });
+        for ext in runs.take(MOST_EXTENSIONS) {
+            let _ = writeln!(
+                out,
+                "kurulu eklenti: {}: {} (komutlarını catalog.search bulur, extension.run çalıştırır)",
+                ext["name"].as_str().unwrap_or_default(),
+                ext["summary"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .trim_end_matches('.'),
+            );
+        }
     }
     Some(out)
 }

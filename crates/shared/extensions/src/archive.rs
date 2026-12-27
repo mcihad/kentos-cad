@@ -636,6 +636,8 @@ fn check_references(manifest: &Manifest, files: &BTreeMap<String, Vec<u8>>, out:
                         .collect();
                     out.problems
                         .extend(crate::ui_panel::check(path, &value, &commands));
+                    out.problems
+                        .extend(crate::ui_panel::input::check(manifest, path, &value));
                     // A file picker reads a file the user gives, a save picker writes one where the user chose: its
                     // extension says so (docs/adr/8057 §41, §44).
                     let pickers: Vec<&serde_json::Value> = value

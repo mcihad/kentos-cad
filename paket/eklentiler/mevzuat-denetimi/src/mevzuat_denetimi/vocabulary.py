@@ -13,10 +13,15 @@ def fold(text: str) -> str:
     return " ".join(text.translate(_FOLD).lower().split())
 
 
+def lower(text: str) -> str:
+    """Lower case by Turkish: “DİKDÖRTGEN IŞIKLIK” → “dikdörtgen ışıklık”."""
+    return text.replace("I", "ı").replace("İ", "i").lower()
+
+
 def sentence(text: str) -> str:
     """Lower case with a capital first letter, by Turkish: “ZEMİN KAT” → “Zemin kat”; a section's letters stay as they
     are: “A-A KESİTİ” → “A-A kesiti”."""
-    words = [w if re.fullmatch(r"\w(-\w)+", w) else w.replace("I", "ı").replace("İ", "i").lower() for w in text.split()]
+    words = [w if re.fullmatch(r"\w(-\w)+", w) else lower(w) for w in text.split()]
     return opening(" ".join(words))
 
 

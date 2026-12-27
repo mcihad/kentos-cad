@@ -551,7 +551,7 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
     );
     assert!(panel.running.is_none());
     // Durdur: said as the user's choice, not in red.
-    app.ext_panel_stopped(&origin);
+    app.ext_panel_stopped(&origin, true);
     assert_eq!(
         app.extensions.panel().unwrap().said,
         Some((
@@ -1061,7 +1061,7 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
         table: Some("dagilim".into()),
         instance: app.extensions.instance_of(VITRIN, "deger-paneli"),
     };
-    app.ext_panel_stopped(&origin);
+    app.ext_panel_stopped(&origin, true);
     assert!(app.extensions.panel().unwrap().rerun.is_none());
     let _ = std::fs::remove_dir_all(&dir);
 }

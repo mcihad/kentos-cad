@@ -36,6 +36,30 @@ fn panel() -> Value {
     })
 }
 
+/// What fills a panel for the drawing in front (docs/adr/8057 §133) is one of the extension's commands, said where it is
+/// written when it is not; a panel without it reads as before.
+#[test]
+fn a_panels_on_document_is_one_of_its_commands() {
+    let panel = |on: Value| {
+        json!({ "format": FORMAT, "schemaVersion": VERSION, "title": "Denetim", "onDocument": on,
+            "body": [{ "type": "textField", "id": "ad", "label": "Ad" }] })
+    };
+    let good = panel(json!("doldur"));
+    assert!(check("ui/d.panel.json", &good, &["doldur"]).is_empty());
+    let read_back = read(&good).expect("a panel");
+    assert_eq!(read_back.on_document.as_deref(), Some("doldur"));
+    let written = serde_json::to_value(&read_back).expect("written");
+    assert_eq!(written["onDocument"], "doldur");
+    for wrong in [json!("yok"), json!(true)] {
+        let said = check("ui/d.panel.json", &panel(wrong), &["doldur"]);
+        let at: Vec<_> = said.iter().filter_map(|p| p.at.as_deref()).collect();
+        assert_eq!(at, ["/onDocument"], "{said:?}");
+    }
+    let mut without = good.clone();
+    without.as_object_mut().unwrap().remove("onDocument");
+    assert_eq!(read(&without).expect("a panel").on_document, None);
+}
+
 /// A panel's outputs may stand under a sash (docs/adr/8057 §69): `split` true or false, said where it is written
 /// otherwise.
 #[test]

@@ -123,6 +123,16 @@ impl Host for AppHost<'_> {
         Ok(json!({ "status": "running", "rule": rule }))
     }
 
+    /// An extension's command goes as an audit's run does (docs/adr/8057 §131, `App::assistant_run_ended`); one that
+    /// ended at once (its environment not there) is answered now.
+    fn run_wait(&mut self, command: &str) -> Result<Value, HeadlessError> {
+        let report = self.request("extension_run_report", &json!({ "command": command }))?;
+        if report["status"] == "running" {
+            self.0.assistant.later = Some(super::Pending::Run(command.to_owned()));
+        }
+        Ok(report)
+    }
+
     /// An extension's trial runs in the background (docs/adr/8057 §37): the call is answered when it ends
     /// (`App::assistant_trial_ended`), not waited for here.
     fn trial_wait(&mut self) -> Result<Value, HeadlessError> {
@@ -151,8 +161,9 @@ fn stable(code: &str) -> &'static str {
         "stale_report",
         "unknown_finding",
         "not_written",
-        // An extension's trial (extensions/trial.rs).
+        // An extension's trial (extensions/trial.rs) and command (extensions/agent_runs.rs).
         "unknown_extension",
+        "unknown_component",
     ];
     KNOWN
         .iter()

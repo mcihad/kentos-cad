@@ -105,8 +105,8 @@ class Panel:
 class Context:
     """A command's context: the drawing, the panel it was pressed on, what the person answers its questions with."""
 
-    def __init__(self, host: Host, panel: Panel | None, params: dict[str, Any], answers: list[Any]) -> None:
-        self.doc, self.data, self.panel, self.params = host.doc, host.data, panel, params
+    def __init__(self, host: Host, panel: Panel | None, params: dict[str, Any], answers: list[Any], given: dict[str, Any] | None) -> None:
+        self.doc, self.data, self.panel, self.params, self.given = host.doc, host.data, panel, params, given
         self.package = host.folder
         self._host, self._answers = host, answers
         self.asked: list[tuple[str, Any]] = []
@@ -129,8 +129,8 @@ class Context:
     def open_panel(self, id: str) -> Panel:
         return self._host.panel(id)
 
-    def message(self, text: str, title: str | None = None) -> ext.CommandResult:
-        return ext.CommandResult(title=title, message=text)
+    def message(self, text: str, title: str | None = None, data: Any = None) -> ext.CommandResult:
+        return ext.CommandResult(title=title, message=text, data=data)
 
     def cancelled(self) -> ext.CommandResult:
         return ext.CommandResult(cancelled=True)
@@ -172,6 +172,7 @@ class Host:
         self.folder, self.doc, self.data, self.agent = folder, doc, data, agent or NoAgent()
         commands = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["entrypoints"]["commands"]
         self.handlers = {command["id"]: command["handler"] for command in commands}
+        self.forms = {command["id"]: (command.get("panel"), command.get("inputs")) for command in commands}
         self.panels: dict[str, Panel] = {}
         self.context: Context | None = None
 
@@ -179,9 +180,25 @@ class Host:
         return self.panels.setdefault(id, Panel(self.folder, id))
 
     def run(self, command: str, on: str | None = None, answers: tuple[Any, ...] = (), **params: Any) -> ext.CommandResult:
-        """A ribbon button's command, or one of the panel ``on`` with its values and ``params`` over them."""
+        """A ribbon button's command, with the values of the panel it reads when that is open; or one of the panel ``on``,
+        ``params`` typed and chosen in it before the press."""
+        form, _ = self.forms[command]
+        panel = self.panel(on) if on else self.panels.get(form)
+        if on and panel:
+            panel.values.update(params)
+        return self._run(command, panel, {**(panel.values if panel else {}), **params}, list(answers), None)
+
+    def ask(self, command: str, **given: Any) -> ext.CommandResult:
+        """The command run by an agent: what it gives is written in the panel the command reads, which is opened for it."""
+        form, inputs = self.forms[command]
+        assert set(given) <= set(inputs or given), f"{command} takes {inputs}"
+        panel = self.panel(form) if form else None
+        assert panel is not None or not given, f"{command} takes nothing"
+        for id, value in given.items():
+            panel.set(id, value=value)  # type: ignore[union-attr]
+        return self._run(command, panel, dict(panel.values) if panel else {}, [], given)
+
+    def _run(self, command: str, panel: Panel | None, params: dict[str, Any], answers: list[Any], given: dict[str, Any] | None) -> ext.CommandResult:
         module, name = self.handlers[command].split(":")
-        panel = self.panel(on) if on else None
-        given = {**(panel.values if panel else {}), **params}
-        self.context = Context(self, panel, given, list(answers))
+        self.context = Context(self, panel, params, answers, given)
         return getattr(importlib.import_module(module), name)(self.context)

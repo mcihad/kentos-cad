@@ -182,7 +182,8 @@ fn stable(code: &str) -> &'static str {
         "unknown_command",
         "unknown_object",
         "values_withheld",
-        // An extension audit's (the desktop's extensions/audit_agents.rs).
+        // An extension's audit rules and commands (the desktop's extensions/audit_agents.rs, agent_runs.rs).
+        "unknown_extension",
         "unknown_rule",
         "not_ready",
         "not_in_front",

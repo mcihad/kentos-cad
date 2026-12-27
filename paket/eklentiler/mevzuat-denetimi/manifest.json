@@ -53,142 +53,567 @@
       {
         "id": "denetle-tam",
         "title": "Tam denetim",
+        "description": "Projeyi imar durumundan dijital projeye bütün aşamalarda mevzuata göre denetler; aykırı yerleri maddesi, ölçüsü ve plandaki resmiyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_tam"
       },
       {
         "id": "denetle-imar",
         "title": "İmar ve yaklaşma mesafeleri denetimi",
+        "description": "Yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS ve kat adedi: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_imar"
       },
       {
         "id": "denetle-konu-bahce",
         "title": "Yaklaşma mesafeleri denetimi",
+        "description": "Yapının ön, yan ve arka bahçe mesafeleri: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_bahce"
       },
       {
         "id": "denetle-konu-imar",
         "title": "TAKS, KAKS ve kat adedi denetimi",
+        "description": "Taban alanı (TAKS), inşaat alanı (KAKS, emsal) ve kat adedi, imar durumundaki değerlere göre: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_imar"
       },
       {
         "id": "denetle-kutle",
         "title": "Yükseklik, çatı ve çıkmalar denetimi",
+        "description": "Kat ve bina yükseklikleri, çıkmalar, saçak ve mahya: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_kutle"
       },
       {
         "id": "denetle-konu-kat-yuksekligi",
         "title": "Kat ve bina yükseklikleri denetimi",
+        "description": "Kat yükseklikleri, katların iç yüksekliği ve bina yüksekliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_kat_yuksekligi"
       },
       {
         "id": "denetle-konu-cikma",
         "title": "Çıkmalar denetimi",
+        "description": "Balkonların ve kapalı çıkmaların yola, yan ve arka bahçeye taşması: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_cikma"
       },
       {
         "id": "denetle-konu-cati",
         "title": "Çatı ve saçak denetimi",
+        "description": "Mahya yüksekliği ve çatı eğimi: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_cati"
       },
       {
         "id": "denetle-ortak",
         "title": "Giriş, merdiven ve asansör denetimi",
+        "description": "Bina girişi, ortak merdiven, asansör, ışıklık ve hava bacaları: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_ortak"
       },
       {
         "id": "denetle-konu-giris",
         "title": "Bina girişi denetimi",
+        "description": "Bina giriş koridorunun genişliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_giris"
       },
       {
         "id": "denetle-konu-merdiven",
         "title": "Merdivenler denetimi",
+        "description": "Ortak ve konut içi merdivenlerin kol genişliği, sahanlıkları ve basamakları: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_merdiven"
       },
       {
         "id": "denetle-konu-asansor",
         "title": "Asansör denetimi",
+        "description": "Asansör zorunluluğu ve sayısı, kabin ölçüleri, sedye asansörü: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_asansor"
       },
       {
         "id": "denetle-konu-isiklik",
         "title": "Işıklık ve hava bacası denetimi",
+        "description": "Işıklık ve hava bacası ölçüleri, odaların, banyo ve tuvaletin penceresi: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_isiklik"
       },
       {
         "id": "denetle-daire",
         "title": "Bağımsız bölümler denetimi",
+        "description": "Odaların ölçüleri, koridorlar, kapı ve pencereler: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_daire"
       },
       {
         "id": "denetle-konu-mahal",
         "title": "Mahal ölçüleri denetimi",
+        "description": "Oda, mutfak, banyo ve tuvaletin en küçük alanı ve dar kenarı, hol ve koridorun genişliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_mahal"
       },
       {
         "id": "denetle-konu-kapi",
         "title": "Kapı ve pencereler denetimi",
+        "description": "Bina giriş, bağımsız bölüm, mahal ve balkon kapılarının genişliği: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_kapi"
       },
       {
         "id": "denetle-yangin",
         "title": "Yangın ve kaçış denetimi",
+        "description": "Kaçış merdiveni, kaçış uzaklığı, çıkışlar ve yangın bölmeleri: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_yangin"
       },
       {
         "id": "denetle-konu-kacis",
         "title": "Yangın merdiveni ve kaçış yolu denetimi",
+        "description": "Kaçış merdivenlerinin sayısı, genişliği ve basamakları, kaçış uzaklıkları, çıkışlar ve yangın güvenlik holü: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_kacis"
       },
       {
         "id": "denetle-konu-yangin",
         "title": "Yangın bölmeleri denetimi",
+        "description": "Yangın duvarları, kapıları ve bölmeleriyle ilgili hükümler; çoğuna belgesinden bakılır: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_yangin"
       },
       {
         "id": "denetle-erisim",
         "title": "Erişilebilirlik denetimi",
+        "description": "Engelli erişimi: rampa, kapı, asansör ve dolaşım: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_erisim"
       },
       {
         "id": "denetle-otopark",
         "title": "Otopark ve sığınak denetimi",
+        "description": "Otopark yerlerinin sayısı ve ölçüsü, sığınak: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_otopark"
       },
       {
         "id": "denetle-konu-siginak",
         "title": "Sığınak denetimi",
+        "description": "Sığınak gerekip gerekmediği, alanı, iç yüksekliği, tuvaleti ve çıkışları: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_siginak"
       },
       {
         "id": "denetle-konu-otopark",
         "title": "Otopark denetimi",
+        "description": "Gereken otopark yeri sayısı, yerlerin ölçüleri, önlerindeki yol, rampa ve engelli yerleri: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_otopark"
       },
       {
         "id": "denetle-dijital",
         "title": "Dijital proje (BIM) denetimi",
+        "description": "Katman, blok ve dosya adları, mahal numaraları, yazı, çizgi tipi ve taramalar: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_dijital"
       },
       {
         "id": "denetle-konu-katman",
         "title": "Katman ve blok adları denetimi",
+        "description": "Katman ve blok adlarının Dijital Proje Yönetmeliği EK-4 düzenine uygunluğu: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_katman"
       },
       {
         "id": "denetle-konu-pafta",
         "title": "Mahal numarası, yazı ve çizgi tipleri denetimi",
+        "description": "Mahal numaraları ve adları, ölçü yazısı, taramalar, kesit ve aks çizgileri (Dijital Proje Yönetmeliği): mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_pafta"
       },
       {
         "id": "denetle-konu-dosya",
         "title": "Dosya adı ve düzeni denetimi",
+        "description": "Dosya adının düzeni ve dosyadaki çizimler (Dijital Proje Yönetmeliği EK-2): mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.buttons:denetle_konu_dosya"
       },
       {
         "id": "panel-ac",
         "title": "Denetim paneli",
+        "description": "Çizimin son denetimini bulgularıyla, resimleriyle ve proje bilgileriyle gösteren paneli açar; yeniden denetlemez.",
+        "panel": "denetim",
+        "inputs": [
+          "kullanim",
+          "nizam",
+          "yagmurlama",
+          "taks",
+          "kaks",
+          "kat_adedi",
+          "yencok",
+          "on_bahce",
+          "yan_bahce",
+          "arka_bahce",
+          "parsel_alani"
+        ],
         "handler": "mevzuat_denetimi.commands:open_audit_panel"
+      },
+      {
+        "id": "cizime-uy",
+        "title": "Öne gelen çizimi göster",
+        "handler": "mevzuat_denetimi.commands:follow_drawing"
       },
       {
         "id": "denetle",
@@ -238,16 +663,39 @@
       {
         "id": "rapor-ac",
         "title": "Rapor al",
+        "description": "Çizimin son denetiminin (kapsam verilirse onun) raporunu hazırlar: panelin Rapor sayfasını bilgileri dolu olarak açar, PDF oradan yazılır.",
+        "panel": "denetim",
+        "inputs": [
+          "kapsam",
+          "proje",
+          "yer",
+          "parsel",
+          "muellif",
+          "aciklama",
+          "denetleyen"
+        ],
         "handler": "mevzuat_denetimi.commands:open_report_page"
       },
       {
         "id": "rapor-yaz",
         "title": "PDF raporu yaz",
+        "description": "Çizimin son denetiminin (kapsam verilirse onun) raporunu, işaretli resimleri ve maddeleriyle PDF dosyasına yazar; her denetimin raporu ayrıdır.",
+        "panel": "denetim",
+        "inputs": [
+          "kapsam",
+          "proje",
+          "yer",
+          "parsel",
+          "muellif",
+          "aciklama",
+          "denetleyen"
+        ],
         "handler": "mevzuat_denetimi.commands:write_report"
       },
       {
         "id": "belgeler-ac",
         "title": "Denetim belgeleri",
+        "description": "Denetimde kullanılan yönetmelikleri gösterir; kurumun yönetmeliği, plan notu ve kendi kuralları buradan eklenir.",
         "handler": "mevzuat_denetimi.commands:open_documents"
       },
       {
@@ -293,6 +741,7 @@
       {
         "id": "kurum-ac",
         "title": "Kurum ayarları",
+        "description": "Kurumun adı, birimi ve amblemi, denetimin sırası ve kurum paketi.",
         "handler": "mevzuat_denetimi.commands:open_institution"
       },
       {

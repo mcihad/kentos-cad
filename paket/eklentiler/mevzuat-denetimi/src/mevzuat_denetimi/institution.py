@@ -16,7 +16,7 @@ from .project import MEASURES
 from .rules import AT_LEAST_OP, AT_MOST_OP, BETWEEN
 from .stages import topic
 from .store import Store, known, read_json, slug, write_json
-from .vocabulary import ROOMS
+from .vocabulary import ROOMS, within
 
 FORMAT = "kentos.mevzuat.kurum"
 #: What the set-up file holds of the extension's folder. The drawings audited and their results stay where they are.
@@ -78,7 +78,7 @@ def add_rule(store: Store, *, title: str, subject: str, measure: str, op: str, l
     number = max((int(n) for n in lines), default=0) + 1
     m = MEASURES[measure]
     bound = {AT_LEAST_OP: f"en az {limit:g}", AT_MOST_OP: f"en çok {limit:g}", BETWEEN: f"{limit:g} ile {high or 0:g} arasında"}[op]
-    text = f"{title.strip()}: {m.title.lower()}{f' ({role})' if role else ''} {bound} {'' if m.unit == 'adet' else m.unit}".rstrip() + "."
+    text = f"{title.strip()}: {within(m.title)}{f' ({role})' if role else ''} {bound} {'' if m.unit == 'adet' else m.unit}".rstrip() + "."
     lines[str(number)] = text + (f" Dayanak: {basis.strip().rstrip('.')}." if basis.strip() else "")
     condition: dict[str, Any] = {"title": title.strip(), "measure": measure, "roles": [role] if role else [], "op": op, "limit": limit, "quote": text}
     if op == BETWEEN:

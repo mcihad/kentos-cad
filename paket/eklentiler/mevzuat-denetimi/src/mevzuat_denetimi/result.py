@@ -23,6 +23,9 @@ from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW, Outcome, asked_of, me
 from .stages import STAGES, TOPICS, WHOLE, Scope, order, stage_of, topic
 from .vocabulary import listed, within
 
+#: What KentOS calls a project nobody named.
+UNNAMED = "Yeni proje"
+
 #: The states as a person reads them, the most pressing first.
 STATES = {
     BROKEN: "Aykırı",
@@ -138,6 +141,8 @@ class Result:
     #: What was audited: every stage, one of them, or one subject.
     scope: str = WHOLE.id
     subject: str = WHOLE.title
+    #: What the drawing calls its project; empty for one that was never named.
+    named: str = ""
     drawing: str = ""
     date: str = ""
     version: str = __version__
@@ -200,6 +205,15 @@ class Result:
             return None
 
 
+def title_of(info: Any) -> str:
+    """What an open drawing is called until the person names it: its file."""
+    return info.file.stem if info.file else str(info.name or "Adsız çizim")
+
+
+def drawing_of(info: Any) -> str:
+    return str(info.file or info.name)
+
+
 def make(
     doc: Any,
     project: Project,
@@ -210,7 +224,6 @@ def make(
     folder: Path,
     *,
     scope: Scope,
-    title: str,
     method: str,
     model: str,
     say: Callable[[str], None] = lambda _: None,
@@ -218,7 +231,9 @@ def make(
     """The audit's result with its pictures drawn into ``folder``."""
     topics = {(j.document.id, j.clause.id): j.topic for j in jobs}
     now = datetime.datetime.now()
-    result = Result(title=title, scope=scope.id, subject=scope.title, drawing=str(doc.path or doc.name or ""), date=now.strftime("%d.%m.%Y %H:%M"))
+    info = doc.info()
+    named = info.name if info.name != UNNAMED else ""
+    result = Result(title=title_of(info), named=named, scope=scope.id, subject=scope.title, drawing=drawing_of(info), date=now.strftime("%d.%m.%Y %H:%M"))
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.png"):
         old.unlink()
@@ -313,11 +328,17 @@ def _finding(project: Project, v: Verdict, topic_id: str, today: str) -> Finding
 
 
 def _title(v: Verdict) -> str:
-    """What the finding is about: the measures that broke or are to be looked at, else the article's own name."""
-    names = list(dict.fromkeys(o.condition.title for o in v.outcomes if o.state == v.state)) if v.state in (BROKEN, REVIEW) else []
+    """What the finding is about: what its rules measure, else the article's own name, which its other clauses have
+    too."""
+    names = list(dict.fromkeys(o.condition.title for o in v.outcomes if o.state == v.state))
     if v.by.startswith("kural") and 0 < len(names) <= 3:
         return listed([names[0], *(within(n) for n in names[1:])])
     return v.clause.title or (names[0] if names else v.document.label)
+
+
+def kept_words(finding: Finding) -> str:
+    """What was measured and is kept, without the finding's own name said again."""
+    return finding.kept.removeprefix(f"{finding.title}: ")
 
 
 #: Where a thing stands that is on no storey.

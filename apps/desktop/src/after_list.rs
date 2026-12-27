@@ -66,6 +66,8 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(ext_point_tasks),
     // The Python environment of an extension the manager chose itself (extensions/environment.rs).
     hook!(ext_look_tasks),
+    // An extension's panel in sight is filled for the drawing in front (extensions/panel_document.rs).
+    hook!(ext_document_tasks),
     hook!(follow_hover),
     hook!(follow_tracking),
     // The modules' work that follows the window: Mimari's underlay models read, their plan drawn (underlays.rs).
@@ -84,6 +86,13 @@ pub(crate) static AFTER: &[Hook] = &[
         app.follow_ifc_viewer();
         Task::batch([scene3d, app.follow_windows()])
     }),
+    // An agent's run of an extension's command whose process went without a word is over (extensions/agent_runs.rs).
+    hook!(ext_agent_lost, |app, _pass| {
+        app.ext_agent_lost();
+        Task::none()
+    }),
+    // A call of Asistan's that waited for an extension's run to end is run once none goes (assistant/mod.rs).
+    hook!(assistant_next).after(&["ext_agent_lost"]),
     // The panels Asistan folded for its room open again when it leaves the front (assistant/drawn.rs).
     hook!(assistant_room, |app, _pass| {
         app.assistant_room_given_back();

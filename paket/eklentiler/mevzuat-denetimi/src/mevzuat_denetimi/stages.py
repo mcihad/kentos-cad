@@ -11,11 +11,13 @@ from .vocabulary import fold
 
 @dataclass(frozen=True)
 class Topic:
-    """A subject: what one button of the ribbon audits. ``words`` find it in a clause nobody has sorted yet."""
+    """A subject: what one button of the ribbon audits, ``about`` what it looks at. ``words`` find it in a clause nobody
+    has sorted yet."""
 
     id: str
     title: str
     stage: str
+    about: str = ""
     words: tuple[str, ...] = ()
 
 
@@ -41,25 +43,25 @@ STAGES: tuple[Stage, ...] = (
 #: In the order they are audited and reported. The first whose word stands in a clause is its subject, so the narrower
 #: ones carry the more telling words.
 TOPICS: tuple[Topic, ...] = (
-    Topic("bahçe", "Yaklaşma mesafeleri", "imar", ("bahce mesafe", "cekme mesafe", "yaklasma mesafe", "yaklasma sinir", "komsu mesafe", "bina derinli")),
-    Topic("imar", "TAKS, KAKS ve kat adedi", "imar", ("taks", "kaks", "emsal", "taban alani", "kat adedi", "insaat alani", "yapi nizam", "parsel buyuk", "ifraz")),
-    Topic("kat yüksekliği", "Kat ve bina yükseklikleri", "kutle", ("kat yuksekli", "bina yuksekli", "ic yuksekli", "yapi yuksekli", "su basman", "subasman", "yencok", "sacak seviye")),
-    Topic("çıkma", "Çıkmalar", "kutle", ("cikma", "balkon", "teras")),
-    Topic("çatı", "Çatı ve saçak", "kutle", ("cati", "sacak", "mahya", "parapet")),
-    Topic("kaçış", "Yangın merdiveni ve kaçış yolu", "yangin", ("kacis", "yangin merdiven", "acil cikis", "yangin guvenlik hol", "cikis kapi")),
-    Topic("yangın", "Yangın bölmeleri", "yangin", ("yangin", "itfaiye", "duman", "yagmurlama")),
-    Topic("erişilebilirlik", "Engelli erişimi ve rampalar", "erisim", ("engelli", "erisilebilir", "tekerlekli")),
-    Topic("sığınak", "Sığınak", "otopark", ("siginak",)),
-    Topic("otopark", "Otopark", "otopark", ("otopark", "park yeri", "garaj")),
-    Topic("giriş", "Bina girişi", "ortak", ("bina giris", "giris holu", "giris koridor", "rampa", "ruzgarlik")),
-    Topic("merdiven", "Merdivenler", "ortak", ("merdiven", "sahanlik", "basamak", "korkuluk", "kupeste")),
-    Topic("asansör", "Asansör", "ortak", ("asansor",)),
-    Topic("ışıklık", "Işıklık ve hava bacası", "ortak", ("isiklik", "aydinlik", "hava baca", "bacalari", "havalandirma")),
-    Topic("mahal", "Mahal ölçüleri", "daire", ("piyes", "yatak odasi", "oturma odasi", "mutfak", "banyo", "tuvalet", "hol ve koridor", "mahal alan", "net alan", "daire")),
-    Topic("kapı", "Kapı ve pencereler", "daire", ("kapi", "pencere")),
-    Topic("katman", "Katman ve blok adları", "dijital", ("katman", "blok ad", "layer")),
-    Topic("pafta", "Mahal numarası, yazı ve çizgi tipleri", "dijital", ("tarama", "mahal numara", "mahal ism", "yazi tip", "cizgi tip")),
-    Topic("dosya", "Dosya adı ve düzeni", "dijital", ("dosya ad", "dosya isim", "dijital dosya", "pafta", "antet")),
+    Topic("bahçe", "Yaklaşma mesafeleri", "imar", "Yapının ön, yan ve arka bahçe mesafeleri", ("bahce mesafe", "cekme mesafe", "yaklasma mesafe", "yaklasma sinir", "komsu mesafe", "bina derinli")),
+    Topic("imar", "TAKS, KAKS ve kat adedi", "imar", "Taban alanı (TAKS), inşaat alanı (KAKS, emsal) ve kat adedi, imar durumundaki değerlere göre", ("taks", "kaks", "emsal", "taban alani", "kat adedi", "insaat alani", "yapi nizam", "parsel buyuk", "ifraz")),
+    Topic("kat yüksekliği", "Kat ve bina yükseklikleri", "kutle", "Kat yükseklikleri, katların iç yüksekliği ve bina yüksekliği", ("kat yuksekli", "bina yuksekli", "ic yuksekli", "yapi yuksekli", "su basman", "subasman", "yencok", "sacak seviye")),
+    Topic("çıkma", "Çıkmalar", "kutle", "Balkonların ve kapalı çıkmaların yola, yan ve arka bahçeye taşması", ("cikma", "balkon", "teras")),
+    Topic("çatı", "Çatı ve saçak", "kutle", "Mahya yüksekliği ve çatı eğimi", ("cati", "sacak", "mahya", "parapet")),
+    Topic("kaçış", "Yangın merdiveni ve kaçış yolu", "yangin", "Kaçış merdivenlerinin sayısı, genişliği ve basamakları, kaçış uzaklıkları, çıkışlar ve yangın güvenlik holü", ("kacis", "yangin merdiven", "acil cikis", "yangin guvenlik hol", "cikis kapi")),
+    Topic("yangın", "Yangın bölmeleri", "yangin", "Yangın duvarları, kapıları ve bölmeleriyle ilgili hükümler; çoğuna belgesinden bakılır", ("yangin", "itfaiye", "duman", "yagmurlama")),
+    Topic("erişilebilirlik", "Engelli erişimi ve rampalar", "erisim", "Bina girişine engelli erişimi ve giriş rampasının eğimi", ("engelli", "erisilebilir", "tekerlekli")),
+    Topic("sığınak", "Sığınak", "otopark", "Sığınak gerekip gerekmediği, alanı, iç yüksekliği, tuvaleti ve çıkışları", ("siginak",)),
+    Topic("otopark", "Otopark", "otopark", "Gereken otopark yeri sayısı, yerlerin ölçüleri, önlerindeki yol, rampa ve engelli yerleri", ("otopark", "park yeri", "garaj")),
+    Topic("giriş", "Bina girişi", "ortak", "Bina giriş koridorunun genişliği", ("bina giris", "giris holu", "giris koridor", "rampa", "ruzgarlik")),
+    Topic("merdiven", "Merdivenler", "ortak", "Ortak ve konut içi merdivenlerin kol genişliği, sahanlıkları ve basamakları", ("merdiven", "sahanlik", "basamak", "korkuluk", "kupeste")),
+    Topic("asansör", "Asansör", "ortak", "Asansör zorunluluğu ve sayısı, kabin ölçüleri, sedye asansörü", ("asansor",)),
+    Topic("ışıklık", "Işıklık ve hava bacası", "ortak", "Işıklık ve hava bacası ölçüleri, odaların, banyo ve tuvaletin penceresi", ("isiklik", "aydinlik", "hava baca", "bacalari", "havalandirma")),
+    Topic("mahal", "Mahal ölçüleri", "daire", "Oda, mutfak, banyo ve tuvaletin en küçük alanı ve dar kenarı, hol ve koridorun genişliği", ("piyes", "yatak odasi", "oturma odasi", "mutfak", "banyo", "tuvalet", "hol ve koridor", "mahal alan", "net alan", "daire")),
+    Topic("kapı", "Kapı ve pencereler", "daire", "Bina giriş, bağımsız bölüm, mahal ve balkon kapılarının genişliği", ("kapi", "pencere")),
+    Topic("katman", "Katman ve blok adları", "dijital", "Katman ve blok adlarının Dijital Proje Yönetmeliği EK-4 düzenine uygunluğu", ("katman", "blok ad", "layer")),
+    Topic("pafta", "Mahal numarası, yazı ve çizgi tipleri", "dijital", "Mahal numaraları ve adları, ölçü yazısı, taramalar, kesit ve aks çizgileri (Dijital Proje Yönetmeliği)", ("tarama", "mahal numara", "mahal ism", "yazi tip", "cizgi tip")),
+    Topic("dosya", "Dosya adı ve düzeni", "dijital", "Dosya adının düzeni ve dosyadaki çizimler (Dijital Proje Yönetmeliği EK-2)", ("dosya ad", "dosya isim", "dijital dosya", "pafta", "antet")),
     Topic("diğer", "Öteki hükümler", "diger"),
 )
 

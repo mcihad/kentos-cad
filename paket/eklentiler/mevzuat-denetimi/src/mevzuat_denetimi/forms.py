@@ -6,8 +6,8 @@ from __future__ import annotations
 from .rules import AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
 from .stages import STAGES, TOPICS, WHOLE, scope
 
-#: The value of a choice nothing is chosen in.
-NONE = "yok"
+#: The value of a choice nothing is chosen in; no word, or an agent told “yağmurlama yok” would leave it to the drawing.
+NONE = "-"
 
 #: How an audit is made, as the person chooses it.
 WAYS = {
@@ -41,6 +41,24 @@ TYPED = {
     "yan_bahce": ("Yan bahçe", "m"),
     "arka_bahce": ("Arka bahçe", "m"),
     "parsel_alani": ("Parsel alanı", "m²"),
+}
+
+#: The report's fields that are the project's own.
+REPORT = ("proje", "yer", "parsel", "muellif", "aciklama")
+
+#: The subjects each of these facts bears on: without it their audit has only the regulation's own limits to go by.
+WANTED = {
+    "kullanim": frozenset({"imar", "kat yüksekliği", "kaçış", "asansör", "otopark", "sığınak"}),
+    "nizam": frozenset({"bahçe", "çıkma"}),
+    "yagmurlama": frozenset({"kaçış"}),
+    "taks": frozenset({"imar"}),
+    "kaks": frozenset({"imar"}),
+    "kat_adedi": frozenset({"imar"}),
+    "yencok": frozenset({"kat yüksekliği"}),
+    "on_bahce": frozenset({"bahçe"}),
+    "yan_bahce": frozenset({"bahçe"}),
+    "arka_bahce": frozenset({"bahçe"}),
+    "parsel_alani": frozenset({"imar", "otopark"}),
 }
 
 #: How an institution's own rule limits a measure, and where it holds.

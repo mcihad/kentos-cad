@@ -44,6 +44,8 @@ eksikse araç bitmiş sayılmaz:
 - **Eklenti:** eklentinin kodu komutu `run` ya da `call` ile çalıştırır; okuyan komut `document.read`, yazan
   `document.write` izni ister (ADR 8057; `apps/desktop/src/shell/extensions/runner.rs`). Başsız konakta yalnız
   `headless-python` bildiren eklenti çalışır. Geri al, yinele ve dosya işleri eklentiye kapalıdır (`not_for_extensions`).
+  Eklentinin kendi komutunu ajan da çalıştırır (`extension.run`, 8057 §131): manifestte `description` ne yaptığını,
+  `panel` ve `inputs` hangi bilgileri alabildiğini söyler; bulduğunu `ctx.message(…, data=…)` ile kısa anlatır.
   `kentos.ext` değişince eklenti SDK'sı yeniden üretilir: `KENTOS_WRITE_SDK=1 cargo test -p kentos-extensions --lib -- sdk_pack`.
 - **Manifest:** aracın düzeyi `catalog/v1/operations.json`'da `semantic`, `via`'sı komut; `python3 scripts/cad/manifest.py`
   (ADR 0244). Yeni araç `geometry` ya da `none` düzeyinde gelmez.

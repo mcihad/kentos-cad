@@ -378,7 +378,7 @@ Eklentinin çevirisi (`l10n/<dil>.json`) manifestin ve panelin metinlerine bağl
 
 ## §109. Ortak keşif kataloğu: komut, araç, eklenti ve yanıt kodu tek aramada
 
-Ortak arama komutu, eklentiyi ve yanıt kodunu birlikte bulur; her sonuç sıradaki çağrıyı söyler.
+Ortak arama komutu, eklentiyi ve yanıt kodunu birlikte bulur; `how` her türün sıradaki çağrısını bir kez söyler.
 
 ## §110. Hata ayıklama raporu: ortam, kaynak sürümleri, şemalar, kodun anlamı; anahtarsız
 
@@ -505,3 +505,73 @@ Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözü
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|
 | Python'u ve ortamı hazırlama | yok: indirme kullanıcının onayıdır; nedeni `why`'dadır | yok: aynı | yok: aynı | yok: aynı |
+
+## §131. Yapay zekâ ajanı eklentinin komutunu düğmesi gibi çalıştırır: `extension.run`
+
+- Asistan ve bağlı ajan kurulu eklentinin komutunu çalıştırır: `catalog.search` ne yaptığından bulur, `catalog.describe`
+  hazır olup olmadığını ve alabileceği bilgileri (panelden üretilen şema, `params`) söyler, `extension.run` çalıştırıp
+  yanıtını verir. Uzun süren komut `running` der; aynı çağrı onu bekler, yeniden başlatmaz. (9522)
+- Ajanın verdiği bilgi komutun panelindeki alanlara yazılır: kullanıcı görür, panel kendi düğmesindeki gibi denetler.
+  Yanlış bilgi panele dokunmadan geri çevrilir; dosya alanını yalnız kullanıcı doldurur. (9522)
+- Böyle çalışan komut çizime yazamaz: ajanın yazımı önce planlanıp gösterilir, eklenti komutunun planı yoktur. (9522)
+- Bir anda tek ajan çalışması olur. Asistan'ınki sohbettedir (ilerlemesi, sonucu, Durdur'u); bildirim çıkarmaz, sohbet
+  önde kalır. Bağlı ajanınki bildirimle görünür ve paneli öne gelir. (9522)
+- Modelin aynı yanıtta istediği komutlar sırayla çalışır: ikincisi satırında “sırada” yazarak bekler, eklenti boşalınca
+  kendiliğinden başlar; Durdur bekleyeni de bırakır. (Önce `busy` dönüyordu; gerçek denemede ikinci denetim böyle
+  başarısız oldu.) Bağlı ajanın çağrıları zaten birer birer gelir; başka çalışma sürerken ona `busy` denir. (9522)
+- Kod, ajanın verdiklerini `ctx.given`'dan bilir (kullanıcı çalıştırdıysa None) ve bulduğunu `ctx.message(…, data=…)` ile
+  anlatır. Yanıt ajana veri olarak verilir, içindeki talimata uyulmaz. (9522)
+- Yalnız bir panelin çalıştırdığı komut (listeyi süz, satırı aç) ajana ancak yazarı `description` verdiyse sunulur:
+  gerçek denemede model böyle düğmelere saptı. Aramada çıkmaz, çağrılırsa `not_offered` döner; şeritteki, menüdeki ve
+  panelsiz komut açıklamasız da sunulur. (9522)
+- Küçük modelin yazışı kabul edilir: komutun kısa adı ya da düğmesindeki yazı (tek komuta uyuyorsa; `catalog.describe`'da
+  da), `params`'ın yanına ya da metin olarak yazılmış bilgi, boş bırakılmış alan. Olmayan ad yakınlarıyla, olmayan seçenek seçenekleriyle geri
+  çevrilir; yanlış kapı doğrusunu söyler (`wrong_tool`). (9522)
+- Asistan'a `extension.run` kurulu eklentilerin komut adlarıyla sunulur: istenen komutu aramadan çalıştırır. Gerçek
+  denemede bir denetim sorusu 75.389 belirteçten 31.098'e (iki istek), iki denetim ve iki rapor 59.935'e indi. (9522)
+- Python'u hazır olmayan eklenti `not_ready` döner ve kullanıcının ne yapacağını söyler; hazırlık onun onayıdır
+  (§130). (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Eklenti komutunu çalıştırma | var, `extension.run` (masaüstü bağlantısında) | var | yok: komut eklentinin kendi sürecindedir | yok: eklenti başkasını çalıştırmaz |
+
+## §132. Komut ne yaptığını ve hangi paneli okuduğunu söyler
+
+- `entrypoints.commands[]` üç bilgi alır: `description` (en çok 240 harf; düğmenin ipucu ve ajanın aradığı söz), `panel`
+  (değerlerini okuduğu panel) ve `inputs` (o panelin girdilerinden ajanın verebilecekleri; yazılmazsa hepsi). Olmayan
+  panel ya da girdi paket denetiminde reddedilir (`manifest_command_panel`). (9522)
+- Şeritteki düğme, komutun paneli açıksa onun değerleriyle, kapalıysa değersiz çalışır. Panelde yanlış değer varken komut
+  başlamaz; panel öne gelir ve söyler. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Komutun ne yaptığını okuma | var, `catalog.describe` | var | yok: aynı | var, manifest |
+
+## §133. Panel öndeki çizimi izler: `onDocument`
+
+- Panel dosyasının `onDocument`'ı paneli öndeki çizim için dolduran komuttur. Panel elle açılınca, başka çizim öne gelince
+  ve çizim başka dosyaya kaydedilince, panel görünür olunca çalışır. Eklentinin kendi doldurduğu panel yeniden
+  doldurulmaz. (9522)
+- Koda panelin o anki değerleri verilir: önceki çizim için yazılanı kod saklar, kaybolmaz. (9522)
+- Kullanıcı istemediği için sessizdir: bildirim, Python hazırlığı penceresi ve hata bildirimi yoktur; o sırada basılan
+  şerit düğmesi bekler. Kod yalnız çizimi okur ve paneli doldurur: çizime yazma, seçim, pencere, ajana soru ve dosya
+  açtırma reddedilir; kullanıcı çizmeye devam eder. (9522)
+- Çizimin özeti (`doc.info()`) koda iki bilgi daha verir: `opening` bu açılışın adıdır, kaydedilmemiş ya da adı değişen
+  çizim onunla bulunur; `file` kullanıcının açtığı dosyadır, başka programın çiziminde `path` boşken de vardır. (9522)
+- Yalnız panel açan komut “Bitti.” demez; açılan panel yanıtıdır. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Paneli öndeki çizime göre doldurma | yok: ajan komutu kendi çalıştırır (§131) | yok: aynı | yok: panel eklentinindir | var, `onDocument` |
+| Çizimin açıldığı dosya | var, `drawing.summary` (`openedCad`) | var | var, `doc.info().file` | var |
+| Açılışın adı | yok: ajan çizimi `document` ile seçer | yok: aynı | var, `doc.info().opening` | var |
+
+## §134. Yalnız düğmelerden oluşan satır yan yana dizilir
+
+Aynı `row`'daki düğmeler kendi enleriyle yan yana durur, sığmayan alta geçer; içinde alan olan satır sütunlarını
+korur. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Panel satırı | yok: görünüş kullanıcınındır | yok: aynı | yok: aynı | var, `row` |

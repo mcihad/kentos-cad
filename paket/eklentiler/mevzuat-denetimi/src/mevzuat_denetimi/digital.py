@@ -16,7 +16,7 @@ from .layer_names import LONGEST, ask, better, codes, contents, fault, plain
 from .project import Drawn, File, Item, Layer, Part, Project, Shape
 from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW, Outcome
 from .sheets import Thing
-from .vocabulary import FACADE, FLOOR, ROOF, SECTION, SITE, fold, layer_role, listed, opening, sentence, storey_key
+from .vocabulary import FACADE, FLOOR, ROOF, SECTION, SITE, fold, layer_role, listed, lower, opening, sentence, storey_key, within
 
 #: How many places of one kind are outlined on a picture; more would hide the plan.
 MOST_SHOWN = 60
@@ -284,7 +284,7 @@ def drawn_as_blocks(project: Project) -> Found:
             out.outcomes.append(place(state, what, item, f"{len(_whole([t.box for t in loose if t.part == item.part]))} yerde çizgi", "blok", note))
     bad = list(dict.fromkeys(o.condition.title for o in out.outcomes if o.state == BROKEN))
     if bad:
-        out.reason = f"{listed([bad[0], *(b.lower() for b in bad[1:])])} blok değil, ayrı ayrı çizgilerle çizilmiş."
+        out.reason = f"{listed([bad[0], *(within(b) for b in bad[1:])])} blok değil, ayrı ayrı çizgilerle çizilmiş."
     elif not out.outcomes:
         out.outcomes.append(place(LACKING, "Blok", note="kapı, pencere ya da tefriş katmanı bulunamadı"))
     elif all(o.state == KEPT for o in out.outcomes):
@@ -490,7 +490,7 @@ def room_names(project: Project) -> Found:
 
 
 def _low(text: str) -> str:
-    return " ".join(text.replace("İ", "i").replace("I", "ı").lower().split())
+    return " ".join(lower(text).split())
 
 
 # ---------------------------------------------------------------- EK-2 and article 8: the file
@@ -517,7 +517,7 @@ def _file_fault(name: str) -> str:
     for field, (title, length, kind) in zip(fields, template, strict=True):
         letters = {"Alfabetik": r"[A-Z]+", "Sayısal": r"[0-9]+"}.get(kind, r"[A-Z0-9]+")
         if len(field) != length or not re.fullmatch(letters, field):
-            return f"{title} “{field}”: {length} karakter, {kind.lower()} ve büyük harf olmalı"
+            return f"{title} “{field}”: {length} karakter, {within(kind)} ve büyük harf olmalı"
         if title in known and field not in known[title][0]:
             return f"{title} “{field}” Tablo {known[title][1]}’de yok"
     return ""

@@ -17,6 +17,9 @@
 //!   `audit.report` reads the last run, `audit.apply_fix` applies a finding's fix through the owner's guard. The
 //!   requests are the desktop's (`audits`, `audit`, `audit_report`, `audit_fixed`): a drawing of the server's own has
 //!   no extensions and says so.
+//! - **An extension's commands (docs/adr/8057 §131, `extension.run`):** a desktop runs one on its front drawing as the
+//!   command's own button does, the call waiting for its answer (`extension_command`, `extension_run`,
+//!   `extension_run_report`).
 //! - **The owner's guard (13 November 2026):** a command that writes is planned first (`mode: "plan"`: what it would
 //!   add, change and remove, and the plan's id); `mode: "execute"` takes that id and writes only that plan, and only
 //!   when the drawing has not changed since (the protocol's `expected.plan` and `expected.revision`, docs/adr/0253 §2).
@@ -39,6 +42,7 @@ mod context;
 mod discover;
 mod draw;
 mod extension_audits;
+mod extension_runs;
 mod link_workshop;
 mod workshop_trial;
 
@@ -51,6 +55,7 @@ pub use workshop_trial::{
 pub use link_workshop::{link_preview, link_reload, link_review_workshop};
 
 pub use extension_audits::audit_outcome;
+pub use extension_runs::{RUN_WAIT, run_outcome};
 
 // Parts of this file in their own files, at their old paths.
 #[path = "agent_tools/workshop.rs"]
@@ -166,6 +171,20 @@ pub trait Host {
                     "timeout",
                     "Denetim beklenenden uzun sürdü: sonucu audit.report ile sonra okuyun.",
                 ));
+            }
+            std::thread::sleep(std::time::Duration::from_millis(250));
+        }
+    }
+
+    /// The report of extension command `command`, started by `extension_run` (docs/adr/8057 §131), once it ends: a host
+    /// on another thread than the desktop's asks `extension_run_report` until the run is not `running`, for at most
+    /// [`RUN_WAIT`]; one that goes on is answered as it is. The desktop's own chat answers the call when it ends.
+    fn run_wait(&mut self, command: &str) -> Result<Value, HeadlessError> {
+        let began = std::time::Instant::now();
+        loop {
+            let report = self.request("extension_run_report", &json!({ "command": command }))?;
+            if report["status"] != "running" || began.elapsed() > RUN_WAIT {
+                return Ok(report);
             }
             std::thread::sleep(std::time::Duration::from_millis(250));
         }
@@ -519,6 +538,12 @@ pub fn call_words(name: &str, args: &Value) -> String {
                 rule.rsplit('.').next().unwrap_or(rule)
             ));
         }
+        // An extension's command by its own id: its title is the desktop's.
+        "extension.run" => {
+            words.push(title.to_owned());
+            let id = text(args, "command").unwrap_or_default();
+            words.push(id.rsplit('.').next().unwrap_or(id).to_owned());
+        }
         "audit.apply_fix" if args.get("rule").is_some() => {
             words.push(title.to_owned());
             if let Some(n) = args.get("finding").and_then(Value::as_u64) {
@@ -673,8 +698,9 @@ pub fn tools() -> Vec<Tool> {
             name: "catalog.search",
             title: "Katalogda ara",
             description: "Sözcüklerle ortak katalogda arar: komutlar (kimlik, başlık, bölüm, kapı, yazıp yazmadığı; \
-                          ardından catalog.describe) ve others'ta kurulu eklentiler ve parçaları (denetim, \
-                          panel …) ile yanıt kodları; her birinin next'i sıradaki çağrıyı söyler. kinds aramayı daraltır; yanıt kodları kod gibi yazılan sözcükle \
+                          ardından catalog.describe) ve others'ta kurulu eklentiler ve parçaları (extension.run'ın \
+                          çalıştırdığı komutlar, denetim kuralları, paneller) ile yanıt kodları; how her türün \
+                          sıradaki çağrısını söyler. kinds aramayı daraltır; yanıt kodları kod gibi yazılan sözcükle \
                           (plan_changed) ya da kinds: [\"code\"] ile aranır."
                 .into(),
             input: object(
@@ -696,8 +722,9 @@ pub fn tools() -> Vec<Tool> {
         Tool {
             name: "catalog.describe",
             title: "Tanım",
-            description: "Ortak katalogdaki bir şeyin tanımı: command bir komutun başlığını, açıklamasını, kapısını, \
-                          yazıp yazmadığını, tam girdi şemasını ve örneklerini; extension kurulu bir eklentinin \
+            description: "Ortak katalogdaki bir şeyin tanımı: command bir komutun (eklentininki de) başlığını, \
+                          açıklamasını, kapısını, yazıp yazmadığını, tam girdi şemasını ve örneklerini; extension \
+                          kurulu bir eklentinin \
                           yeteneklerini (istenen ve verilen), Python gereksinimlerini ve hazır olup olmadığını, \
                           parçalarını ve nasıl kullanıldıklarını; code bir yanıt kodunun anlamını ve yeniden \
                           denenip denenmeyeceğini verir. Biri verilir."
@@ -917,6 +944,7 @@ pub fn tools() -> Vec<Tool> {
     });
     // Kapı 3's part that runs code: the installed extension on a synthetic drawing (docs/adr/8057 §37).
     list.push(workshop_trial::tool());
+    list.push(extension_runs::tool(object));
     list.push(Tool {
         name: "extension.report",
         title: "Eklenti raporu",
@@ -1104,9 +1132,18 @@ pub fn call(
         "catalog.describe" if args.get("code").is_some() => discover::code(text(args, "code")?),
         "catalog.describe" if args.get("extension").is_some() => discover::extension(host, args),
         "catalog.describe" => match text(args, "command") {
-            // An extension's audit rule is the desktop's, not the catalog's (docs/adr/8057 §27).
-            Ok(rule) if is_extension_rule(rule) => extension_describe(host, rule),
-            Ok(_) => describe(host, args),
+            // An extension's audit rule and its command are the desktop's, not the catalog's (docs/adr/8057 §27, §131).
+            Ok(id) if is_extension_rule(id) => match extension_describe(host, id) {
+                Err(e) if e.code == "unknown_rule" => extension_runs::describe(host, id),
+                described => described,
+            },
+            Ok(id) => match describe(host, args) {
+                // Named in short, as `extension.run` knows it (docs/adr/8057 §131).
+                Err(e) if e.code == "unknown_command" => {
+                    extension_runs::describe(host, id).map_err(|_| e)
+                }
+                described => described,
+            },
             Err(_) => Err(HeadlessError::new(
                 "invalid_input",
                 "command, extension ya da code gerekli (metin).",
@@ -1122,6 +1159,7 @@ pub fn call(
         "audit.apply_fix" => audit(host, guard, args, true),
         "extension.verify" => extension_verify(host, args),
         "extension.report" => discover::report(host, text(args, "id")?),
+        "extension.run" => extension_runs::run(host, args),
         "extension.workshop.write" => workshop_write(host, args),
         "extension.workshop.read" => workshop_read(host, args),
         "extension.workshop.review" => workshop_review(host, args),
@@ -1149,6 +1187,12 @@ fn run(
 ) -> Result<Value, HeadlessError> {
     let command = text(args, "command")?;
     let Some(descriptor) = descriptor(command) else {
+        if is_extension_rule(command) {
+            return Err(HeadlessError::new(
+                "wrong_tool",
+                format!("“{command}” bir eklentinin komutu: extension.run ile çağırın."),
+            ));
+        }
         return Err(HeadlessError::new(
             "unknown_command",
             format!("“{command}” katalogda yok: catalog.search ile arayın."),
@@ -1400,8 +1444,12 @@ fn search(host: &mut dyn Host, args: &Value) -> Result<Value, HeadlessError> {
         })
         .collect();
     // The common catalog (docs/adr/8057 §109): the installed extensions and their parts, the codes.
-    let (others, others_total, notes) = discover::others(host, &owned, kinds, offset, limit);
+    let (mut others, others_total, notes) = discover::others(host, &owned, kinds, offset, limit);
+    let how = discover::how(&mut others);
     let mut answer = json!({ "commands": commands, "total": total, "others": others, "othersTotal": others_total });
+    if !how.is_empty() {
+        answer["how"] = Value::Object(how);
+    }
     let end = offset + limit;
     if end < total.max(others_total) {
         answer["next"] = json!({ "offset": end });
@@ -1489,7 +1537,9 @@ fn providers(host: &mut dyn Host) -> Value {
             })
         }));
     }
-    json!({ "providers": checks, "next": "catalog.describe girdisini verir; audit.run çalıştırır, audit.apply_fix onarır." })
+    json!({ "providers": checks, "next": "catalog.describe girdisini verir; audit.run çalıştırır, audit.apply_fix \
+                                          onarır. Kurulu eklentilerin denetim komutlarını (mevzuat gibi) \
+                                          catalog.search bulur, extension.run çalıştırır." })
 }
 
 /// A check run, or a repair applied: its door's rules, its own kind only; an extension's rule and its finding's fix

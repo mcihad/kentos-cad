@@ -1595,6 +1595,13 @@
     "format": {
       "const": "kentos.ui.panel"
     },
+    "onDocument": {
+      "description": "The command that fills the panel for the drawing in front: run when the user opens the panel by hand and when\nanother drawing comes to the front, with the panel's values as they stand, those of the drawing shown before\n(docs/adr/8057 §133).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "schemaVersion": {
       "const": 1
     },

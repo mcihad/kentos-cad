@@ -1,6 +1,6 @@
 # KentOS Mimari — yapılacaklar
 
-Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin kaydı git geçmişinde ve alanın
+Güncelleme: 27 Aralık 2026. Yalnız açık işler yazılıdır; biten işin kaydı git geçmişinde ve alanın
 [karar dosyasındadır](docs/adr/README.md).
 
 - `[ ]` başlanmadı, `[~]` bir kısmı yapıldı ve satırda kalanı yazılı.
@@ -38,6 +38,26 @@ taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltm
   gizleme ve açık tutma.
 
 Görünüm (renk, simge, yazı) sahibince beğenildi: bu işlerde değiştirilmez.
+
+## 8. Mevzuat denetimi (öncelik, 27 Aralık 2026)
+
+Hedef: proje imar durumundan başlayarak aşama aşama denetlenir; her belediye kendi belgesini ve kuralını ekler
+([9522](docs/adr/mimari-denetim.md)). Hüküm uydurulmaz: metni bulunmayan standart beklenir.
+
+- [ ] `MEV-01` Gerçek projelerle kabul (sahibin işi): KentOS'ta çizilmemiş en az üç ruhsat projesinin denetimi,
+  inceleyenin kendi listesiyle karşılaştırılır; kaçan ve yanlış bulgular sayılır, her biri sınama olur.
+- [ ] `MEV-02` Kurum sunucusundaki küçük modelle kabul: plan notunu ayırma, denetim ve Asistan sohbeti; süre ve belirteç
+  ölçülür. Asistan'ın isteği bugün ~36 KB'tır (28 aracın tanımı); 24 GB'tan az ekran belleği olan yerel sunucu 4.096
+  belirteçlik bağlamla açılır ve isteği keser: araçlar küçük modele kısa sunulur, bağlam yetmezse söylenir.
+- [ ] `MEV-03` Erişilebilirlik: İzleme ve Denetleme Yönetmeliği'nin (RG 20.7.2013/28713) formları belge ve kural olur
+  (TS 9111'in metni beklenir, `BIM-22`).
+- [ ] `MEV-04` 1.1.2028'de yürürlüğe girecek Bina Yangın Yönetmeliği (RG 27.11.2026/33443) kendi belgesi ve kurallarıyla
+  gelir; projenin tarihine göre eskisi ya da yenisi uygulanır.
+- [ ] `MEV-05` PAİY'nin ölçülebilen kalan hükümleri (6/2–4, 39/6, 40/5, 40/12, 41/2, 42/1, 42/3, 43/1, 44/2–4, 47/1) ve
+  Sivas 29/9-a.
+- [ ] `MEV-06` Çizimden okuma: dubleks daire, döşemesi çizilmemiş kesit, konut dışı kullanımların otopark sayısı.
+- [ ] `MEV-07` Plan notundaki ölçülü hüküm kurumun kuralına çevrilir: ajan önerir, kişi onaylar.
+- [ ] `MEV-08` `cad.arch.audit`'in mevzuat kuralları eklentiye geçer; aynı hüküm iki yerde durmaz (`BIM-13` burada biter).
 
 ## 2. Dağıtım
 

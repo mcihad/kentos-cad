@@ -586,11 +586,11 @@
       "label": "Neyin",
       "options": [
         {
-          "value": "yok",
+          "value": "-",
           "label": "Hepsi"
         }
       ],
-      "value": "yok",
+      "value": "-",
       "tab": "Kendi kuralım"
     },
     {
@@ -635,7 +635,7 @@
       "label": "Nerede geçerli",
       "options": [
         {
-          "value": "yok",
+          "value": "-",
           "label": "Her projede"
         },
         {
@@ -663,7 +663,7 @@
           "label": "Bitişik ve blok nizamda"
         }
       ],
-      "value": "yok",
+      "value": "-",
       "tab": "Kendi kuralım"
     },
     {

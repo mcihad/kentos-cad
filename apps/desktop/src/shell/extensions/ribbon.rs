@@ -59,6 +59,8 @@ pub(crate) struct ExtItem {
     pub(crate) icon: Icon,
     pub(crate) large: bool,
     pub(crate) action: Action,
+    /// What it does, in its extension's words (the command's `description`): the button's tip.
+    pub(crate) does: Option<String>,
     /// Its extension, and when it can be pressed (the manifest's `when`, checked as the window is drawn).
     pub(crate) ext: String,
     pub(crate) when: Option<kentos_extensions::manifest::When>,
@@ -179,6 +181,7 @@ fn item_of(
                 icon: Icon::Button,
                 large: false,
                 action: Action::Unavailable("Öğe bir katkı göstermiyor.".to_owned()),
+                does: None,
                 ext: ext.to_owned(),
                 when: None,
             };
@@ -229,6 +232,11 @@ fn item_of(
         icon,
         large: item.size == ItemSize::Large,
         action,
+        does: item
+            .command
+            .as_ref()
+            .and_then(|local| e.commands.iter().find(|c| c.id == *local))
+            .and_then(|c| c.description.clone()),
         ext: ext.to_owned(),
         when: item.when.clone(),
     }
@@ -558,6 +566,9 @@ impl App {
                         Action::OpenPanel(..) => "Eklentinin panelini sağdaki Eklenti sekmesinde açar; düğmeleri \
                                                   eklentinin komutlarını panelin değerleriyle çalıştırır."
                             .to_owned(),
+                        Action::Python(..) | Action::Prepare(..) if item.does.is_some() => {
+                            item.does.clone().unwrap_or_default()
+                        }
                         Action::Python(..) => "Eklentinin Python işlevini kendi sürecinde, kendi ortamında \
                                                çalıştırır; çizime yazdıkları tek adımda geri alınır. Ayrı süreç \
                                                korumalı alan değildir: eklenti sizin haklarınızla çalışır."

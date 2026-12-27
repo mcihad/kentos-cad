@@ -22,9 +22,19 @@ pub const FORMAT: &str = "kentos.ui.panel";
 pub const VERSION: u64 = 1;
 /// Components a panel may have.
 pub const MOST_COMPONENTS: usize = 100;
+/// A panel's own keys.
+const KEYS: [&str; 6] = [
+    "format",
+    "schemaVersion",
+    "title",
+    "body",
+    "split",
+    "onDocument",
+];
 
 pub mod behaviour;
 mod files;
+pub mod input;
 /// The components' Python builders, `kentos.ui_panel` (docs/adr/8057 §34), made from [`json_schema`].
 #[cfg(feature = "schema")]
 pub mod python;
@@ -48,6 +58,11 @@ pub struct PanelDefinition {
     /// the height (docs/adr/8057 §69). Off, the panel is one scroller, the outputs under the form.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub split: bool,
+    /// The command that fills the panel for the drawing in front: run when the user opens the panel by hand and when
+    /// another drawing comes to the front, with the panel's values as they stand, those of the drawing shown before
+    /// (docs/adr/8057 §133).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on_document: Option<String>,
     /// Each component's rules, in the body's order ([`rules`]): written beside its keys, read by [`read`].
     #[serde(skip)]
     #[cfg_attr(feature = "schema", schemars(skip))]
@@ -916,15 +931,24 @@ pub fn check(file: &str, value: &Value, commands: &[&str]) -> Vec<Problem> {
         );
         return out;
     };
-    for key in top
-        .keys()
-        .filter(|k| !["format", "schemaVersion", "title", "body", "split"].contains(&k.as_str()))
-    {
+    for key in top.keys().filter(|k| !KEYS.contains(&k.as_str())) {
         add(
             format!("/{key}"),
             format!(
-                "“{key}” panelde bilinmeyen bir alan; olanlar: format, schemaVersion, title, body, split."
+                "“{key}” panelde bilinmeyen bir alan; olanlar: {}.",
+                KEYS.join(", ")
             ),
+        );
+    }
+    // What fills it for the drawing in front (docs/adr/8057 §133).
+    if let Some(command) = top.get("onDocument")
+        && !command.as_str().is_some_and(|c| commands.contains(&c))
+    {
+        add(
+            "/onDocument".to_owned(),
+            "Öne gelen çizim için çalışan komut (onDocument) eklentinin komutlarından biri olmalı: manifestin \
+             entrypoints.commands listesine ekleyin."
+                .to_owned(),
         );
     }
     // The sash between its form and its outputs (docs/adr/8057 §69).

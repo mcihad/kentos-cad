@@ -52,7 +52,7 @@ def zoning(project: Project) -> Document:
         value = number(project.facts.get(name, ""))
         if value is None:
             continue
-        roles = [name.split()[0].replace("Ön", "ön").lower()] if measure == "cekme_mesafesi" else []
+        roles = [within(name.split()[0])] if measure == "cekme_mesafesi" else []
         out.clauses.append(Clause(out.id, name, title=title, text=f"{name}: {project.facts[name]}"))
         out.checks[name] = {"topic": "bahçe" if roles else "imar", "measures": [measure], "conditions": [{"title": title, "measure": measure, "roles": roles, "op": op, "limit": value, "advice": advice}]}
     return out

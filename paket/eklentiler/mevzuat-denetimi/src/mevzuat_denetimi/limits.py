@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 
 from .rules import AT_LEAST_OP, AT_MOST_OP
+from .vocabulary import lower
 
 _NUMBER = re.compile(
     r"(?<![\d/.,-])(?:(%|\byüzde)\s*)?(\d+(?:[.,]\d+)?)\s*(m2|m²|metrekare|metre|santimetre|cm|mm|m\b|%|kat\b|adet\b)?(?![\d/])", re.IGNORECASE
@@ -40,13 +41,13 @@ def limits_in(text: str) -> list[Limit]:
     """Every number of a clause with its unit, the way it binds and the words round it."""
     lines = [re.sub(r"^\s*(\(\d+\)|[a-zçğıöşü]{1,5}\)|\d+\))\s", "", line) for line in text.split("\n")]
     flat = " ".join(" ".join(lines).split())
-    head = " ".join(lines[0].split()).lower()
+    head = lower(" ".join(lines[0].split()))
     over = AT_LEAST_OP if _LEAST_LIST.search(head) else AT_MOST_OP if _MOST_LIST.search(head) else ""
     out = []
     for found in _NUMBER.finditer(flat):
-        unit = "%" if found[1] else UNITS.get((found[3] or "").lower(), "")
-        after = re.split(r"(?<=[a-zçğıöşü])[.](?:\s|$)", flat[found.end() : found.end() + 240].lower())[0]
-        before = flat[max(0, found.start() - 45) : found.start()].lower()
+        unit = "%" if found[1] else UNITS.get(lower(found[3] or ""), "")
+        after = re.split(r"(?<=[a-zçğıöşü])[.](?:\s|$)", lower(flat[found.end() : found.end() + 240]))[0]
+        before = lower(flat[max(0, found.start() - 45) : found.start()])
         least, most = _LEAST_BEFORE.search(before), _MOST_BEFORE.search(before)
         if not least and not most:
             a, b = _LEAST_AFTER.search(after), _MOST_AFTER.search(after)

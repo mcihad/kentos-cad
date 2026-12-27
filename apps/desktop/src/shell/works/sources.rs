@@ -21,6 +21,7 @@ impl App {
             };
             let title = format!("{}: {}", self.extension_name(ext), run.title);
             let mut work = Work::new(Key::Command(ext.clone()), "Eklenti komutu", title);
+            work.by = run.by;
             work.since = Some(run.started);
             if let Some((done, total, words)) = &run.progress {
                 work.share = total

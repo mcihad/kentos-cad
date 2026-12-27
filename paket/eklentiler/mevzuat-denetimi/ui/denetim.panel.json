@@ -160,7 +160,7 @@
       "label": "Kullanım",
       "options": [
         {
-          "value": "yok",
+          "value": "-",
           "label": "Çizimde yazan"
         },
         {
@@ -180,7 +180,7 @@
           "label": "Umumi bina"
         }
       ],
-      "value": "yok",
+      "value": "-",
       "tab": "Denetim"
     },
     {
@@ -189,7 +189,7 @@
       "label": "Yapı nizamı",
       "options": [
         {
-          "value": "yok",
+          "value": "-",
           "label": "Çizimde yazan"
         },
         {
@@ -205,7 +205,7 @@
           "label": "Blok"
         }
       ],
-      "value": "yok",
+      "value": "-",
       "tab": "Denetim"
     },
     {
@@ -214,7 +214,7 @@
       "label": "Yağmurlama sistemi",
       "options": [
         {
-          "value": "yok",
+          "value": "-",
           "label": "Çizimde yazan"
         },
         {
@@ -226,7 +226,7 @@
           "label": "Yok"
         }
       ],
-      "value": "yok",
+      "value": "-",
       "tab": "Denetim"
     },
     {
@@ -362,11 +362,11 @@
       "label": "Denetim",
       "options": [
         {
-          "value": "yok",
+          "value": "-",
           "label": "Henüz denetim yapılmadı"
         }
       ],
-      "value": "yok",
+      "value": "-",
       "onChange": "sonuc-ac",
       "tab": "Sonuçlar"
     },
@@ -398,6 +398,7 @@
       ],
       "value": "sorun",
       "onChange": "bulgu-suz",
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar"
     },
     {
@@ -411,6 +412,7 @@
       "id": "karar",
       "label": "Karar ver…",
       "command": "karar-ver",
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar",
       "row": "is"
     },
@@ -419,6 +421,7 @@
       "id": "rapora",
       "label": "Rapor al…",
       "command": "rapor-ac",
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar",
       "row": "is"
     },
@@ -430,6 +433,7 @@
       ],
       "label": "Bulgular",
       "onSelect": "bulgu-ac",
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar"
     },
     {
@@ -438,6 +442,7 @@
       "label": "Plandaki yeri",
       "alt": "Seçilen bulgunun yeri planın resminde kırmızıyla işaretlenir.",
       "height": 300,
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar"
     },
     {
@@ -446,6 +451,7 @@
       "label": "Hüküm",
       "title": "hüküm",
       "tag": "durum",
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar"
     },
     {
@@ -453,6 +459,7 @@
       "id": "yerler",
       "label": "Yerler",
       "onSelect": "yer-ac",
+      "visibleWhen": "denetim_secimi != '-'",
       "tab": "Sonuçlar"
     },
     {
@@ -539,5 +546,6 @@
       "primary": true,
       "tab": "Rapor"
     }
-  ]
+  ],
+  "onDocument": "cizime-uy"
 }

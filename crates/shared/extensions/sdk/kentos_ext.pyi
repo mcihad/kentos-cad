@@ -146,6 +146,7 @@ class CommandResult:
     message: str | None = None
     rows: list[dict[str, Any]] | None = None
     cancelled: bool = False
+    data: Any = None
 
 
 class PanelSession:
@@ -172,6 +173,8 @@ class CommandContext:
     doc: Any
     settings: dict[str, Any]
     params: dict[str, Any]
+    #: None when the user ran the command.
+    given: dict[str, Any] | None
     #: The panel whose button (or changed input) started the run, to change as it goes (:class:`PanelSession`); None when it did not start from a panel.
     panel: PanelSession | None
     @property
@@ -191,9 +194,9 @@ class CommandContext:
         """How far the run is; also a place where Durdur is answered."""
     def log(self, text: str, level: str = "info") -> None:
         """A line in the extension's log as the run goes (``info``, ``warning``, ``error``)."""
-    def report(self, rows: list[dict[str, Any]], title: str | None = None, message: str | None = None) -> CommandResult:
+    def report(self, rows: list[dict[str, Any]], title: str | None = None, message: str | None = None, data: Any = None) -> CommandResult:
         """Rows to show the user, each a dict of column → value; none is an answer too (a panel's table empties)."""
-    def message(self, text: str, title: str | None = None) -> CommandResult:
+    def message(self, text: str, title: str | None = None, data: Any = None) -> CommandResult:
         """A line to show the user."""
     def dialog(self, title: str, body: list[dict[str, Any]], ok: str = "Tamam", cancel: str = "İptal", steps: bool = False) -> dict[str, Any] | None:
         """Asks the user in a KentOS window over the drawing and waits for the answer: ``body`` is a panel's fields (``kentos.ui.panel`` components: ``text``, ``textField``, ``numberField``, ``dateField``, ``timeField``, ``dateTimeField``, ``select``, ``multiSelect``, ``checkbox``, ``layerPicker``, ``fieldPicker``), no buttons or commands."""

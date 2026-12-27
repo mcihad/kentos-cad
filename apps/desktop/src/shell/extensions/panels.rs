@@ -32,7 +32,8 @@
 use std::collections::BTreeMap;
 
 use iced::Task;
-use kentos_extensions::manifest::PanelSide;
+use kentos_extension_host::Registry;
+use kentos_extensions::manifest::{PanelEntry, PanelSide};
 use kentos_extensions::ui_panel::{Component, PanelDefinition};
 use serde_json::{Map, Value, json};
 
@@ -112,6 +113,8 @@ pub(crate) struct OpenPanel {
     /// A running code of its extension opened it (`ctx.open_panel`) and may change it until the run ends: the inputs
     /// the user changes meanwhile are the user's, as while its own command runs.
     pub(crate) held: bool,
+    /// The drawing it was filled for last, by its code or by its `onDocument` command (panel_document.rs).
+    pub(crate) drawing: Option<super::panel_document::Filled>,
     /// Each table's and card component's page shown (panel_view.rs `pager`); its first when its rows come again.
     pub(crate) pages: BTreeMap<String, usize>,
     /// Each row component's keyboard cursor (docs/adr/8057 §71): the row ↑ and ↓ reached, from the first of all its
@@ -260,6 +263,7 @@ impl OpenPanel {
             touched: std::collections::BTreeSet::new(),
             spoke: false,
             held: false,
+            drawing: None,
             pages: BTreeMap::new(),
             cursor: BTreeMap::new(),
             chosen: BTreeMap::new(),
@@ -1058,6 +1062,17 @@ pub(super) fn number_of(text: &str) -> Option<f64> {
         .filter(|n| n.is_finite())
 }
 
+/// The definition of `ext`'s panel `entry`, in the interface's language when the package translates it (docs/adr/8057
+/// §106); none when its file is not a panel.
+pub(super) fn panel_definition(
+    registry: &Registry,
+    ext: &str,
+    entry: &PanelEntry,
+) -> Option<PanelDefinition> {
+    let bytes = registry.localized_file(ext, &entry.definition, &format!("ui.{}", entry.id))?;
+    kentos_extensions::ui_panel::read(&serde_json::from_slice::<Value>(&bytes).ok()?)
+}
+
 impl super::Extensions {
     /// The panel the Eklenti tab shows.
     pub(crate) fn panel(&self) -> Option<&OpenPanel> {
@@ -1079,7 +1094,7 @@ impl super::Extensions {
     }
 
     /// The open panel a run started from; its tab marks the answer when another panel is shown.
-    fn answered(&mut self, origin: &PanelOrigin) -> Option<&mut OpenPanel> {
+    pub(super) fn answered(&mut self, origin: &PanelOrigin) -> Option<&mut OpenPanel> {
         let shown = self.active_panel;
         let (at, panel) = self.panels.iter_mut().enumerate().find(|(_, p)| {
             p.instance == origin.instance && p.ext == origin.ext && p.local == origin.panel
@@ -1120,12 +1135,7 @@ impl App {
             );
             return Task::none();
         };
-        // In the interface's language when the package translates it (docs/adr/8057 §106).
-        let definition = registry
-            .localized_file(ext, &entry.definition, &format!("ui.{}", entry.id))
-            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-            .and_then(|value| kentos_extensions::ui_panel::read(&value));
-        let Some(definition) = definition else {
+        let Some(definition) = panel_definition(registry, ext, &entry) else {
             self.extension_failed(
                 ext,
                 &part,
@@ -1249,9 +1259,11 @@ impl App {
     /// bottom: under the map), its stack at least [`PANEL_SHARE`] ([`ROOMY_PANEL_SHARE`]) of the side. A tab KentOS docked moves when a panel
     /// opened asks for another side; one the user moved stays where it is. Choosing among the open panels' tabs moves
     /// nothing.
+    /// The chat of an Asistan that runs the extension's command stays in front of what the command opens.
     pub(crate) fn show_extension_panel(&mut self) -> Task<Message> {
         use crate::app::Panel;
         use kentos_ui::widget::docking::{Event as Dock, Side, Slot, Target};
+        let chat = self.ext_chat_stays();
         let wanted = match self.extensions.panel().map_or(PanelSide::Right, |p| p.side) {
             PanelSide::Left => Side::Left,
             PanelSide::Right => Side::Right,
@@ -1315,6 +1327,9 @@ impl App {
                 Some(size) if self.docks.size(side) < size => self.docks.set_size(side, size),
                 _ => {}
             }
+        }
+        if chat {
+            self.docks.update(Dock::Selected(Panel::Assistant));
         }
         Task::none()
     }
@@ -1545,6 +1560,60 @@ impl App {
         self.ext_panel_start(at, input, command, None)
     }
 
+    /// A command from the ribbon, the search or an agent: with the panel's values, as the panel's own button gives them,
+    /// while the panel its manifest names is open (docs/adr/8057 §132); else on its own.
+    pub(super) fn ext_command(&mut self, ext: &str, kind: &str, local: &str) -> Task<Message> {
+        if self.ext_follows_now(ext) {
+            self.extensions.pressed_meanwhile =
+                Some((ext.to_owned(), kind.to_owned(), local.to_owned()));
+            return Task::none();
+        }
+        let form = self
+            .extensions
+            .registry
+            .as_ref()
+            .filter(|_| kind == "command")
+            .and_then(|r| r.manifest(ext))
+            .and_then(|m| m.entrypoints.commands.iter().find(|c| c.id == local))
+            .and_then(|c| c.panel.clone());
+        let at = form.and_then(|form| {
+            let panels = &self.extensions.panels;
+            panels
+                .iter()
+                .position(|p| p.ext == ext && p.local == form && p.running.is_none())
+        });
+        let Some(at) = at else {
+            return self.ext_run(ext, kind, local);
+        };
+        let started = self.ext_panel_command(at, local);
+        // A value of the form is wrong: the panel says it, so it is brought in sight.
+        match self.extensions.panels.get(at) {
+            Some(panel) if panel.running.is_none() => {
+                let form = panel.local.clone();
+                Task::batch([started, self.ext_panel_open(ext, &form)])
+            }
+            _ => started,
+        }
+    }
+
+    /// `command` with the values of the open panel at `at`, by the panel's button that runs it when it has one: its rows
+    /// go to that button's table.
+    pub(super) fn ext_panel_command(&mut self, at: usize, command: &str) -> Task<Message> {
+        let button = self.extensions.panels.get(at).and_then(|p| {
+            p.definition.body.iter().find_map(|c| match c {
+                Component::Button {
+                    id,
+                    command: runs,
+                    table,
+                    ..
+                } if runs == command => Some((id.clone(), table.clone())),
+                _ => None,
+            })
+        });
+        let (trigger, table) = button.unwrap_or_else(|| (command.to_owned(), None));
+        self.ext_panel_start(at, &trigger, command.to_owned(), table)
+    }
+
     /// The changes that came while their panels' commands ran: each command now, with the values now (runner.rs, when
     /// a run ends).
     pub(crate) fn ext_panel_rerun(&mut self) -> Task<Message> {
@@ -1565,7 +1634,7 @@ impl App {
 
     /// The panel's `command` started by `trigger` (a button, a changed input, a pressed row's component) with the panel's
     /// values; a number that is not one, or Python not ready, said in the panel and nothing run.
-    fn ext_panel_start(
+    pub(super) fn ext_panel_start(
         &mut self,
         at: usize,
         trigger: &str,
@@ -1601,8 +1670,9 @@ impl App {
                 uids.retain(|u| !gone(u));
             }
         }
-        // A row's command takes the form as it stands, and its words stay until it says its own (panel_chosen.rs).
-        let pressed = panel.selects(trigger);
+        // A row's command takes the form as it stands, and its words stay until it says its own (panel_chosen.rs); so
+        // does what fills the panel for another drawing (panel_document.rs).
+        let pressed = panel.selects(trigger) || OpenPanel::is_follow(trigger);
         let params = if pressed {
             panel.params_as_they_are()
         } else {
@@ -1657,7 +1727,8 @@ impl App {
     }
 
     /// Whether a run started from `origin` is told by its panel alone (its running bar, its Durdur, its words): one a
-    /// change or a pressed row started, in the panel shown. A notice at each row looked at would be in the way.
+    /// change, a pressed row or a ribbon button started, in the panel shown. A notice at each row looked at would be in
+    /// the way.
     pub(super) fn ext_panel_tells(&self, origin: &PanelOrigin) -> bool {
         let Some(panel) = self.extensions.panel() else {
             return false;
@@ -1679,6 +1750,7 @@ impl App {
         if let Some(call) = self.ext_panel_take(ext, command) {
             self.ext_panel_answer(&call.origin, Err(why.to_owned()));
         }
+        self.ext_agent_dropped(ext, command, why);
     }
 
     /// A run started from a panel ended (runner.rs): its rows into its table and its words under the panel, or why
@@ -1705,17 +1777,19 @@ impl App {
     }
 
     /// A run started from a panel stopped with Durdur: said as the user's choice, not a failure (it was shown in red,
-    /// real window, 14 November 2026); its table keeps what it showed.
-    pub(crate) fn ext_panel_stopped(&mut self, origin: &PanelOrigin) {
+    /// real window, 14 November 2026), with what became of what it `wrote`; its table keeps what it showed.
+    pub(crate) fn ext_panel_stopped(&mut self, origin: &PanelOrigin, wrote: bool) {
         if let Some(panel) = self.extensions.answered(origin) {
             panel.running = None;
             panel.touched.clear();
             // A change that waited for it does not start it again: the user stopped it.
             panel.rerun = None;
-            panel.said = Some((
-                words::Kind::Info,
-                "Durduruldu; çizime yazdıkları geri alındı.".to_owned(),
-            ));
+            let said = if wrote {
+                "Durduruldu; çizime yazdıkları geri alındı."
+            } else {
+                "Durduruldu."
+            };
+            panel.said = Some((words::Kind::Info, said.to_owned()));
         }
     }
 }

@@ -38,12 +38,17 @@ def file_filter(name: str, *extensions: str) -> dict[str, Any]:
     return {"name": str(name), "extensions": [str(e).lstrip(".").lower() for e in extensions]}
 
 
-def panel(title: str, body: Sequence[dict[str, Any]], *, split: bool = False) -> dict[str, Any]:
+def panel(
+    title: str, body: Sequence[dict[str, Any]], *, split: bool = False, on_document: str | None = None
+) -> dict[str, Any]:
     """A whole panel (``ui/<id>.panel.json``): its title and components; ``split``: its outputs under a sash, in
-    a scroller of their own (docs/adr/8057 §69)."""
+    a scroller of their own (docs/adr/8057 §69); ``on_document``: the command that fills it for the drawing in
+    front, run when the user opens it by hand and when another drawing comes to the front (§133)."""
     out: dict[str, Any] = {"format": FORMAT, "schemaVersion": SCHEMA_VERSION, "title": str(title), "body": list(body)}
     if split:
         out["split"] = True
+    if on_document is not None:
+        out["onDocument"] = on_document
     return out
 
 

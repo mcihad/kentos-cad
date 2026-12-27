@@ -6,6 +6,7 @@
 //! (docs/adr/9501). Every change goes through the document: undo, the dirty flag and the saved revision.
 
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use kentos_commands::{
@@ -76,6 +77,30 @@ fn session() -> u64 {
 }
 
 impl Document {
+    /// This opening of the drawing by a name no other run of the program gives: what an extension keeps of a drawing not
+    /// saved yet is found by it, and what it kept of one saved since as another file (docs/adr/8057 §133).
+    pub fn opening(&self) -> String {
+        static STARTED: OnceLock<u128> = OnceLock::new();
+        let started = STARTED.get_or_init(|| {
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+            now.map_or(0, |d| d.as_millis())
+        });
+        format!("{started:x}-{}-{}", std::process::id(), self.session)
+    }
+
+    /// `answer` to `method` with the drawing's files in it when it is a summary: the one it is saved to, another
+    /// program's it was opened from.
+    pub(crate) fn tell_files(&self, method: &str, answer: &mut serde_json::Value) {
+        kentos_headless::rpc::with_file(method, answer, self.path.as_deref());
+        kentos_headless::rpc::with_source(method, answer, self.source.as_deref());
+    }
+
+    /// The same for code of an extension or of the console, which may keep something of the drawing: this opening too.
+    pub(crate) fn tell_code(&self, method: &str, answer: &mut serde_json::Value) {
+        self.tell_files(method, answer);
+        kentos_headless::rpc::with_opening(method, answer, &self.opening());
+    }
+
     /// A drawing from a v1 snapshot; refused when the document cannot hold it
     /// (a repeated object id, an object on a layer the file does not have).
     pub fn new(snapshot: DocumentSnapshotV1, path: Option<PathBuf>) -> Result<Self, String> {

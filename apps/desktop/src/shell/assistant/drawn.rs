@@ -10,7 +10,7 @@ use kentos_ui::widget::ai::{self, ToolPhase};
 use kentos_ui::widget::docking::{Event as DockEvent, Slot};
 use serde_json::Value;
 
-use super::{Call, call_title, shown};
+use super::{Call, shown};
 use crate::app::{App, Message, Panel};
 
 /// A call the model is writing: its tool and how many items of a drawing it wrote so far.
@@ -56,7 +56,7 @@ impl Draft {
     }
 
     pub(super) fn line(&self, id: u64) -> ai::ToolCall {
-        let title = call_title(&self.name, &Value::Null);
+        let title = agent_tools::call_words(&self.name, &Value::Null);
         ai::ToolCall {
             id,
             name: if self.name == "scene.draw" && self.items > 0 {

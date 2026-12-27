@@ -26,6 +26,10 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   `ctx.doc.entities(layer=…)`; yazmak `kentos.cad` komutlarıyla (`cad.entities.set(ctx.doc, uids=[…],
   operation="attributes", attrs={…})`); `ctx.doc.select(uidler)` bulduğunu seçili bırakır. Bir çalıştırmanın bütün
   yazmaları tek geri alma adımıdır; hata veren ya da durdurulan çalıştırma geri alınır.
+  Şeritteki komutu yapay zekâ ajanı da çalıştırır (`extension.run`; çizime yazmaz): manifestte `description` ne
+  yaptığını söyler (düğmenin ipucu da odur; yalnız panelin çalıştırdığı komut ajana ancak onunla açılır), `panel` değerlerini okuduğu panel, `inputs` ajanın verebileceği girdileridir
+  (şeritten basılınca da açık panelin değerleri gelir); ajanın verdikleri `ctx.given`'dadır (kullanıcı
+  çalıştırdıysa None), bulunanı ona `ctx.message(metin, data={…})` anlatır (kısa bir sözlük).
 - `@ext.audit("kimlik")` → `entrypoints.audits`: `def f(facts: ext.AuditFacts) -> list[ext.AuditFinding]`.
   `facts.layers()`, `facts.features(katman_kimliği_ya_da_adı)`, `facts.all_features()`, `facts.group_related(katman,
   foreign_key=…)`, `facts.cut`. KentOS'un Rust'ta ölçtüğü olgular `facts.project` (`ext.ProjectAuditFacts`;
@@ -63,8 +67,10 @@ Katmanlar'ın yanında, left çizimin solunda, bottom altında; kullanıcının 
 200–560, panel açıkken yanın eni ya da altın yüksekliği en az bu kadar olur, kullanıcı kenarı sürükleyince onun ölçüsü
 kalır; `definition`),
 şeritte `{"panel": "<id>"}`, yetenek `ui.panel`. Biçim `kentos.ui.panel` 1: `title`, `split: true` (çıktılar sürüklenen
-bir çizginin altında) ve `body`
-bileşenleri: `text` (`text`), `section` (`label`, `collapsed`: katlanır başlık; sonraki bileşenleri bir sonraki bölüme
+bir çizginin altında), `onDocument` (paneli öne gelen çizim için dolduran komut: kullanıcı paneli açınca, başka çizim öne
+gelince ve çizim başka dosyaya kaydedilince kendiliğinden çalışır; `ctx.params` panelin o anki değerleridir, yani önceki
+çizimde yazılanlar; yalnız çizimi okur ve paneli doldurur, bildirim çıkarmaz; çizimi `ctx.doc.info().opening` ile tanır,
+dosyası `ctx.doc.file`'dır) ve `body` bileşenleri: `text` (`text`), `section` (`label`, `collapsed`: katlanır başlık; sonraki bileşenleri bir sonraki bölüme
 dek toplar, katlıyken değerleri yine gider, yanlış bırakılan alanı bölümü açar), `divider`, `textField` (`id`,
 `label`, `placeholder`, `value`), `numberField` (`id`, `label`,
 `min`, `max`, `unit`, `value`, `step`, `units`: ör. m, km; 0,03 km yazılır, kod `unit`'te alır), `dateField` (`id`, `label`, `value`, `min`, `max`: YYYY-AA-GG; kullanıcı GG.AA.YYYY ya
@@ -403,6 +409,7 @@ fn verify_codes() -> Value {
         "audit_examples": "Kuralın örnek dosyası (kentos.auditExamples): biçim, nesneler, beklenen; yeriyle.",
         "manifest_icon": "İkon yerleşik bir ad (küçük harf, tire) ya da paketteki bir .svg yolu değil.",
         "manifest_icon_unknown": "Uyarı: bu KentOS'ta böyle bir yerleşik ikon yok; en yakınları önerilir.",
+        "manifest_command_panel": "Komutun paneli (panel) ya da girdisi (inputs) bildirilmiş bir panelde yok.",
         "layer_schema": "schema.json'da bir kural bozuk; işaretçi yeri, ileti kuralı söyler.",
         "ui_panel": "Panel tanımında bir kural bozuk; işaretçi yeri söyler.",
         "secret_in_text": "Uyarı: metinde API anahtarı, jeton ya da özel anahtar biçiminde bir değer; katalog yayımlamaz. \

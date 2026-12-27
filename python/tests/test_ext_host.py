@@ -84,6 +84,18 @@ def ordered(ctx):
     return ctx.report([{"yapı": "B1", "mesafe_m": 2.0}, {"yapı": "B2", "durum": "parsel dışında"}])
 
 
+@ext.command("found")
+def found(ctx):
+    # docs/adr/8057 §131: what an agent that ran the command reads beside the line the user sees.
+    import datetime
+    return ctx.message("1 aykırı", data={"bulgular": [{"madde": "6", "olcu": 2.5, "gun": datetime.date(2026, 12, 27)}]})
+
+
+@ext.command("given")
+def given(ctx):
+    return ctx.message("ajan" if ctx.given is not None else "kullanıcı", data={"given": ctx.given})
+
+
 @ext.command("ask")
 def ask(ctx):
     values = ctx.dialog(
@@ -234,6 +246,7 @@ class Kentos:
         params: dict[str, Any] | None = None,
         document: bool | None = None,
         panel: str | None = None,
+        given: list[str] | None = None,
     ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         """(done, what came before it)."""
         self.runs += 1
@@ -249,6 +262,8 @@ class Kentos:
         }
         if panel is not None:
             message["panel"] = panel
+        if given is not None:
+            message["given"] = given
         self.send(message)
         if cancel_after is not None:
             time.sleep(cancel_after)
@@ -357,6 +372,21 @@ class ExtHostTest(unittest.TestCase):
         self.kentos.hello()
         done, _ = self.kentos.invoke("ordered", "deneme.logic:ordered")
         self.assertEqual(done["result"]["columns"], ["yapı", "mesafe_m", "durum"])
+
+    def test_what_a_command_found_goes_beside_its_line_for_an_agent(self) -> None:
+        self.kentos.hello()
+        done, _ = self.kentos.invoke("found", "deneme.logic:found")
+        self.assertTrue(done["ok"], done)
+        found = {"bulgular": [{"madde": "6", "olcu": 2.5, "gun": "2026-12-27"}]}
+        self.assertEqual(done["result"], {"kind": "message", "message": "1 aykırı", "data": found})
+
+    def test_a_command_knows_an_agents_run_and_what_it_gave(self) -> None:
+        self.kentos.hello()
+        form = {"yan_bahce": 3.0, "kullanim": "Konut"}
+        for given, who, held in ((None, "kullanıcı", None), ([], "ajan", {}), (["yan_bahce"], "ajan", {"yan_bahce": 3.0})):
+            with self.subTest(given):
+                done, _ = self.kentos.invoke("given", "deneme.logic:given", params=form, given=given)
+                self.assertEqual((done["result"]["message"], done["result"]["data"]), (who, {"given": held}))
 
     def test_a_command_asks_the_user_in_a_dialog_and_goes_on_with_the_answer(self) -> None:
         # docs/adr/8057 §29: ctx.dialog sends a panel's fields and waits; Tamam's values come back by id, İptal's None;

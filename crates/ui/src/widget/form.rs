@@ -22,7 +22,8 @@
 //!
 //! Hücreler ([`Form::cells`]): birkaç alan bir satırda yan yana (Ada | Parsel);
 //! her hücreye en az [`LEAST_CELL`] kalmıyorsa hücreler formun öbür alanları
-//! gibi alt alta iner.
+//! gibi alt alta iner. Yan yana düğmeler ([`Form::beside`]) hücre değildir:
+//! her biri kendi genişliğindedir, satıra sığmayan alt satıra geçer.
 //!
 //! ```ignore
 //! Form::new()
@@ -38,7 +39,7 @@ use iced::advanced::layout::{self, Layout, Node};
 use iced::advanced::widget::{Operation, Tree, Widget};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::widget::text::{Fragment, IntoFragment};
-use iced::widget::{Column, column, container, row, rule, space};
+use iced::widget::{Column, Row, column, container, row, rule, space};
 use iced::{
     Alignment, Element, Event, Fill, Length, Padding, Rectangle, Renderer, Size, Theme, Vector,
     mouse,
@@ -65,6 +66,9 @@ const LEAST_CELL: f32 = 140.0;
 
 /// Satırlar arası (piksel).
 const SPACING: f32 = 10.0;
+
+/// Between the controls of [`Form::beside`], and between its lines.
+const BESIDE: f32 = 6.0;
 
 /// Form.
 pub struct Form<'a, Message> {
@@ -171,6 +175,33 @@ impl<'a, Message: 'a> Form<'a, Message> {
             last.extend(tail);
         }
         self.rows.push(Line::Cells(cells));
+        self
+    }
+
+    /// The lines from `bounds[0]` on, controls without a name each ([`Form::row`]: buttons), as one line of them: every
+    /// one its own width, those that do not fit going on under it. With a line of another kind among them they are cells.
+    pub fn beside(mut self, bounds: &[usize]) -> Self {
+        let Some(&start) = bounds.first().filter(|&&start| start < self.rows.len()) else {
+            return self;
+        };
+        let bare = |line: &Line<'a, Message>| matches!(line, Line::Full(_));
+        if !self.rows[start..].iter().all(bare) {
+            return self.cells(bounds);
+        }
+        let controls = self
+            .rows
+            .split_off(start)
+            .into_iter()
+            .filter_map(|line| match line {
+                Line::Full(control) => Some(control),
+                _ => None,
+            });
+        let line = Row::with_children(controls)
+            .spacing(BESIDE)
+            .align_y(Alignment::Center)
+            .wrap()
+            .vertical_spacing(BESIDE);
+        self.rows.push(Line::Full(line.into()));
         self
     }
 
@@ -787,6 +818,57 @@ mod tests {
             narrow[1].0 == 0.0 && narrow[1].1 > 20.0,
             "the second under the first: {narrow:?}"
         );
+    }
+
+    /// Three buttons of 90 in a line of buttons, laid out in `width`: the line's own left edge, then each button's place
+    /// in it.
+    fn beside(width: f32) -> (f32, Vec<(f32, f32)>) {
+        let snapshot = Snapshot::new(Size::new(width, 400.0)).expect("çizici kurulamadı");
+        let button = || {
+            space::horizontal()
+                .width(Length::Fixed(90.0))
+                .height(Length::Fixed(28.0))
+        };
+        let form: Form<'_, ()> = Form::new().row(button()).row(button()).row(button());
+        let form = form.beside(&[0, 1, 2, 3]);
+        assert_eq!(form.line_count(), 1, "one line of three buttons");
+        let mut element: Element<'_, ()> = form.into();
+        let mut tree = Tree::new(&element);
+        let limits = Limits::new(Size::ZERO, Size::new(width, 400.0));
+        let node = element
+            .as_widget_mut()
+            .layout(&mut tree, snapshot.renderer(), &limits);
+        // The line's pair: no name, then the control's box with the buttons in it.
+        let boxed = &node.children()[0].children()[1];
+        let places = boxed.children()[0].children();
+        let places = places.iter().map(|b| (b.bounds().x, b.bounds().y));
+        (boxed.bounds().x, places.collect())
+    }
+
+    #[test]
+    fn buttons_stand_side_by_side_by_their_own_widths_and_go_on_under_the_line() {
+        let step = 90.0 + super::BESIDE;
+        let (x, wide) = beside(440.0);
+        let names = crate::theme::typography::scaled(super::LABEL) + super::GAP;
+        assert_eq!(x, names, "under the fields' controls");
+        assert_eq!(wide, [(0.0, 0.0), (step, 0.0), (2.0 * step, 0.0)]);
+        let (x, narrow) = beside(200.0);
+        let under = 28.0 + super::BESIDE;
+        assert_eq!(
+            (x, narrow),
+            (0.0, vec![(0.0, 0.0), (step, 0.0), (0.0, under)])
+        );
+    }
+
+    /// A field among them makes them cells: a button in a field's row stands beside it.
+    #[test]
+    fn a_line_with_a_field_is_not_a_line_of_buttons() {
+        let button = || space::horizontal().width(Length::Fixed(90.0));
+        let form: Form<'_, ()> = Form::new().field("Ada", button()).row(button());
+        let form = form.beside(&[0, 1, 2]);
+        assert!(matches!(form.rows[..], [super::Line::Cells(ref cells)] if cells.len() == 2));
+        let alone: Form<'_, ()> = Form::new().row(button());
+        assert_eq!(alone.beside(&[0, 1]).line_count(), 1);
     }
 
     #[test]

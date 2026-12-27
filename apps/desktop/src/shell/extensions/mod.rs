@@ -10,6 +10,7 @@
 //! real-window sessions never touch the user's own. A start without extensions (`--eklentisiz`, `KENTOS_EKLENTISIZ`, or
 //! "bir sonraki açılışta eklentisiz başlat" from this window) activates nothing.
 
+mod agent_runs;
 pub(crate) mod ai;
 mod audit_agents;
 mod audit_picker;
@@ -18,6 +19,7 @@ pub(crate) mod catalog_agents;
 mod dialogs;
 mod panel_chart;
 mod panel_chosen;
+mod panel_document;
 mod panel_session;
 // A panel's file picker: a file the user gives to be read (docs/adr/8057 §41).
 mod panel_files;
@@ -190,6 +192,9 @@ pub(crate) struct Extensions {
     /// the runtime as an audit's does.
     pub(crate) trial: Option<trial::TrialState>,
     pub(crate) trial_job: Option<iced::Task<crate::app::Message>>,
+    /// The last run of a command an agent started (agent_runs.rs), and its background task waiting for the runtime.
+    pub(crate) agent_run: Option<agent_runs::AgentRun>,
+    pub(crate) agent_job: Option<iced::Task<crate::app::Message>>,
     /// A test's answer for the next rule's run, in place of its extension's process.
     #[cfg(test)]
     pub(crate) test_audit_answer: Option<Result<serde_json::Value, String>>,
@@ -253,6 +258,9 @@ pub(crate) struct Extensions {
     /// What a running code's panel request leaves to do once its message is handled (panel_session.rs): the cursor
     /// put in a field, a panel closed.
     pub(crate) later: Vec<iced::Task<crate::app::Message>>,
+    /// A button of the ribbon (extension, kind, local id) pressed while a panel of its extension was being filled for the
+    /// drawing in front: run when that ends (panel_document.rs).
+    pub(crate) pressed_meanwhile: Option<(String, String, String)>,
 }
 
 impl Default for Extensions {
@@ -281,6 +289,8 @@ impl Default for Extensions {
             audit_job: None,
             trial: None,
             trial_job: None,
+            agent_run: None,
+            agent_job: None,
             #[cfg(test)]
             test_audit_answer: None,
             #[cfg(test)]
@@ -309,6 +319,7 @@ impl Default for Extensions {
             dialog: None,
             panel_charts: std::collections::BTreeMap::new(),
             later: Vec::new(),
+            pressed_meanwhile: None,
             asks: std::collections::BTreeMap::new(),
             ask_counter: 0,
         }
@@ -684,6 +695,7 @@ impl App {
         // the calls their buttons left and, with the last panel, the dock tab. Both stayed, the panel's buttons
         // pressable (14 November 2026).
         self.ext_panels_of_stopped_go();
+        self.ext_runs_of_stopped_go();
         self.extensions.troubles = problems::troubles(&self.extensions);
         if self.shows(&EXTENSIONS) {
             self.extensions.look_at_brought();
@@ -743,7 +755,7 @@ impl App {
                 return self.env_look(&id);
             }
             Event::Env(event) => return self.env_event(event),
-            Event::Run(ext, kind, local) => return self.ext_run(&ext, &kind, &local),
+            Event::Run(ext, kind, local) => return self.ext_command(&ext, &kind, &local),
             Event::RunOn(ext, kind, local, params) => {
                 self.extensions.target_params = Some((ext.clone(), local.clone(), params));
                 return self.ext_run(&ext, &kind, &local);

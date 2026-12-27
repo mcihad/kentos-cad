@@ -12,6 +12,7 @@ use super::*;
 use crate::app::Dialog;
 
 mod add_to;
+mod agent_runs;
 mod ai;
 mod audit_picker;
 mod bom;
@@ -24,6 +25,7 @@ mod grants;
 mod l10n;
 mod late;
 mod one_press;
+mod panel_document;
 mod python;
 mod report;
 mod retired;

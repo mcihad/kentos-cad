@@ -9,7 +9,7 @@ from typing import Any
 
 from .expression import Unknown, work_out
 from .project import AT_LEAST, AT_MOST, MEASURES, Item, Project, Value
-from .vocabulary import fold, number
+from .vocabulary import fold, number, within
 
 AT_LEAST_OP, AT_MOST_OP, BETWEEN, PRESENT = "en az", "en çok", "arasında", "var"
 #: How near to a limit still keeps it: a millimetre, what a drawing's own coordinates are good for.
@@ -137,6 +137,8 @@ def measured(o: Outcome) -> str:
     """What was found, a measure with as many decimals as tell it from the limit it does not keep."""
     if o.value is None or o.test is None:
         return o.said
+    if o.test.op == PRESENT and not o.value.amount:
+        return "yok"
     unit = MEASURES[o.test.measure].unit
     text = told_as(o.test.measure, o.value.amount)
     if o.state != BROKEN or unit == "adet" or o.limit is None:
@@ -253,7 +255,7 @@ ASKED = {
     "bitisik": "Yapı nizamı",
     "yagmurlama": "Yağmurlama sistemi",
 } | {
-    name: f"İmar durumunda {fact.lower() if fact[1:2].islower() else fact}" for name, fact in PLAN_NAMES.items()
+    name: f"İmar durumunda {within(fact)}" for name, fact in PLAN_NAMES.items()
 }
 
 
@@ -275,7 +277,7 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
                 return _per_flat(project, condition, limits, kinds)
             if items:
                 return _best(condition, items, limits)
-            what = MEASURES[first.measure].title.lower() if first.measure in MEASURES else first.measure
+            what = within(MEASURES[first.measure].title) if first.measure in MEASURES else first.measure
             who = f" ({', '.join(condition.roles)})" if condition.roles else ""
             return [Outcome(LACKING, condition, test=first, limit=limits[0][0], high=limits[0][1], note=f"{what}{who}", by_plan=own is not None)]
     except Unknown as unknown:
@@ -328,7 +330,7 @@ def _per_flat(project: Project, condition: Condition, limits: list[tuple[float, 
         if not own:
             spare = condition.spare and work_out(condition.spare, {**names, "oda_sayisi": count})
             if not spare:
-                who = Item("", "mahal", f"{unit or 'Konut'}: {condition.title.lower()}", storey=mine[0].storey, unit=unit, part=mine[0].part, shapes=[s for r in mine for s in r.shapes if s.kind == "area"][:1])
+                who = Item("", "mahal", f"{unit or 'Konut'}: {within(condition.title)}", storey=mine[0].storey, unit=unit, part=mine[0].part, shapes=[s for r in mine for s in r.shapes if s.kind == "area"][:1])
                 out.append(Outcome(REVIEW, condition, who, condition.tests[0], limit=limits[0][0], note="bu adla bir mahal bulunamadı"))
             continue
         out += _best(condition, own, limits)

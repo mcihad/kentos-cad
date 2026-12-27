@@ -165,6 +165,9 @@ class CommandResult:
     found nothing went as a message, and a panel's table kept the rows of the search before under "0 yapı bulundu"
     (real window, 15 November 2026)."""
     cancelled: bool = False
+    data: Any = None
+    """What the run found, for an agent that ran the command (docs/adr/8057 §131): text, numbers, lists and dicts, kept
+    short, for a small model reads it. The user is not shown it; they see the message and the rows."""
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "report" if self.rows is not None else "message"}
@@ -181,6 +184,8 @@ class CommandResult:
             out["columns"] = list(columns)
         if self.cancelled:
             out["cancelled"] = True
+        if self.data is not None:
+            out["data"] = _json_value(self.data)
         return out
 
 
@@ -366,12 +371,16 @@ class CommandContext:
         source: str | None = None,
         panel: str | None = None,
         data: str | None = None,
+        given: Iterable[str] | None = None,
     ) -> None:
         self._link = link
         #: The drawing open in KentOS (kentos.cad.Document); none when no drawing is open.
         self.doc = doc
         self.settings: dict[str, Any] = dict(settings or {})
         self.params: dict[str, Any] = dict(params or {})
+        #: None when the user ran the command. When an agent did, the parameters it gave (the others are what the panel
+        #: held), ``{}`` when it gave none (docs/adr/8057 §131).
+        self.given: dict[str, Any] | None = None if given is None else {id: self.params.get(id) for id in given}
         #: The panel whose button (or changed input) started the run, to change as it goes (:class:`PanelSession`);
         #: None when it did not start from a panel.
         self.panel: PanelSession | None = PanelSession(link, panel) if panel else None
@@ -422,13 +431,17 @@ class CommandContext:
         """A line in the extension's log as the run goes (``info``, ``warning``, ``error``)."""
         self._link.log(level if level in ("info", "warning", "error") else "info", text)
 
-    def report(self, rows: list[dict[str, Any]], title: str | None = None, message: str | None = None) -> CommandResult:
-        """Rows to show the user, each a dict of column → value; none is an answer too (a panel's table empties)."""
-        return CommandResult(title=title, message=message, rows=[dict(r) for r in rows])
+    def report(
+        self, rows: list[dict[str, Any]], title: str | None = None, message: str | None = None, data: Any = None
+    ) -> CommandResult:
+        """Rows to show the user, each a dict of column → value; none is an answer too (a panel's table empties). ``data``
+        is what an agent that ran the command reads beside them."""
+        return CommandResult(title=title, message=message, rows=[dict(r) for r in rows], data=data)
 
-    def message(self, text: str, title: str | None = None) -> CommandResult:
-        """A line to show the user."""
-        return CommandResult(title=title, message=text)
+    def message(self, text: str, title: str | None = None, data: Any = None) -> CommandResult:
+        """A line to show the user. ``data`` is what an agent that ran the command reads beside it: what was found, in
+        a short dict."""
+        return CommandResult(title=title, message=text, data=data)
 
     def dialog(
         self, title: str, body: list[dict[str, Any]], ok: str = "Tamam", cancel: str = "İptal", steps: bool = False

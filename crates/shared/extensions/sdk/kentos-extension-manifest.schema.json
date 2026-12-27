@@ -76,6 +76,13 @@
     "CommandEntry": {
       "additionalProperties": false,
       "properties": {
+        "description": {
+          "description": "What it does, in a sentence: its button's tip, and what an agent choosing among the commands reads\n(docs/adr/8057 §131).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "handler": {
           "description": "`module.path:function`, known without importing it.",
           "type": "string"
@@ -89,6 +96,20 @@
         },
         "id": {
           "type": "string"
+        },
+        "inputs": {
+          "description": "Of that panel's inputs, the ones an agent may give the command; every one of them when left out.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "panel": {
+          "description": "The panel (its local id) whose form the command reads: pressed on the ribbon while that panel is open, it is\ngiven the panel's values (`ctx.params`) and the panel (`ctx.panel`) as the panel's own button gives them, and an\nagent gives it values by that form (docs/adr/8057 §132).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "title": {
           "type": "string"

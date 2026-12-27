@@ -6,6 +6,8 @@
 use kentos_extension_host::ContributionKind;
 use serde_json::{Value, json};
 
+use super::agent_runs::offered;
+use super::audit_agents::local_of;
 use crate::app::App;
 
 /// A contribution's kind as the catalog names it and how an agent uses it; none for the interface's own parts (a tab,
@@ -16,7 +18,11 @@ pub(crate) fn kind_words(kind: ContributionKind) -> Option<(&'static str, &'stat
             "rule",
             "Denetim kuralı: audit.run çalıştırır, audit.apply_fix bulgusunu onarır.",
         ),
-        ContributionKind::Command => ("command", "Eklenti komutu: kullanıcı şeritten çalıştırır."),
+        ContributionKind::Command => (
+            "command",
+            "Eklenti komutu: extension.run çalıştırır, çoğu yalnız command ister; alabildiği bilgileri \
+             catalog.describe (command) söyler.",
+        ),
         ContributionKind::Panel => ("panel", "Panel: kullanıcının ekranında açılır."),
         ContributionKind::DrawingTool => {
             ("drawingTool", "Çizim aracı: kullanıcı çizimde kullanır.")
@@ -73,15 +79,30 @@ impl App {
                 let held: Vec<Value> = contributions
                     .iter()
                     .filter(|c| c.lease.extension == view.id)
+                    .filter(|c| {
+                        c.kind != ContributionKind::Command
+                            || manifest.is_none_or(|m| {
+                                offered(registry, m, &view.id, local_of(&c.id, &view.id))
+                            })
+                    })
                     .filter_map(|c| {
                         let (kind, use_words) = kind_words(c.kind)?;
-                        Some(json!({
+                        let mut part = json!({
                             "kind": kind,
                             "id": c.id,
                             "title": c.title,
                             "python": c.needs_python,
                             "use": use_words,
-                        }))
+                        });
+                        let local = local_of(&c.id, &view.id);
+                        let does = manifest
+                            .filter(|_| c.kind == ContributionKind::Command)
+                            .and_then(|m| m.entrypoints.commands.iter().find(|e| e.id == local))
+                            .and_then(|e| e.description.as_deref());
+                        if let Some(does) = does {
+                            part["description"] = json!(does);
+                        }
+                        Some(part)
                     })
                     .collect();
                 // What it was written for, judged on this computer (docs/adr/8057 §113, ECO-API-11).

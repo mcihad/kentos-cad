@@ -515,6 +515,27 @@ fn the_named_files_are_what_their_fields_say() {
         "{:?}",
         said.problems
     );
+    // A command's inputs are its panel's (docs/adr/8057 §132).
+    let form = |inputs: &str| {
+        change("manifest.json", &|t| {
+            t.replace(
+                "\"title\": \"Oda ara\",",
+                &format!(
+                    "\"title\": \"Oda ara\", \"panel\": \"search-dock\", \"inputs\": [\"{inputs}\"],"
+                ),
+            )
+        })
+    };
+    assert!(codes(&form("query")).is_empty());
+    let said = inspect(&form("results"), &limits());
+    let place = "/entrypoints/commands/1/inputs/0";
+    assert!(
+        said.problems
+            .iter()
+            .any(|p| p.code == "manifest_command_panel" && p.at.as_deref() == Some(place)),
+        "{:?}",
+        said.problems
+    );
     let invisible = change("src/mahal/logic.py", &|t| {
         t.replace("return findings", "return findings\u{200B}")
     });

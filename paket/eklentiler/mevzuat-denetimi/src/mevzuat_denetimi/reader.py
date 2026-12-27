@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Mapping
-from pathlib import PurePath
 from typing import Any
 
 from .building import add_totals, read_facts, read_site, written
@@ -57,7 +56,7 @@ def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = 
     if _OF_FILE & set(topics):
         # Before anything is found in it: what KentOS makes on the copy is not the file's.
         project.file = read_file(copy, parts, things)
-        project.file.name = PurePath(str(doc.path or "")).name
+        project.file.name = doc.file.name if doc.file else ""
     if set(topics) <= _FILE_ONLY:
         return project
     for index, (part, group) in enumerate(parts):

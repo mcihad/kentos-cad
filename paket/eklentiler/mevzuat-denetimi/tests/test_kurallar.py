@@ -16,7 +16,7 @@ from mevzuat_denetimi.layer_names import better, fault
 from mevzuat_denetimi.limits import limits_in, same
 from mevzuat_denetimi.project import AT_LEAST, AT_MOST, MEASURES, Item, Layer, Project, Value
 from mevzuat_denetimi.result import Finding, Row, _measures
-from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, check, matches, metres, settle, told_as
+from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, check, matches, measured, metres, settle, told_as
 from mevzuat_denetimi.section import counted
 from mevzuat_denetimi.vocabulary import number, room_kind, storeys_of, title_kind
 
@@ -182,6 +182,11 @@ class Rules(unittest.TestCase):
         self.assertEqual((metres(1234.5, "m²"), metres(2.6, "m")), ("1.234,50 m²", "2,60 m"))
         self.assertEqual((metres(8.3, "%"), metres(40.0, "%")), ("%8,3", "%40"))
         self.assertEqual([told_as(n, 0.0) for n in ("otopark_sayisi", "siginak_alani", "cekme_mesafesi")], ["yok", "yok", "0,00 m"])
+
+    def test_what_is_not_there_has_no_measure(self) -> None:
+        dark = Item("M1", "mahal", "WC", role="tuvalet", values={"mahal_penceresi": Value(0.0)})
+        found = check(Project(items=[dark]), Condition.of({"title": "Pencere", "measure": "mahal_penceresi", "op": PRESENT, "limit": 1}))
+        self.assertEqual([(o.state, measured(o)) for o in found], [(BROKEN, "yok")])
 
     def said(self, sizes: dict[str, float], **raw: object) -> str:
         document = Document("ek", "Ek belge", "Ek", kind="yonetmelik", clauses=[Clause("ek", "1", text="Hüküm.")])

@@ -419,11 +419,33 @@ fn plain(
 /// `answer` to `method` with the drawing's file in it when it is a summary: where a drawing is kept is its host's to
 /// know, not the document's. Every host that has the drawing's file says it through here.
 pub fn with_file(method: &str, answer: &mut Value, file: Option<&std::path::Path>) {
+    if let Some(file) = file {
+        told(method, answer, "path", json!(file.display().to_string()));
+    }
+}
+
+/// `answer` to `method` with another program's file the drawing was opened from in it when it is a summary: it is not
+/// where the drawing is saved, but it is the file the user has open.
+pub fn with_source(method: &str, answer: &mut Value, source: Option<&std::path::Path>) {
+    if let Some(source) = source {
+        let source = json!({ "path": source.display().to_string() });
+        told(method, answer, "openedCad", source);
+    }
+}
+
+/// `answer` to `method` with the name of this opening of the drawing in it when it is a summary: what a code keeps of a
+/// drawing it finds by this while the drawing has no file, and when it was saved as another. A host whose drawings stay
+/// open while code comes and goes says it (the desktop).
+pub fn with_opening(method: &str, answer: &mut Value, opening: &str) {
+    told(method, answer, "opening", json!(opening));
+}
+
+/// A summary with `key` told of its drawing; any other answer as it is.
+fn told(method: &str, answer: &mut Value, key: &str, value: Value) {
     if method == "summary"
         && let Some(fields) = answer.as_object_mut()
-        && let Some(file) = file
     {
-        fields.insert("path".into(), json!(file.display().to_string()));
+        fields.insert(key.into(), value);
     }
 }
 

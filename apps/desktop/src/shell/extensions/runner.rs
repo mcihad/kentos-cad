@@ -37,6 +37,7 @@ use serde_json::{Value, json};
 use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::python::host::{Host, Said};
+use crate::works::By;
 
 /// How long a stopped run is given before its process is ended.
 pub(crate) const KILL_AFTER: Duration = Duration::from_secs(5);
@@ -75,8 +76,12 @@ pub(crate) struct ExtRun {
     pub(crate) notice: Option<kentos_ui::widget::toast::Id>,
     /// It had a file opened (`file.open`, panel_files.rs): one a run.
     pub(crate) opened: bool,
+    /// It opened a panel or brought one in front: with no words of its own, that is its answer.
+    pub(crate) showed: bool,
     /// The panel whose button started it: its rows go there (panels.rs, docs/adr/8057 §24).
     pub(crate) origin: Option<super::panels::PanelOrigin>,
+    /// Who started it: an agent's run does not write the drawing and is answered to the agent (agent_runs.rs).
+    pub(crate) by: By,
 }
 
 /// An extension version's process.
@@ -175,6 +180,8 @@ pub struct Launch {
     version: String,
     read: bool,
     write: bool,
+    /// Who asked for it (agent_runs.rs).
+    by: By,
 }
 
 /// A run's progress as its notice and panel show it: the share done (none without a total) and its words: "%40 ·
@@ -218,7 +225,14 @@ impl Launch {
             version: "1.0.0".to_owned(),
             read: true,
             write,
+            by: By::You,
         }
+    }
+
+    /// The same, asked for by `by` (agent_runs.rs).
+    pub(crate) fn asked_by(mut self, by: By) -> Launch {
+        self.by = by;
+        self
     }
 }
 
@@ -236,7 +250,7 @@ struct Plan {
     development: bool,
 }
 
-fn refused(code: &'static str, message: &str) -> HeadlessError {
+pub(super) fn refused(code: &'static str, message: &str) -> HeadlessError {
     HeadlessError::new(code, message)
 }
 
@@ -257,6 +271,9 @@ pub(super) const NOT_FOR_EXTENSIONS: &str =
     "Eklentiler bunu isteyemez: geri alma, yineleme ve dosya işlemleri kullanıcınındır.";
 /// Why an extension without `document.write` is not answered a write.
 pub(super) const NO_WRITE: &str = "Eklenti çizime yazma izni (document.write) istemedi; yazamaz.";
+/// Why a command an agent runs is not answered a write: an agent's write is planned and shown first, a command has no
+/// plan (docs/adr/8057 §131).
+pub(super) const NO_AGENT_WRITE: &str = "Komutu bir ajan çalıştırıyor: eklenti böyle çizime yazamaz. Yazan komutu kullanıcı çalıştırır.";
 /// Why an extension without `document.read` is not answered a read.
 pub(super) const NO_READ: &str = "Eklenti çizimi okuma izni (document.read) istemedi; okuyamaz.";
 
@@ -343,6 +360,7 @@ impl App {
                 read: grant.capabilities.contains(&Capability::DocumentRead)
                     || grant.capabilities.contains(&Capability::DocumentWrite),
                 write: grant.capabilities.contains(&Capability::DocumentWrite),
+                by: self.ext_asked_by(ext, local),
             },
             uv,
             root: root.clone(),
@@ -364,18 +382,14 @@ impl App {
         if kind == "drawingTool" && self.extensions.capture_shape.is_none() {
             return self.ext_capture_start(ext, local);
         }
-        if let Some(run) = self
-            .extensions
-            .runners
-            .get(ext)
-            .and_then(|r| r.run.as_ref())
-        {
-            let busy = format!(
-                "“{}” sürüyor: bitmesini bekleyin ya da Durdur'a basın.",
-                run.title
-            );
+        let going = self.extensions.runners.get(ext);
+        if let Some(title) = going.and_then(|r| Some(r.run.as_ref()?.title.clone())) {
+            if self.ext_follow_dropped(ext, local) {
+                return Task::none();
+            }
+            let busy = format!("“{title}” sürüyor: bitmesini bekleyin ya da Durdur'a basın.");
             self.toast(
-                Toast::info(format!("{name}: “{}” sürüyor", run.title))
+                Toast::info(format!("{name}: “{title}” sürüyor"))
                     .body("Bitmesini bekleyin ya da Durdur'a basın."),
             );
             self.ext_panel_dropped(ext, local, &busy);
@@ -383,6 +397,7 @@ impl App {
         }
         let plan = match self.ext_plan(ext, kind, local) {
             Ok(plan) => plan,
+            Err(_) if self.ext_follow_dropped(ext, local) => return Task::none(),
             Err(why) => {
                 self.ext_panel_dropped(ext, local, &why);
                 self.toast(Toast::warning(format!("{name}: çalıştırılamadı")).body(why));
@@ -444,14 +459,25 @@ impl App {
         launch: Result<Launch, String>,
     ) -> Task<Message> {
         let name = self.extension_name(ext);
-        let call = match launch {
+        let mut call = match launch {
             Ok(call) => call,
+            Err(_) if self.ext_follow_dropped(ext, local) => return Task::none(),
             Err(why) => {
                 self.ext_panel_dropped(ext, local, &why);
                 self.toast(Toast::warning(format!("{name}: çalıştırılamadı")).body(why));
                 return Task::none();
             }
         };
+        let agents = call.by != By::You;
+        // Nor does what nobody asked for write; it keeps the user from nothing either (panel_document.rs).
+        call.write &= !agents && !self.ext_follow_waits(ext, local);
+        // Asistan's Durdur came while its environment was looked for.
+        if agents && !self.ext_agent_waits(ext, local) {
+            if let Some(call) = self.ext_panel_take(ext, local) {
+                self.ext_panel_stopped(&call.origin, false);
+            }
+            return Task::none();
+        }
         // Another run started while this one's environment was looked for (two panels' buttons, one extension): a
         // panel's call says so, its button pressable again (it stayed pressed, "…", forever).
         if let Some(run) = self
@@ -542,18 +568,25 @@ impl App {
         }
         self.extensions.run_counter += 1;
         let id = self.extensions.run_counter;
+        let given = agents.then(|| self.ext_agent_started(id));
         let session = self.document.as_ref().map(|d| d.session);
         // A drawing tool's run gives its code the shape drawn (`ext.Shape`); a panel's button, the panel's values.
         let panel = (call.kind == "command")
             .then(|| self.ext_panel_take(ext, local))
             .flatten();
-        let told = panel
-            .as_ref()
-            .is_some_and(|p| self.ext_panel_tells(&p.origin));
+        // Asistan's chat says it runs, with its Durdur.
+        let told = call.by == By::Assistant
+            || panel
+                .as_ref()
+                .is_some_and(|p| self.ext_panel_tells(&p.origin));
         let notice = (!told).then(|| {
             self.toasts.push(
                 Toast::info(format!("{name}: “{}” çalışıyor", call.title))
-                    .body("Ayrı süreçte, kendi Python ortamında.")
+                    .body(if agents {
+                        "Bağlı ajan başlattı; ayrı süreçte çalışıyor."
+                    } else {
+                        "Ayrı süreçte, kendi Python ortamında."
+                    })
                     .action("Durdur", msg(Event::StopRun(ext.to_owned())))
                     .sticky(),
             )
@@ -589,6 +622,9 @@ impl App {
         if let Some(p) = &panel {
             invoke["panel"] = json!(p.origin.panel);
         }
+        if let Some(given) = given {
+            invoke["given"] = json!(given);
+        }
         runner.host.send(&invoke);
         #[cfg(test)]
         {
@@ -612,7 +648,9 @@ impl App {
             write: call.write,
             notice,
             opened: false,
+            showed: false,
             origin: panel.map(|p| p.origin),
+            by: call.by,
         });
         if let Some(registry) = self.extensions.registry.as_mut() {
             registry.write_log(
@@ -692,6 +730,7 @@ impl App {
         if let Some(mut run) = runner.run.take() {
             self.ext_close(&mut run, false);
             self.dismiss_notice(&run);
+            self.ext_agent_done(&run, &json!({ "stopped": true }));
             self.extension_worked(
                 ext,
                 &format!("{}:{}", run.kind, run.local),
@@ -823,16 +862,17 @@ impl App {
                     .and_then(Value::as_str)
                     .unwrap_or_default()
                     .to_owned();
+                let message = format!(
+                    "Eklentinin ortamındaki KentOS kitaplığı bu KentOS'la konuşmuyor: {said}"
+                );
                 let mut title = None;
                 if let Some(mut runner) = self.extensions.runners.remove(ext)
                     && let Some(run) = runner.run.take()
                 {
                     self.dismiss_notice(&run);
+                    self.ext_agent_done(&run, &json!({ "message": message }));
                     title = Some(run.title);
                 }
-                let message = format!(
-                    "Eklentinin ortamındaki KentOS kitaplığı bu KentOS'la konuşmuyor: {said}"
-                );
                 self.extension_failed(ext, "runner", "runner_refused", &message, None);
                 if let Some(title) = title {
                     self.failure_notice(ext, &title, message);
@@ -850,6 +890,7 @@ impl App {
                 }
             }
             "progress" => {
+                let mut chat = None;
                 if let Some(run) = self
                     .extensions
                     .runners
@@ -865,12 +906,18 @@ impl App {
                     // ctx.progress (Yapıları numarala's) said nothing.
                     let (share, words) = progress_words(&progress);
                     run.progress = Some(progress);
+                    if run.by == By::Assistant {
+                        chat = Some((format!("ext.{ext}.{}", run.local), share, words.clone()));
+                    }
                     if let Some(id) = run.notice {
                         self.toasts.edit(id, |t| {
                             t.set_body(words);
                             t.set_progress(share);
                         });
                     }
+                }
+                if let Some((command, share, words)) = chat {
+                    self.assistant_run_goes(&command, share, &words);
                 }
             }
             "log" => {
@@ -907,6 +954,14 @@ impl App {
             .unwrap_or_default()
             .to_owned();
         let params = m.get("params").cloned().unwrap_or(Value::Null);
+        if let Some(e) = self.ext_follow_refuses(ext, &method, &params) {
+            if let Some(runner) = self.extensions.runners.get(ext) {
+                runner.host.send(
+                    &json!({"type": "reply", "id": id, "ok": false, "code": e.code, "message": e.message}),
+                );
+            }
+            return;
+        }
         // A dialog waits for the user: answered when it is (dialogs.rs), or now when it cannot open.
         if method == "dialog" {
             let Err(e) = self.ext_dialog_open(ext, id.clone(), &params) else {
@@ -1110,7 +1165,11 @@ impl App {
         }
         let write = writes(method, params);
         if write && !run.write {
-            return Err(refused("capability", NO_WRITE));
+            let why = match run.by {
+                By::You => NO_WRITE,
+                By::Assistant | By::Agent => NO_AGENT_WRITE,
+            };
+            return Err(refused("capability", why));
         }
         if !write && !run.read {
             return Err(refused("capability", NO_READ));
@@ -1147,7 +1206,7 @@ impl App {
             method,
             params,
         )?;
-        kentos_headless::rpc::with_file(method, &mut answer, doc.path.as_deref());
+        doc.tell_code(method, &mut answer);
         Ok(answer)
     }
 
@@ -1197,12 +1256,15 @@ impl App {
         let keep = ok && !run.poisoned;
         let wrote = self.ext_close(&mut run, keep);
         let seconds = kentos_ui::attribute::number::real(run.started.elapsed().as_secs_f64(), 1);
+        // Asistan's chat says how it ended; its log keeps the failure's traceback.
+        let chat = run.by == By::Assistant;
+        self.ext_agent_done(&run, m);
         // A panel's button: its rows and words go to the panel it started from (panels.rs, docs/adr/8057 §24).
         if let Some(origin) = run.origin.clone() {
             if ok {
                 self.ext_panel_answer(&origin, Ok(m.get("result").cloned().unwrap_or(Value::Null)));
             } else if m.get("stopped").and_then(Value::as_bool) == Some(true) {
-                self.ext_panel_stopped(&origin);
+                self.ext_panel_stopped(&origin, wrote);
             } else {
                 let said = m.get("message").and_then(Value::as_str).unwrap_or_default();
                 self.ext_panel_answer(&origin, Err(format!("“{}” çalışmadı: {said}", run.title)));
@@ -1215,17 +1277,16 @@ impl App {
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            let said = result
-                .get("message")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-                .unwrap_or_else(|| {
-                    if rows.is_empty() {
-                        "Bitti.".to_owned()
-                    } else {
-                        format!("{} satır.", rows.len())
-                    }
-                });
+            let words = result.get("message").and_then(Value::as_str);
+            // The panel it opened is its answer: a notice that it ended would say nothing more.
+            let shown = run.showed && words.is_none() && rows.is_empty();
+            let said = words.map(str::to_owned).unwrap_or_else(|| {
+                if rows.is_empty() {
+                    "Bitti.".to_owned()
+                } else {
+                    format!("{} satır.", rows.len())
+                }
+            });
             let title = result
                 .get("title")
                 .and_then(Value::as_str)
@@ -1251,7 +1312,7 @@ impl App {
                 body.push_str(" Bir grubu başarısız oldu: çizime yazdıkları geri alındı.");
             }
             self.extension_worked(ext, &part, "run_done", &format!("{said} ({seconds} sn)"));
-            if run.notice.is_some() || run.poisoned {
+            if run.notice.is_some() && !shown || run.poisoned {
                 self.toast(Toast::success(format!("{name}: {title}")).body(body));
             }
             self.extensions.result = Some((ext.to_owned(), title, result));
@@ -1293,7 +1354,9 @@ impl App {
         } else if m.get("refused").and_then(Value::as_bool) == Some(true) {
             let said = m.get("message").and_then(Value::as_str).unwrap_or_default();
             self.extension_failed(ext, &part, "handler_refused", said, None);
-            self.failure_notice(ext, &run.title, said.to_owned());
+            if !chat {
+                self.failure_notice(ext, &run.title, said.to_owned());
+            }
         } else {
             let exception = m.get("exception").and_then(Value::as_str).unwrap_or("hata");
             let said = m.get("message").and_then(Value::as_str).unwrap_or_default();
@@ -1315,7 +1378,9 @@ impl App {
             if wrote {
                 body.push_str(" Çizime yazdıkları geri alındı.");
             }
-            self.failure_notice(ext, &run.title, body);
+            if !chat {
+                self.failure_notice(ext, &run.title, body);
+            }
         }
         // A drawing tool goes on placing after a placement that went in; a failure or Durdur ends it.
         if run.kind == "drawingTool" {
@@ -1454,6 +1519,7 @@ impl App {
                 "."
             }
         );
+        self.ext_agent_done(&run, &json!({ "message": message }));
         if let Some(registry) = self.extensions.registry.as_mut()
             && let Some(lease) = registry.lease(ext).cloned()
         {
@@ -1462,6 +1528,30 @@ impl App {
         self.extension_failed(ext, &part, "runner_crashed", &message, Some(&detail));
         self.failure_notice(ext, &run.title, message);
         self.extensions_changed();
+    }
+
+    /// The processes of the extensions stopped since (turned off, removed, the registry gone) closed. A run ends with
+    /// its process, what it wrote taken back: code the user turned off does not go on in the drawing.
+    pub(super) fn ext_runs_of_stopped_go(&mut self) {
+        let x = &self.extensions;
+        let live = |ext: &str| x.registry.as_ref().is_some_and(|r| r.lease(ext).is_some());
+        let stopped: Vec<String> = x.runners.keys().filter(|e| !live(e)).cloned().collect();
+        for ext in stopped {
+            self.ext_dialog_close_for(&ext);
+            self.ext_ai_close_for(&ext);
+            let runner = self.extensions.runners.remove(&ext);
+            let Some(mut run) = runner.and_then(|mut r| r.run.take()) else {
+                continue;
+            };
+            self.dismiss_notice(&run);
+            let part = format!("{}:{}", run.kind, run.local);
+            let said = if self.ext_close(&mut run, false) {
+                "Eklenti kapatılınca durdu; çizime yazdıkları geri alındı."
+            } else {
+                "Eklenti kapatılınca durdu."
+            };
+            self.extension_worked(&ext, &part, "run_stopped", said);
+        }
     }
 }
 

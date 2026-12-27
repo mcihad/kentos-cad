@@ -34,7 +34,9 @@ pub fn program_main(args: impl IntoIterator<Item = OsString>) -> ExitCode {
         _ => {}
     }
     match kentos_launch::args::parse(args) {
-        Ok(launch) => run(launch.path),
+        // By its full path wherever the program was started: a drawing is known by it (the recent files, what an
+        // extension keeps of it).
+        Ok(launch) => run(launch.path.map(|p| std::path::absolute(&p).unwrap_or(p))),
         Err(why) => refused(&why),
     }
 }

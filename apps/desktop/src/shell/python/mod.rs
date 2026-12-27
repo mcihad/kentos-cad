@@ -728,7 +728,7 @@ impl App {
             method,
             params,
         )?;
-        kentos_headless::rpc::with_file(method, &mut answer, doc.path.as_deref());
+        doc.tell_code(method, &mut answer);
         Ok(answer)
     }
 

@@ -280,6 +280,7 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
                 source=channel.source,
                 panel=message.get("panel"),
                 data=channel.data,
+                given=message.get("given"),
             )
             if stop.is_set():
                 raise ext.Stopped()

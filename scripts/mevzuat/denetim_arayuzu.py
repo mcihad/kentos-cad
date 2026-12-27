@@ -67,34 +67,36 @@ GROUPS = (
     ("Aşamalar", ("kutle", "ortak", "daire", "yangin", "erisim", "otopark", "dijital")),
     ("Tek konu", ("konu:bahçe", "konu:imar", "konu:kat yüksekliği", "konu:çıkma", "konu:merdiven", "konu:asansör", "konu:mahal", "konu:kapı", "konu:katman", "konu:çatı", "konu:giriş", "konu:ışıklık", "konu:yangın", "konu:otopark", "konu:sığınak", "konu:pafta", "konu:dosya")),
 )
-#: The commands the panels and the ribbon's last groups run: id, name, the function in commands.py.
+#: The commands the panels and the ribbon's last groups run: id, name, the function in commands.py, and what those on
+#: the ribbon do.
 COMMANDS = (
-    ("panel-ac", "Denetim paneli", "open_audit_panel"),
-    ("denetle", "Denetle", "run_audit"),
-    ("bilgileri-kaydet", "Proje bilgilerini kaydet", "save_facts"),
-    ("ayar-kaydet", "Denetim yöntemini kaydet", "save_method"),
-    ("ajani-dene", "Yapay zekâ ajanını dene", "try_agent"),
-    ("sonuc-ac", "Denetimi göster", "open_result"),
-    ("bulgu-suz", "Bulguları süz", "filter_findings"),
-    ("bulgu-ac", "Bulguyu göster", "open_finding"),
-    ("yer-ac", "Yerin resmini göster", "open_place"),
-    ("karar-ver", "Bulguya karar ver", "decide"),
-    ("rapor-ac", "Rapor al", "open_report_page"),
-    ("rapor-yaz", "PDF raporu yaz", "write_report"),
-    ("belgeler-ac", "Denetim belgeleri", "open_documents"),
-    ("belge-sec", "Belgeyi göster", "open_document"),
-    ("belge-kullan", "Belgeyi kullan ya da kapat", "switch_document"),
-    ("belge-ekle", "Belge ekle", "add_document"),
-    ("belge-ayir", "Belgeyi sınıflandır", "sort_document"),
-    ("belge-sil", "Belgeyi sil", "remove_document"),
-    ("kural-olcusu", "Kuralın ölçüsünü seç", "choose_measure"),
-    ("kural-ekle", "Kural ekle", "add_own_rule"),
-    ("kural-sil", "Kuralı sil", "remove_own_rule"),
-    ("kurum-ac", "Kurum ayarları", "open_institution"),
-    ("kurum-kaydet", "Kurum ayarlarını kaydet", "save_office"),
-    ("paket-yaz", "Kurum paketini yaz", "write_setup"),
-    ("paket-al", "Kurum paketini al", "read_setup"),
-    ("ogrenilen-sil", "Öğrenilenleri sil", "forget_learned"),
+    ("panel-ac", "Denetim paneli", "open_audit_panel", "Çizimin son denetimini bulgularıyla, resimleriyle ve proje bilgileriyle gösteren paneli açar; yeniden denetlemez."),
+    ("cizime-uy", "Öne gelen çizimi göster", "follow_drawing", ""),
+    ("denetle", "Denetle", "run_audit", ""),
+    ("bilgileri-kaydet", "Proje bilgilerini kaydet", "save_facts", ""),
+    ("ayar-kaydet", "Denetim yöntemini kaydet", "save_method", ""),
+    ("ajani-dene", "Yapay zekâ ajanını dene", "try_agent", ""),
+    ("sonuc-ac", "Denetimi göster", "open_result", ""),
+    ("bulgu-suz", "Bulguları süz", "filter_findings", ""),
+    ("bulgu-ac", "Bulguyu göster", "open_finding", ""),
+    ("yer-ac", "Yerin resmini göster", "open_place", ""),
+    ("karar-ver", "Bulguya karar ver", "decide", ""),
+    ("rapor-ac", "Rapor al", "open_report_page", "Çizimin son denetiminin (kapsam verilirse onun) raporunu hazırlar: panelin Rapor sayfasını bilgileri dolu olarak açar, PDF oradan yazılır."),
+    ("rapor-yaz", "PDF raporu yaz", "write_report", "Çizimin son denetiminin (kapsam verilirse onun) raporunu, işaretli resimleri ve maddeleriyle PDF dosyasına yazar; her denetimin raporu ayrıdır."),
+    ("belgeler-ac", "Denetim belgeleri", "open_documents", "Denetimde kullanılan yönetmelikleri gösterir; kurumun yönetmeliği, plan notu ve kendi kuralları buradan eklenir."),
+    ("belge-sec", "Belgeyi göster", "open_document", ""),
+    ("belge-kullan", "Belgeyi kullan ya da kapat", "switch_document", ""),
+    ("belge-ekle", "Belge ekle", "add_document", ""),
+    ("belge-ayir", "Belgeyi sınıflandır", "sort_document", ""),
+    ("belge-sil", "Belgeyi sil", "remove_document", ""),
+    ("kural-olcusu", "Kuralın ölçüsünü seç", "choose_measure", ""),
+    ("kural-ekle", "Kural ekle", "add_own_rule", ""),
+    ("kural-sil", "Kuralı sil", "remove_own_rule", ""),
+    ("kurum-ac", "Kurum ayarları", "open_institution", "Kurumun adı, birimi ve amblemi, denetimin sırası ve kurum paketi."),
+    ("kurum-kaydet", "Kurum ayarlarını kaydet", "save_office", ""),
+    ("paket-yaz", "Kurum paketini yaz", "write_setup", ""),
+    ("paket-al", "Kurum paketini al", "read_setup", ""),
+    ("ogrenilen-sil", "Öğrenilenleri sil", "forget_learned", ""),
 )
 
 
@@ -107,6 +109,26 @@ def title_of(id: str) -> str:
     return "Tam denetim" if id == WHOLE.id else f"{scope(id).title} denetimi"
 
 
+#: What an agent may give an audit: the project's facts the drawing may not write.
+FACTS = [*forms.CHOSEN, *forms.TYPED]
+
+
+#: The commands besides the audits that go by what is written in the panel, and which of it an agent may give them.
+GIVEN = {
+    "panel-ac": {"panel": "denetim", "inputs": FACTS},
+    "rapor-ac": {"panel": "denetim", "inputs": ["kapsam", *forms.REPORT, "denetleyen"]},
+    "rapor-yaz": {"panel": "denetim", "inputs": ["kapsam", *forms.REPORT, "denetleyen"]},
+}
+
+
+def about(id: str) -> str:
+    """What an audit looks at: its button's tip, and what an agent chooses it by."""
+    if id == WHOLE.id:
+        return "Projeyi imar durumundan dijital projeye bütün aşamalarda mevzuata göre denetler; aykırı yerleri maddesi, ölçüsü ve plandaki resmiyle gösterir."
+    looks = next(s.about for s in STAGES if s.id == id) if id in {s.id for s in STAGES} else next(t.about for t in TOPICS if f"konu:{t.id}" == id)
+    return f"{looks}: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir."
+
+
 # ---------------------------------------------------------------- the panels
 def _choice(options: dict[str, str]) -> list[Any]:
     return [ui.choice(v, label) for v, label in options.items()]
@@ -114,6 +136,7 @@ def _choice(options: dict[str, str]) -> list[Any]:
 
 def audit_panel() -> dict[str, Any]:
     one, two, three = "Denetim", "Sonuçlar", "Rapor"
+    audited = f"denetim_secimi != '{forms.NONE}'"
     body = [
         ui.select("kapsam", "Ne denetlensin", [ui.choice(v, label) for v, label in forms.subjects()], value=WHOLE.id, tab=one),
         ui.text("Projeyi seçtiğiniz konuda mevzuata göre denetler; bulguları planın resminde işaretler, çizime dokunmaz.", id="belge_sozu", tab=one),
@@ -136,14 +159,14 @@ def audit_panel() -> dict[str, Any]:
         ui.text("Yapay zekâ, KentOS'un Yapay zekâ ayarlarında seçtiğiniz ajandır. Ajan yoksa hazır kurallar yine çalışır.", visible_when="yontem != 'kural'", tab=one),
         ui.button("dene", "Ajanı dene", "ajani-dene", visible_when="yontem != 'kural'", tab=one),
         ui.select("denetim_secimi", "Denetim", [ui.choice(forms.NONE, "Henüz denetim yapılmadı")], value=forms.NONE, on_change="sonuc-ac", tab=two),
-        ui.select("goster", "Göster", [ui.choice(v, label) for v, (label, _) in forms.SHOWN.items()], value="sorun", on_change="bulgu-suz", tab=two),
+        ui.select("goster", "Göster", [ui.choice(v, label) for v, (label, _) in forms.SHOWN.items()], value="sorun", on_change="bulgu-suz", visible_when=audited, tab=two),
         ui.text("Denetlenince bulgular burada listelenir.", id="sonuc_sozu", tab=two),
-        ui.button("karar", "Karar ver…", "karar-ver", tab=two, row="is"),
-        ui.button("rapora", "Rapor al…", "rapor-ac", tab=two, row="is"),
-        ui.tree("bulgular", ["Aşama"], label="Bulgular", on_select="bulgu-ac", tab=two),
-        ui.image("resim", label="Plandaki yeri", height=300, alt="Seçilen bulgunun yeri planın resminde kırmızıyla işaretlenir.", tab=two),
-        ui.card("hukum", title="hüküm", tag="durum", label="Hüküm", tab=two),
-        ui.table("yerler", label="Yerler", on_select="yer-ac", tab=two),
+        ui.button("karar", "Karar ver…", "karar-ver", visible_when=audited, tab=two, row="is"),
+        ui.button("rapora", "Rapor al…", "rapor-ac", visible_when=audited, tab=two, row="is"),
+        ui.tree("bulgular", ["Aşama"], label="Bulgular", on_select="bulgu-ac", visible_when=audited, tab=two),
+        ui.image("resim", label="Plandaki yeri", height=300, alt="Seçilen bulgunun yeri planın resminde kırmızıyla işaretlenir.", visible_when=audited, tab=two),
+        ui.card("hukum", title="hüküm", tag="durum", label="Hüküm", visible_when=audited, tab=two),
+        ui.table("yerler", label="Yerler", on_select="yer-ac", visible_when=audited, tab=two),
         ui.text("Rapor, Sonuçlar'da seçili denetimindir.", id="rapor_sozu", tab=three),
         ui.text("Denetlenince sonucu burada özetlenir.", id="rapor_ozeti", tab=three),
         ui.text_field("proje", "Proje", tab=three),
@@ -156,7 +179,7 @@ def audit_panel() -> dict[str, Any]:
         ui.checkbox("yazinca_ac", "Yazınca aç", value=True, tab=three),
         ui.button("rapor", "PDF raporu yaz", "rapor-yaz", primary=True, tab=three),
     ]
-    return ui.panel("Mevzuat denetimi", body)
+    return ui.panel("Mevzuat denetimi", body, on_document="cizime-uy")
 
 
 def documents_panel() -> dict[str, Any]:
@@ -270,8 +293,11 @@ def ribbon() -> dict[str, Any]:
 
 def manifest() -> dict[str, Any]:
     package = "mevzuat_denetimi"
-    commands = [{"id": command_of(id), "title": title_of(id), "handler": f"{package}.buttons:{command_of(id).replace('-', '_')}"} for id in scopes()]
-    commands += [{"id": id, "title": title, "handler": f"{package}.commands:{name}"} for id, title, name in COMMANDS]
+    commands: list[dict[str, Any]] = [
+        {"id": command_of(id), "title": title_of(id), "description": about(id), "panel": "denetim", "inputs": FACTS, "handler": f"{package}.buttons:{command_of(id).replace('-', '_')}"}
+        for id in scopes()
+    ]
+    commands += [{"id": id, "title": title, **({"description": says} if says else {}), **GIVEN.get(id, {}), "handler": f"{package}.commands:{name}"} for id, title, name, says in COMMANDS]
     missing = set(BUTTONS) ^ set(scopes())
     if missing:
         raise SystemExit(f"BUTTONS ile stages.py ayrı: {sorted(missing)}")

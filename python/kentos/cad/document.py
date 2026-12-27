@@ -510,7 +510,18 @@ class DocumentInfo:
     home_view: Bounds | None = None
     """Where the view opens, in the project's plane; None: every object."""
     opened_cad: Mapping[str, Any] | None = None
-    """External CAD source path, unit decision and read report. Its source is never the save target."""
+    """Another program's file the drawing was opened from: its ``path``, and where a script opened it the unit decision
+    and the read report. It is never the save target."""
+    opening: str | None = None
+    """Names this opening of the drawing in the program, as long as it is open: what a code keeps of a drawing it finds by
+    this while the drawing has no file and when it was saved as another. None where a script opened the file itself."""
+
+    @property
+    def file(self) -> Path | None:
+        """The file the user has open: where the drawing is saved, else another program's it was opened from; None for a
+        drawing not saved yet."""
+        source = (self.opened_cad or {}).get("path")
+        return self.path or (Path(source) if source else None)
 
 
 BoundsLike = Bounds | Sequence[float]
@@ -692,6 +703,7 @@ class Document:
             conventions=_conventions(s.get("conventions")),
             home_view=None if s.get("homeView") is None else decode(Bounds, s["homeView"], "Document.info"),
             opened_cad=s.get("openedCad"),
+            opening=s.get("opening"),
         )
 
     def sheets(self) -> list[SheetInfo]:
@@ -718,7 +730,14 @@ class Document:
 
     @property
     def path(self) -> Path | None:
+        """The file the drawing is saved to; None for one not saved yet, another program's drawing too
+        (:attr:`file`)."""
         return self.info().path
+
+    @property
+    def file(self) -> Path | None:
+        """The file the user has open: :attr:`path`, else another program's it was opened from."""
+        return self.info().file
 
     @property
     def settings(self) -> ProjectSettings:

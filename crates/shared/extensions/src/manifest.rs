@@ -289,9 +289,21 @@ impl Entrypoints {
 pub struct CommandEntry {
     pub id: String,
     pub title: String,
+    /// What it does, in a sentence: its button's tip, and what an agent choosing among the commands reads
+    /// (docs/adr/8057 §131).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// A built-in icon's name or a 20×20 SVG in the package.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
+    /// The panel (its local id) whose form the command reads: pressed on the ribbon while that panel is open, it is
+    /// given the panel's values (`ctx.params`) and the panel (`ctx.panel`) as the panel's own button gives them, and an
+    /// agent gives it values by that form (docs/adr/8057 §132).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub panel: Option<String>,
+    /// Of that panel's inputs, the ones an agent may give the command; every one of them when left out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inputs: Vec<String>,
     /// `module.path:function`, known without importing it.
     pub handler: String,
 }

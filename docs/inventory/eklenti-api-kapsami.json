@@ -254,6 +254,26 @@
       }
     },
     {
+      "id": "extensions.run.command",
+      "masaustu": {
+        "file": "apps/desktop/src/shell/extensions/agent_runs.rs",
+        "text": "fn ext_agent_run"
+      },
+      "komut": {
+        "yok": "Eklentinin komutu masaüstünün ve ajanın kapısındadır."
+      },
+      "kek": {
+        "yok": "kek paketler içindir."
+      },
+      "python": {
+        "yok": "Eklentinin komutu kendi süreciyle masaüstünde çalışır."
+      },
+      "ajan": "extension.run",
+      "basliksiz": {
+        "yok": "Eklentinin komutu açık çizim, panel ve kurulu eklenti ister: masaüstündedir."
+      }
+    },
+    {
       "id": "extensions.catalog.index",
       "masaustu": {
         "file": "apps/desktop/src/shell/extensions/view.rs",
@@ -309,37 +329,37 @@
     }
   ],
   "measured": {
-    "operations": 16,
+    "operations": 17,
     "surfaces": {
       "masaustu": {
-        "var": 15,
+        "var": 16,
         "pencere": 0,
         "yok": 1
       },
       "komut": {
         "var": 0,
         "pencere": 0,
-        "yok": 16
+        "yok": 17
       },
       "kek": {
         "var": 10,
         "pencere": 0,
-        "yok": 6
+        "yok": 7
       },
       "python": {
         "var": 0,
         "pencere": 0,
-        "yok": 16
+        "yok": 17
       },
       "ajan": {
-        "var": 8,
+        "var": 9,
         "pencere": 2,
         "yok": 6
       },
       "basliksiz": {
         "var": 10,
         "pencere": 0,
-        "yok": 6
+        "yok": 7
       }
     }
   }
