@@ -15,7 +15,8 @@ version and SHA-256. Placed:
   python3 scripts/desktop/bundle_sdk.py target/debug --debug --if-older      # only when the library changed (make desktop)
 
 The wheel's version must be the program's (the workspace's version in Cargo.toml): the program refuses another. maturin
-builds for the computer it runs on; a wheel for another system is built on that system and passed with --wheel.
+builds for the computer it runs on; a wheel for another system is built on that system and passed with --wheel. Where
+there is no maturin it is installed into .run/py, as scripts/python/test.sh does.
 """
 import argparse
 import hashlib
@@ -30,6 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DESCRIPTION = 'kentos-sdk.json'
+MATURIN = 'maturin>=1.9.4,<2'
 
 
 def fail(why):
@@ -55,12 +57,27 @@ def sha256_of(path):
 
 
 def maturin():
+    """The checkout's own, the one on the PATH, or the checkout's installed now; none when it cannot be."""
     own = ROOT / '.run/py/bin/maturin'
-    return str(own) if own.exists() else (shutil.which('maturin') or fail('maturin is not found (pip install maturin)'))
+    if own.exists():
+        return str(own)
+    if found := shutil.which('maturin'):
+        return found
+    print('bundle_sdk: maturin, which builds the Python library, is installed into .run/py (once, from PyPI)', flush=True)
+    python = own.with_name('python')
+    try:
+        if not python.exists():
+            subprocess.run([sys.executable, '-m', 'venv', str(ROOT / '.run/py')], check=True)
+        subprocess.run([str(python), '-m', 'pip', 'install', '-q', '--disable-pip-version-check', MATURIN], check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f'bundle_sdk: maturin could not be installed: {error}', file=sys.stderr)
+        return None
+    return str(own)
 
 
 def build(debug, out):
-    command = [maturin(), 'build', '--strip', '-q', '-o', str(out)]
+    tool = maturin() or fail(f'no maturin, no library (pip install "{MATURIN}")')
+    command = [tool, 'build', '--strip', '-q', '-o', str(out)]
     if not debug:
         command.insert(2, '--release')
     print('build ', ' '.join(command[1:]))
@@ -102,8 +119,8 @@ def main():
         if up_to_date(place, version):
             return
         # A program built from a checkout works without it; only its extensions' Python does not.
-        if not (ROOT / '.run/py/bin/maturin').exists() and not shutil.which('maturin'):
-            print('bundle_sdk: maturin is not found, the extensions of this program cannot run (pip install maturin)')
+        if not maturin():
+            print(f'bundle_sdk: the extensions of this program cannot run without it (pip install "{MATURIN}")', file=sys.stderr)
             return
     with tempfile.TemporaryDirectory(prefix='kentos-sdk-') as scratch:
         wheel = args.wheel or build(args.debug, scratch)

@@ -500,7 +500,9 @@ Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözü
 - Gerçek pencerede, boş klasörlerle (release): Hazırla'dan ilk denetimin başlamasına yaklaşık 9 sn (32,6 MB Python,
   9,4 MB kitaplık indirildi). Sonraki açılışta aynı düğme doğrudan çalışır. (9522)
 - Depodan çalışan programın yanına Python kitaplığını `make desktop` koyar (`bundle_sdk.py --if-older`): eksikse ya da
-  kitaplık değiştiyse. (9522)
+  kitaplık değiştiyse. Bilgisayarda `maturin` yoksa betik onu `.run/py`'ye kurar; kurulamazsa program yine açılır. (9522)
+- Kitaplığı bulamayan program nedeni olduğu gibi söyler: kurulumda “yeniden kurun”, kaynak klasöründe “`make desktop` ile
+  başlatın”. Bu, uv'nin hatası gibi anlatılmaz. (9522)
 
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|

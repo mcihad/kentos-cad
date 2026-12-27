@@ -15,6 +15,9 @@ pub const DESCRIPTION: &str = "kentos-sdk.json";
 
 const FORMAT: &str = "kentos.sdk-wheel";
 
+/// The script that builds the wheel, in a source tree: a program run from one has no installation to put right.
+const BUILDER: &str = "scripts/desktop/bundle_sdk.py";
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Described {
@@ -63,10 +66,13 @@ pub fn find(dirs: &[PathBuf], version: &str) -> Result<Wheel, String> {
             .ok()
             .map(|text| (dir, text))
     }) else {
-        return Err(
+        return Err(if from_source(dirs) {
+            "KentOS'un Python kitaplığı (kentos) derlenmemiş. KentOS'u kaynak klasöründe “make desktop” ile başlatın; \
+             kitaplığı o derler."
+        } else {
             "KentOS'un Python kitaplığı (kentos) bu kurulumda yok; KentOS'u yeniden kurun."
-                .to_owned(),
-        );
+        }
+        .to_owned());
     };
     let described: Described =
         serde_json::from_str(&text).map_err(|e| format!("{DESCRIPTION} okunamadı: {e}"))?;
@@ -101,6 +107,13 @@ pub fn find(dirs: &[PathBuf], version: &str) -> Result<Wheel, String> {
         version: described.version,
         sha256: got.to_lowercase(),
     })
+}
+
+/// Whether the program stands in a source tree (`target/<profile>/`): the script that builds the wheel is above it.
+fn from_source(dirs: &[PathBuf]) -> bool {
+    dirs.iter()
+        .flat_map(|dir| dir.ancestors())
+        .any(|above| above.join(BUILDER).is_file())
 }
 
 /// A file's SHA-256, lower-case hex.

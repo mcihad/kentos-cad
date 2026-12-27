@@ -143,6 +143,8 @@ pub enum InstallError {
     TimedOut,
     /// uv could not be started.
     NotRun(String),
+    /// Something of KentOS's own or the extension's was not there before uv was needed: a whole sentence, said as it is.
+    NotReady(String),
     /// uv said why: what the program understood, and uv's own words.
     Failed { cause: Cause, said: String },
 }
@@ -161,6 +163,7 @@ impl InstallError {
                 );
             }
             InstallError::NotRun(why) => return format!("uv çalıştırılamadı: {why}."),
+            InstallError::NotReady(why) => return why.clone(),
             InstallError::Failed { cause, said } => (
                 match cause {
                     Cause::Network => {

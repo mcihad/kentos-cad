@@ -512,6 +512,7 @@ pub fn prepare_words(error: &InstallError) -> String {
                 .to_owned();
         }
         InstallError::NotRun(why) => return format!("uv çalıştırılamadı: {why}."),
+        InstallError::NotReady(why) => return why.clone(),
         InstallError::Failed { cause, said } => (
             match cause {
                 Cause::Network => {

@@ -782,6 +782,20 @@ fn the_kentos_library_wheel_is_found_only_as_described() {
     };
     let missing = sdk::find(std::slice::from_ref(&dir), "0.1.0").unwrap_err();
     assert!(missing.contains("bu kurulumda yok"), "{missing}");
+    // It is told as itself, once: uv was not even started.
+    let untold = python::InstallError::NotReady(missing.clone());
+    assert_eq!(untold.words("3.12"), missing);
+    assert_eq!(extension::prepare_words(&untold), missing);
+    // A program run from a source tree has no installation: it is told what builds the library there.
+    let tree = temp.0.join("agac");
+    let builder = tree.join("scripts/desktop/bundle_sdk.py");
+    std::fs::create_dir_all(builder.parent().unwrap()).unwrap();
+    std::fs::write(&builder, "").unwrap();
+    let unbuilt = sdk::find(&[tree.join("target/debug/tools")], "0.1.0").unwrap_err();
+    assert!(
+        unbuilt.contains("make desktop") && !unbuilt.contains("yeniden kurun"),
+        "{unbuilt}"
+    );
     describe("0.1.0", "kentos-0.1.0-cp310-abi3-linux_x86_64.whl", &sum);
     let found = sdk::find(&[temp.0.join("yok"), dir.clone()], "0.1.0").unwrap();
     // Where an installation keeps it: `tools`; in a macOS app bundle its Resources.

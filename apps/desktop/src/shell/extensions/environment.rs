@@ -339,9 +339,9 @@ impl App {
                         &c.python,
                         &extras,
                     )
-                    .map_err(InstallError::NotRun)?
+                    .map_err(|why| InstallError::NotReady(format!("{why}.")))?
                     .for_development(c.development);
-                    let wheel = sdk::find(&sdk::dirs(), VERSION).map_err(InstallError::NotRun)?;
+                    let wheel = sdk::find(&sdk::dirs(), VERSION).map_err(InstallError::NotReady)?;
                     let mut said = |at| {
                         let _ = told.unbounded_send(EnvEvent::Progressed(told_id.clone(), at));
                     };

@@ -165,6 +165,7 @@ pub(crate) fn apply_words(error: &InstallError) -> String {
             return format!("Paket kurulumu 30 dakikada bitmedi ve durduruldu; {back}.");
         }
         InstallError::NotRun(why) => return format!("uv çalıştırılamadı: {why}."),
+        InstallError::NotReady(why) => return why.clone(),
         // A package's build, said by the package (PY-UV-20).
         InstallError::Failed {
             cause: Cause::Build,
@@ -403,7 +404,7 @@ impl App {
             .spawn(move || {
                 let told = out.clone();
                 let ended = std::panic::catch_unwind(AssertUnwindSafe(|| {
-                    let wheel = sdk::find(&sdk::dirs(), VERSION).map_err(InstallError::NotRun)?;
+                    let wheel = sdk::find(&sdk::dirs(), VERSION).map_err(InstallError::NotReady)?;
                     personal::apply(&uv, &root, &python, &wheel, &stop, &mut |at| {
                         let _ = told.unbounded_send(PersonalEdit::Progressed(at));
                     })
