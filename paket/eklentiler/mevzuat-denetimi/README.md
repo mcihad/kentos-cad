@@ -85,7 +85,8 @@ uzman incelemesine kalır.
 
 - Eklentiyle gelen belgelerin ölçülebilen hükümlerinin **hazır kuralı** vardır: ajansız ve ücretsiz denetlenir.
 - Yorumlanan hüküm **saklanır**: benzer projede yeniden sorulmaz.
-- Ajan yoksa ya da yarıda kalırsa denetim hazır kurallarla sürer; sorulamayan hükümler raporda yazar.
+- Ajan yoksa, sunucusu kapalıysa ya da yarıda kalırsa denetim beklemeden hazır kurallarla sürer; sorulamayan hükümler
+  raporda yazar.
 - **Ajana giden:** hükmün metni, çizimden ölçülen değerler, mahal ya da katman adları ve hükmün aradığı sözcüğü taşıyan
   çizim yazıları (en çok 20'si). Çizimin kendisi, resmi ve rapora yazdığınız adlar gönderilmez.
 

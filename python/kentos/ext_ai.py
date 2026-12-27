@@ -26,7 +26,8 @@ It is made so that a small model works as well as it can, whoever runs it:
   model is told when they end, long lists are cut and say so.
 - **A server that reads less than it is sent is noticed** (a local server's short context drops the question's
   beginning without a word): :class:`AgentFailed` ``contextCut``. ``ctx.ai.check()`` tries the agent before a long work.
-- **A busy server is waited for**, and Durdur ends everything at once (:class:`kentos.ext.Stopped`).
+- **A busy server is waited for** and the run says so; one that never answered is asked once more and told, for it is
+  off or its address is wrong. Durdur ends everything at once (:class:`kentos.ext.Stopped`).
 """
 
 from __future__ import annotations
@@ -47,8 +48,16 @@ from . import _native
 T = TypeVar("T")
 R = TypeVar("R")
 
-#: How often a request a busy or unreachable server did not answer is sent again, and the seconds between.
+#: How often a request a busy server did not answer is sent again, and the seconds between.
 RETRY_WAITS = (2.0, 6.0, 15.0, 40.0)
+
+#: The failures a second try may mend, and what the run says while it waits for it.
+_WAITS_FOR = {
+    "network": "Yapay zekâ yanıt vermiyor",
+    "stream": "Yapay zekânın yanıtı yarıda kaldı",
+    "rateLimit": "Yapay zekâ meşgul",
+    "overloaded": "Yapay zekâ meşgul",
+}
 
 #: The most characters of a tool's answer the model is given.
 MOST_RESULT = 6_000
@@ -264,6 +273,8 @@ class Agent:
         self._in_words = False
         # Whether it called one itself, as a tool and not as text.
         self._calls_seen = False
+        # Whether it answered at all, be it that it is busy.
+        self._reached = False
         #: What every question asked so far spent.
         self.usage = AgentUsage()
         self._open: set[int] = set()
@@ -378,9 +389,11 @@ class Agent:
             except _native.HostError:
                 pass
 
-    def _pause(self, seconds: float) -> None:
+    def _pause(self, seconds: float, why: str) -> None:
+        self._link.waiting(f"{why}; {max(1, round(seconds))} sn sonra yeniden sorulacak")
         self._link.stop.wait(seconds)
         self._check()
+        self._link.waiting(None)
 
     def _host(self, method: str, params: dict[str, Any]) -> Any:
         """Asks KentOS; its refusals as this module's errors."""
@@ -450,6 +463,8 @@ class _Question:
                     answer = None
                 said = self.agent._host("ai.next", params)
                 self._usage(said.get("usage") or {})
+                if (said.get("failed") or {}).get("kind") != "network":
+                    self.agent._reached = True
                 if "call" in said:
                     self.failures = 0
                     self.agent._calls_seen = True
@@ -538,12 +553,13 @@ class _Question:
             self.agent._in_words = True
             self._begin()
             return
-        if kind not in ("rateLimit", "overloaded", "network", "stream") or self.failures >= len(RETRY_WAITS):
+        most = len(RETRY_WAITS) if self.agent._reached else 1
+        if kind not in _WAITS_FOR or self.failures >= most:
             raise AgentFailed(kind or "network", words)
         asked = failed.get("retryAfter")
         pause = float(asked) if isinstance(asked, (int, float)) and asked > 0 else RETRY_WAITS[self.failures]
         self.failures += 1
-        self.agent._pause(min(pause, 90.0))
+        self.agent._pause(min(pause, 90.0), _WAITS_FOR[kind])
         self._again("")
 
     # ---------------------------------------------------------- what it says

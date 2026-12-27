@@ -272,7 +272,7 @@ def make(
         say("Genel görünüm işaretleniyor")
         for i, shot in enumerate(pictures(doc, project, _overview(everything), whole=True, side=1900), start=1):
             result.overview.append(_write(folder, f"genel-{i}.png", shot))
-    result.papers = [Left(stage_of(p.topic).id, _article(p.document, p.clause.ref), p.clause.title or topic(p.topic).title, p.clause.plain, p.why) for p in papers]
+    result.papers = [Left(stage_of(p.topic).id, _article(p.document, p.clause.ref), p.document.called(p.clause), p.clause.plain, p.why) for p in papers]
     result.facts = dict(project.facts)
     if scope.topics & _MEASURED:
         result.measures = _measures(project, scope.topics)
@@ -328,12 +328,11 @@ def _finding(project: Project, v: Verdict, topic_id: str, today: str) -> Finding
 
 
 def _title(v: Verdict) -> str:
-    """What the finding is about: what its rules measure, else the article's own name, which its other clauses have
-    too."""
+    """What the finding is about: what its rules measure, else what the clause is called."""
     names = list(dict.fromkeys(o.condition.title for o in v.outcomes if o.state == v.state))
     if v.by.startswith("kural") and 0 < len(names) <= 3:
         return listed([names[0], *(within(n) for n in names[1:])])
-    return v.clause.title or (names[0] if names else v.document.label)
+    return v.document.called(v.clause)
 
 
 def kept_words(finding: Finding) -> str:

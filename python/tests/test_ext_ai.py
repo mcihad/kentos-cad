@@ -39,6 +39,7 @@ class Kentos:
         self.script = list(script)
         self.agent = agent or {"name": "Büro", "provider": "Ollama", "model": "küçük", "local": False, "near": True}
         self.asked: list[tuple[str, Said]] = []
+        self.told: list[Said] = []
         self.stop = threading.Event()
         self.turns = 0
         self.open: set[int] = set()
@@ -90,7 +91,7 @@ VERDICT = ext.Tool(
 
 
 def context(kentos: Kentos) -> ext.CommandContext:
-    link = ext._Link(lambda _m: None, 1, kentos.stop, kentos.ask)
+    link = ext._Link(kentos.told.append, 1, kentos.stop, kentos.ask)
     return ext.CommandContext(link, None)
 
 
@@ -235,6 +236,35 @@ class AskTest(unittest.TestCase):
         with self.assertRaises(ext.AgentFailed) as refused:
             self.ask(failed("auth", "Anahtar geçersiz."))
         self.assertEqual((refused.exception.kind, str(refused.exception)), ("auth", "Anahtar geçersiz."))
+
+    def test_a_server_that_is_off_is_asked_once_more_and_told(self) -> None:
+        off = failed("network", "Sunucu yanıt vermiyor.", after=0.01)
+        kentos = Kentos(*[off] * 5)
+        with self.assertRaises(ext.AgentFailed) as gone:
+            context(kentos).ai.ask("?", finish=VERDICT)
+        self.assertEqual((gone.exception.kind, str(gone.exception)), ("network", "Sunucu yanıt vermiyor."))
+        self.assertEqual(len(kentos.sent("ai.start")), 2, "nobody waits a minute for what is not there")
+        # One that answered before in this run is waited for: it has only broken off.
+        kentos = Kentos(text("Merhaba."), *[off] * 4, text("Buradayım."))
+        ai = context(kentos).ai
+        self.assertEqual([ai.ask("?").text, ai.ask("?").text], ["Merhaba.", "Buradayım."])
+
+    def test_the_run_says_what_it_waits_for(self) -> None:
+        kentos = Kentos(failed("rateLimit", after=0.01), text("Merhaba."), failed("stream", after=0.01), text("Evet."))
+        ctx = context(kentos)
+        ctx.ai.ask("?")
+        ctx.progress(2, 5, "Madde 6")
+        ctx.ai.ask("?")
+        self.assertEqual(
+            [(m["done"], m.get("total"), m["text"]) for m in kentos.told],
+            [
+                (0, None, "Yapay zekâ meşgul; 1 sn sonra yeniden sorulacak"),
+                (0, None, "Yapay zekâya yeniden soruluyor"),
+                (2, 5, "Madde 6"),
+                (2, 5, "Yapay zekânın yanıtı yarıda kaldı; 1 sn sonra yeniden sorulacak"),
+                (2, 5, "Madde 6"),
+            ],
+        )
 
     def test_a_context_that_dropped_the_question_is_noticed(self) -> None:
         with self.assertRaises(ext.AgentFailed) as cut:

@@ -78,4 +78,4 @@ def _judge(ctx: Any, store: Store, project: Any, jobs: list[Job], papers: list[P
         project.notes.append("İmar aşamasında aykırılık bulunduğundan sonraki aşamalara geçilmedi (kurum ayarı).")
         return count, first, [p for p in papers if stage_of(p.topic).id == GATE]
     rest = [j for j in jobs if stage_of(j.topic).id != GATE]
-    return count.joined(run(ctx, project, rest, method, learned, heard)), jobs, papers
+    return count.joined(run(ctx, project, rest, method, learned, heard, stopped=count.stopped)), jobs, papers

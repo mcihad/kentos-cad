@@ -66,6 +66,12 @@ class Clause:
         lines = (_unnoted(part) for part in self.text.split("\n"))
         return "\n".join(line for line in lines if line and not re.fullmatch(r"\(?\w{1,5}\)", line))
 
+    @property
+    def opening(self) -> str:
+        """Its first words, for a list: “Kapalı çıkmalar 1.20 metreyi geçemez”."""
+        first = re.split(r"[.;:](?=\s|$)", self.plain, maxsplit=1)[0]
+        return first if len(first) <= 64 else first[:64].rsplit(" ", 1)[0] + "…"
+
 
 @dataclass
 class Document:
@@ -97,6 +103,11 @@ class Document:
     @property
     def label(self) -> str:
         return self.short or self.name
+
+    def called(self, clause: Clause) -> str:
+        """The clause in a list: a regulation's by its article's name; a plan note's, whose headings stand over many, by
+        its first words."""
+        return clause.title if clause.title and self.kind in ("yonetmelik", "yerel") else clause.opening
 
     def text(self, clause: Clause) -> str:
         """The clause with the ones its check rests on as well, each under its number; “Ek-5/B#Apartman” is one row of

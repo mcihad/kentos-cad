@@ -267,10 +267,12 @@ def run(
     method: str,
     learned: Learned,
     heard: Callable[[int, int, Verdict], None] = lambda *_: None,
+    stopped: str = "",
 ) -> Count:
     """Judges every job. What the ready checks and the kept readings answer costs nothing and comes first; the rest is
-    asked, several at a time. An agent that stops answering stops the asking, not the audit."""
-    count = Count()
+    asked, several at a time. An agent that stops answering stops the asking, not the audit: it is not asked again
+    (``stopped``: why it was already given up)."""
+    count = Count(stopped=stopped)
     began = time.monotonic()
     asks: list[tuple[Job, str, str]] = []
     done = 0
@@ -296,7 +298,8 @@ def run(
             take(_settled(job.ready, _from_learned(project, job, kept)))
         else:
             asks.append((job, key, own))
-    if asks:
+    unasked = {id(job): job for job, *_ in asks}
+    if asks and not count.stopped:
         agent = ctx.ai
         try:
             for (job, key, own), verdict in agent.each(asks, lambda a: audit(agent, project, a[0].document, a[0].clause)):
@@ -307,18 +310,16 @@ def run(
                 if _worth_keeping(verdict, final):
                     words = {"reason": verdict.reason, "quotes": verdict.quotes, "advice": verdict.advice, "lacking": verdict.lacking}
                     learned.keep(own if verdict.exact else key, job.document.id, job.clause, verdict.state, verdict.conditions, words, agent.info().model)
+                del unasked[id(job)]
                 take(final)
         except ext.AgentFailed as failed:
             count.stopped = str(failed)
-            seen = {(v.document.id, v.clause.id) for v in count.verdicts}
-            for job, *_ in asks:
-                if (job.document.id, job.clause.id) in seen:
-                    continue
-                left = job.ready or Verdict(job.document, job.clause, REVIEW, by="yok")
-                left.note = "Dil modeline sorulamadı."
-                take(left)
         finally:
             learned.save()
+    for job in unasked.values():
+        left = job.ready or Verdict(job.document, job.clause, REVIEW, by="yok")
+        left.note = "Dil modeline sorulamadı."
+        take(left)
     precede(project, count.verdicts)
     order = {(j.document.id, j.clause.id): n for n, j in enumerate(jobs)}
     count.verdicts.sort(key=lambda v: order.get((v.document.id, v.clause.id), 0))

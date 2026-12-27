@@ -205,6 +205,7 @@ class _Link:
         self.stop = stop
         self._call = call
         self._last_progress = 0.0
+        self._last_told: tuple[float, float | None, str | None] | None = None
 
     def ask(self, method: str, params: dict[str, Any]) -> Any:
         if self._call is None:
@@ -212,11 +213,20 @@ class _Link:
         return self._call(method, params)
 
     def progress(self, done: float, total: float | None, text: str | None) -> None:
+        self._last_told = (done, total, text)
         # At most ten a second: the user cannot read more, and the channel stays free.
         now = time.monotonic()
         if total is not None and done < total and now - self._last_progress < 0.1:
             return
         self._last_progress = now
+        self._tell_progress(done, total, text)
+
+    def waiting(self, why: str | None) -> None:
+        """Why the run stands still, in place of what it was doing; None: it goes on."""
+        done, total, text = self._last_told or (0, None, "Yapay zekâya yeniden soruluyor")
+        self._tell_progress(done, total, why or text)
+
+    def _tell_progress(self, done: float, total: float | None, text: str | None) -> None:
         message: dict[str, Any] = {"type": "progress", "id": self.run, "done": done}
         if total is not None:
             message["total"] = total

@@ -75,6 +75,10 @@ listesi 26 KB'dir, 5,5 KB'si `scene.draw`'ındır.
 - **§5 Eklentinin klasörü.** `ctx.data` eklentinin bu bilgisayardaki kendi klasörüdür (verilen belgeler, sonuçlar);
   güncellemede kalır, Sıfırla boşaltır, kaldırırken kalıp kalmayacağını kullanıcı seçer. `ctx.package` paketin yalnız
   okunan klasörüdür. (9521)
+- **§6 Kapalı sunucu beklenmez, yoğun olan beklenir.** Bu çalışmada hiç yanıt vermemiş ajana bir kez daha sorulur,
+  yanıt yine gelmezse nedeni söylenir (`network`). Yanıt vermiş olanın kopması, yoğunluğu ve hız sınırı 2, 6, 15 ve 40
+  sn aralıkla beklenir; çalışmanın satırı o sırada neyi beklediğini yazar. (İlk biçimi kapalı bir sunucuyu bir dakikadan
+  uzun, sessizce bekliyordu.) (9521)
 
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|

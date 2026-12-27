@@ -734,14 +734,18 @@ class AnInstitution(Case):
         def gone(*_: Any) -> Any:
             raise ext.AgentFailed("network", "Sunucuya ulaşılamıyor.")
 
-        kentos = self.host(agent=Scripted(gone))
+        agent = Scripted(gone)
+        kentos = self.host(agent=agent)
         self.note(kentos)
+        before = len(agent.asked)
         said = str(kentos.run("denetle-imar").message)
+        self.assertEqual(len(agent.asked), before + 1, "given up, it is not asked again")
         self.assertIn("yarıda kaldı: Sunucuya ulaşılamıyor.", said)
         result = self.result(kentos, "imar")
         self.assertTrue(any(f.clause[0] == "paiy" for f in result.of(BROKEN)), "the ready checks have judged")
         note = next(f for f in result.findings if f.article.startswith("Plan notu") and "4.00" in f.text)
         self.assertEqual(note.state, REVIEW, "what could not be asked is a person's to look at, never right")
+        self.assertIn(note.title.removesuffix("…"), note.text, "a note's clause goes by its own words, not the whole note's heading")
 
     def test_without_an_agent_a_plan_note_is_left_to_a_person(self) -> None:
         kentos = self.host()

@@ -220,7 +220,7 @@ def try_agent(ctx: ext.CommandContext) -> ext.CommandResult:
         tried = ctx.ai.check()
     except ext.AgentFailed as failed:
         return ctx.message(f"Yapay zekâ ajanı kullanılamıyor: {failed} Hazır kurallar ajansız da çalışır.")
-    return ctx.message(f"{tried.words} ({tried.seconds:.0f} sn)")
+    return ctx.message(tried.words)
 
 
 # ---------------------------------------------------------------- the results
