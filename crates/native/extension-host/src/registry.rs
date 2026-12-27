@@ -1658,6 +1658,14 @@ impl Registry {
 
     // ---- Data and projects ----
 
+    /// Where the extension's own folder is, the disk not touched; none when it is not installed.
+    pub fn data_path(&self, id: &str) -> Option<PathBuf> {
+        self.file
+            .extensions
+            .contains_key(id)
+            .then(|| self.layout.data(id))
+    }
+
     /// The extension's own folder for its settings and data, made when first asked: per user and per extension.
     pub fn data_dir(&self, id: &str) -> Result<PathBuf, Problem> {
         if !self.file.extensions.contains_key(id) {

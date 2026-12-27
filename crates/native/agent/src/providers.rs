@@ -350,8 +350,9 @@ impl ProviderKind {
                 privacy: "Model bu bilgisayarda çalışır; istekler yazdığınız adresin dışına çıkmaz.",
                 privacy_url: None,
                 note: Some(
-                    "Varsayılan bağlam küçük olabilir (4 bin belirteç); araç tanımları sığmazsa Ollama'yı \
-                     OLLAMA_CONTEXT_LENGTH ile daha büyük bağlamla başlatın.",
+                    "Kurumun ağındaki bir sunucu için adresini yazın (örneğin http://10.0.0.5:11434/v1). Varsayılan \
+                     bağlam küçük olabilir (4 bin belirteç); araç tanımları sığmazsa Ollama'yı OLLAMA_CONTEXT_LENGTH \
+                     ile daha büyük bağlamla başlatın.",
                 ),
             },
             ProviderKind::LmStudio => Preset {
@@ -390,7 +391,8 @@ impl ProviderKind {
                 privacy: "Verinin nasıl işlendiği, adresini yazdığınız sunucunun politikasına bağlıdır.",
                 privacy_url: None,
                 note: Some(
-                    "Sunucunun /v1 ile biten adresini yazın (örneğin http://localhost:8000/v1).",
+                    "Sunucunun /v1 ile biten adresini yazın (örneğin http://localhost:8000/v1; kurumun ağındaki bir \
+                     sunucu için http://10.0.0.5:8000/v1).",
                 ),
             },
         }

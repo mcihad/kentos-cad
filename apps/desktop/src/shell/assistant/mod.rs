@@ -21,7 +21,7 @@ mod narrow_tests;
 mod python_tests;
 mod settings;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod values_tests;
 mod view;
@@ -228,6 +228,31 @@ impl Assistant {
         )
     }
 
+    /// Whether no attribute value of the drawing is sent to `agent`: its own setting, or the organisation's policy for
+    /// one outside this computer.
+    pub(crate) fn withheld_from(&self, agent: &AgentProfile) -> bool {
+        agent.withhold_values
+            || self
+                .policy
+                .as_ref()
+                .is_some_and(|p| p.withholds_attribute_values(agent.on_this_computer()))
+    }
+
+    /// `agent`'s key, for a turn of it alone: never shown, never given to an extension.
+    pub(crate) fn key_of(&self, agent: &AgentProfile) -> Option<String> {
+        self.store.key_for(agent)
+    }
+
+    /// The tokens `agent` spent today, on this computer.
+    pub(crate) fn spent_today(&self, agent: &AgentProfile) -> u64 {
+        self.ledger.spent(&agent.id, &today())
+    }
+
+    /// Tokens an agent spent outside the chat (an extension's question), counted on the day's ledger.
+    pub(crate) fn count_tokens(&mut self, agent: &str, tokens: u64) {
+        self.ledger.add(agent, &today(), tokens);
+    }
+
     /// Whether no attribute value of the drawing is sent to the agent answering (the turn's, else the chosen one): its
     /// own setting, or the organisation's policy for one outside this computer (docs/adr/8057 §103, PY-AI-13).
     pub(crate) fn withholds_values(&self) -> bool {
@@ -236,13 +261,7 @@ impl Assistant {
             .as_ref()
             .and_then(|r| self.store.get(&r.agent))
             .or_else(|| self.agent());
-        agent.is_some_and(|a| {
-            a.withhold_values
-                || self
-                    .policy
-                    .as_ref()
-                    .is_some_and(|p| p.withholds_attribute_values(a.on_this_computer()))
-        })
+        agent.is_some_and(|a| self.withheld_from(&a))
     }
 
     /// What the agent answering may do with the Python it writes (docs/adr/8057 §104, PY-AI-11): its own setting, none

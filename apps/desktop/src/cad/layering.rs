@@ -416,7 +416,7 @@ impl App {
                 .iter()
                 .map(|id| removal_counts(&doc.model, id).1)
                 .sum();
-            (going.len() > 1).then(|| (going.len(), objects))
+            (going.len() > 1).then_some((going.len(), objects))
         });
         if let Some((layers, objects)) = many {
             return self.removal_window(

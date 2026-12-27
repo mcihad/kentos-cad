@@ -68,6 +68,11 @@ impl Host {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .env("PYTHONIOENCODING", "utf-8");
+        // The interpreter's folder has no fonts of KentOS's: a drawing opened in that process (an extension's copy)
+        // lays its texts out with this program's own (docs/adr/9521 §3).
+        if let Some(resources) = kentos_launch::install::resources() {
+            command.env("KENTOS_RESOURCES_DIR", resources);
+        }
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;

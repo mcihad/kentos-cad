@@ -235,6 +235,11 @@ pub fn call_for_agent_with(
             "Çizimin değerleri bu ajana gönderilmiyor; resminde yazıları okunacağı için resmi de gönderilmez. Çizimi \
              scene.entities ve scene.measure ile okuyun.",
         )),
+        "copy" => Err(HeadlessError::new(
+            "values_withheld",
+            "Çizimin gizlenen alanları var; kopyası onların değerlerini de taşıyacağı için verilmez. Çizimi okuyarak \
+             çalışın ya da alanların gizliliğini kaldırın.",
+        )),
         _ => call_from(doc, jobs, drawing, method, params),
     };
     match answer {
@@ -331,6 +336,8 @@ fn plain(
         // What is drawn, to look at, and its box (docs/adr/9520 §3).
         "picture" => crate::picture::picture(doc, params),
         "extents" => Ok(crate::picture::extents(doc)),
+        // The whole drawing for code that works on a copy of its own (docs/adr/9521 §3).
+        "copy" => crate::files::copy(doc),
         // The block definitions in the drawing's order (docs/adr/0144).
         "blocks" => to_value(&doc.blocks().iter().map(|b| &**b).collect::<Vec<_>>()),
         // The associative arrays in the order they were made (docs/adr/0300).

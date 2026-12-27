@@ -45,6 +45,15 @@ pub fn from_bytes(bytes: &[u8]) -> Result<Document, HeadlessError> {
     }
 }
 
+/// The drawing as it is now for the code that asks, base64 ([`from_bytes`] reads it back): what is tried on the copy
+/// never reaches the drawing (docs/adr/9521 §3).
+pub fn copy(doc: &Document) -> Result<serde_json::Value, HeadlessError> {
+    let bytes = kentos_kcad::encode_verified(&doc.to_snapshot_v2()).map_err(|e| {
+        HeadlessError::new("file_unwritable", format!("çizimin verisi yazılamadı: {e}"))
+    })?;
+    Ok(serde_json::json!({ "data": kentos_sheet::template::base64_encode(&bytes) }))
+}
+
 /// `doc`'s KentOS document for a file at `path`, read back to the same drawing. External references get their path
 /// from the file's folder (docs/adr/0348).
 pub fn encoded(doc: &Document, path: &Path) -> Result<Vec<u8>, HeadlessError> {

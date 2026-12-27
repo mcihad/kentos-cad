@@ -211,6 +211,12 @@ impl AgentProfile {
         crate::http::endpoint(self).is_ok_and(|e| e.local)
     }
 
+    /// Whether the agent's server is on this computer or in the office's own network (a private address, a name without a
+    /// public domain): what it is sent does not leave the office (docs/adr/9521 §2).
+    pub fn on_own_network(&self) -> bool {
+        crate::http::endpoint(self).is_ok_and(|e| e.near)
+    }
+
     /// The address requests go to: the agent's own, else the provider's; none when neither is there.
     pub fn endpoint(&self) -> Option<String> {
         self.base_url

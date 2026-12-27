@@ -81,6 +81,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 
 - Patlatılmış DXF ya da DWG planında duvar bantları paralel çizgilerden, açıklık boşluktan ya da silme maskesinden
   bulunur; sonuç duvar ve açıklık nesneleridir. (8048)
+- Kapının yayı boşluğu kapatmalıdır; yaysız kanat yalnız boşluğun üstünde duruyorsa o boşluğundur: söveye bitişik duran
+  kanat yandaki kapınındır. (8048, 9521)
 
 ## Çizgiden duvar ve evre
 

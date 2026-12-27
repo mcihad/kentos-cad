@@ -156,10 +156,13 @@ fn of_objects(event: crate::properties::Event) -> Message {
     Message::Cad(crate::cad::Event::Properties(event))
 }
 
+/// A look the selected objects share: none when they differ, no value of its own when it is their layer's.
+type Shared = Option<Option<f64>>;
+
 /// What the lists leave to the panel's corner: Saydamlık ▸ and Çizgi tipi ölçeği ▸ of the selected objects. New
 /// objects take their layer's: with nothing selected the choices are off and the header says so.
 pub(super) fn look_corner(
-    look: Option<(Option<Option<f64>>, Option<Option<f64>>)>,
+    look: Option<(Shared, Shared)>,
     objects: Option<&Vec<kentos_domain::Slot>>,
 ) -> Menu<Message> {
     use crate::properties::Event as Edit;

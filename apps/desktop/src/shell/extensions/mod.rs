@@ -10,6 +10,7 @@
 //! real-window sessions never touch the user's own. A start without extensions (`--eklentisiz`, `KENTOS_EKLENTISIZ`, or
 //! "bir sonraki açılışta eklentisiz başlat" from this window) activates nothing.
 
+pub(crate) mod ai;
 mod audit_agents;
 mod audit_picker;
 mod audits;
@@ -201,6 +202,9 @@ pub(crate) struct Extensions {
     /// The runs' and the processes' numbers.
     pub(crate) run_counter: u64,
     pub(crate) runner_generation: u64,
+    /// The extensions' conversations with the user's AI agent, by their numbers (ai.rs, docs/adr/9521).
+    pub(crate) asks: std::collections::BTreeMap<u64, ai::Asking>,
+    pub(crate) ask_counter: u64,
     /// The last run's result: the extension, its title, what it returned.
     pub(crate) result: Option<(String, String, serde_json::Value)>,
     /// The extension versions' processes (tools.rs).
@@ -296,6 +300,8 @@ impl Default for Extensions {
             dialog: None,
             panel_charts: std::collections::BTreeMap::new(),
             later: Vec::new(),
+            asks: std::collections::BTreeMap::new(),
+            ask_counter: 0,
         }
     }
 }
@@ -347,6 +353,16 @@ pub enum Event {
     RunOverdue(String, u64),
     /// An extension's process may have been left unused long enough to close (its generation).
     RunnerIdle(String, u64),
+    /// What the user's AI agent said in an extension's conversation, by its number (ai.rs).
+    Ai(u64, kentos_agent::Event),
+    /// An extension's request answered in the background: extension, its process's generation, the call's id, the
+    /// answer or why none (a code and the words).
+    Answered(
+        String,
+        u64,
+        serde_json::Value,
+        Result<serde_json::Value, (String, String)>,
+    ),
     /// What an extension's process said: extension, its process's generation, what.
     Runner(String, u64, crate::python::host::Said),
     Enable(String),
@@ -714,6 +730,10 @@ impl App {
                 return self.ext_launch(&ext, &kind, &local, launch);
             }
             Event::StopRun(ext) => return self.ext_stop(&ext),
+            Event::Ai(number, event) => self.ext_ai_heard(number, event),
+            Event::Answered(ext, generation, call, answer) => {
+                self.ext_answered(&ext, generation, &call, answer);
+            }
             Event::RunOverdue(ext, id) => self.ext_overdue(&ext, id),
             Event::RunnerIdle(ext, generation) => self.ext_idle(&ext, generation),
             Event::Runner(ext, generation, said) => return self.ext_said(&ext, generation, said),

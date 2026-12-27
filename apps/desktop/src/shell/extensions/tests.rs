@@ -12,6 +12,7 @@ use super::*;
 use crate::app::Dialog;
 
 mod add_to;
+mod ai;
 mod audit_picker;
 mod bom;
 mod builds;

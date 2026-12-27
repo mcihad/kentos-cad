@@ -47,10 +47,36 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 |---|---|---|---|---|
 | Toplu çizim | var, `scene.draw` | var, `scene.draw` | var, aynı komutlar ve `cad.changeset.apply` | var, aynı komutlar izniyle |
 | Tek çağrıda yazma (`auto`) | var | var | gerekmez: betik komutu doğrudan çalıştırır | gerekmez: aynı |
-| Çizimin resmi | var, `scene.picture` | var, resim alan sağlayıcıda | var, `Document.picture` | yok: resimdeki yazılar eklentinin okuma izniyle süzülemez |
+| Çizimin resmi | var, `scene.picture` | var, resim alan sağlayıcıda | var, `Document.picture` | var, okuma izniyle (9521 §3) |
 | Çizimin durumu iletiyle | yok: MCP'de ileti istemcinindir, `drawing.summary` okunur | var | yok: `Document.info` | yok: `document.read` okur |
 
 **Ölçüm** (`the_cost_of_drawing_a_plan`, 8 katmanlı bir kat planı; betik modelin turunu sayar, modelin süresini
 ölçmez): release derlemesinde eski yol en az 6 model turu ve
 250 KB okuma; `scene.draw` ile 1 tur, 1,2 KB yazma, 0,3 KB okuma, 2,4 ms. Resim 778 × 1100 piksel, 30 KB, 208 ms. Araç
 listesi 26 KB'dir, 5,5 KB'si `scene.draw`'ındır.
+
+## Eklentinin yapay zekâsı (9521, 27 Aralık 2026)
+
+- **§1 Ajan eklentiye açılır.** Eklenti `ai.agent` yeteneğiyle kullanıcının seçtiği ajana sorar (`ctx.ai`): sağlayıcı,
+  model, adres ve anahtar kullanıcının ayarıdır, eklenti anahtarı görmez ve kendi anahtarını istemez. Harcanan token
+  Asistan'ın günlük defterine yazılır, sınırına uyar. Değerler ajandan saklanıyorsa eklentinin sorusu da gitmez
+  (`values_withheld`). Bir çalışmada en çok 8 konuşma aynı anda sürer. Denemede (`trial`) ajan yoktur (`no_agent`). (9521)
+- **§2 Küçük modelle çalışan araç çağrısı.** Araç, alanları düz ve az olan bir işlevdir; `Agent.ask` modelin yazdığını
+  alan alan okur, eksiği ve yanlışı nasıl düzeltileceğini söyleyerek geri verir (`TryAgain`), aracı kendisi çağırmayan
+  modelin yazıyla yazdığı çağrıyı da tanır. İş bir bitiş aracıyla biter; model ona varmadıysa sonuç yoktur, eklenti
+  tahmin etmez. `Agent.check` ajanın bu işi yapıp yapamadığını bir soruyla dener. (9521)
+- **§3 Şirketin içindeki model.** Düz `http://` adresi yalnız bu bilgisayara ve şirketin kendi ağına (özel adresler,
+  tek parçalı ve `.local` adlar) açıktır; internetteki adres `https` ister. İç ağdaki ajan “dışarı çıkmaz” sayılır. (9521)
+- **§4 Çizimin kopyası ve resmi.** `Document.copy()` çizimin bellekteki kopyasını verir: eklenti onu değiştirerek ölçer,
+  açık çizim değişmez, geri alma adımı oluşmaz. `Document.picture(bbox=…)` yazdırılacak görünüşün PNG'sini ve bir
+  noktanın resimdeki yerini verir; `Document.audit_facts()` KentOS'un ölçtüğü mahal, kapı ve kaçış yollarını. İkisi
+  arka planda hazırlanır, pencere beklemez. Yazıları saklanan çizimde kopya ve resim verilmez. (9521)
+- **§5 Eklentinin klasörü.** `ctx.data` eklentinin bu bilgisayardaki kendi klasörüdür (verilen belgeler, sonuçlar);
+  güncellemede kalır, Sıfırla boşaltır, kaldırırken kalıp kalmayacağını kullanıcı seçer. `ctx.package` paketin yalnız
+  okunan klasörüdür. (9521)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Ajana sorma (`ctx.ai`) | yok: MCP istemcisi zaten ajandır | yok: kendisi ajandır | yok: betiğin çalıştıranı kullanıcıdır, istek denetlenmez | var, `ai.agent` izniyle |
+| Çizimin kopyası | yok: ajan `plan` ile dener | yok: aynı | var, `Document.copy` | var, okuma izniyle |
+| Ölçülmüş olgular | var, `cad.arch.audit` | var | var, `Document.audit_facts` | var, okuma izniyle |

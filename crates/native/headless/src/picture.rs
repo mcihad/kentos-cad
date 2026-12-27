@@ -16,7 +16,9 @@ const SIDE_MOST: u64 = 2_000;
 const PAGE_LONG: f64 = 297.0;
 const MARGIN: f64 = 5.0;
 
-/// `picture` `{bbox?, side?}`: the PNG, base64, and what of the drawing it shows.
+/// `picture` `{bbox?, side?}`: the PNG, base64, what of the drawing it shows, and where a point of the drawing falls on
+/// it (`center`, the point in the picture's middle, and `pixelsPerUnit`): what is marked over the picture stands on what
+/// it is about.
 pub fn picture(doc: &Document, params: &Value) -> Result<Value, HeadlessError> {
     let window = match params.get("bbox").filter(|v| !v.is_null()) {
         None => None,
@@ -54,16 +56,27 @@ pub fn picture(doc: &Document, params: &Value) -> Result<Value, HeadlessError> {
     };
     let dpi = (side as f64 / (PAGE_LONG / 25.4)).round() as u16;
     let shown = window
-        .map(|w| [w.a.x, w.a.y, w.b.x, w.b.y])
+        .map(|w| {
+            [
+                w.a.x.min(w.b.x),
+                w.a.y.min(w.b.y),
+                w.a.x.max(w.b.x),
+                w.a.y.max(w.b.y),
+            ]
+        })
         .or_else(|| kentos_plot::model_plot::extents(doc));
     let (image, plotted) = kentos_plot::model_plot::picture(doc, &plot, "", "", None, dpi)
         .map_err(|e| HeadlessError::new("invalid_input", e.message))?;
+    // The part stands in the page's middle at the plot's scale: a metre is 1000 / scale millimetres of the page.
+    let center = shown.map(|b| [b[0] + (b[2] - b[0]) / 2.0, b[1] + (b[3] - b[1]) / 2.0]);
     Ok(json!({
         "image": { "mimeType": "image/png", "data": kentos_sheet::template::base64_encode(&image.png) },
         "width": image.width,
         "height": image.height,
         "bbox": shown,
         "scale": plotted.scale,
+        "center": center,
+        "pixelsPerUnit": 1_000.0 / plotted.scale / 25.4 * f64::from(dpi),
     }))
 }
 

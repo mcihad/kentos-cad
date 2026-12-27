@@ -253,6 +253,72 @@ fn a_gap_with_nothing_in_it_is_a_bare_opening_and_its_jambs_no_wall() {
 }
 
 #[test]
+fn a_passage_beside_a_door_stays_a_passage() {
+    let mut d = Draw::new();
+    // A passage of 1.4 m; the leaf of the door across the room stands open 0.6 m from its wall's face.
+    room(&mut d, &[(1.0, 2.4)], &[], &[(1.0, 2.4)], &[]);
+    d.jamb_x(1.0, -0.1, 0.1);
+    d.jamb_x(2.4, -0.1, 0.1);
+    d.line((1.5, 0.7), (1.5, 1.6), Role::Door);
+    d.line((1.54, 0.7), (1.54, 1.6), Role::Door);
+    d.line((1.5, 1.6), (1.54, 1.6), Role::Door);
+    let r = recognize(&d.lines, &Options::default());
+    assert!(near(&walls(&r), &ROOM), "{:#?}", walls(&r));
+    assert_eq!(r.openings.len(), 1);
+    let o = r.openings[0];
+    assert_eq!((o.from, o.to, o.form), (1.0, 2.4, Form::Opening));
+}
+
+#[test]
+fn a_door_hinged_at_a_passage_s_corner_in_the_wall_across_is_not_its_door() {
+    let mut d = Draw::new();
+    // A passage of 2 m from the west wall on; a door in that wall is hinged at the passage's corner and opens away.
+    room(&mut d, &[(0.1, 2.1)], &[], &[(0.1, 2.1)], &[]);
+    d.jamb_x(2.1, -0.1, 0.1);
+    d.arc((0.1, 0.15), 0.9, 90.0, 90.0, Role::Door);
+    let r = recognize(&d.lines, &Options::default());
+    assert!(
+        r.openings
+            .iter()
+            .all(|o| o.form != Form::Door || (o.to - o.from - 0.9).abs() < 1e-9),
+        "{:#?}",
+        r.openings
+    );
+}
+
+#[test]
+fn a_door_without_its_swing_is_known_by_its_panels_or_its_open_leaf() {
+    let gap = [(1.0, 1.9)];
+    // Two panels sliding along the wall, each half of the gap.
+    let mut d = Draw::new();
+    room(&mut d, &gap, &[], &gap, &[]);
+    d.line((1.0, -0.02), (1.47, -0.02), Role::Door);
+    d.line((1.43, 0.02), (1.9, 0.02), Role::Door);
+    let r = recognize(&d.lines, &Options::default());
+    assert_eq!(r.openings[0].form, Form::Door);
+    // A leaf standing open at its jamb, its arc not drawn.
+    let mut d = Draw::new();
+    room(&mut d, &gap, &[], &gap, &[]);
+    d.line((1.0, 0.1), (1.0, 1.0), Role::Door);
+    let r = recognize(&d.lines, &Options::default());
+    assert_eq!(r.openings[0].form, Form::Door);
+}
+
+#[test]
+fn a_leaf_standing_just_outside_a_passage_s_jamb_is_another_door_s() {
+    let gap = [(1.0, 1.9)];
+    let mut d = Draw::new();
+    room(&mut d, &gap, &[], &gap, &[]);
+    d.jamb_x(1.0, -0.1, 0.1);
+    d.jamb_x(1.9, -0.1, 0.1);
+    // As long as the passage is wide, 4 cm beyond its jamb: over the wall, not over the gap.
+    d.line((0.96, 0.1), (0.96, 1.0), Role::Door);
+    let r = recognize(&d.lines, &Options::default());
+    assert_eq!(r.openings.len(), 1);
+    assert_eq!(r.openings[0].form, Form::Opening);
+}
+
+#[test]
 fn a_slip_of_the_pen_is_no_opening_and_a_wide_gap_ends_the_wall() {
     let mut d = Draw::new();
     // 0.1 m without anything: the wall runs on.

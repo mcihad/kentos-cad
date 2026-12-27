@@ -38,6 +38,7 @@ runs until the console restarts.
 from __future__ import annotations
 
 import ast
+import base64
 import builtins
 import io
 import json
@@ -185,6 +186,13 @@ class DesktopSession(_document.SessionBase):
 
     def picture(self, params: str) -> str:
         return self._ask("picture", **json.loads(params))
+
+    def to_copy(self) -> bytes:
+        return base64.b64decode(self._channel.call("copy", {})["data"])
+
+    def audit_facts(self) -> str:
+        # Measured on a copy in this process: the desktop's window does not wait for it.
+        return _document.Document.from_bytes(self.to_copy())._session.audit_facts()  # type: ignore[no-any-return]
 
     def relax(self, on: bool) -> None:
         self._channel.call("relax", {"on": on})

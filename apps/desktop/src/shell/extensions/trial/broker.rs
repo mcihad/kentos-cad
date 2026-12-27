@@ -465,6 +465,14 @@ impl Broker<'_> {
             }
             "dialog" => return self.dialog(params),
             m if m.starts_with("panel.") => return self.panel(m, params),
+            // A trial spends none of the user's tokens and sends the drawing nowhere (docs/adr/9521 §1): the code is
+            // told as it is when the user set no agent up, a case it must handle anyway.
+            m if m.starts_with("ai.") => {
+                return Err(HeadlessError::new(
+                    "no_agent",
+                    "Denemede yapay zekâ ajanına sorulmaz; eklentiyi kurup KentOS'ta çalıştırın.",
+                ));
+            }
             _ => {}
         }
         if !runner::answered(method) {

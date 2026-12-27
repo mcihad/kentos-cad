@@ -314,6 +314,12 @@ impl PySession {
         text(&self.inner.picture(&params).map_err(host)?)
     }
 
+    /// What KentOS measured in the drawing, as an audit rule reads it, as JSON text (docs/adr/9521 §3).
+    fn audit_facts(&self, py: Python<'_>) -> PyResult<String> {
+        let inner = &self.inner;
+        text(&py.detach(|| inner.audit_facts()))
+    }
+
     /// Undoes the last step; its name, or None.
     fn undo(&mut self) -> PyResult<Option<String>> {
         self.inner.try_undo().map_err(host)

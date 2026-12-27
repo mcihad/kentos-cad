@@ -524,10 +524,14 @@ pub enum Capability {
     FilesUserSelectedWrite,
     #[serde(rename = "network")]
     Network,
+    /// The user's own AI agent asked, the one chosen in KentOS's settings (`ctx.ai`, docs/adr/9521): what the
+    /// extension writes to it goes where that agent runs. Its key and address are never the extension's.
+    #[serde(rename = "ai.agent")]
+    AiAgent,
 }
 
 impl Capability {
-    pub const ALL: [Capability; 10] = [
+    pub const ALL: [Capability; 11] = [
         Capability::DocumentRead,
         Capability::DocumentWrite,
         Capability::UiRibbonTab,
@@ -538,6 +542,7 @@ impl Capability {
         Capability::FilesUserSelected,
         Capability::FilesUserSelectedWrite,
         Capability::Network,
+        Capability::AiAgent,
     ];
 
     /// Its id in the manifest.
@@ -553,6 +558,7 @@ impl Capability {
             Capability::FilesUserSelected => "files.userSelected",
             Capability::FilesUserSelectedWrite => "files.userSelectedWrite",
             Capability::Network => "network",
+            Capability::AiAgent => "ai.agent",
         }
     }
 
@@ -569,6 +575,7 @@ impl Capability {
             Capability::FilesUserSelected => "Sizin seçtiğiniz dosyaları okur",
             Capability::FilesUserSelectedWrite => "Sizin seçtiğiniz yere dosya yazar",
             Capability::Network => "İnternete bağlanır",
+            Capability::AiAgent => "Yapay zekâ ajanınıza sorar",
         }
     }
 
@@ -587,7 +594,8 @@ impl Capability {
             | Capability::UiContextMenu
             | Capability::AuditProvider
             | Capability::DrawingTool
-            | Capability::Network => &[Scope::PluginOwned],
+            | Capability::Network
+            | Capability::AiAgent => &[Scope::PluginOwned],
         }
     }
 

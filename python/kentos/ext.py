@@ -21,6 +21,9 @@ the kind and id the manifest names (PY-RUN-08).
 - ``ctx.check()`` raises :class:`Stopped` once the user pressed Durdur; ``ctx.is_stopped()`` asks without raising.
   KentOS stops a run that does not stop on its own after a few seconds.
 - ``ctx.progress()`` and ``ctx.log()`` say how far it is and what it found, as it goes.
+- ``ctx.doc.copy()`` is the drawing as it is now, in the extension's own process: read, tried and measured there while
+  the user goes on drawing; nothing of it reaches the drawing.
+- ``ctx.ai`` asks the user's own AI agent, with the extension's tools (:mod:`kentos.ext_ai`; ``ai.agent``).
 - ``ctx.doc.select(uids)`` leaves what it found selected in the drawing when it ends (a session result, not a change).
 - What this KentOS cannot do yet raises :class:`NotAvailable`: KentOS says so calmly, as a missing ability rather
   than a failure of the extension's code.
@@ -38,9 +41,32 @@ import threading
 import time
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Callable, TypeVar
 
+from .ext_ai import (
+    Agent,
+    AgentCall,
+    AgentCheck,
+    AgentFailed,
+    AgentInfo,
+    AgentReply,
+    AgentUsage,
+    Field,
+    NoAgent,
+    Tool,
+    TryAgain,
+    agent_of,
+)
+
 __all__ = [
+    "Agent",
+    "AgentCall",
+    "AgentCheck",
+    "AgentFailed",
+    "AgentInfo",
+    "AgentReply",
+    "AgentUsage",
     "ArchitectureFacts",
     "AuditFacts",
     "AuditFinding",
@@ -49,10 +75,12 @@ __all__ = [
     "DoorEscape",
     "EscapeWalk",
     "Feature",
+    "Field",
     "Gap",
     "InvalidGeometry",
     "LayerFacts",
     "DrawingToolContext",
+    "NoAgent",
     "NotAvailable",
     "Overlap",
     "PanelSession",
@@ -63,6 +91,8 @@ __all__ = [
     "Shape",
     "Stopped",
     "Storey",
+    "Tool",
+    "TryAgain",
     "UnitFacts",
     "UnitLevel",
     "ZoningFacts",
@@ -325,6 +355,7 @@ class CommandContext:
         *,
         source: str | None = None,
         panel: str | None = None,
+        data: str | None = None,
     ) -> None:
         self._link = link
         #: The drawing open in KentOS (kentos.cad.Document); none when no drawing is open.
@@ -336,6 +367,32 @@ class CommandContext:
         self.panel: PanelSession | None = PanelSession(link, panel) if panel else None
         # The package's folder, as installed: where its own files (schema.json) are read from.
         self._source = source
+        self._data = data
+
+    @property
+    def data(self) -> Path:
+        """The extension's own folder on this computer, the user's own: what it keeps from one run to the next (the
+        documents given to it, its lists, its results). It stays when the extension is updated and goes with Sıfırla
+        or, when the user says so, with the extension."""
+        if not self._data:
+            raise NotAvailable("Eklentinin veri klasörü bu çalıştırmada yok: KentOS masaüstünde çalıştırın.")
+        folder = Path(self._data)
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder
+
+    @property
+    def package(self) -> Path:
+        """The package's folder as installed, to read the files it brings (never to write: they are checked before each
+        run)."""
+        if not self._source:
+            raise NotAvailable("Eklentinin paket klasörü bilinmiyor: paketin dosyaları okunamaz.")
+        return Path(self._source)
+
+    @property
+    def ai(self) -> Agent:
+        """The user's own AI agent, the one chosen in KentOS's settings, to ask with the extension's tools
+        (:class:`Agent`, docs/adr/9521). Needs the ``ai.agent`` capability."""
+        return agent_of(self._link)
 
     def is_stopped(self) -> bool:
         """The user pressed Durdur."""

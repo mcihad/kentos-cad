@@ -88,6 +88,8 @@ class Channel:
         self.stops: dict[int, threading.Event] = {}
         #: The package's folder (the hello's ``source``): where a context reads the package's own files.
         self.source: str | None = None
+        #: The extension's own data folder (the hello's ``data``).
+        self.data: str | None = None
         threading.Thread(target=self._read, args=(incoming,), name="kentos-ext-oku", daemon=True).start()
 
     def send(self, message: dict[str, Any]) -> None:
@@ -262,7 +264,9 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
             doc = cad.Document(DesktopSession(channel)) if message.get("document") else None  # type: ignore[arg-type]
             params = dict(message.get("params") or {})
             shape = ext.Shape(dict(params.pop("shape", None) or {}))
-            mctx = ext.DrawingToolContext(link, doc, message.get("settings"), params, source=channel.source)
+            mctx = ext.DrawingToolContext(
+                link, doc, message.get("settings"), params, source=channel.source, data=channel.data
+            )
             if stop.is_set():
                 raise ext.Stopped()
             result = result_of(fn(mctx, shape))
@@ -275,6 +279,7 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
                 message.get("params"),
                 source=channel.source,
                 panel=message.get("panel"),
+                data=channel.data,
             )
             if stop.is_set():
                 raise ext.Stopped()
@@ -332,6 +337,7 @@ def main() -> int:
         return 1
     source = str(hello.get("source", ""))
     channel.source = source or None
+    channel.data = str(hello.get("data") or "") or None
     folders = [os.path.normpath(os.path.join(source, str(path))) for path in hello.get("paths") or []]
     # KentOS's library comes from the environment, never from an extension's own folders (PY-UV-31): a package
     # carrying a `kentos` module is refused, and its folders come after the environment's, so it cannot shadow an

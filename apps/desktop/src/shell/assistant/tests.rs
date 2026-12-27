@@ -19,13 +19,13 @@ use crate::settings_view::Edit;
 
 /// A provider speaking Chat Completions on 127.0.0.1: each request is answered as `answer` says for it (its place and
 /// body); the bodies are kept.
-pub(super) struct Provider {
+pub(crate) struct Provider {
     url: String,
     bodies: Arc<Mutex<Vec<Value>>>,
 }
 
 impl Provider {
-    pub(super) fn start(
+    pub(crate) fn start(
         answer: impl Fn(usize, &Value) -> (u16, String) + Send + 'static,
     ) -> Provider {
         let listener = TcpListener::bind("127.0.0.1:0").expect("a port");
@@ -71,7 +71,7 @@ impl Provider {
         Provider { url, bodies }
     }
 
-    pub(super) fn bodies(&self) -> Vec<Value> {
+    pub(crate) fn bodies(&self) -> Vec<Value> {
         self.bodies
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -86,7 +86,7 @@ fn chunk(delta: Value, finish: Option<&str>) -> String {
 }
 
 /// An answer calling tool `name` (as the wire names it) with `input`, its arguments in two pieces.
-pub(super) fn calls(id: &str, name: &str, input: &Value) -> (u16, String) {
+pub(crate) fn calls(id: &str, name: &str, input: &Value) -> (u16, String) {
     let arguments = input.to_string();
     let mut half = arguments.len() / 2;
     while !arguments.is_char_boundary(half) {
@@ -110,7 +110,7 @@ pub(super) fn calls(id: &str, name: &str, input: &Value) -> (u16, String) {
 }
 
 /// An answer in words.
-pub(super) fn says(words: &str) -> (u16, String) {
+pub(crate) fn says(words: &str) -> (u16, String) {
     let sse = [
         chunk(json!({ "role": "assistant", "content": words }), None),
         chunk(json!({}), Some("stop")),
@@ -135,7 +135,7 @@ pub(super) fn chatting(provider: &Provider) -> App {
 }
 
 /// `app` with the provider's agent the default, its key for this session only.
-pub(super) fn chatting_in(mut app: App, provider: &Provider) -> App {
+pub(crate) fn chatting_in(mut app: App, provider: &Provider) -> App {
     let mut agent = AgentProfile::new(
         ProviderKind::OpenAiCompatible,
         "Deneme ajanı",

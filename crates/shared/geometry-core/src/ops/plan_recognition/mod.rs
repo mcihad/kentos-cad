@@ -691,7 +691,6 @@ impl Plan<'_> {
 
     /// A door's swing in the gap: an arc about a jamb as wide as the gap, or two about both as wide as half of it.
     fn door(&mut self, f: &Frame, lo: f64, hi: f64, g0: f64, g1: f64) -> Option<Found> {
-        let o = *self.o;
         let (t0, t1) = self.clear(f, lo, hi, g0, g1);
         let span = t1 - t0;
         let mid = (lo + hi) / 2.0;
@@ -713,6 +712,16 @@ impl Plan<'_> {
             if !(start || end) || !(a.r >= 0.35 * span && a.r <= 1.15 * span) {
                 continue;
             }
+            // Its leaf closes the gap: one of the arc's ends lies in it. A door in the wall across, hinged at this
+            // gap's corner, closes its own.
+            let shuts = [a.a0, a.a0 + a.sweep].into_iter().any(|th| {
+                let e = Vec2::new(a.c.x + a.r * cos(th), a.c.y + a.r * sin(th));
+                let along = if start { f.t(e) - tc } else { tc - f.t(e) };
+                along > a.r / 2.0 && f.rho(e) >= lo - HINGE && f.rho(e) <= hi + HINGE
+            });
+            if !shuts {
+                continue;
+            }
             let m = a.a0 + a.sweep / 2.0;
             let p = Vec2::new(a.c.x + a.r * cos(m), a.c.y + a.r * sin(m));
             let side = if f.rho(p) >= mid {
@@ -723,12 +732,7 @@ impl Plan<'_> {
             found.push((k, start, a.r / span, side));
         }
         if found.is_empty() {
-            // A door's lines in the gap without a swing: a sliding or a folding door.
-            let lines = self.lines.segments.iter().any(|s| {
-                s.role == Role::Door
-                    && clip(f, s.a, s.b, (t0 - o.tol, t1 + o.tol, lo - span, hi + span)).is_some()
-            });
-            return lines.then_some(Found {
+            return self.leaf(f, (lo, hi), (t0, t1)).then_some(Found {
                 t0,
                 t1,
                 form: Form::Door,
@@ -774,6 +778,43 @@ impl Plan<'_> {
             side,
             swing: ((sweep - 90.0).abs() > 1.0).then(|| round_half_up(sweep)),
         })
+    }
+
+    /// Whether a door without a swing is drawn in the gap: its panels lie along the wall over at least half of it (a
+    /// sliding or a folding door), or its open leaf, about as long as the gap, stands at a jamb. The leaf of the door
+    /// beside a passage does neither.
+    fn leaf(&self, f: &Frame, (lo, hi): (f64, f64), (t0, t1): (f64, f64)) -> bool {
+        let span = t1 - t0;
+        let near = (lo - HINGE, hi + HINGE);
+        let at_jamb = |p: Vec2| {
+            let (t, rho) = (f.t(p), f.rho(p));
+            ((t - t0).abs() <= HINGE || (t - t1).abs() <= HINGE) && rho >= near.0 && rho <= near.1
+        };
+        let mut panels = Vec::new();
+        for s in self.lines.segments.iter().filter(|s| s.role == Role::Door) {
+            let long = sub(s.b, s.a).len();
+            // A leaf standing just outside the jamb is another door's, in the wall that ends there.
+            let tol = self.o.tol;
+            let inside = (t0 - tol, t1 + tol, lo - span, hi + span);
+            if (0.7 * span..=1.15 * span).contains(&long)
+                && (at_jamb(s.a) || at_jamb(s.b))
+                && clip(f, s.a, s.b, inside).is_some()
+            {
+                return true;
+            }
+            if let Some((a, b)) = clip(f, s.a, s.b, (t0, t1, near.0, near.1)) {
+                let (ta, tb) = (f.t(s.a), f.t(s.b));
+                let (a, b) = (ta + (tb - ta) * a, ta + (tb - ta) * b);
+                panels.push((minimum(a, b), maximum(a, b)));
+            }
+        }
+        panels.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+        let (mut covered, mut reached) = (0.0, t0);
+        for (a, b) in panels {
+            covered += maximum(b - maximum(a, reached), 0.0);
+            reached = maximum(reached, b);
+        }
+        covered >= 0.5 * span
     }
 
     /// The openings drawn over a wall whose faces run on (a door's or a window's block masking them with a wipeout),
@@ -1000,6 +1041,8 @@ pub fn recognize(lines: &Lines, o: &Options) -> Recognized {
     }
     let joined = meet(&mut drafts, &plan.frames, &lines.rings, o);
     ends_at_openings(&mut drafts, &joined, &mut plan);
+    // Two ends that ran to one crossing leave no wall between them.
+    drafts.retain(|d| d.t1 - d.t0 > o.tol);
     drafts.sort_by(|a, b| a.first.cmp(&b.first).then(a.t0.total_cmp(&b.t0)));
     let mut out = Recognized::default();
     for (w, d) in drafts.iter().enumerate() {

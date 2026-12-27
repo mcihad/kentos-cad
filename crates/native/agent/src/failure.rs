@@ -128,13 +128,14 @@ impl Failure {
         )
     }
 
-    /// No answer came: no connection, a timeout, a cut connection.
-    pub(crate) fn unreachable(who: &str, host: &str, local: bool, e: &reqwest::Error) -> Failure {
+    /// No answer came: no connection, a timeout, a cut connection. `near`: a server the user or the office runs, which
+    /// may simply not be started.
+    pub(crate) fn unreachable(who: &str, host: &str, near: bool, e: &reqwest::Error) -> Failure {
         let message = if e.is_timeout() {
             format!(
                 "{who} ({host}) zamanında yanıt vermedi. Bağlantınızı denetleyip yeniden deneyin."
             )
-        } else if e.is_connect() && local {
+        } else if e.is_connect() && near {
             format!(
                 "{who} {host} adresinde yanıt vermiyor. Programın açık ve sunucusunun başlatılmış olduğunu denetleyin."
             )

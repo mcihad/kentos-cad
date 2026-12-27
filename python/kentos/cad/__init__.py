@@ -1734,6 +1734,7 @@ __all__ = [
     "PhotoEdited",
     "PhotosEdit",
     "PickedEntity",
+    "Picture",
     "PicturePaperItemKind",
     "PlaceMeasuredPoint",
     "PlaceModulesOperation",

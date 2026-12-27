@@ -106,6 +106,12 @@ class SessionBase:
     def picture(self, params: str) -> str:
         raise NotImplementedError
 
+    def audit_facts(self) -> str:
+        raise NotImplementedError
+
+    def to_copy(self) -> bytes:
+        raise NotImplementedError
+
     def relax(self, on: bool) -> None:
         raise NotImplementedError
 
@@ -287,6 +293,44 @@ def _basis(raw: Mapping[str, Any] | None) -> Basis:
         kind=str(raw.get("kind", "")),
         frame=str(raw.get("frame", "world")),
     )
+
+
+class Picture(bytes):
+    """A picture of the drawing (:meth:`Document.picture`): the PNG's bytes, its
+    size in pixels, the part it shows and where the drawing's points fall on it,
+    so what is marked over it stands on what it is about (docs/adr/9521 §3)."""
+
+    #: Pixels across and down.
+    width: int
+    height: int
+    #: The part shown, in the drawing's units; None for an empty drawing.
+    bbox: tuple[float, float, float, float] | None
+    #: The scale it is printed at (100 for 1/100).
+    scale: float
+    #: Pixels a unit of the drawing (a metre) takes.
+    pixels_per_unit: float
+    _center: tuple[float, float] | None
+
+    @classmethod
+    def of(cls, raw: Mapping[str, Any]) -> Picture:
+        """From the host's answer."""
+        made = cls(base64.b64decode(raw["image"]["data"]))
+        made.width, made.height = int(raw["width"]), int(raw["height"])
+        box = raw.get("bbox")
+        made.bbox = (float(box[0]), float(box[1]), float(box[2]), float(box[3])) if box else None
+        made.scale = float(raw["scale"])
+        made.pixels_per_unit = float(raw.get("pixelsPerUnit") or 0.0)
+        center = raw.get("center")
+        made._center = (float(center[0]), float(center[1])) if center else None
+        return made
+
+    def pixel(self, x: float, y: float) -> tuple[float, float]:
+        """Where the drawing's point ``(x, y)`` falls: pixels from the left and from the top."""
+        cx, cy = self._center or (0.0, 0.0)
+        return (
+            self.width / 2 + (x - cx) * self.pixels_per_unit,
+            self.height / 2 - (y - cy) * self.pixels_per_unit,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -871,19 +915,37 @@ class Document:
 
     def picture(
         self, path: str | os.PathLike[str] | None = None, *, bbox: BoundsLike | None = None, side: int = 1100
-    ) -> bytes:
+    ) -> Picture:
         """The drawing as it prints, a PNG: all that is drawn, or the part in
         ``bbox``; its long side ``side`` pixels (500 to 2000). Written to
-        ``path`` too when one is given (docs/adr/9520 §3)."""
+        ``path`` too when one is given (docs/adr/9520 §3). The bytes know what
+        they show: :meth:`Picture.pixel` gives a point's place on them."""
         asked: dict[str, Any] = {"side": side}
         box = _bbox(bbox)
         if box is not None:
             asked["bbox"] = list(box)
         raw = json.loads(_host(self._session.picture, json.dumps(asked)))
-        png = base64.b64decode(raw["image"]["data"])
+        png = Picture.of(raw)
         if path is not None:
             Path(path).write_bytes(png)
         return png
+
+    def copy(self) -> Document:
+        """The drawing as it is now, in memory and on its own: what is read, tried
+        and changed on the copy never reaches the drawing, and the drawing's
+        later edits do not reach the copy. Its objects keep their ids
+        (docs/adr/9521 §3). Refused (``values_withheld``) for an extension
+        when the drawing hides fields."""
+        session = self._session
+        return Document.from_bytes(_host(session.to_copy if isinstance(session, SessionBase) else session.to_bytes))
+
+    def audit_facts(self) -> dict[str, Any]:
+        """What KentOS measured in the drawing, as an audit rule reads it
+        (``kentos.auditFacts`` 1): its layers' objects as data and
+        ``project`` (invalid geometry, storeys, rooms, units, doors …).
+        ``kentos.ext.AuditFacts(doc.audit_facts())`` types it."""
+        facts: dict[str, Any] = json.loads(_host(self._session.audit_facts))
+        return facts
 
     def measure_many(self, uids: Sequence[str]) -> Measures:
         """Many objects' measures, at most 1000: each object,
@@ -1090,4 +1152,4 @@ def _walk(nodes: Iterable[LayerNode]) -> Iterator[LayerNode]:
         yield from _walk(n.children)
 
 
-__all__ = ["Basis", "BoundsLike", "Conventions", "Document", "UcsFrame", "WORLD_UCS", "DocumentInfo", "Exported", "Measure", "MeasureItem", "Measures", "Page", "Printed", "Record", "Saved", "Units", "View", "current"]
+__all__ = ["Basis", "BoundsLike", "Conventions", "Document", "UcsFrame", "WORLD_UCS", "DocumentInfo", "Exported", "Measure", "MeasureItem", "Measures", "Page", "Picture", "Printed", "Record", "Saved", "Units", "View", "current"]

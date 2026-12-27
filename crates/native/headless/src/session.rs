@@ -337,6 +337,12 @@ impl Session {
         ))
     }
 
+    /// What KentOS measured in the drawing, as an audit rule reads it (`kentos.auditFacts` 1,
+    /// [`kentos_standards::audit_job::facts_of`]): its layers' objects as data and `project`.
+    pub fn audit_facts(&self) -> Value {
+        kentos_standards::audit_job::facts_of(&self.doc, &|| false).unwrap_or(Value::Null)
+    }
+
     /// The drawing's state as it is now, verified, for [`Self::from_bytes`]: a copy in memory, no file's format.
     pub fn to_bytes(&self) -> Result<Vec<u8>, HeadlessError> {
         kentos_kcad::encode_verified(&self.doc.to_snapshot_v2()).map_err(|e| {

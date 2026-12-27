@@ -166,6 +166,8 @@ pub struct Launch {
     source: PathBuf,
     /// Where its bytecode goes: its environment's folder, never the package's.
     pycache: PathBuf,
+    /// The extension's own data folder (`ctx.data`), made when its code first asks.
+    data: Option<PathBuf>,
     /// The content digest of the version it runs, as its files were checked against it.
     digest: String,
     version: String,
@@ -207,6 +209,7 @@ impl Launch {
             handler: handler.to_owned(),
             title: title.to_owned(),
             pycache: source.join("pyc-test"),
+            data: Some(source.join("veri-test")),
             digest: "sha256:0".to_owned(),
             python,
             source,
@@ -268,6 +271,8 @@ pub(super) fn answered(method: &str) -> bool {
             | "entity"
             | "measure"
             | "measureMany"
+            | "picture"
+            | "copy"
             | "select"
             | "selection"
             | "run"
@@ -329,6 +334,7 @@ impl App {
                 title,
                 python: PathBuf::new(),
                 pycache: PathBuf::new(),
+                data: registry.data_path(ext),
                 digest: registry.digest(ext).unwrap_or_default(),
                 source,
                 version: manifest.version.to_string(),
@@ -503,6 +509,7 @@ impl App {
                         "version": call.version,
                         "digest": call.digest,
                         "source": call.source.display().to_string(),
+                        "data": call.data.as_ref().map(|d| d.display().to_string()),
                         "paths": ["src"],
                     }));
                     self.extensions.runners.insert(
@@ -613,6 +620,7 @@ impl App {
     pub(crate) fn ext_stop(&mut self, ext: &str) -> Task<Message> {
         // Its dialog answered none: the code waiting in it goes on and hears Durdur.
         self.ext_dialog_close_for(ext);
+        self.ext_ai_close_for(ext);
         let Some(runner) = self.extensions.runners.get_mut(ext) else {
             return Task::none();
         };
@@ -903,6 +911,32 @@ impl App {
             }
             return;
         }
+        // The user's AI agent (ai.rs): `ai.next` is answered when the model speaks.
+        if method.starts_with("ai.") {
+            let reply = match self.ext_ai(ext, &id, &method, &params) {
+                Ok(None) => return,
+                Ok(Some(result)) => {
+                    json!({"type": "reply", "id": id, "ok": true, "result": result})
+                }
+                Err(e) => {
+                    json!({"type": "reply", "id": id, "ok": false, "code": e.code, "message": e.message})
+                }
+            };
+            if let Some(runner) = self.extensions.runners.get(ext) {
+                runner.host.send(&reply);
+            }
+            return;
+        }
+        // The whole drawing written, or drawn as a picture: on a thread of its own, the window does not wait.
+        if matches!(method.as_str(), "copy" | "picture") {
+            if let Some(e) = self.ext_answer_later(ext, &id, &method, &params) {
+                let reply = json!({"type": "reply", "id": id, "ok": false, "code": e.code, "message": e.message});
+                if let Some(runner) = self.extensions.runners.get(ext) {
+                    runner.host.send(&reply);
+                }
+            }
+            return;
+        }
         // Its panel changed as it runs (panel_session.rs): not the drawing's, no grant needed. A refused request is
         // the code's mistake (an id its panel has not, a wrong value): written in its log too, where its author looks,
         // for the code may catch the error and go on.
@@ -931,6 +965,82 @@ impl App {
         if let Some(runner) = self.extensions.runners.get(ext) {
             runner.host.send(&reply);
         }
+    }
+
+    /// A read of the whole drawing answered from a reading copy of it, in the background ([`App::ext_answered`]); why
+    /// not, when the run may not read or its drawing is not open.
+    fn ext_answer_later(
+        &mut self,
+        ext: &str,
+        call: &Value,
+        method: &str,
+        params: &Value,
+    ) -> Option<HeadlessError> {
+        let Some(runner) = self.extensions.runners.get(ext) else {
+            return Some(refused("busy", "Eklentinin çalışan bir işlevi yok."));
+        };
+        let generation = runner.generation;
+        let Some(run) = runner.run.as_ref() else {
+            return Some(refused("busy", "Eklentinin çalışan bir işlevi yok."));
+        };
+        if !run.read {
+            return Some(refused("capability", NO_READ));
+        }
+        let Some(doc) = self
+            .document
+            .as_ref()
+            .filter(|d| run.session == Some(d.session))
+        else {
+            return Some(refused(
+                "no_document",
+                "Çalıştırıldığı çizim artık açık değil.",
+            ));
+        };
+        let mut copy = doc.model.reading_copy();
+        let (owner, call) = (ext.to_owned(), call.clone());
+        let (method, params) = (method.to_owned(), params.clone());
+        self.extensions
+            .later
+            .push(crate::python_setup::in_background_deep(
+                move || {
+                    kentos_headless::rpc::call_for_agent(&mut copy, None, None, &method, &params)
+                        .map_err(|e| (e.code.to_owned(), e.message))
+                },
+                Err(("host".to_owned(), "Yanıt hazırlanamadı.".to_owned())),
+                move |answer| {
+                    msg(Event::Answered(
+                        owner.clone(),
+                        generation,
+                        call.clone(),
+                        answer,
+                    ))
+                },
+            ));
+        None
+    }
+
+    /// The background's answer sent to the process that asked, if it is still the same one.
+    pub(crate) fn ext_answered(
+        &mut self,
+        ext: &str,
+        generation: u64,
+        call: &Value,
+        answer: Result<Value, (String, String)>,
+    ) {
+        let Some(runner) = self
+            .extensions
+            .runners
+            .get(ext)
+            .filter(|r| r.generation == generation)
+        else {
+            return;
+        };
+        runner.host.send(&match answer {
+            Ok(result) => json!({"type": "reply", "id": call, "ok": true, "result": result}),
+            Err((code, message)) => {
+                json!({"type": "reply", "id": call, "ok": false, "code": code, "message": message})
+            }
+        });
     }
 
     #[cfg(test)]
@@ -1046,6 +1156,7 @@ impl App {
     fn ext_done(&mut self, ext: &str, m: &Value) {
         // A dialog its code left open goes with the run; the panels it opened are the user's again.
         self.ext_dialog_close_for(ext);
+        self.ext_ai_close_for(ext);
         self.ext_panels_released(ext);
         let id = m.get("id").and_then(Value::as_u64);
         let Some(mut run) = self
@@ -1292,6 +1403,7 @@ impl App {
 
     /// The process ended: during a run, a crash the watchdog counts; its writes taken back.
     fn ext_closed(&mut self, ext: &str) {
+        self.ext_ai_close_for(ext);
         self.ext_panels_released(ext);
         let Some(mut runner) = self.extensions.runners.remove(ext) else {
             return;

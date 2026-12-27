@@ -2,7 +2,7 @@
 
 Her alanın kararı tek dosyadadır. Maddenin sonundaki numara, kodun da andığı eski ADR numarasıdır: `(0341 §3)`. Bir
 numaranın hangi dosyada olduğunu aşağıdaki dizinden bulun, sonra dosyada numarayı arayın. Yeni karar ilgili dosyaya madde
-olarak yazılır; numarası 9520'den sürer.
+olarak yazılır; numarası 9521'den sürer.
 
 ## Dosyalar
 
@@ -32,7 +32,7 @@ olarak yazılır; numarası 9520'den sürer.
 | Zemin ve vaziyet | [zemin-vaziyet.md](zemin-vaziyet.md) | 6 |
 | Python ve eklenti | [python-eklenti.md](python-eklenti.md) | 12 |
 | Eklenti paketleri (`.kek`) | [8057-phase-3-extension-packages.md](8057-phase-3-extension-packages.md) | 1 |
-| Yapay zekâ ve MCP | [yapay-zeka-mcp.md](yapay-zeka-mcp.md) | 5 |
+| Yapay zekâ ve MCP | [yapay-zeka-mcp.md](yapay-zeka-mcp.md) | 6 |
 | Sayısal temel ve geometri | [sayisal-geometri.md](sayisal-geometri.md) | 9 |
 | Render | [render.md](render.md) | 50 |
 | Performans ve bellek | [performans.md](performans.md) | 13 |
@@ -557,5 +557,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9518 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 9519 | [arayuz](arayuz.md) |
 | 9520 | [yapay-zeka-mcp](yapay-zeka-mcp.md) |
+| 9521 | [yapay-zeka-mcp](yapay-zeka-mcp.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

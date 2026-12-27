@@ -1,8 +1,10 @@
 //! Sending a request to a provider and reading its answer (docs/adr/8056 §4). The address is checked first: `https://`,
-//! or plain `http://` to this computer only (the research note's “Yerel sunucular”: a key never crosses a network in
-//! clear). Two clients: one for providers, through the system's proxy, and one for this computer's servers, never
-//! through a proxy. A stream has no overall time limit, only a limit between two reads (a model may think for
-//! minutes; the providers send keep-alives meanwhile). The key goes in headers marked sensitive, never in an address.
+//! or plain `http://` to this computer and to a server on the office's own network (a private address, a name without a
+//! public domain; docs/adr/9521 §2): an office's own model server speaks plain HTTP as it is installed. Over the
+//! internet nothing goes in clear. Two clients: one for providers, through the system's proxy, and one for this
+//! computer's and the office's servers, never through a proxy. A stream has no overall time limit, only a limit between
+//! two reads (a model may think for minutes; the providers send keep-alives meanwhile). The key goes in headers marked
+//! sensitive, never in an address.
 
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -22,8 +24,10 @@ pub(crate) struct Endpoint {
     /// The address without its trailing `/`.
     pub base: String,
     pub host: String,
-    /// On this computer: plain HTTP allowed, no proxy.
+    /// On this computer.
     pub local: bool,
+    /// On this computer or the office's own network: plain HTTP allowed, no proxy, a longer wait for the first word.
+    pub near: bool,
 }
 
 /// The agent's address, checked.
@@ -36,8 +40,8 @@ pub(crate) fn endpoint(profile: &AgentProfile) -> Result<Endpoint, Failure> {
     };
     let wrong = || {
         Failure::bad_request(format!(
-            "“{base}” bir sunucu adresi değil; adres https:// ile başlamalı (bu bilgisayardaki bir sunucu için \
-             http://localhost:…)."
+            "“{base}” bir sunucu adresi değil; adres https:// ile başlamalı (bu bilgisayardaki ya da kurumun ağındaki \
+             bir sunucu için http://localhost:… ya da http://10.0.0.5:…)."
         ))
     };
     let url = Url::parse(&base).map_err(|_| wrong())?;
@@ -46,18 +50,24 @@ pub(crate) fn endpoint(profile: &AgentProfile) -> Result<Endpoint, Failure> {
         return Err(wrong());
     }
     let local = is_loopback(&host);
+    let near = local || is_office(&host);
     match url.scheme() {
         "https" => {}
-        "http" if local => {}
+        "http" if near => {}
         "http" => {
             return Err(Failure::bad_request(format!(
-                "Şifresiz bağlantı (http://) yalnız bu bilgisayardaki sunucular için kullanılır; “{host}” için adresi \
-                 https:// ile yazın."
+                "Şifresiz bağlantı (http://) yalnız bu bilgisayardaki ve kurumun ağındaki sunucular için kullanılır; \
+                 “{host}” için adresi https:// ile yazın."
             )));
         }
         _ => return Err(wrong()),
     }
-    Ok(Endpoint { base, host, local })
+    Ok(Endpoint {
+        base,
+        host,
+        local,
+        near,
+    })
 }
 
 /// `localhost`, `127.0.0.0/8`, `::1`.
@@ -68,17 +78,36 @@ fn is_loopback(host: &str) -> bool {
             .is_ok_and(|ip| ip.is_loopback())
 }
 
-fn client(local: bool) -> Result<&'static Client, Failure> {
+/// A server on the office's own network: a private address (`10.…`, `172.16–31.…`, `192.168.…`, `169.254.…`, `fc00::/7`,
+/// `fe80::/10`), or a name no public domain ends (`gpu-sunucu`, `gpu.belediye.local`).
+fn is_office(host: &str) -> bool {
+    use std::net::IpAddr;
+    let h = host.trim_start_matches('[').trim_end_matches(']');
+    match h.parse::<IpAddr>() {
+        Ok(IpAddr::V4(ip)) => ip.is_private() || ip.is_link_local(),
+        Ok(IpAddr::V6(ip)) => ip.is_unique_local() || ip.is_unicast_link_local(),
+        Err(_) => {
+            let name = h.trim_end_matches('.').to_ascii_lowercase();
+            !name.contains('.')
+                || [".local", ".lan", ".internal", ".intranet", ".home.arpa"]
+                    .iter()
+                    .any(|end| name.ends_with(end))
+        }
+    }
+}
+
+fn client(near: bool) -> Result<&'static Client, Failure> {
     static REMOTE: OnceLock<Result<Client, String>> = OnceLock::new();
-    static LOCAL: OnceLock<Result<Client, String>> = OnceLock::new();
-    let cell = if local { &LOCAL } else { &REMOTE };
+    static NEAR: OnceLock<Result<Client, String>> = OnceLock::new();
+    let cell = if near { &NEAR } else { &REMOTE };
     cell.get_or_init(|| {
         let builder = Client::builder()
-            .connect_timeout(Duration::from_secs(if local { 5 } else { 15 }))
-            // Between two reads: a model may think long before its first word, a local one on a CPU longer.
-            .read_timeout(Duration::from_secs(if local { 600 } else { 300 }))
+            .connect_timeout(Duration::from_secs(if near { 5 } else { 15 }))
+            // Between two reads: a model may think long before its first word; one's own server longer (it loads the
+            // model with the first request, answers others first).
+            .read_timeout(Duration::from_secs(if near { 600 } else { 300 }))
             .user_agent(concat!("KentOS-CAD/", env!("CARGO_PKG_VERSION")));
-        let builder = if local { builder.no_proxy() } else { builder };
+        let builder = if near { builder.no_proxy() } else { builder };
         builder.build().map_err(|e| e.to_string())
     })
     .as_ref()
@@ -118,7 +147,7 @@ async fn send(
     let response = builder
         .send()
         .await
-        .map_err(|e| Failure::unreachable(who, &endpoint.host, endpoint.local, &e))?;
+        .map_err(|e| Failure::unreachable(who, &endpoint.host, endpoint.near, &e))?;
     let status = response.status();
     if status.is_success() {
         return Ok(response);
@@ -157,7 +186,7 @@ pub(crate) async fn stream(
     key: Option<&str>,
     live: &mut (dyn FnMut(Live) + Send),
 ) -> Result<Reply, Failure> {
-    let builder = client(endpoint.local)?
+    let builder = client(endpoint.near)?
         .post(&request.url)
         .header(CONTENT_TYPE, "application/json")
         .header(ACCEPT, "text/event-stream")
@@ -219,7 +248,7 @@ pub(crate) async fn get_json(
     who: &str,
     key: Option<&str>,
 ) -> Result<Value, Failure> {
-    let builder = client(endpoint.local)?
+    let builder = client(endpoint.near)?
         .get(url)
         .timeout(Duration::from_secs(30));
     let builder = prepare(builder, headers, secrets)?;
@@ -242,7 +271,7 @@ pub(crate) async fn probe(
     who: &str,
     key: Option<&str>,
 ) -> Result<(), Failure> {
-    let builder = client(endpoint.local)?
+    let builder = client(endpoint.near)?
         .post(&request.url)
         .header(CONTENT_TYPE, "application/json")
         .timeout(Duration::from_secs(60))
@@ -264,7 +293,7 @@ mod tests {
     }
 
     #[test]
-    fn plain_http_reaches_this_computer_only() {
+    fn plain_http_reaches_this_computer_and_the_offices_network_only() {
         let e = at(ProviderKind::Anthropic, None).unwrap();
         assert_eq!(
             (e.base.as_str(), e.local),
@@ -277,11 +306,32 @@ mod tests {
             "http://LOCALHOST:1/v1",
         ] {
             let e = at(ProviderKind::OpenAiCompatible, Some(ok)).unwrap();
-            assert!(e.local && !e.base.ends_with('/'), "{ok}");
+            assert!(e.local && e.near && !e.base.ends_with('/'), "{ok}");
+        }
+        // The office's own model server, as it is installed: plain HTTP on the network's private side.
+        for ok in [
+            "http://10.0.0.5:11434/v1",
+            "http://172.31.4.2:8000/v1",
+            "http://192.168.1.20:8000/v1",
+            "http://[fd12::5]:8000/v1",
+            "http://gpu-sunucu:11434/v1",
+            "http://gpu.belediye.local:11434/v1",
+        ] {
+            let e = at(ProviderKind::Ollama, Some(ok)).unwrap();
+            assert!(e.near && !e.local, "{ok}");
+        }
+        for no in [
+            "http://172.32.0.1:8000/v1",
+            "http://8.8.8.8/v1",
+            "http://gpu.belediye.bel.tr/v1",
+            "http://local.example.com/v1",
+        ] {
+            let f = at(ProviderKind::Ollama, Some(no)).unwrap_err();
+            assert_eq!(f.kind, FailureKind::BadRequest, "{no}");
         }
         let f = at(
             ProviderKind::OpenAiCompatible,
-            Some("http://10.0.0.5:8000/v1"),
+            Some("http://api.ornek.com/v1"),
         )
         .unwrap_err();
         assert_eq!(f.kind, FailureKind::BadRequest);

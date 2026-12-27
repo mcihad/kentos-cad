@@ -139,6 +139,25 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 `TypeError`. `ctx.params` ve `ctx.settings` sözlüklerdir. Bu KentOS'un yapamadığı bir şey
 `ext.NotAvailable` atar: KentOS onu eklentinin hatası değil eksik bir yetenek olarak söyler.
 
+## Yapay zekâ ajanı, çizimin kopyası, eklentinin klasörü
+
+- `ctx.ai` (yetenek `ai.agent`): kullanıcının KentOS'ta seçtiği ajana sorar; hangi sağlayıcı, kurumun kendi sunucusu ya
+  da bu bilgisayar olduğu fark etmez. Anahtarını ve adresini eklenti görmez, kendi anahtarını da istemez. Sorunun
+  araçları ve sonu eklentinin işlevleridir:
+
+      bul = ext.Tool("mahaller", "Kattaki mahalleri alanlarıyla verir.", mahalleri_ver, kat=ext.Field("text", "Kat"))
+      son = ext.Tool("sonuc_bildir", "Sonucu bildirir.", sonucu_al, sonuc=ext.Field("choice", "Karar", options=["uygun", "aykiri"]))
+      yanit = ctx.ai.ask("Yatak odaları 9 m²'den küçük mü?", system="…", tools=[bul], finish=son)
+
+  `yanit.value` sonucu_al'ın döndürdüğüdür (`None` ise nedeni `yanit.why`). Aracın işlevi `ext.TryAgain("ne yanlış, doğrusu
+  ne")` atarsa model düzeltip yeniden çağırır. Küçük modelde az araç, düz alanlar, tek soruda tek iş: hesabı ve
+  karşılaştırmayı kod yapar, model yorumlar. `ctx.ai.each(işler, işlev)` birkaçını birlikte sorar, `ctx.ai.info()` ajanı,
+  `ctx.ai.check()` çalışıp çalışmadığını söyler; `ext.NoAgent` ve `ext.AgentFailed` iletisini kullanıcıya gösterin.
+- `ctx.doc.copy()`: çizimin o anki kopyası, eklentinin sürecinde; denenir, ölçülür, çizime dokunmaz.
+  `ctx.doc.picture(bbox=…, side=…)` yazdırılacağı görünüşün PNG'si; `resim.pixel(x, y)` bir noktanın resimdeki yeridir.
+- `ctx.data`: eklentinin bu kullanıcıdaki kendi klasörü (`Path`), güncellemede kalır. `ctx.package`: paketin klasörü, yalnız
+  okunur.
+
 ## Kurallar
 
 - Her bildirilen kimliğin tek, doğru türde işaretli işlevi olur; `kentos kek verify` (ajanlarda `extension.verify`)
@@ -158,7 +177,7 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 
 /// `kentos.ext`'s public surface as a Python stub: every name `__all__` gives, in the file's order; each class with its
 /// fields and its public methods and properties, each with its doc's first sentence. Generated from
-/// `python/kentos/ext.py` by this module's tests (`KENTOS_WRITE_SDK=1`), which fail when the two differ.
+/// `python/kentos/ext.py` and `ext_ai.py` by this module's tests (`KENTOS_WRITE_SDK=1`), which fail when the two differ.
 pub const EXT_STUB: &str = include_str!("../sdk/kentos_ext.pyi");
 
 /// Where the stub's audit facts classes begin and end (the classes `facts.project` reads, `ProjectAuditFacts` to
@@ -656,16 +675,19 @@ mod tests {
     }
 
     /// `kentos.ext`'s stub from its source (see [`EXT_STUB`]).
-    fn ext_stub(source: &str) -> String {
-        let lines: Vec<&str> = source.lines().collect();
+    fn ext_stub(source: &str, ai: &str) -> String {
+        // The agent's classes are a module of their own (`kentos.ext_ai`), offered by `kentos.ext` with its own.
+        let lines: Vec<&str> = ai.lines().chain(source.lines()).collect();
         let start = source.find("__all__ = [").expect("__all__");
         let end = start + source[start..].find(']').expect("__all__'s end");
         let public: Vec<&str> = source[start..end].split('"').skip(1).step_by(2).collect();
         let mut out = String::from(
             "# kentos.ext: what an extension's Python uses (`from kentos import ext`). Generated from \
              python/kentos/ext.py by\n# `KENTOS_WRITE_SDK=1 cargo test -p kentos-extensions --lib -- sdk_pack`; do not \
-             edit.\nfrom dataclasses import dataclass, field\nfrom typing import Any, Callable, Iterable, Iterator, \
-             Sequence, TypeVar\n\nF = TypeVar(\"F\", bound=Callable[..., Any])\n",
+             edit.\nfrom dataclasses import dataclass, field\nfrom pathlib import Path\nfrom typing import Any, Callable, \
+             Iterable, Iterator, Literal, Mapping, Sequence, TypeVar\n\nF = TypeVar(\"F\", bound=Callable[..., Any])\n\
+             T = TypeVar(\"T\")\nR = TypeVar(\"R\")\nFieldKind = Literal[\"text\", \"number\", \"integer\", \"flag\", \
+             \"choice\", \"texts\", \"rows\"]\n",
         );
         let doc = |out: &mut String, indent: &str, text: Option<String>| {
             if let Some(text) = text {
@@ -1000,14 +1022,16 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         let source = std::fs::read_to_string(root.join("../../../python/kentos/ext.py"))
             .expect("python/kentos/ext.py");
-        let stub = ext_stub(&source);
+        let ai = std::fs::read_to_string(root.join("../../../python/kentos/ext_ai.py"))
+            .expect("python/kentos/ext_ai.py");
+        let stub = ext_stub(&source, &ai);
         if std::env::var_os("KENTOS_WRITE_SDK").is_some() {
             std::fs::write(root.join("sdk/kentos_ext.pyi"), &stub).expect("the stub");
             return;
         }
         assert!(
             EXT_STUB == stub,
-            "python/kentos/ext.py changed: KENTOS_WRITE_SDK=1 cargo test -p kentos-extensions --lib -- sdk_pack"
+            "python/kentos/ext.py or ext_ai.py changed: KENTOS_WRITE_SDK=1 cargo test -p kentos-extensions --lib -- sdk_pack"
         );
         // Every name `__all__` gives is in it, and what the guide shows.
         for name in [
@@ -1016,6 +1040,9 @@ mod tests {
             "def features(",
             "def add_feature(",
             "class AuditFinding",
+            "class Agent:",
+            "def ask(",
+            "class TryAgain(Exception)",
         ] {
             assert!(stub.contains(name), "{name}");
         }

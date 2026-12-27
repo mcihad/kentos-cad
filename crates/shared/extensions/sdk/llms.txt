@@ -134,6 +134,25 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 `TypeError`. `ctx.params` ve `ctx.settings` sözlüklerdir. Bu KentOS'un yapamadığı bir şey
 `ext.NotAvailable` atar: KentOS onu eklentinin hatası değil eksik bir yetenek olarak söyler.
 
+### Yapay zekâ ajanı, çizimin kopyası, eklentinin klasörü
+
+- `ctx.ai` (yetenek `ai.agent`): kullanıcının KentOS'ta seçtiği ajana sorar; hangi sağlayıcı, kurumun kendi sunucusu ya
+  da bu bilgisayar olduğu fark etmez. Anahtarını ve adresini eklenti görmez, kendi anahtarını da istemez. Sorunun
+  araçları ve sonu eklentinin işlevleridir:
+
+      bul = ext.Tool("mahaller", "Kattaki mahalleri alanlarıyla verir.", mahalleri_ver, kat=ext.Field("text", "Kat"))
+      son = ext.Tool("sonuc_bildir", "Sonucu bildirir.", sonucu_al, sonuc=ext.Field("choice", "Karar", options=["uygun", "aykiri"]))
+      yanit = ctx.ai.ask("Yatak odaları 9 m²'den küçük mü?", system="…", tools=[bul], finish=son)
+
+  `yanit.value` sonucu_al'ın döndürdüğüdür (`None` ise nedeni `yanit.why`). Aracın işlevi `ext.TryAgain("ne yanlış, doğrusu
+  ne")` atarsa model düzeltip yeniden çağırır. Küçük modelde az araç, düz alanlar, tek soruda tek iş: hesabı ve
+  karşılaştırmayı kod yapar, model yorumlar. `ctx.ai.each(işler, işlev)` birkaçını birlikte sorar, `ctx.ai.info()` ajanı,
+  `ctx.ai.check()` çalışıp çalışmadığını söyler; `ext.NoAgent` ve `ext.AgentFailed` iletisini kullanıcıya gösterin.
+- `ctx.doc.copy()`: çizimin o anki kopyası, eklentinin sürecinde; denenir, ölçülür, çizime dokunmaz.
+  `ctx.doc.picture(bbox=…, side=…)` yazdırılacağı görünüşün PNG'si; `resim.pixel(x, y)` bir noktanın resimdeki yeridir.
+- `ctx.data`: eklentinin bu kullanıcıdaki kendi klasörü (`Path`), güncellemede kalır. `ctx.package`: paketin klasörü, yalnız
+  okunur.
+
 ### Kurallar
 
 - Her bildirilen kimliğin tek, doğru türde işaretli işlevi olur; `kentos kek verify` (ajanlarda `extension.verify`)
@@ -172,6 +191,7 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 - `files.userSelected`: Sizin seçtiğiniz dosyaları okur (kapsam: user-selected)
 - `files.userSelectedWrite`: Sizin seçtiğiniz yere dosya yazar (kapsam: user-selected)
 - `network`: İnternete bağlanır (kapsam: plugin-owned)
+- `ai.agent`: Yapay zekâ ajanınıza sorar (kapsam: plugin-owned)
 
 ## Katkılar
 
@@ -204,9 +224,117 @@ Her bölüm tek başına alınır: `extension.sdk` ile `part`, ya da `kentos kek
 
 ```python
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Iterator, Sequence, TypeVar
+from pathlib import Path
+from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Sequence, TypeVar
 
 F = TypeVar("F", bound=Callable[..., Any])
+T = TypeVar("T")
+R = TypeVar("R")
+FieldKind = Literal["text", "number", "integer", "flag", "choice", "texts", "rows"]
+
+
+class TryAgain(Exception):
+    """Raised by a tool's function: what is wrong with the call and what to do, for the model to read and mend."""
+
+
+class AgentFailed(Exception):
+    """The agent could not be asked, or did not answer: ``kind`` (``auth``, ``rateLimit``, ``overloaded``, ``network``, ``stream``, ``badRequest``, ``budget``, ``refused``, ``valuesWithheld``, ``contextCut``) and the words for the user."""
+    kind: Any
+
+
+class NoAgent(AgentFailed):
+    """The user set no AI agent up, or its key is missing: the message says where to."""
+
+
+@dataclass(frozen=True)
+class Field:
+    """A tool's input: its kind (``text``, ``number``, ``integer``, ``flag``: yes or no, ``choice``: one of ``options``, ``texts``: a list of texts, ``rows``: a list of objects of ``fields``), what it is, whether it is needed."""
+    kind: FieldKind
+    about: str
+    required: bool = True
+    options: Sequence[str] = ()
+    unit: str | None = None
+    fields: Mapping[str, Field] | None = None
+    def schema(self) -> dict[str, Any]:
+        """Its JSON Schema."""
+
+
+class Tool:
+    """A tool the model may call: ``name`` (small letters, digits, ``_``), ``about`` (when to use it and what it gives, in a sentence or two), ``run`` (called with the fields the model gave, by name; returns what JSON can hold) and its inputs, each a :class:`Field` given by name."""
+    name: Any
+    about: Any
+    run: Any
+    fields: dict[str, Field]
+    def spec(self) -> dict[str, Any]:
+        """As KentOS offers it to the model."""
+    def example(self) -> dict[str, Any]:
+        """A call's input in the right form, with its needed fields."""
+    def read(self, raw: Any) -> dict[str, Any]:
+        """What the model wrote as the function's inputs; :class:`TryAgain` when it cannot be read, with the right form."""
+
+
+@dataclass
+class AgentCall:
+    """A tool the model called: its input as read, what it was given back, whether that was an answer or a refusal."""
+    name: str
+    input: dict[str, Any]
+    result: Any
+    ok: bool = True
+    seconds: float = 0.0
+
+
+@dataclass
+class AgentUsage:
+    """The tokens spent: sent, of them found in the provider's cache, written by the model."""
+    input: int = 0
+    cached: int = 0
+    output: int = 0
+    @property
+    def total(self) -> int:
+        """Sent and written."""
+
+
+@dataclass
+class AgentReply:
+    """What a question came to: ``value`` (what ``finish`` returned; None when the model did not get there, ``why`` saying it), the model's last ``text``, every tool ``calls`` in order, the tokens."""
+    value: Any = None
+    why: str | None = None
+    text: str = ""
+    calls: list[AgentCall] = field(default_factory=list)
+    usage: AgentUsage = field(default_factory=AgentUsage)
+
+
+@dataclass(frozen=True)
+class AgentInfo:
+    """The agent that answers: the name the user gave it, its provider and model, whether it runs on this computer (``local``) or in the office's own network (``near``: what it is sent does not leave the office)."""
+    name: str
+    provider: str
+    model: str
+    local: bool = False
+    near: bool = False
+
+
+@dataclass(frozen=True)
+class AgentCheck:
+    """What trying the agent showed (:meth:`Agent.check`): whether it can do an extension's work (``ok``), said for the user (``words``), whether it calls tools itself or writes them in words, and the seconds an answer took."""
+    ok: bool
+    words: str
+    calls_tools: bool = True
+    seconds: float = 0.0
+
+
+class Agent:
+    """The user's AI agent, as an extension asks it (``ctx.ai``)."""
+    #: What every question asked so far spent.
+    usage: Any
+    def info(self) -> AgentInfo:
+        """The agent that would answer; :class:`NoAgent` when the user set none up."""
+    def check(self, reads: int = 24_000) -> AgentCheck:
+        """Tries the agent once, as a long work will use it: a text of ``reads`` characters with a number at its very beginning, to be given back by calling a tool."""
+    def ask(self, task: str, *, system: str = "", tools: Sequence[Tool] = (), finish: Tool | None = None, max_calls: int = 12, max_refusals: int = 3, watch: Callable[[AgentCall], None] | None = None) -> AgentReply:
+        """Puts ``task`` to the agent and lets it call ``tools`` until it calls ``finish`` (or, without one, answers in words: ``reply.text``)."""
+    def each(self, items: Iterable[T], work: Callable[[T], R], *, at_once: int | None = None) -> Iterator[tuple[T, R]]:
+        """Runs ``work`` (which asks the agent) on every item, several at a time, and gives each with its answer as they come."""
 
 
 def command(local: str) -> Callable[[F], F]:
@@ -266,6 +394,15 @@ class CommandContext:
     params: dict[str, Any]
     #: The panel whose button (or changed input) started the run, to change as it goes (:class:`PanelSession`); None when it did not start from a panel.
     panel: PanelSession | None
+    @property
+    def data(self) -> Path:
+        """The extension's own folder on this computer, the user's own: what it keeps from one run to the next (the documents given to it, its lists, its results)."""
+    @property
+    def package(self) -> Path:
+        """The package's folder as installed, to read the files it brings (never to write: they are checked before each run)."""
+    @property
+    def ai(self) -> Agent:
+        """The user's own AI agent, the one chosen in KentOS's settings, to ask with the extension's tools (:class:`Agent`, docs/adr/9521)."""
     def is_stopped(self) -> bool:
         """The user pressed Durdur."""
     def check(self) -> None:

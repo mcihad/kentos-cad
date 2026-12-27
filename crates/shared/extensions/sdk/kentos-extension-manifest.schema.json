@@ -53,6 +53,11 @@
           "const": "files.userSelectedWrite",
           "description": "A file written where the user chose (a panel's save picker, docs/adr/8057 §44): apart from reading, so a user\nwho let an extension read the files they choose is asked again before it writes.",
           "type": "string"
+        },
+        {
+          "const": "ai.agent",
+          "description": "The user's own AI agent asked, the one chosen in KentOS's settings (`ctx.ai`, docs/adr/9521): what the\nextension writes to it goes where that agent runs. Its key and address are never the extension's.",
+          "type": "string"
         }
       ]
     },
