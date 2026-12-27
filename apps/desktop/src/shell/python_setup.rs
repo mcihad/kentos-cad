@@ -2,7 +2,8 @@
 //! extensions, off by default, uv found for it, and KentOS's own Python installed when the user asks.
 //!
 //! - **Off** (P01, P02): nothing looks for uv or Python and nothing is downloaded; KentOS's own tools work;
-//!   an extension's Python button stays shown, not pressable, and says why.
+//!   an extension's Python button opens the window that asks to get it ready (extensions/setup.rs, docs/adr/8057 §130),
+//!   which takes these same steps one after the other.
 //! - **On:** uv is looked for in the background (the window never waits for it): the chosen path; else the uv KentOS's
 //!   installation carries (the owner's decision, 13 November 2026), `PATH`, the user folders a session started from
 //!   the menu lacks; its version is checked against the compatibility manifest (kentos-python-env). Not found (the
@@ -348,7 +349,23 @@ impl App {
         }
     }
 
+    /// What the section's controls ask and its work says; an extension being got ready goes on from it
+    /// (extensions/setup.rs).
     pub(crate) fn python_edit(&mut self, edit: PythonEdit) -> Task<Message> {
+        let failed = match &edit {
+            PythonEdit::Installed(Err(InstallError::Cancelled)) => {
+                Some("Python kurulumu durduruldu.".to_owned())
+            }
+            PythonEdit::Installed(Err(error)) => {
+                Some(error.words(&compat::compat().python.install))
+            }
+            _ => None,
+        };
+        let task = self.python_apply(edit);
+        Task::batch([task, self.ext_setup_after(failed)])
+    }
+
+    pub(crate) fn python_apply(&mut self, edit: PythonEdit) -> Task<Message> {
         match edit {
             PythonEdit::Enable(on) => {
                 self.python_setup.settings.enabled = on;
@@ -412,8 +429,10 @@ impl App {
                     });
                 }
                 self.extensions_changed();
-                // With KentOS's Python ready, the personal environment on it; without it, none.
-                return self.personal_look();
+                // With KentOS's Python ready, the personal environment on it; without it, none. An updated extension's
+                // environment follows it.
+                let personal = self.personal_look();
+                return Task::batch([personal, self.env_follow()]);
             }
             PythonEdit::Personal(edit) => return self.personal_edit(edit),
             PythonEdit::Install => return self.python_install(),
@@ -423,11 +442,14 @@ impl App {
                 }
             }
             PythonEdit::Installed(ended) => {
+                // The one-press window says how it went itself (extensions/setup.rs).
+                let shown = self.ext_setup_shown();
                 let p = &mut self.python_setup;
                 p.installing = None;
                 p.progress = None;
                 let version = compat::compat().python.install.clone();
                 match ended {
+                    Ok(()) | Err(InstallError::Cancelled) if shown => p.note = None,
                     Ok(()) => {
                         p.note = None;
                         self.toast(
@@ -446,7 +468,9 @@ impl App {
                     Err(error) => {
                         let words = error.words(&version);
                         p.note = Some((Line::Error, words.clone()));
-                        self.toast(Toast::error("Python kurulamadı").body(words));
+                        if !shown {
+                            self.toast(Toast::error("Python kurulamadı").body(words));
+                        }
                     }
                 }
                 self.extensions_changed();
@@ -515,7 +539,7 @@ impl App {
         ));
         page = page.push(label::caption(
             "Kapalıyken Python ve uv aranmaz, hiçbir şey indirilmez; KentOS'un kendi araçları her zaman \
-             çalışır. Python isteyen eklentilerin o düğmeleri nedenini söyleyerek pasif kalır.",
+             çalışır. Python isteyen bir eklentinin düğmesine basınca ne kurulacağı sorulur.",
         ));
         if p.settings.enabled {
             let line = match (&p.uv, p.looking) {
@@ -544,27 +568,11 @@ impl App {
                 .spacing(8)
                 .align_y(iced::Center),
             );
-            if p.uv.as_ref().is_some_and(UvStatus::offers_install) {
-                // uv's official ways in for this system, each with its own copy button; on Windows WinGet after the
-                // PowerShell installer, for computers that refuse `-ExecutionPolicy ByPass`.
-                let mut ways = Column::new().spacing(6).push(label::body(
-                    "uv'yi kendiniz kurun: KentOS çalışırken bilgisayarınıza program kurmaz.",
-                ));
-                for (n, command) in c.install_commands().iter().enumerate() {
-                    ways = ways.push(
-                        row![
-                            label::mono(command.clone()),
-                            words::secondary("Kopyala", Some(msg(PythonEdit::CopyInstall(n)))),
-                        ]
-                        .spacing(10)
-                        .align_y(iced::Center),
-                    );
-                }
-                ways = ways.push(label::caption(format!(
+            if let Some(ways) = self.uv_ways() {
+                page = page.push(ways).push(label::caption(format!(
                     "Kurduktan sonra Yeniden algıla. Ayrıntı: {}",
                     c.install.page
                 )));
-                page = page.push(ways);
             }
             if p.ready_uv().is_some() {
                 page = page.push(self.own_python_part());
@@ -584,6 +592,29 @@ impl App {
             page = page.push(words::text_line(*kind, said.clone()));
         }
         page.into()
+    }
+
+    /// uv's official ways in for this system, each with its own copy button, when it has to be installed; on Windows
+    /// WinGet after the PowerShell installer, for computers that refuse `-ExecutionPolicy ByPass`.
+    pub(crate) fn uv_ways(&self) -> Option<Element<'_, Message>> {
+        let status = self.python_setup.uv.as_ref()?;
+        if !status.offers_install() {
+            return None;
+        }
+        let mut ways = Column::new().spacing(6).push(label::body(
+            "uv'yi kendiniz kurun: KentOS çalışırken bilgisayarınıza program kurmaz.",
+        ));
+        for (n, command) in compat::compat().install_commands().iter().enumerate() {
+            ways = ways.push(
+                row![
+                    label::mono(command.clone()),
+                    words::secondary("Kopyala", Some(msg(PythonEdit::CopyInstall(n)))),
+                ]
+                .spacing(10)
+                .align_y(iced::Center),
+            );
+        }
+        Some(ways.into())
     }
 
     /// KentOS's own Python: what was found; when there is none, what installing it means and the button that is the

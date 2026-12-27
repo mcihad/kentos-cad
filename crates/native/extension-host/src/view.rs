@@ -80,6 +80,8 @@ pub enum Trust {
     Organization,
     /// The public catalog's reviewed release (its signature is the catalog's, ADIM 22A).
     Approved,
+    /// Came with the program.
+    Bundled,
     /// Its files are not what was installed.
     IntegrityBroken,
     /// The policy refuses it or its version was withdrawn.
@@ -92,6 +94,7 @@ impl Trust {
             Trust::Local => "Yerel",
             Trust::Organization => "Kurum",
             Trust::Approved => "Onaylı (genel katalog)",
+            Trust::Bundled => "KentOS ile gelir",
             Trust::IntegrityBroken => "Bütünlüğü bozuk",
             Trust::Blocked => "Engelli",
         }

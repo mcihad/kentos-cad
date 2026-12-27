@@ -2,9 +2,9 @@
 //!
 //! A vertical extension's tab, registered under its lease when the user granted `ui.ribbonTab`, joins the
 //! ribbon when it is made for KentOS Mimari. Its buttons do what needs no extension code: a KentOS command
-//! (`builtin`). A button that runs the extension's Python is shown, not pressable, with the reason, until its
-//! environment is ready (ADIM 18A, 19). The tabs are rebuilt from the registry whenever it changes, so a disabled or
-//! removed extension leaves no tab and no button behind.
+//! (`builtin`). A button that runs the extension's Python before it is ready opens the window that gets it ready and
+//! then runs it (setup.rs). The tabs are rebuilt from the registry whenever it changes, so a disabled or removed
+//! extension leaves no tab and no button behind.
 
 use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
@@ -15,6 +15,7 @@ use kentos_ui::icon::Icon;
 use kentos_ui::widget::ribbon::{Button, Group};
 use kentos_ui::widget::{Menu, Tip};
 
+use super::setup::{Pressed, SetupEvent};
 use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::catalog::catalog;
@@ -45,6 +46,9 @@ pub(crate) enum Action {
     /// The extension's Python, run in its own process: (extension, kind as the process is told, its local id)
     /// (runner.rs).
     Python(String, String, String),
+    /// The same before its Python is ready: got ready first, with one press (setup.rs), then run; and why it does not run
+    /// now.
+    Prepare(String, String, String, String),
     /// Shown, not pressable: why.
     Unavailable(String),
 }
@@ -180,31 +184,37 @@ fn item_of(
             };
         };
         let title = title.unwrap_or_else(|| local.clone());
+        // How the process is told what runs: a command, a drawing tool or an audit rule.
+        let told = match kind {
+            ContributionKind::Command => Some("command"),
+            ContributionKind::DrawingTool => Some("drawingTool"),
+            ContributionKind::Audit => Some("audit"),
+            _ => None,
+        };
         let action = match (has(kind, local), python) {
             (false, _) => not_granted(),
             // A panel is declared: it opens without Python; its buttons say why they wait (panels.rs).
             (true, _) if kind == ContributionKind::Panel => {
                 Action::OpenPanel(ext.to_owned(), local.clone())
             }
-            // Why it does not run now: Python off, uv not ready, its environment not prepared (environment.rs).
-            (true, Some(why)) => Action::Unavailable(format!(
-                "“{title}” eklentinin Python işlevini çalıştırır. {why}"
-            )),
-            // Its environment ready: a command runs in the extension's process (runner.rs).
-            (true, None) if kind == ContributionKind::Command => {
-                Action::Python(ext.to_owned(), "command".to_owned(), local.clone())
-            }
-            // A drawing tool draws the shape it asks for, then its code places it (runner.rs, capture.rs).
-            (true, None) if kind == ContributionKind::DrawingTool => {
-                Action::Python(ext.to_owned(), "drawingTool".to_owned(), local.clone())
-            }
-            // An audit rule reads the layers as data; its findings go to Eklenti denetimi (audits.rs).
-            (true, None) if kind == ContributionKind::Audit => {
-                Action::Python(ext.to_owned(), "audit".to_owned(), local.clone())
-            }
-            (true, None) => Action::Unavailable(format!(
-                "“{title}”: bu katkı türü KentOS'un bu sürümünde çalışmaz."
-            )),
+            // Its environment ready, it runs in the extension's process (runner.rs): a command; a drawing tool, which
+            // draws the shape it asks for first (capture.rs); an audit rule, its findings to Eklenti denetimi
+            // (audits.rs). Not ready (Python off, uv missing, its environment not prepared: environment.rs), it is got
+            // ready first.
+            (true, why) => match (told, why) {
+                (Some(told), None) => {
+                    Action::Python(ext.to_owned(), told.to_owned(), local.clone())
+                }
+                (Some(told), Some(why)) => Action::Prepare(
+                    ext.to_owned(),
+                    told.to_owned(),
+                    local.clone(),
+                    why.to_owned(),
+                ),
+                (None, _) => Action::Unavailable(format!(
+                    "“{title}”: bu katkı türü KentOS'un bu sürümünde çalışmaz."
+                )),
+            },
         };
         let fallback = crate::icons::from_web(Some("processing"));
         let icon = icon.map_or(fallback, |name| icon_of(registry, ext, &name, fallback));
@@ -222,6 +232,18 @@ fn item_of(
         ext: ext.to_owned(),
         when: item.when.clone(),
     }
+}
+
+/// The message that gets an extension ready, then runs what was pressed.
+fn prepare(ext: &str, kind: &str, local: &str, on: Option<serde_json::Value>) -> Message {
+    msg(Event::Setup(SetupEvent::Open(
+        ext.to_owned(),
+        Some(Pressed {
+            kind: kind.to_owned(),
+            local: local.to_owned(),
+            on,
+        }),
+    )))
 }
 
 impl App {
@@ -382,6 +404,11 @@ impl App {
                         params.clone(),
                     )))
                 }
+                (Action::Prepare(ext, kind, local, _), Some(params))
+                    if kind == "command" && self.item_when_why(&m.item).is_none() =>
+                {
+                    Some(prepare(ext, kind, local, Some(params.clone())))
+                }
                 _ => self.item_on(&m.item),
             };
             menu.item(m.item.label.clone(), pressed).icon(m.item.icon)
@@ -455,6 +482,7 @@ impl App {
             Action::Python(ext, kind, local) => {
                 Some(msg(Event::Run(ext.clone(), kind.clone(), local.clone())))
             }
+            Action::Prepare(ext, kind, local, _) => Some(prepare(ext, kind, local, None)),
             Action::Unavailable(_) => None,
         }
     }
@@ -533,6 +561,9 @@ impl App {
                         Action::Python(..) => "Eklentinin Python işlevini kendi sürecinde, kendi ortamında \
                                                çalıştırır; çizime yazdıkları tek adımda geri alınır. Ayrı süreç \
                                                korumalı alan değildir: eklenti sizin haklarınızla çalışır."
+                            .to_owned(),
+                        Action::Prepare(..) => "İlk kullanımda bir kez hazırlanır: basınca ne kurulacağı gösterilir, \
+                                                onayınızla kurulur, sonra bu iş kendiliğinden başlar."
                             .to_owned(),
                         Action::Unavailable(why) => why.clone(),
                     };

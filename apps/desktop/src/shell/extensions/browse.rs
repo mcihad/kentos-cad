@@ -198,10 +198,15 @@ impl Extensions {
             .collect()
     }
 
-    /// The catalog's entries of a part (Bulunabilir, Güncellenebilir, Yeni), their newest version, filtered.
+    /// The catalog's entries of a part (Bulunabilir, Güncellenebilir, Yeni), their newest version, filtered; what KentOS
+    /// brings and the user does not have first (brought.rs).
     pub(crate) fn entries_of(&self, part: Part) -> Vec<&CatalogEntry> {
+        let brought = self
+            .brought_missing()
+            .filter(|_| part == Part::Available)
+            .filter(|entry| self.shows_entry(entry));
         let Some(found) = self.catalog.as_ref() else {
-            return Vec::new();
+            return brought.collect();
         };
         let installed = |id: &str| -> Option<String> {
             self.registry
@@ -211,7 +216,7 @@ impl Extensions {
                 .find(|e| e.id == id)
                 .map(|e| e.version)
         };
-        found
+        let listed = found
             .catalog
             .latest(true)
             .into_iter()
@@ -221,8 +226,8 @@ impl Extensions {
                 Part::New => found.fresh.contains(&seen_key(entry)),
                 Part::Installed | Part::Troubled => false,
             })
-            .filter(|entry| self.shows_entry(entry))
-            .collect()
+            .filter(|entry| self.shows_entry(entry));
+        brought.chain(listed).collect()
     }
 
     /// How many each part holds, filtered as shown.

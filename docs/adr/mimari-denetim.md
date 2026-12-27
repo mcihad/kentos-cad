@@ -67,6 +67,11 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
   niteliğinde yapılabilir (14). (9522)
 - **§15 Rampa ve engelli erişimi.** Rampa adından, yoksa genişliğinden ve eğiminden tanınır; eğimi yazılandır. 30/12'nin
   eğimi yükselmeye bağlıdır: %8,3'ü geçen aykırı, %5–8,3 arası yükselme bilinmeden incelemedir. (9522)
+- **§16 KentOS ile gelir.** Eklenti programın parçasıdır: ilk açılışta kurulu ve açıktır, kaldırılırsa geri gelmez
+  (8057 §129). Python'u, ilk denetim düğmesine basılınca tek “Hazırla” ile kurulur ve denetim kendiliğinden başlar
+  (8057 §130). Kurumun belgeleri, kuralları ve kararları eklentinin güncellenmesinden etkilenmez. (9522)
+- **§17 Panel, dolduğu çizime aittir.** Başka çizim öndeyken panelin bilgisi, sonucu ve raporu o çizim için kullanılmaz;
+  denetim yeniden yapılınca panel yeni çizimin olur. (9522)
 
 Kanıt: `samples/mevzuat_ornek.py` üç yapı çizer ve her birinin bilinen aykırılıklarını yazar; tam denetim hepsini bulur,
 başka aykırılık bulmaz. Dört katlısında 18 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan

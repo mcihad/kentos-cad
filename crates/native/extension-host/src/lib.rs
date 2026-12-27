@@ -11,6 +11,7 @@
 //! - [`imitation`]: what a package being installed reads as among the installed extensions and a catalog's: said in
 //!   the install review before Kur.
 //! - [`packages`]: the Python packages a package installs, an update's against the installed version's (§81).
+//! - [`bundled`]: the extensions the program brings, put in at a start (§129).
 //!
 //! The registry reads and writes the user's extension folder only (`<veri>/kentos-cad/eklentiler` on the desktop);
 //! it runs no extension code: Python is ADIM 18A/19's.
@@ -31,7 +32,9 @@ pub use dry_run::{DryRun, dry_run};
 pub use journal::{Journal, Level, Record};
 pub use lease::{ContributionKind, ExtensionLease, Registered, Skipped};
 pub use policy::{Policy, Revocations, Revoked};
-pub use registry::{Activation, Choice, Crash, Installed, Options, Registry, verify_installed};
+pub use registry::{
+    Activation, Choice, Crash, Installed, Options, Registry, bundled, verify_installed,
+};
 pub use store::{Channel, Grant, Source, SourceKind};
 pub use view::{
     CapabilityLine, Change, DependencyStatus, ExtensionView, NeedStatus, ProjectNeed,

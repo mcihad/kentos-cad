@@ -12,6 +12,7 @@ use std::fs;
 
 // The type's methods by topic.
 mod bisection;
+pub mod bundled;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -518,6 +519,7 @@ impl Registry {
             match entry.source.kind {
                 SourceKind::File | SourceKind::DeveloperFolder => Trust::Local,
                 SourceKind::Organization => Trust::Organization,
+                SourceKind::Bundled => Trust::Bundled,
                 SourceKind::Public => Trust::Approved,
             }
         }
@@ -1256,7 +1258,12 @@ impl Registry {
                 {
                     return self.regrant(&id, &version, choice).map_err(one);
                 }
-                if same.digest != digest && source.kind != SourceKind::DeveloperFolder {
+                // An author's folder changes under one version, and what the program brings changes with it.
+                let rewritten = matches!(
+                    source.kind,
+                    SourceKind::DeveloperFolder | SourceKind::Bundled
+                );
+                if same.digest != digest && !rewritten {
                     return Err(one(problem(
                         "registry_same_version",
                         format!(

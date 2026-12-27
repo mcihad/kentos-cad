@@ -60,6 +60,8 @@ pub(crate) struct EnvState {
     pub(crate) stop: Option<Arc<AtomicBool>>,
     /// What went wrong last.
     pub(crate) note: Option<String>,
+    /// Made again after an update by itself: done, it says nothing.
+    pub(crate) following: bool,
 }
 
 /// What the section's controls ask, each for an extension (its id).
@@ -274,6 +276,38 @@ impl App {
         )
     }
 
+    /// The environments an update left behind, made again in the background: a version whose lock is the one before's
+    /// installs nothing the user did not agree to (docs/adr/8057 §130). A lock that changed waits for the user.
+    pub(crate) fn env_follow(&mut self) -> Task<Message> {
+        let ids: Vec<String> = self
+            .extensions
+            .registry
+            .as_ref()
+            .map(|r| r.extensions().into_iter().map(|e| e.id).collect())
+            .unwrap_or_default();
+        let mut tasks = Vec::new();
+        for id in ids {
+            if !self.wants_env(&id) || self.env_ready_now(&id) {
+                continue;
+            }
+            let before = self
+                .env_context(&id)
+                .ok()
+                .filter(|c| !c.development)
+                .and_then(|c| {
+                    let lock = extension::lock_digest(&c.package, &c.lock_file).ok()?;
+                    extension::features_before(&c.root, &id, &lock, &c.python.version)
+                });
+            if let Some(extras) = before {
+                let state = self.extensions.envs.entry(id.clone()).or_default();
+                state.extras = extras.into_iter().collect();
+                state.following = true;
+                tasks.push(self.env_prepare(&id));
+            }
+        }
+        Task::batch(tasks)
+    }
+
     /// Prepares an extension's environment on a thread of its own, saying how far it is as it goes.
     fn env_prepare(&mut self, id: &str) -> Task<Message> {
         let Ok(c) = self.env_context(id) else {
@@ -377,7 +411,21 @@ impl App {
         }
     }
 
+    /// What the environments' controls and work say; an extension being got ready goes on from it (setup.rs).
     pub(crate) fn env_event(&mut self, event: EnvEvent) -> Task<Message> {
+        let failed = match &event {
+            EnvEvent::Prepared(id, Err(error))
+                if self.extensions.setup.as_ref().is_some_and(|s| s.ext == *id) =>
+            {
+                Some(extension::prepare_words(error))
+            }
+            _ => None,
+        };
+        let task = self.env_apply(event);
+        Task::batch([task, self.ext_setup_after(failed)])
+    }
+
+    pub(super) fn env_apply(&mut self, event: EnvEvent) -> Task<Message> {
         match event {
             EnvEvent::Found(id, found) => {
                 let state = self.extensions.envs.entry(id).or_default();
@@ -472,20 +520,26 @@ impl App {
             }
             EnvEvent::Prepared(id, ended) => {
                 let name = self.extension_name(&id);
+                // The one-press window says how it went itself.
+                let shown = self.ext_setup_shown();
                 let state = self.extensions.envs.entry(id.clone()).or_default();
                 state.busy = None;
                 state.stop = None;
                 state.progress = None;
                 state.preview = None;
+                let quiet = std::mem::take(&mut state.following) || shown;
                 match ended {
                     Ok(ready) => {
                         let count = ready.packages.len();
                         state.status = Some(EnvStatus::Ready(ready));
-                        self.toast(
-                            Toast::success(format!("{name}: Python ortamı hazır"))
-                                .body(format!("{count} paket; internetsiz çalışır.")),
-                        );
+                        if !quiet {
+                            self.toast(
+                                Toast::success(format!("{name}: Python ortamı hazır"))
+                                    .body(format!("{count} paket; internetsiz çalışır.")),
+                            );
+                        }
                     }
+                    Err(error) if shown => state.note = Some(extension::prepare_words(&error)),
                     Err(InstallError::Cancelled) => {
                         self.toast(
                             Toast::info(format!("{name}: ortam hazırlama durduruldu"))
@@ -595,8 +649,20 @@ impl App {
                  ([dependency-groups] dev). Yayımlanan sürümün ortamı onları almaz.",
             ));
         }
-        if let Err(why) = self.env_context(id) {
-            return form.wide(Banner::warning(why));
+        if self.env_context(id).is_err() {
+            return form.wide(
+                Banner::warning(
+                    "Eklentinin komutları için bir kerelik hazırlık gerekiyor: KentOS'un Python'u ve eklentinin \
+                     kitaplıkları kurulur.",
+                )
+                .action(
+                    "Hazırla…",
+                    super::msg(super::Event::Setup(super::setup::SetupEvent::Open(
+                        id.to_owned(),
+                        None,
+                    ))),
+                ),
+            );
         }
         let state = self.extensions.envs.get(id);
         let busy = state.and_then(|s| s.busy);

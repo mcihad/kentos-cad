@@ -82,7 +82,7 @@ pub fn fonts() -> Option<PathBuf> {
     resource(FONTS)
 }
 
-/// The extensions KentOS brings, each a folder (none today).
+/// The extensions KentOS brings, each a folder: installed at the first start (docs/adr/8057 §129).
 pub fn bundled_extensions() -> Option<PathBuf> {
     resource(EXTENSIONS)
 }

@@ -31,7 +31,7 @@ fn an_extensions_python_buttons_say_why_by_the_users_python() {
             .find(|t| t.extension == "tr.ornek.mahal")
             .expect("Mahal's tab");
         match &tab.panels[0].items[0].action {
-            Action::Unavailable(why) => why.clone(),
+            Action::Prepare(.., why) => why.clone(),
             other => panic!("{other:?}"),
         }
     };
@@ -611,7 +611,7 @@ fn an_extensions_python_environment_is_previewed_prepared_and_removed() {
             .find(|t| t.extension == MAHAL)
             .expect("Mahal's tab");
         match &tab.panels[0].items[0].action {
-            Action::Unavailable(why) => why.clone(),
+            Action::Prepare(.., why) => why.clone(),
             other => panic!("{other:?}"),
         }
     };
@@ -850,7 +850,7 @@ fn an_extensions_command_runs_in_its_own_process_through_the_broker() {
             .clone()
     };
     assert!(
-        matches!(button(&app), Action::Unavailable(_)),
+        matches!(button(&app), Action::Prepare(..)),
         "no environment yet"
     );
     // Its environment ready (a record on disk; its Python anything that starts: its lines are given here).

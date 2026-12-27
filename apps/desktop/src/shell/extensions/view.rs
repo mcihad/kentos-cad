@@ -153,7 +153,17 @@ impl App {
             .grow(kept)
             .into()
         } else {
-            match &x.catalog {
+            // What KentOS brings and the user does not have is there without a catalog too.
+            let foot = match &x.catalog {
+                Some(found) => Some(format!(
+                    "{} · {}",
+                    found.catalog.name,
+                    found.folder.display()
+                )),
+                None => (x.part == Part::Available && x.brought_missing().next().is_some())
+                    .then(|| "KentOS ile gelen eklentiler".to_owned()),
+            };
+            match foot {
                 None => column![
                     Banner::info(
                         "Kurumunuzun eklenti kataloğu bir klasörde (paylaşımlı klasör ya da çevrimdışı disk) durur; \
@@ -163,7 +173,7 @@ impl App {
                 ]
                 .spacing(12)
                 .into(),
-                Some(found) => {
+                Some(foot) => {
                     let latest = x.entries_of(x.part);
                     let chosen = x
                         .chosen
@@ -173,11 +183,7 @@ impl App {
                         self.catalog_list(&latest, empty(x.part)),
                         self.catalog_details(chosen),
                     )
-                    .list_foot(label::caption(format!(
-                        "{} · {}",
-                        found.catalog.name,
-                        found.folder.display()
-                    )))
+                    .list_foot(label::caption(foot))
                     .list_width(380.0)
                     .height(470.0)
                     .grow(kept)

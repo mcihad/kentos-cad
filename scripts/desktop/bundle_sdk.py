@@ -12,6 +12,7 @@ version and SHA-256. Placed:
   python3 scripts/desktop/bundle_sdk.py build/KentOS                         # builds the wheel (release) here
   python3 scripts/desktop/bundle_sdk.py build/KentOS --wheel dist/kentos-0.1.0-cp310-abi3-win_amd64.whl
   python3 scripts/desktop/bundle_sdk.py target/debug --debug                 # a quick wheel to try a debug program
+  python3 scripts/desktop/bundle_sdk.py target/debug --debug --if-older      # only when the library changed (make desktop)
 
 The wheel's version must be the program's (the workspace's version in Cargo.toml): the program refuses another. maturin
 builds for the computer it runs on; a wheel for another system is built on that system and passed with --wheel.
@@ -70,11 +71,23 @@ def build(debug, out):
     return wheels[0]
 
 
+def up_to_date(place, version):
+    """Whether the wheel placed is newer than the library it is built from. The drawing's core inside it is not looked
+    at: whoever changes that and tries it from an extension's own process builds the wheel again."""
+    wheels = list(place.glob(f'kentos-{version}-*.whl'))
+    if len(wheels) != 1 or not (place / DESCRIPTION).is_file():
+        return False
+    sources = [ROOT / 'python/pyproject.toml', *(ROOT / 'python/kentos').rglob('*.py*'), *(ROOT / 'crates/native/python').rglob('*.rs')]
+    newest = max(p.stat().st_mtime for p in sources if p.is_file() and p.suffix != '.pyc')
+    return wheels[0].stat().st_mtime > newest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('output', type=Path, help='the program folder, or KentOS.app on macOS')
     parser.add_argument('--wheel', type=Path, help='a wheel built already (on the target system)')
     parser.add_argument('--debug', action='store_true', help='build a debug wheel (quick, large) instead of release')
+    parser.add_argument('--if-older', action='store_true', help='build only when the one placed is missing or older than its sources')
     args = parser.parse_args()
     if args.output.suffix == '.app':
         if not (args.output / 'Contents').is_dir():
@@ -85,6 +98,13 @@ def main():
     else:
         parser.error(f'{args.output} is not a folder')
     version = workspace_version()
+    if args.if_older:
+        if up_to_date(place, version):
+            return
+        # A program built from a checkout works without it; only its extensions' Python does not.
+        if not (ROOT / '.run/py/bin/maturin').exists() and not shutil.which('maturin'):
+            print('bundle_sdk: maturin is not found, the extensions of this program cannot run (pip install maturin)')
+            return
     with tempfile.TemporaryDirectory(prefix='kentos-sdk-') as scratch:
         wheel = args.wheel or build(args.debug, scratch)
         if not wheel.is_file():

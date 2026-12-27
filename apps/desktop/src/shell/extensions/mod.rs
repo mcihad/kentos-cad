@@ -41,6 +41,7 @@ mod panel_values;
 // Kapı 3's part that runs code: an agent's trial on a synthetic drawing (docs/adr/8057 §37).
 mod bisect;
 pub(crate) mod bom;
+mod brought;
 mod browse;
 pub(crate) mod environment;
 mod examples;
@@ -51,6 +52,7 @@ mod report;
 mod ribbon;
 pub(crate) mod runner;
 mod search;
+pub(crate) mod setup;
 pub(crate) mod tools;
 mod trial;
 mod view;
@@ -154,6 +156,8 @@ pub(crate) struct Extensions {
     /// The extension (id) or the catalog entry (file) the details show.
     pub(crate) chosen: Option<String>,
     pub(crate) catalog: Option<CatalogFolder>,
+    /// What KentOS brings itself (brought.rs).
+    pub(crate) brought: brought::Brought,
     pub(crate) review: Option<Pending>,
     /// The last action's outcome: an error or not, and its words.
     pub(crate) note: Option<(bool, String)>,
@@ -198,6 +202,8 @@ pub(crate) struct Extensions {
     pub(crate) signal: browse::Signal,
     /// Each extension's Python environment, by id, once looked for (environment.rs).
     pub(crate) envs: std::collections::BTreeMap<String, environment::EnvState>,
+    /// The extension being got ready with one press, its window open or its work going on (setup.rs).
+    pub(crate) setup: Option<setup::Setup>,
     /// The extensions' processes, by id: one an extension version, kept between its runs (runner.rs).
     pub(crate) runners: std::collections::BTreeMap<String, runner::Runner>,
     /// The runs' and the processes' numbers.
@@ -259,6 +265,7 @@ impl Default for Extensions {
             part: Part::Installed,
             chosen: None,
             catalog: None,
+            brought: brought::Brought::default(),
             review: None,
             note: None,
             tabs: Vec::new(),
@@ -281,6 +288,7 @@ impl Default for Extensions {
             query: String::new(),
             signal: browse::Signal::All,
             envs: std::collections::BTreeMap::new(),
+            setup: None,
             runners: std::collections::BTreeMap::new(),
             run_counter: 0,
             runner_generation: 0,
@@ -398,6 +406,8 @@ pub enum Event {
     Close,
     /// An extension's panel, from its tab, in the dock's Eklenti tab: (extension, local id).
     OpenPanel(String, String),
+    /// One press that gets an extension's Python ready (setup.rs).
+    Setup(setup::SetupEvent),
     /// What the user does in the open panel.
     Panel(panels::PanelEvent),
     /// What the user does in an extension's dialog's fields (dialogs.rs).
@@ -433,18 +443,36 @@ pub enum Event {
 }
 
 impl Extensions {
-    /// The registry under `root`, with the organisation's policy; started unless `safe_mode`. The notes say what the
-    /// start did, for the message log.
+    /// The registry under `root` without what the installation brings: a test's.
+    #[cfg(test)]
     pub(crate) fn open(root: &Path, safe_mode: bool) -> (Extensions, Vec<(Level, String)>) {
+        Extensions::open_with(root, safe_mode, None)
+    }
+
+    /// The registry under `root`, with the organisation's policy; what the installation's folder `brings` put in, then
+    /// started unless `safe_mode`. The notes say what the start did, for the message log.
+    pub(crate) fn open_with(
+        root: &Path,
+        safe_mode: bool,
+        brings: Option<PathBuf>,
+    ) -> (Extensions, Vec<(Level, String)>) {
         let options = registry_options(safe_mode);
         let mut notes = Vec::new();
         let mut extensions = Extensions {
             root: Some(root.to_path_buf()),
             safe_mode,
+            brought: brought::Brought {
+                folder: brings.clone(),
+                entries: Vec::new(),
+            },
             ..Extensions::default()
         };
         match Registry::open(root, host(), options) {
             Ok(mut registry) => {
+                if let Some(folder) = &brings {
+                    let taken = registry.take_bundled(folder);
+                    notes.extend(brought::notes(&registry, &taken));
+                }
                 let started = registry.startup();
                 let name_of = |registry: &Registry, id: &str| {
                     registry
@@ -553,7 +581,7 @@ impl Extensions {
         let safe = asked
             || std::env::args().any(|a| a == "--eklentisiz")
             || std::env::var_os("KENTOS_EKLENTISIZ").is_some_and(|v| !v.is_empty());
-        Extensions::open(&root, safe)
+        Extensions::open_with(&root, safe, kentos_launch::install::bundled_extensions())
     }
 
     /// The catalog folder to open at start: `KENTOS_EXTENSIONS_CATALOG` (an organisation's set-up, a real-window
@@ -586,6 +614,7 @@ impl App {
                 .and_then(|r| r.extensions().first().map(|e| e.id.clone()));
         }
         self.extensions.look_wanted = self.extensions.chosen.clone();
+        self.extensions.look_at_brought();
         self.show(&EXTENSIONS);
     }
 
@@ -656,6 +685,9 @@ impl App {
         // pressable (14 November 2026).
         self.ext_panels_of_stopped_go();
         self.extensions.troubles = problems::troubles(&self.extensions);
+        if self.shows(&EXTENSIONS) {
+            self.extensions.look_at_brought();
+        }
         self.extensions.icons = self
             .extensions
             .registry
@@ -717,6 +749,7 @@ impl App {
                 return self.ext_run(&ext, &kind, &local);
             }
             Event::OpenPanel(ext, local) => return self.ext_panel_open(&ext, &local),
+            Event::Setup(event) => return self.ext_setup_event(event),
             Event::Panel(event) => return self.ext_panel_event(event),
             Event::Dialog(event) => return self.ext_dialog_event(event),
             Event::DialogAnswer(ok) => self.ext_dialog_answer(ok),
@@ -888,6 +921,9 @@ impl App {
             }
             Event::PickedCatalog(Some(folder)) => self.open_extension_catalog(&folder, true),
             Event::Get(file) => {
+                if self.review_brought(&file) {
+                    return Task::none();
+                }
                 let Some(found) = self.extensions.catalog.as_ref() else {
                     return Task::none();
                 };
@@ -968,7 +1004,10 @@ impl App {
                     p.accept_publisher = on;
                 }
             }
-            Event::Install => self.install_reviewed(),
+            Event::Install => {
+                self.install_reviewed();
+                return self.env_follow();
+            }
             Event::CancelReview => self.extensions.review = None,
             Event::SafeNext(on) => {
                 if let Some(root) = self.extensions.root.clone() {

@@ -240,6 +240,24 @@ pub fn find(
         .max_by_key(|r| r.made_at)
 }
 
+/// The features an environment of `id` was made with whose lock is `lock`, whatever version of the extension it is of:
+/// what an update that changes no package is prepared with again. Files only.
+pub fn features_before(root: &Path, id: &str, lock: &str, python: &str) -> Option<Vec<String>> {
+    let here = platform();
+    records(root)
+        .into_iter()
+        .filter(|r| {
+            r.key.id == id
+                && r.key.lock == lock
+                && r.key.python == python
+                && r.key.platform == here
+                && !r.key.development
+                && r.key.digest.is_empty()
+        })
+        .max_by_key(|r| r.made_at)
+        .map(|r| r.key.extras)
+}
+
 /// A published version's ready environment on this system, whatever Python or features it was made with: the newest.
 /// What `kentos kek sbom` reads its packages' licences from (docs/adr/8057 §99). Files only.
 pub fn find_published(root: &Path, id: &str, version: &str, lock: &str) -> Option<Ready> {

@@ -467,3 +467,41 @@ Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözü
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|
 | Panelin eni | yok: panel eklentinindir | yok: aynı | yok: aynı | var, `size` |
+
+## §129. KentOS ile gelen eklenti ilk açılışta kuruludur; kaldırılınca Bulunabilir'dedir
+
+- `paket/eklentiler/` altındaki her klasör ilk açılışta kendiliğinden kurulur ve istediği izinlerle açılır: programın
+  parçasıdır, kişi ayrıca onaylamaz. Kaynağı ve güveni “KentOS”tur; geldiği ileti günlüğünde bir satırla söylenir. (9522)
+- Yeni KentOS'un getirdiği sürüm ya da değişen içerik kendiliğinden kurulur; kişinin kapattığı eklenti kapalı, vermediği
+  izin ve Python verilmemiş kalır. Sabitlenen, daha yeni olan ya da başka yerden kurulan sürüme dokunulmaz. (9522)
+- Kişinin kaldırdığı eklenti geri gelmez; Eklentiler › Bulunabilir'de, katalog açılmadan da durur ve oradan paket gibi
+  gözden geçirilip kurulur. Güvenli kipte ve sorunlu eklenti aranırken hiçbiri kurulmaz; ilkenin reddettiği atlanır;
+  kurulamayan söylenir ve sonraki açılışta yeniden denenir. (9522)
+- Neyin verildiği kayıt defterinin yanındaki `kentos-ile-gelenler.json`'dadır: sürüm ve klasörün damgası (dosya sayısı,
+  boyu, değişme anları). Damga aynıysa açılışta paketin içi okunmaz: kurulan açılış 129 ms, sonrakiler 0,2 ms uzar
+  (i5-13500, release). (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Gelen eklentiyi kurma, kaldırma | yok: kullanıcının kararıdır | yok: aynı | yok: aynı | yok: aynı |
+
+## §130. Python'un tek düğmelik hazırlığı: bir kez sorulur, basılan iş sonunda yapılır
+
+- Python isteyen düğme, Python hazır değilken de basılır (§5'in “gösterilir, basılmaz” kararı kalktı). Açılan pencere
+  eksikleri söyler: KentOS'un Python'u ve eklentinin kitaplıkları, kaynağı ve boyu, kurulacağı yer. Hazırla'ya
+  basılmadan hiçbir şey aranmaz, indirilmez, açılmaz. (9522)
+- Adımlar (Python'u aç, uv'yi bul, yorumlayıcıyı kur, eklentinin ortamını hazırla) o anki durumdan bulunur ve birbirini
+  izler; sonunda basılan komut çalışır. Hata ve Durdur işi bitirir, kendiliğinden yinelenmez. Pencere kapatılırsa iş
+  arkada biter, basılan komut çalışmaz, hazır olduğu bildirilir. (9522)
+- Kilidi değişmeyen güncellemenin ortamı kendiliğinden yeniden yapılır: paketler aynıdır. Kilidi değişen güncelleme
+  kişinin Hazırla'sını bekler. (9522)
+- Kitaplıkların boyu, kilidin bu bilgisayara uyan tekerleklerinin en büyüklerinin toplamıdır; Python'un boyu ölçülen
+  arşivindir. Panelin üstündeki şerit ve Eklentiler'deki Python ortamı bölümü aynı pencereyi açar. (9522)
+- Gerçek pencerede, boş klasörlerle (release): Hazırla'dan ilk denetimin başlamasına yaklaşık 9 sn (32,6 MB Python,
+  9,4 MB kitaplık indirildi). Sonraki açılışta aynı düğme doğrudan çalışır. (9522)
+- Depodan çalışan programın yanına Python kitaplığını `make desktop` koyar (`bundle_sdk.py --if-older`): eksikse ya da
+  kitaplık değiştiyse. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Python'u ve ortamı hazırlama | yok: indirme kullanıcının onayıdır; nedeni `why`'dadır | yok: aynı | yok: aynı | yok: aynı |

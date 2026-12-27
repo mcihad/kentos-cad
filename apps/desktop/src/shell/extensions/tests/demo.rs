@@ -1451,9 +1451,9 @@ fn a_layer_menus_command_gets_the_layer_it_was_run_on() {
         .find(|m| m.item.label == "Değerlerini say")
         .expect("its layer menu item");
     assert_eq!(item.target, kentos_extensions::manifest::MenuTarget::Layer);
-    // Python off in tests: the item says why it cannot run (with Python on it is the command's).
+    // Python off in tests: the item gets the extension ready first (with Python on it is the command's).
     assert!(
-        matches!(&item.item.action, Action::Unavailable(why) if why.contains("Python kapalı")),
+        matches!(&item.item.action, Action::Prepare(.., why) if why.contains("Python kapalı")),
         "{:?}",
         item.item.action
     );

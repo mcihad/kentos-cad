@@ -38,6 +38,8 @@ pub enum SourceKind {
     Organization,
     /// The public catalog.
     Public,
+    /// The program's own installation ([`crate::bundled`]).
+    Bundled,
 }
 
 impl SourceKind {
@@ -47,6 +49,7 @@ impl SourceKind {
             SourceKind::DeveloperFolder => "geliştirici klasörü",
             SourceKind::Organization => "kurum kataloğu",
             SourceKind::Public => "genel katalog",
+            SourceKind::Bundled => "KentOS",
         }
     }
 }

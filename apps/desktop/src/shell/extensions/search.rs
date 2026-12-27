@@ -105,6 +105,14 @@ impl App {
             Action::OpenPanel(ext, local) => self.extensions_event(Event::OpenPanel(ext, local)),
             Action::Builtin(id) => self.run(id),
             Action::Python(ext, kind, local) => self.extensions_event(Event::Run(ext, kind, local)),
+            Action::Prepare(ext, kind, local, _) => {
+                let pressed = super::setup::Pressed {
+                    kind,
+                    local,
+                    on: None,
+                };
+                self.ext_setup_event(super::setup::SetupEvent::Open(ext, Some(pressed)))
+            }
             Action::Unavailable(_) => Task::none(),
         }
     }

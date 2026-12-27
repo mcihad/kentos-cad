@@ -144,7 +144,35 @@ impl App {
             ),
         ]
         .spacing(8);
-        let mut body = column![header, form].spacing(12).padding(12).width(Fill);
+        // Its buttons wait for the extension's Python: said first, with the way to get it ready (setup.rs).
+        let waiting = why.map(|_| {
+            let going = self
+                .extensions
+                .setup
+                .as_ref()
+                .is_some_and(|s| s.going && s.ext == p.ext);
+            let (words, caption) = if going {
+                ("Eklenti hazırlanıyor; bitince düğmeleri çalışır.", "Göster")
+            } else {
+                (
+                    "Düğmelerinin çalışması için eklentinin bir kez hazırlanması gerekir.",
+                    "Hazırla…",
+                )
+            };
+            kentos_ui::widget::Banner::info(words).action(
+                caption,
+                msg(Event::Setup(super::setup::SetupEvent::Open(
+                    p.ext.clone(),
+                    None,
+                ))),
+            )
+        });
+        let mut body = column![header]
+            .push(waiting)
+            .push(form)
+            .spacing(12)
+            .padding(12)
+            .width(Fill);
         // Its button's command running: the button, how far it is from its ctx.progress (moving until it says), and
         // Durdur. A change's command runs without a button.
         if let Some(run) = self
@@ -184,12 +212,6 @@ impl App {
                 ]
                 .spacing(6),
             );
-        }
-        if let Some(why) = why {
-            body = body.push(words::line(
-                words::Kind::Warn,
-                label::caption(format!("Düğmeler komut çalıştırır: {why}")),
-            ));
         }
         // Split (docs/adr/8057 §69): its run's words and its outputs under a sash, in a scroller of their own; the
         // header and the form above stay in sight as long results scroll.

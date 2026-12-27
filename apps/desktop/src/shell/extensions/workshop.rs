@@ -273,7 +273,7 @@ impl App {
         let opens = match &item.action {
             Action::Builtin(command) => json!({ "command": command }),
             Action::OpenPanel(_, local) => json!({ "panel": local }),
-            Action::Python(_, kind, local) => {
+            Action::Python(_, kind, local) | Action::Prepare(_, kind, local, _) => {
                 let mut one = serde_json::Map::new();
                 one.insert(kind.clone(), json!(local));
                 Value::Object(one)
@@ -281,7 +281,7 @@ impl App {
             Action::Unavailable(why) => json!({ "unavailable": why }),
         };
         let why = self.item_when_why(item).or_else(|| match &item.action {
-            Action::Unavailable(why) => Some(why.clone()),
+            Action::Unavailable(why) | Action::Prepare(.., why) => Some(why.clone()),
             Action::Python(ext, ..) => self
                 .extensions
                 .python_reasons

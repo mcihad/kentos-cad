@@ -18,6 +18,8 @@ pub struct LockedWheels {
     pub version: String,
     /// Each fitting wheel's file name and SHA-256 (`sha256:…`); none when the lock has no wheel of it for the computer.
     pub files: Vec<(String, String)>,
+    /// The most a fitting wheel weighs, in bytes, as the lock says: what installing it downloads; 0 when it says none.
+    pub download: u64,
 }
 
 /// What the lock of `project` (its files in `files`) installs on `target` with the optional features `extras`, and the
@@ -46,20 +48,34 @@ pub fn locked_wheels(
     let mut out: Vec<LockedWheels> = installed_with(&entries, root, &env, Some(extras))
         .into_iter()
         .filter(|entry| !is_local(entry))
-        .map(|entry| LockedWheels {
-            name: name_of(entry),
-            version: version_of(entry),
-            files: entry
+        .map(|entry| {
+            let fitting: Vec<(&Toml, &str)> = entry
                 .get(&["wheels"])
                 .and_then(Toml::array)
                 .unwrap_or(&[])
                 .iter()
-                .filter_map(|wheel| {
-                    let file = wheel_file(wheel)?;
-                    let hash = wheel.get(&["hash"]).and_then(Toml::str)?;
-                    fits(file, target).then(|| (file.to_owned(), hash.to_owned()))
-                })
-                .collect(),
+                .filter_map(|wheel| Some((wheel, wheel_file(wheel)?)))
+                .filter(|(_, file)| fits(file, target))
+                .collect();
+            LockedWheels {
+                name: name_of(entry),
+                version: version_of(entry),
+                files: fitting
+                    .iter()
+                    .filter_map(|(wheel, file)| {
+                        let hash = wheel.get(&["hash"]).and_then(Toml::str)?;
+                        Some(((*file).to_owned(), hash.to_owned()))
+                    })
+                    .collect(),
+                download: fitting
+                    .iter()
+                    .filter_map(|(wheel, _)| match wheel.get(&["size"]) {
+                        Some(Toml::Int(size)) => u64::try_from(*size).ok(),
+                        _ => None,
+                    })
+                    .max()
+                    .unwrap_or(0),
+            }
         })
         .collect();
     out.sort_by(|a, b| (&a.name, &a.version).cmp(&(&b.name, &b.version)));

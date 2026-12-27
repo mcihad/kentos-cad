@@ -1495,6 +1495,7 @@ fn the_demo_extension_binds_in_a_dry_run() {
     }
 }
 
+mod bundled;
 mod l10n;
 
 /// An update's review starts from what the person granted the installed version (docs/adr/8057 §121, ECO-QA-11): a

@@ -53,11 +53,13 @@ down: stop ## Her şeyi durdurur (make stop ile aynı)
 desktop: ## Masaüstü programı kentos-cad (FILE=çizim dosyası)
 	@cargo update -q -p acadrust
 	@$(HEAVY) cargo build -q -p kentos-cad
+	@$(HEAVY) python3 scripts/desktop/bundle_sdk.py target/debug --debug --if-older
 	@$(SVC) start desktop target/debug/kentos-cad $(FILE)
 
 desktop-release: ## Masaüstü programını release derler
 	cargo update -q -p acadrust
 	$(HEAVY) cargo build --release -p kentos-cad -j 10
+	$(HEAVY) python3 scripts/desktop/bundle_sdk.py target/release --if-older
 	@echo "• target/release/kentos-cad"
 
 showcase: ## Arayüz bileşenleri vitrini (apps/ui-showcase)

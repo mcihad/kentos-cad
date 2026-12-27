@@ -66,6 +66,7 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::start::START,
     &crate::settings_view::SETTINGS,
     &crate::extensions::EXTENSIONS,
+    &crate::extensions::setup::WINDOW,
     &crate::exchange::EXCHANGE,
     &crate::project::PROJECT,
 ];

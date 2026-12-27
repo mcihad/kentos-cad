@@ -172,7 +172,7 @@ version = "2.5.4"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/numpy-2.5.4.tar.gz", hash = "sha256:00" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:01" },
+    { url = "https://files.pythonhosted.org/packages/numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:01", size = 16701234 },
     { url = "https://files.pythonhosted.org/packages/numpy-2.5.4-cp312-cp312-win_amd64.whl", hash = "sha256:02" },
     { url = "https://files.pythonhosted.org/packages/numpy-2.5.4-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:03" },
 ]
@@ -476,6 +476,13 @@ fn the_wheels_a_lock_names_for_a_computer_with_their_hashes() {
         ],
         "the project and Windows' package left out, no optional feature chosen"
     );
+    // What installing it downloads, as the lock says it; the other wheels here say none.
+    let bytes: u64 = locked_wheels(&project, &files, &LINUX, &[])
+        .expect("reads")
+        .iter()
+        .map(|w| w.download)
+        .sum();
+    assert_eq!(bytes, 16_701_234);
     let windows = said(&WINDOWS, &["grafik".to_owned()]);
     assert!(
         windows
