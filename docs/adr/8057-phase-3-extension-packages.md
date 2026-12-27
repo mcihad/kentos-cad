@@ -96,7 +96,7 @@ yeni tür aynı işte buraya yazılır.
 - **Çizimden girdi:** `layerPicker`, `fieldPicker` (katman seçicinin alanları), `featurePicker` (seçili nesneler),
   `pointPicker` (§57), `shapePicker` (§62), `relationPicker` (§67).
 - **Dosya:** `filePicker` (§41, §44), `attachments` (§68), `image` (§40, §115).
-- **Veri görünüşü:** `table` (en çok 500 satır; `uid`'li satır nesneyi gösterir), `tree`, `card`, `stats`, `chart`,
+- **Veri görünüşü:** `table` (en çok 500 satır; satıra basmak §127), `tree`, `card`, `stats`, `chart`,
   `relationList` (§67).
 - **İş:** `button` bir komut çalıştırır; `onChange` seçim, seçici ve onay alanındadır; Durdur yazılanları geri alır.
 
@@ -436,3 +436,18 @@ Yazabilen eklenti komutu çalışırken çizim değiştirilemez; adım kendi çi
 ## §126. Yayımcısı değişen güncelleme söylenir, kişinin sözüyle kurulur
 
 Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözüyle kurulur.
+
+## §127. Panelin satırına basmak: yeri gösterir, komut çalıştırır; sekme öne gelir, yazılan belge açılır
+
+- Tablo, ağaç, kart ve gösterge satırı basılınca seçili kalır. `uid` nesneyi, `bbox` (dört sayı) çizimdeki yeri gösterir;
+  `onSelect` bir komutu çalıştırır, satırın `key`'i bileşenin `ctx.params`'taki değeridir. Üçü sütun değildir. (9522)
+- Satırın komutu forma bağlı değildir: girdiler olduğu gibi verilir, zorunlu alan sorulmaz, satırları bir tabloya gitmez.
+  Panelin gösterdiği satır ve değişiklik çalışmaları ayrıca bildirim çıkarmaz; panel söyler. (9522)
+- `ctx.panel.show(id)` bileşenin sekmesini öne getirir; `ctx.panel.set(id, value=key)` satırı koddan seçer. (9522)
+- `ctx.open_file(yol)` eklentinin yazdığı belgeyi bilgisayarın programında açar: yalnız bakılan türler (PDF, resim, metin,
+  CSV, JSON, DOCX, XLSX), dosya izniyle, bir çalışmada bir dosya; çalıştırılabilir dosya açtırılmaz. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Satıra basınca yer gösterme | yok: ajan `scene.picture` ile bakar | yok: aynı | yok: panel eklentinindir | var, `bbox` |
+| Belge açtırma | yok: dosya kullanıcının bilgisayarındadır | yok: aynı | yok: betik kendi açar | var, `ctx.open_file` |

@@ -239,16 +239,21 @@ fn the_keyboard_column_is_the_drawn_panels() {
     }
 }
 
-/// What starts the code is what the definition takes: a type whose table names `onChange` reads one, another refuses
-/// it; the button runs its `command`.
+/// What starts the code is what the definition takes: a type whose table names `onChange` or `onSelect` reads one,
+/// another refuses it; the button runs its `command`.
 #[test]
 fn the_events_column_is_the_definitions() {
-    for (kind, mut sample) in samples() {
-        sample["onChange"] = json!("degisti");
-        let body = [context(), vec![sample]].concat();
-        let value = json!({ "format": ui_panel::FORMAT, "schemaVersion": ui_panel::VERSION, "title": "Deneme",
-            "body": body });
-        let changes = ui_panel::read(&value)
+    for (kind, sample) in samples() {
+        // The sample read with `key` naming a command; none when its type refuses the key.
+        let read_with = |key: &str| {
+            let mut sample = sample.clone();
+            sample[key] = json!("degisti");
+            let body = [context(), vec![sample]].concat();
+            let value = json!({ "format": ui_panel::FORMAT, "schemaVersion": ui_panel::VERSION, "title": "Deneme",
+                "body": body });
+            ui_panel::read(&value)
+        };
+        let changes = read_with("onChange")
             .and_then(|p| p.body.last().and_then(|c| c.on_change().map(str::to_owned)));
         let events = behaviour::of(kind).expect("in the table").events;
         assert_eq!(
@@ -257,6 +262,10 @@ fn the_events_column_is_the_definitions() {
             "{kind}: {events:?}"
         );
         assert_eq!(events.contains(&"command"), kind == "button", "{kind}");
+        // A row pressed (docs/adr/8057 §127): read where the table says, unknown elsewhere.
+        let selects = read_with("onSelect")
+            .and_then(|p| p.body.last().and_then(|c| c.on_select().map(str::to_owned)));
+        assert_eq!(selects.is_some(), events.contains(&"onSelect"), "{kind}");
     }
 }
 

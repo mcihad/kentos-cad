@@ -105,7 +105,7 @@ fn the_page_is_written_as_a_pdf_or_opened_to_print() {
     run(&mut app, Message::Run("file.print"));
     send(&mut app, Event::Device(Device::Printer));
     send(&mut app, Event::Go);
-    let opened = crate::sheet_pdf::OPENED
+    let opened = crate::opener::OPENED
         .with(|o| o.borrow_mut().pop())
         .expect("opened");
     assert!(

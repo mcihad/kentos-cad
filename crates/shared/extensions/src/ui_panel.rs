@@ -334,23 +334,28 @@ pub enum Component {
         /// The component holding the record.
         of: String,
     },
-    /// The rows a button's command answered.
+    /// The rows a button's command answered. A row pressed shows its object (its `uid`) or its place in the drawing (its
+    /// `bbox`), and runs `onSelect` with its `key` as the table's value (docs/adr/8057 §127).
     Table {
         id: String,
         #[serde(default)]
         label: Option<String>,
+        #[serde(default, rename = "onSelect")]
+        on_select: Option<String>,
     },
     /// The rows a button's command answered, grouped by `group`'s columns (one to three) into nodes that open and
-    /// close, each with its count; a row with a `uid` is an object.
+    /// close, each with its count; a row pressed as a table's.
     Tree {
         id: String,
         #[serde(default)]
         label: Option<String>,
         group: Vec<String>,
+        #[serde(default, rename = "onSelect")]
+        on_select: Option<String>,
     },
     /// The rows a button's command answered, a figure each (KentOS's stat card): `title`'s column names it (none: the
     /// first column), `value`'s is its figure (none: the second), `unit`'s and `note`'s beside and under it; the cards
-    /// side by side as the panel's width allows. A row with a `uid` is an object.
+    /// side by side as the panel's width allows. A figure pressed as a table's row.
     Stats {
         id: String,
         #[serde(default)]
@@ -363,6 +368,8 @@ pub enum Component {
         unit: Option<String>,
         #[serde(default)]
         note: Option<String>,
+        #[serde(default, rename = "onSelect")]
+        on_select: Option<String>,
     },
     /// A chart of rows, drawn by KentOS's charts (the Grafik tab's engine): bars or a pie of `category`'s values,
     /// counted or with `value`'s column summed, averaged … (`aggregate`); a histogram of `value`'s numbers; a line of
@@ -398,7 +405,7 @@ pub enum Component {
         height: Option<f64>,
     },
     /// The rows a button's command answered, a card each: `title`'s column heads it (none: the first column), `tag`'s
-    /// beside it, the other columns under it by name; a card with a `uid` is an object. Where a table's columns do not
+    /// beside it, the other columns under it by name; a card pressed as a table's row. Where a table's columns do not
     /// fit (a narrow dock), a card writes them one under the other.
     Card {
         id: String,
@@ -408,6 +415,8 @@ pub enum Component {
         title: Option<String>,
         #[serde(default)]
         tag: Option<String>,
+        #[serde(default, rename = "onSelect")]
+        on_select: Option<String>,
     },
 }
 
@@ -491,6 +500,17 @@ impl Component {
             | Component::DateTimeField { on_change, .. }
             | Component::MultiSelect { on_change, .. }
             | Component::Checkbox { on_change, .. } => on_change.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// The command it runs when the user presses one of its rows, when it names one.
+    pub fn on_select(&self) -> Option<&str> {
+        match self {
+            Component::Table { on_select, .. }
+            | Component::Tree { on_select, .. }
+            | Component::Stats { on_select, .. }
+            | Component::Card { on_select, .. } => on_select.as_deref(),
             _ => None,
         }
     }
@@ -695,11 +715,11 @@ fn keys_of(kind: &str) -> Option<&'static [&'static str]> {
         }
         "multiSelect" => &["id", "label", "options", "value", "onChange", "required"],
         "button" => &["id", "label", "command", "table", "primary"],
-        "table" => &["id", "label"],
-        "tree" => &["id", "label", "group"],
-        "card" => &["id", "label", "title", "tag"],
+        "table" => &["id", "label", "onSelect"],
+        "tree" => &["id", "label", "group", "onSelect"],
+        "card" => &["id", "label", "title", "tag", "onSelect"],
         "image" => &["id", "label", "alt", "height"],
-        "stats" => &["id", "label", "title", "value", "unit", "note"],
+        "stats" => &["id", "label", "title", "value", "unit", "note", "onSelect"],
         "chart" => &[
             "id",
             "label",
@@ -1150,6 +1170,16 @@ pub fn check(file: &str, value: &Value, commands: &[&str]) -> Vec<Problem> {
                 format!("{at}/onChange"),
                 "onChange eklentinin bir komutu olmalı (manifestin entrypoints.commands listesinde): değer \
                  değişince panelin değerleriyle o çalışır."
+                    .to_owned(),
+            );
+        }
+        if let Some(command) = c.get("onSelect")
+            && !command.as_str().is_some_and(|c| commands.contains(&c))
+        {
+            add(
+                format!("{at}/onSelect"),
+                "onSelect eklentinin bir komutu olmalı (manifestin entrypoints.commands listesinde): satıra \
+                 basılınca panelin değerleri ve satırın key'iyle o çalışır."
                     .to_owned(),
             );
         }

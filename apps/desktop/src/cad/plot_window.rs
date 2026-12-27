@@ -589,7 +589,7 @@ impl App {
             .unwrap_or_default();
         if !printer {
             self.say(Level::Success, format!("PDF yazıldı: {}.", path.display()));
-        } else if let Err(e) = crate::sheet_pdf::open_with_viewer(&path) {
+        } else if let Err(e) = crate::opener::open_with_viewer(&path) {
             self.warn(format!(
                 "“{name}” yazıldı ama görüntüleyici açılamadı ({e}): {} dosyasını açıp yazdırın.",
                 path.display()

@@ -308,6 +308,7 @@ fn preview_component(c: &Component) -> Value {
                     | "text"
                     | "command"
                     | "onChange"
+                    | "onSelect"
                     | "table"
                     | "primary"
                     | "layer"

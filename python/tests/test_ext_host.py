@@ -126,6 +126,10 @@ def fill(ctx):
     ctx.panel.focus("ad")
     shown = ctx.open_panel("sonuc-paneli")
     shown.rows("tablo", [{"no": 1}])
+    # docs/adr/8057 §127: a row chosen by its key, a component's page brought up, a document opened.
+    shown.set("tablo", value=1)
+    shown.show("tablo")
+    ctx.open_file("rapor.pdf")
     return ctx.report([{"panel": ctx.panel.id, "kept": kept}])
 
 
@@ -192,6 +196,8 @@ class Kentos:
         self.dialogs: list[dict[str, Any]] = []
         self.panel_calls: list[tuple[str, dict[str, Any]]] = []
         self.touched: set[str] = set()
+        #: The documents a run had opened (``ctx.open_file``).
+        self.opened: list[str] = []
 
     def receive(self) -> dict[str, Any]:
         assert self.process.stdout is not None
@@ -287,6 +293,9 @@ class Kentos:
             self.panel_calls.append((method, params))
             applied = not (method == "panel.set" and params.get("id") in self.touched)
             self.send({"type": "reply", "id": call["id"], "ok": True, "result": {"applied": applied}})
+        elif method == "file.open":
+            self.opened.append(params["path"])
+            self.send({"type": "reply", "id": call["id"], "ok": True, "result": {"opened": True}})
         elif method == "run":
             # A write, as KentOS's broker runs it on its drawing (the drawing tool's add_feature).
             result = json.loads(
@@ -394,8 +403,14 @@ class ExtHostTest(unittest.TestCase):
         calls = self.kentos.panel_calls
         self.assertEqual(
             [m for m, _ in calls],
-            ["panel.set", "panel.set", "panel.set", "panel.rows", "panel.say", "panel.focus", "panel.open", "panel.rows"],
+            [
+                "panel.set", "panel.set", "panel.set", "panel.rows", "panel.say", "panel.focus", "panel.open", "panel.rows",
+                "panel.set", "panel.show",
+            ],
         )
+        self.assertEqual(calls[8][1], {"id": "tablo", "value": 1, "panel": "sonuc-paneli"})
+        self.assertEqual(calls[9][1], {"id": "tablo", "panel": "sonuc-paneli"})
+        self.assertEqual(self.kentos.opened, [os.path.abspath("rapor.pdf")])
         self.assertEqual(
             calls[0][1],
             {"id": "mahalle", "value": "Yeni", "options": [{"value": "m1", "label": "Merkez"}, "Yeni"], "panel": "arama"},

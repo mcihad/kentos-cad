@@ -64,6 +64,7 @@ pub mod numbers;
 pub(crate) mod office_palettes;
 pub(crate) mod open_health;
 pub(crate) mod open_report_window;
+pub(crate) mod opener;
 pub mod opening;
 pub mod picture;
 pub mod point_calc;

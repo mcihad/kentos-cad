@@ -787,7 +787,7 @@ impl App {
             return;
         }
         if let Some(url) = &v.attachment.url {
-            if let Err(e) = crate::sheet_pdf::open_with_viewer(Path::new(url)) {
+            if let Err(e) = crate::opener::open_with_viewer(Path::new(url)) {
                 self.warn(format!("“{}” açılamadı: {e}.", v.attachment.name));
             }
             return;
@@ -915,7 +915,7 @@ impl App {
             }
             _ => return,
         };
-        if let Err(e) = crate::sheet_pdf::open_with_viewer(&path) {
+        if let Err(e) = crate::opener::open_with_viewer(&path) {
             self.warn(format!("“{}” açılamadı: {e}.", shown.attachment.name));
         }
     }

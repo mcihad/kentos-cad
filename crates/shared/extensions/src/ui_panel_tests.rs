@@ -179,6 +179,24 @@ fn a_panel_passes_and_reads_as_kentos_draws_it() {
     to_stats["body"][11] =
         json!({ "type": "stats", "id": "ozet", "label": "Özet", "unit": "birim" });
     assert!(check("ui/ara.panel.json", &to_stats, &["yapi-ara"]).is_empty());
+    // A row pressed runs a command of the extension's (docs/adr/8057 §127).
+    let mut pressed = panel();
+    for at in [7, 10, 11] {
+        pressed["body"][at]["onSelect"] = json!("yapi-ara");
+    }
+    assert!(check("ui/ara.panel.json", &pressed, &["yapi-ara"]).is_empty());
+    let read = super::read(&pressed).expect("read");
+    for at in [7, 10, 11] {
+        assert_eq!(read.body[at].on_select(), Some("yapi-ara"));
+    }
+    assert_eq!(read.body[6].on_select(), None);
+    pressed["body"][7]["onSelect"] = json!("baska");
+    pressed["body"][16]["onSelect"] = json!("yapi-ara");
+    let at: Vec<String> = check("ui/ara.panel.json", &pressed, &["yapi-ara"])
+        .into_iter()
+        .filter_map(|p| p.at)
+        .collect();
+    assert_eq!(at, ["/body/7/onSelect", "/body/16/onSelect"]);
     to_stats["body"][11]["value"] = json!(" ");
     assert_eq!(
         check("ui/ara.panel.json", &to_stats, &["yapi-ara"])[0]

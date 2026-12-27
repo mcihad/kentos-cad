@@ -50,8 +50,8 @@ pub enum Keys {
     Toggle,
     /// Tab reaches its buttons; Space or Enter presses the one focused.
     Press,
-    /// Tab reaches its rows as one stop; ↑ and ↓ move its cursor, the page following; Enter or Space shows the cursor
-    /// row's object.
+    /// Tab reaches its rows as one stop; ↑ and ↓ move its cursor, the page following; Enter or Space presses the
+    /// cursor's row.
     Rows,
     /// Only the mouse uses it: Tab passes it by.
     Pointer,
@@ -72,7 +72,8 @@ pub struct Behaviour {
     /// A value of it as JSON, as `ctx.panel.set(id, value=…)` gives it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub example: Option<&'static str>,
-    /// What starts the extension's code from it: `onChange` (the user changed it), `command` (pressed).
+    /// What starts the extension's code from it: `onChange` (the user changed it), `command` (pressed), `onSelect` (one
+    /// of its rows pressed).
     pub events: &'static [&'static str],
     /// What `ctx.panel.set` changes of it besides `visible`.
     pub sets: &'static [Prop],
@@ -91,6 +92,7 @@ pub struct Behaviour {
 }
 
 const CHANGE: &[&str] = &["onChange"];
+const SELECT: &[&str] = &["onSelect"];
 const NONE: &[&str] = &[];
 const TYPED: &[Prop] = &[Prop::Value, Prop::Enabled];
 const CHOICE: &[Prop] = &[Prop::Value, Prop::Options];
@@ -139,19 +141,22 @@ const fn holds(
     }
 }
 
-/// A component showing rows the code gives (`ctx.panel.rows`): a row with a `uid` shows its object when clicked.
+/// A component showing rows the code gives (`ctx.panel.rows`), one of them chosen when pressed: the drawing shows its
+/// object (`uid`) or its place (`bbox`), its `key` is the component's value and `onSelect` runs (docs/adr/8057 §127).
 const fn rows(kind: &'static str) -> Behaviour {
     Behaviour {
         kind,
-        value: None,
-        example: None,
-        events: NONE,
-        sets: &[],
+        value: Some("basılan satırın key'i, onSelect yazılmışsa; satır seçilmemişse None"),
+        example: Some("\"3\""),
+        events: SELECT,
+        sets: VALUE,
         rows: true,
         focus: false,
-        keys: Keys::Pointer,
+        keys: Keys::Rows,
         named_by: Some("label"),
-        note: Some("uid'i olan satıra tıklamak o nesneyi gösterir."),
+        note: Some(
+            "Satıra basmak uid'indeki nesneyi ya da bbox'ındaki yeri çizimde gösterir; set(value=…) o key'li satırı seçer.",
+        ),
     }
 }
 
@@ -289,30 +294,23 @@ pub const TABLE: [Behaviour; 25] = [
         note: Some("Birincil düğmeye, metin, sayı, tarih ve saat alanında Enter da basar."),
         ..shown("button", Some("label"))
     },
+    rows("table"),
     Behaviour {
-        keys: Keys::Rows,
-        ..rows("table")
-    },
-    Behaviour {
-        keys: Keys::Rows,
         note: Some(
-            "Satırlar çizildiği sırayla; → kapalı grubu açar, ← açık grubu kapatır, Enter grubu açıp kapatır.",
+            "Satırlar çizildiği sırayla; → kapalı grubu açar, ← açık grubu kapatır, Enter grubu açıp kapatır, \
+             yaprağa basar.",
         ),
         ..rows("tree")
     },
+    rows("card"),
     Behaviour {
-        keys: Keys::Rows,
-        ..rows("card")
-    },
-    Behaviour {
-        keys: Keys::Rows,
-        note: Some("Oklar kartlar arasında; Enter kartın nesnesini gösterir."),
+        note: Some("Oklar kartlar arasında; Enter karta basar."),
         ..rows("stats")
     },
     Behaviour {
-        keys: Keys::Shown,
+        rows: true,
         note: Some("Satırları rows'tan ya da of ile başka bir bileşenden okur."),
-        ..rows("chart")
+        ..shown("chart", Some("label"))
     },
     Behaviour {
         sets: &[Prop::Image],
@@ -351,7 +349,8 @@ mod tests {
     use super::*;
 
     /// The table is Kapı 1's types, each once in its order; what a component starts is what its definition takes
-    /// (`onChange` where the type has it, `command` on the button); an example is a value of the component.
+    /// (`onChange` where the type has it, `command` on the button, `onSelect` where rows are pressed); an example is a
+    /// value of the component.
     #[test]
     fn the_table_is_every_component_type_once() {
         let kinds: Vec<&str> = TABLE.iter().map(|b| b.kind).collect();
@@ -369,7 +368,9 @@ mod tests {
                 "the caret goes where typing does: {}",
                 b.kind
             );
-            assert!(!(b.rows && b.value.is_some()), "{}", b.kind);
+            // A row pressed is the value of what holds rows; a chart draws them.
+            assert_eq!(b.keys == Keys::Rows, b.rows && b.kind != "chart");
+            assert_eq!(b.keys == Keys::Rows, b.events.contains(&"onSelect"));
         }
         assert_eq!(takers(Prop::Options), ["select", "multiSelect"]);
         assert_eq!(takers(Prop::Image), ["image"]);

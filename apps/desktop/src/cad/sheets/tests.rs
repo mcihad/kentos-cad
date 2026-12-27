@@ -539,7 +539,7 @@ fn printing_opens_the_pdf_in_the_system_s_viewer() {
     new_sheet(&mut app);
     let _ = app.update(Message::Sheet(Sheet::Print));
     let _ = app.update(Message::Sheet(Sheet::Pdf(PdfMessage::Print)));
-    let opened = crate::sheet_pdf::OPENED.with(|o| o.borrow().clone());
+    let opened = crate::opener::OPENED.with(|o| o.borrow().clone());
     let path = opened.last().expect("a file opened in the viewer");
     assert_eq!(path.extension().and_then(|e| e.to_str()), Some("pdf"));
     assert!(std::fs::read(path).expect("written").starts_with(b"%PDF-"));

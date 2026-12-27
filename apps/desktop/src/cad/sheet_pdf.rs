@@ -7,8 +7,6 @@
 //! sheet's coordinate lists and legends; written to the file
 //! chosen, or, to print, to a file of its own opened in the system's viewer.
 
-use std::path::Path;
-
 use iced::Task;
 #[cfg(test)]
 use kentos_sheet_ui::export::PdfHost;
@@ -176,7 +174,7 @@ impl App {
             kentos_headless::files::write_bytes(&bytes, &path).map_err(|e| e.message)?;
             Ok(path)
         }) {
-            Ok(path) => match open_with_viewer(&path) {
+            Ok(path) => match crate::opener::open_with_viewer(&path) {
                 Ok(()) => self.output(format!(
                     "“{name}” görüntüleyicide açıldı: oradan yazdırın ({}).",
                     path.display()
@@ -193,48 +191,6 @@ impl App {
         }
         Task::none()
     }
-}
-
-/// Opens a file in the system's viewer, or an address in the browser (no package: the
-/// platform's own opener), its process waited on beside the app.
-#[cfg(not(any(test, feature = "testing")))]
-pub(crate) fn open_with_viewer(path: &Path) -> std::io::Result<()> {
-    use std::process::Command;
-    #[cfg(target_os = "windows")]
-    let mut command = {
-        let mut c = Command::new("cmd");
-        c.args(["/C", "start", ""]).arg(path);
-        c
-    };
-    #[cfg(target_os = "macos")]
-    let mut command = {
-        let mut c = Command::new("open");
-        c.arg(path);
-        c
-    };
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let mut command = {
-        let mut c = Command::new("xdg-open");
-        c.arg(path);
-        c
-    };
-    let mut child = command.spawn()?;
-    std::thread::spawn(move || {
-        let _ = child.wait();
-    });
-    Ok(())
-}
-
-#[cfg(any(test, feature = "testing"))]
-thread_local! {
-    /// The files the tests' app opened in the viewer (none is launched in a test).
-    pub(crate) static OPENED: std::cell::RefCell<Vec<std::path::PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
-}
-
-#[cfg(any(test, feature = "testing"))]
-pub(crate) fn open_with_viewer(path: &Path) -> std::io::Result<()> {
-    OPENED.with(|o| o.borrow_mut().push(path.to_owned()));
-    Ok(())
 }
 
 /// The preview's resolution: fine enough to read small dimension and title block text when enlarged, with the

@@ -152,11 +152,13 @@ class PanelSession:
     #: The panel's id in the manifest (``entrypoints.panels[].id``).
     id: str
     def set(self, id: str, *, value: Any = ..., options: Iterable[Any] | None = None, enabled: bool | None = None, visible: bool | None = None, text: str | None = None, image: Any = ...) -> bool:
-        """Changes component ``id``: ``value`` (a field's text or number, a date as ``datetime.date`` or ISO text, a choice's value, a multiple choice's values, a check's True or False, a layer picker's layer id, a feature picker's persistent ids; None empties it), ``options`` (a choice's or a multiple choice's: values, or dicts with ``value`` and ``label``; a chosen value no longer among them is let go), ``…"""
+        """Changes component ``id``: ``value`` (a field's text or number, a date as ``datetime.date`` or ISO text, a choice's value, a multiple choice's values, a check's True or False, a layer picker's layer id, a feature picker's persistent ids, the ``key`` of the row to choose in a table, a tree, cards or figures; None empties it), ``options`` (a choice's or a multiple choice's: values, or dicts with ``va…"""
     def rows(self, id: str, rows: Iterable[dict[str, Any]], columns: Sequence[str] | None = None) -> bool:
         """Puts ``rows`` (each a dict of column → value) in table, tree, cards, figures or chart ``id`` now, as a command's report would at its end; ``columns`` in their order, else in the order the rows first give them."""
     def say(self, text: str, kind: str = "info") -> bool:
         """A line under the panel's form (``info``, ``success``, ``warning``, ``error``); kept when the run ends without words of its own."""
+    def show(self, id: str) -> bool:
+        """Brings component ``id``'s page up in the panel (its tab; its section opened when folded), as the user would press them: the results, once there are any."""
     def focus(self, id: str) -> bool:
         """Puts the cursor in typed field ``id``; only in the panel shown (False otherwise: the code does not bring its tab in front of what the user looks at)."""
     def close(self) -> bool:
@@ -198,6 +200,8 @@ class CommandContext:
         """Asks the user yes or no in a KentOS window (:meth:`dialog` with ``text``): True for ``ok``."""
     def open_panel(self, id: str) -> PanelSession:
         """Opens the extension's panel ``id`` (``entrypoints.panels[].id``; brought in front when it is open) and gives it to change as the run goes (:class:`PanelSession`): a command run from the ribbon shows what it did in its panel."""
+    def open_file(self, path: Any) -> bool:
+        """Opens a document the run wrote (or the user gave) in the computer's own program for it: a PDF, a picture, a text, a table; one a run."""
     def cancelled(self) -> CommandResult:
         """What a run that saw Durdur returns; its writes are taken back."""
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:

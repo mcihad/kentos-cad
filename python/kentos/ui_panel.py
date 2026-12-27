@@ -686,13 +686,17 @@ def table(
     id: str,
     *,
     label: str | None = None,
+    on_select: str | None = None,
     visible_when: str | None = None,
     tab: str | None = None,
 ) -> dict[str, Any]:
-    """The rows a button's command answered."""
+    """The rows a button's command answered. A row pressed shows its object (its `uid`) or its place in the drawing
+    (its `bbox`), and runs `onSelect` with its `key` as the table's value (docs/adr/8057 §127)."""
     out: dict[str, Any] = {"type": "table", "id": id}
     if label is not None:
         out["label"] = label
+    if on_select is not None:
+        out["onSelect"] = on_select
     if visible_when is not None:
         out["visibleWhen"] = visible_when
     if tab is not None:
@@ -705,14 +709,17 @@ def tree(
     group: Sequence[str],
     *,
     label: str | None = None,
+    on_select: str | None = None,
     visible_when: str | None = None,
     tab: str | None = None,
 ) -> dict[str, Any]:
     """The rows a button's command answered, grouped by `group`'s columns (one to three) into nodes that open and
-    close, each with its count; a row with a `uid` is an object."""
+    close, each with its count; a row pressed as a table's."""
     out: dict[str, Any] = {"type": "tree", "id": id, "group": list(group)}
     if label is not None:
         out["label"] = label
+    if on_select is not None:
+        out["onSelect"] = on_select
     if visible_when is not None:
         out["visibleWhen"] = visible_when
     if tab is not None:
@@ -728,12 +735,13 @@ def stats(
     value: str | None = None,
     unit: str | None = None,
     note: str | None = None,
+    on_select: str | None = None,
     visible_when: str | None = None,
     tab: str | None = None,
 ) -> dict[str, Any]:
     """The rows a button's command answered, a figure each (KentOS's stat card): `title`'s column names it (none: the
     first column), `value`'s is its figure (none: the second), `unit`'s and `note`'s beside and under it; the cards
-    side by side as the panel's width allows. A row with a `uid` is an object."""
+    side by side as the panel's width allows. A figure pressed as a table's row."""
     out: dict[str, Any] = {"type": "stats", "id": id}
     if label is not None:
         out["label"] = label
@@ -745,6 +753,8 @@ def stats(
         out["unit"] = unit
     if note is not None:
         out["note"] = note
+    if on_select is not None:
+        out["onSelect"] = on_select
     if visible_when is not None:
         out["visibleWhen"] = visible_when
     if tab is not None:
@@ -820,11 +830,12 @@ def card(
     label: str | None = None,
     title: str | None = None,
     tag: str | None = None,
+    on_select: str | None = None,
     visible_when: str | None = None,
     tab: str | None = None,
 ) -> dict[str, Any]:
     """The rows a button's command answered, a card each: `title`'s column heads it (none: the first column), `tag`'s
-    beside it, the other columns under it by name; a card with a `uid` is an object. Where a table's columns do not
+    beside it, the other columns under it by name; a card pressed as a table's row. Where a table's columns do not
     fit (a narrow dock), a card writes them one under the other."""
     out: dict[str, Any] = {"type": "card", "id": id}
     if label is not None:
@@ -833,6 +844,8 @@ def card(
         out["title"] = title
     if tag is not None:
         out["tag"] = tag
+    if on_select is not None:
+        out["onSelect"] = on_select
     if visible_when is not None:
         out["visibleWhen"] = visible_when
     if tab is not None:

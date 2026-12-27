@@ -237,16 +237,18 @@ fn command_of(
                 })?;
             let button = given.get("button").and_then(Value::as_str).ok_or_else(|| {
                 invalid(format!(
-                    "{at}.button: panelin düğmesinin (ya da onChange'i olan alanının) kimliği gerekli."
+                    "{at}.button: panelin düğmesinin (ya da onChange'i olan alanının, onSelect'i olan tablosunun) kimliği \
+                     gerekli."
                 ))
             })?;
             let (command, table) = match definition.body.iter().find(|c| c.id() == Some(button)) {
                 Some(Component::Button { command, table, .. }) => (command.clone(), table.clone()),
-                Some(c) => match c.on_change() {
+                Some(c) => match c.on_change().or(c.on_select()) {
                     Some(command) => (command.to_owned(), None),
                     None => {
                         return Err(invalid(format!(
-                            "{at}.button: “{button}” bir düğme ya da onChange'i olan bir alan değil."
+                            "{at}.button: “{button}” bir düğme, onChange'i olan bir alan ya da onSelect'i olan bir \
+                             tablo değil."
                         )));
                     }
                 },

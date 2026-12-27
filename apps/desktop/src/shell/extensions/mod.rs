@@ -17,6 +17,7 @@ mod audits;
 pub(crate) mod catalog_agents;
 mod dialogs;
 mod panel_chart;
+mod panel_chosen;
 mod panel_session;
 // A panel's file picker: a file the user gives to be read (docs/adr/8057 §41).
 mod panel_files;

@@ -293,7 +293,8 @@ class PanelSession:
     ) -> bool:
         """Changes component ``id``: ``value`` (a field's text or number, a date as ``datetime.date`` or ISO text, a
         choice's value, a multiple choice's values, a check's True or False, a layer picker's layer id, a feature
-        picker's persistent ids; None empties it), ``options`` (a choice's or a multiple choice's: values, or dicts
+        picker's persistent ids, the ``key`` of the row to choose in a table, a tree, cards or figures; None empties
+        it), ``options`` (a choice's or a multiple choice's: values, or dicts
         with ``value`` and ``label``; a chosen value no longer among them is let go), ``enabled`` (buttons and typed
         fields), ``visible`` (any component with an id; a hidden required field is not asked of the user),
         ``text`` (a ``text`` component's words) and ``image`` (an ``image`` component's picture: a PNG's or a JPEG's
@@ -316,7 +317,11 @@ class PanelSession:
 
     def rows(self, id: str, rows: Iterable[dict[str, Any]], columns: Sequence[str] | None = None) -> bool:
         """Puts ``rows`` (each a dict of column → value) in table, tree, cards, figures or chart ``id`` now, as a
-        command's report would at its end; ``columns`` in their order, else in the order the rows first give them."""
+        command's report would at its end; ``columns`` in their order, else in the order the rows first give them.
+
+        Three of a row's values are not columns but what pressing it does (docs/adr/8057 §127): ``uid`` (an object's
+        persistent id) shows that object in the drawing, ``bbox`` (x0, y0, x1, y1) shows that place, and ``key`` is the
+        component's value in ``ctx.params`` for its ``onSelect`` command; the row stays chosen."""
         given = [dict(r) for r in rows]
         # The columns in the order the rows first give them: a JSON object's keys have no order KentOS keeps ("no"
         # came after "alan (m²)", real window, 15 November 2026).
@@ -332,6 +337,11 @@ class PanelSession:
         """A line under the panel's form (``info``, ``success``, ``warning``, ``error``); kept when the run ends
         without words of its own."""
         return self._ask("panel.say", {"text": str(text), "kind": str(kind)})
+
+    def show(self, id: str) -> bool:
+        """Brings component ``id``'s page up in the panel (its tab; its section opened when folded), as the user would
+        press them: the results, once there are any."""
+        return self._ask("panel.show", {"id": str(id)})
 
     def focus(self, id: str) -> bool:
         """Puts the cursor in typed field ``id``; only in the panel shown (False otherwise: the code does not bring its
@@ -450,6 +460,13 @@ class CommandContext:
         declare raises :class:`kentos.HostError` (``unknown_panel``)."""
         self._link.ask("panel.open", {"panel": str(id)})
         return PanelSession(self._link, str(id))
+
+    def open_file(self, path: Any) -> bool:
+        """Opens a document the run wrote (or the user gave) in the computer's own program for it (docs/adr/8057 §127): a
+        PDF, a picture, a text, a table; one a run. Needs ``files.userSelectedWrite`` or ``files.userSelected``. False
+        in a trial, which opens no window."""
+        answer = self._link.ask("file.open", {"path": os.path.abspath(os.fspath(path))})
+        return bool(isinstance(answer, dict) and answer.get("opened"))
 
     def cancelled(self) -> CommandResult:
         """What a run that saw Durdur returns; its writes are taken back."""

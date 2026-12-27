@@ -329,6 +329,8 @@ pub(super) fn set(
         Picks(Vec<String>),
         /// A drawn shape as GeoJSON; none takes it away.
         Shape(Option<Value>),
+        /// A row's `key`; none chooses none.
+        Row(Value),
     }
     let value = match props.get("value") {
         None => None,
@@ -433,6 +435,18 @@ pub(super) fn set(
                     )));
                 }
             },
+            // The row with that key chosen, as if pressed, without running its command (docs/adr/8057 §127).
+            Component::Table { .. }
+            | Component::Tree { .. }
+            | Component::Card { .. }
+            | Component::Stats { .. } => match given {
+                Value::Null | Value::String(_) | Value::Number(_) => Given::Row(given.clone()),
+                _ => {
+                    return Err(wrong(
+                        "value seçilecek satırın key'i olmalı (metin ya da sayı)".to_owned(),
+                    ));
+                }
+            },
             _ => return Err(not_taken(Prop::Value)),
         }),
     };
@@ -512,6 +526,8 @@ pub(super) fn set(
         Given::Shape(None) => {
             panel.geoms.remove(&id);
         }
+        // None of the rows has it: nothing is chosen, the code is told.
+        Given::Row(key) => return Ok(panel.choose_key(&id, &key) || key.is_null()),
     }
     // A value the code put right is not wrong any more.
     if panel.invalid.as_ref().is_some_and(|(at, _)| *at == id) {
@@ -574,9 +590,7 @@ pub(super) fn rows(panel: &mut OpenPanel, params: &Value) -> Result<String, Head
             }
         }
     }
-    panel.tables.insert(id.clone(), (columns, list.clone()));
-    panel.pages.remove(&id);
-    panel.cursor.remove(&id);
+    panel.put_rows(&id, columns, list.clone());
     Ok(id)
 }
 
@@ -610,6 +624,20 @@ pub(super) fn say(panel: &mut OpenPanel, params: &Value) -> Result<(), HeadlessE
     Ok(())
 }
 
+/// `panel.show` on `panel`: component `id`'s page brought up (its tab, its folded section opened), as the user would
+/// press them.
+pub(super) fn show(panel: &mut OpenPanel, params: &Value) -> Result<(), HeadlessError> {
+    let id = params.get("id").and_then(Value::as_str).ok_or_else(|| {
+        refused(
+            "invalid_input",
+            "id gerekli: gösterilecek bileşenin kimliği.",
+        )
+    })?;
+    component(panel, id)?;
+    panel.reveal(id);
+    Ok(())
+}
+
 /// Why `ext`'s code may not name panel `local`: not one its manifest declares (`declared`, its panels' ids).
 pub(super) fn unknown_panel(local: &str, declared: &[String]) -> HeadlessError {
     refused(
@@ -635,9 +663,9 @@ pub(super) fn no_panel() -> HeadlessError {
 }
 
 impl App {
-    /// `method` (`panel.open`, `panel.set`, `panel.rows`, `panel.say`, `panel.focus`, `panel.close`) asked by `ext`'s
-    /// running code of one of its panels (`panel`, else the one its run started from): what it applied, or why not, the
-    /// call's error.
+    /// `method` (`panel.open`, `panel.set`, `panel.rows`, `panel.say`, `panel.show`, `panel.focus`, `panel.close`) asked
+    /// by `ext`'s running code of one of its panels (`panel`, else the one its run started from): what it applied, or
+    /// why not, the call's error.
     pub(crate) fn ext_panel_session(
         &mut self,
         ext: &str,
@@ -762,6 +790,11 @@ impl App {
                     )));
                 Ok(json!({ "applied": true }))
             }
+            "panel.show" => {
+                show(&mut self.extensions.panels[at], params)?;
+                self.ext_panel_seen(at);
+                Ok(json!({ "applied": true }))
+            }
             "panel.close" => {
                 let task = self.ext_panel_close(at);
                 self.extensions.later.push(task);
@@ -770,8 +803,8 @@ impl App {
             other => Err(refused(
                 "unknown_method",
                 format!(
-                    "“{other}” bir panel isteği değil: panel.open, panel.set, panel.rows, panel.say, panel.focus ya da \
-                     panel.close."
+                    "“{other}” bir panel isteği değil: panel.open, panel.set, panel.rows, panel.say, panel.show, \
+                     panel.focus ya da panel.close."
                 ),
             )),
         }

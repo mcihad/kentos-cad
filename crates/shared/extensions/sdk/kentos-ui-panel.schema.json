@@ -1216,12 +1216,19 @@
           "type": "object"
         },
         {
-          "description": "The rows a button's command answered.",
+          "description": "The rows a button's command answered. A row pressed shows its object (its `uid`) or its place in the drawing (its\n`bbox`), and runs `onSelect` with its `key` as the table's value (docs/adr/8057 §127).",
           "properties": {
             "id": {
               "type": "string"
             },
             "label": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onSelect": {
               "default": null,
               "type": [
                 "string",
@@ -1249,7 +1256,7 @@
           "type": "object"
         },
         {
-          "description": "The rows a button's command answered, grouped by `group`'s columns (one to three) into nodes that open and\nclose, each with its count; a row with a `uid` is an object.",
+          "description": "The rows a button's command answered, grouped by `group`'s columns (one to three) into nodes that open and\nclose, each with its count; a row pressed as a table's.",
           "properties": {
             "group": {
               "items": {
@@ -1261,6 +1268,13 @@
               "type": "string"
             },
             "label": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onSelect": {
               "default": null,
               "type": [
                 "string",
@@ -1289,7 +1303,7 @@
           "type": "object"
         },
         {
-          "description": "The rows a button's command answered, a figure each (KentOS's stat card): `title`'s column names it (none: the\nfirst column), `value`'s is its figure (none: the second), `unit`'s and `note`'s beside and under it; the cards\nside by side as the panel's width allows. A row with a `uid` is an object.",
+          "description": "The rows a button's command answered, a figure each (KentOS's stat card): `title`'s column names it (none: the\nfirst column), `value`'s is its figure (none: the second), `unit`'s and `note`'s beside and under it; the cards\nside by side as the panel's width allows. A figure pressed as a table's row.",
           "properties": {
             "id": {
               "type": "string"
@@ -1302,6 +1316,13 @@
               ]
             },
             "note": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onSelect": {
               "default": null,
               "type": [
                 "string",
@@ -1476,12 +1497,19 @@
           "type": "object"
         },
         {
-          "description": "The rows a button's command answered, a card each: `title`'s column heads it (none: the first column), `tag`'s\nbeside it, the other columns under it by name; a card with a `uid` is an object. Where a table's columns do not\nfit (a narrow dock), a card writes them one under the other.",
+          "description": "The rows a button's command answered, a card each: `title`'s column heads it (none: the first column), `tag`'s\nbeside it, the other columns under it by name; a card pressed as a table's row. Where a table's columns do not\nfit (a narrow dock), a card writes them one under the other.",
           "properties": {
             "id": {
               "type": "string"
             },
             "label": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onSelect": {
               "default": null,
               "type": [
                 "string",

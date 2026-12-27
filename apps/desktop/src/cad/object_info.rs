@@ -49,7 +49,7 @@ impl App {
             self.warn(format!("“{name}” bulunamadı: {}.", path.display()));
             return;
         }
-        if let Err(e) = crate::sheet_pdf::open_with_viewer(&path) {
+        if let Err(e) = crate::opener::open_with_viewer(&path) {
             self.warn(format!("“{name}” açılamadı: {e}."));
         }
     }

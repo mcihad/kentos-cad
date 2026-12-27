@@ -61,16 +61,16 @@ listesi 26 KB'dir, 5,5 KB'si `scene.draw`'ındır.
   model, adres ve anahtar kullanıcının ayarıdır, eklenti anahtarı görmez ve kendi anahtarını istemez. Harcanan token
   Asistan'ın günlük defterine yazılır, sınırına uyar. Değerler ajandan saklanıyorsa eklentinin sorusu da gitmez
   (`values_withheld`). Bir çalışmada en çok 8 konuşma aynı anda sürer. Denemede (`trial`) ajan yoktur (`no_agent`). (9521)
-- **§2 Küçük modelle çalışan araç çağrısı.** Araç, alanları düz ve az olan bir işlevdir; `Agent.ask` modelin yazdığını
-  alan alan okur, eksiği ve yanlışı nasıl düzeltileceğini söyleyerek geri verir (`TryAgain`), aracı kendisi çağırmayan
-  modelin yazıyla yazdığı çağrıyı da tanır. İş bir bitiş aracıyla biter; model ona varmadıysa sonuç yoktur, eklenti
-  tahmin etmez. `Agent.check` ajanın bu işi yapıp yapamadığını bir soruyla dener. (9521)
-- **§3 Şirketin içindeki model.** Düz `http://` adresi yalnız bu bilgisayara ve şirketin kendi ağına (özel adresler,
+- **§2 Şirketin içindeki model.** Düz `http://` adresi yalnız bu bilgisayara ve şirketin kendi ağına (özel adresler,
   tek parçalı ve `.local` adlar) açıktır; internetteki adres `https` ister. İç ağdaki ajan “dışarı çıkmaz” sayılır. (9521)
-- **§4 Çizimin kopyası ve resmi.** `Document.copy()` çizimin bellekteki kopyasını verir: eklenti onu değiştirerek ölçer,
+- **§3 Çizimin kopyası ve resmi.** `Document.copy()` çizimin bellekteki kopyasını verir: eklenti onu değiştirerek ölçer,
   açık çizim değişmez, geri alma adımı oluşmaz. `Document.picture(bbox=…)` yazdırılacak görünüşün PNG'sini ve bir
   noktanın resimdeki yerini verir; `Document.audit_facts()` KentOS'un ölçtüğü mahal, kapı ve kaçış yollarını. İkisi
   arka planda hazırlanır, pencere beklemez. Yazıları saklanan çizimde kopya ve resim verilmez. (9521)
+- **§4 Küçük modelle çalışan araç çağrısı.** Araç, alanları düz ve az olan bir işlevdir; `Agent.ask` modelin yazdığını
+  alan alan okur, eksiği ve yanlışı nasıl düzeltileceğini söyleyerek geri verir (`TryAgain`), aracı kendisi çağırmayan
+  modelin yazıyla yazdığı çağrıyı da tanır. İş bir bitiş aracıyla biter; model ona varmadıysa sonuç yoktur, eklenti
+  tahmin etmez. `Agent.check` ajanın bu işi yapıp yapamadığını bir soruyla dener. (9521)
 - **§5 Eklentinin klasörü.** `ctx.data` eklentinin bu bilgisayardaki kendi klasörüdür (verilen belgeler, sonuçlar);
   güncellemede kalır, Sıfırla boşaltır, kaldırırken kalıp kalmayacağını kullanıcı seçer. `ctx.package` paketin yalnız
   okunan klasörüdür. (9521)

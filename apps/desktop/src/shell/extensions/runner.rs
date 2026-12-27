@@ -71,8 +71,10 @@ pub(crate) struct ExtRun {
     /// What it was granted of the drawing.
     pub(crate) read: bool,
     pub(crate) write: bool,
-    /// The notice saying it runs, with its Durdur.
+    /// The notice saying it runs, with its Durdur; none for a run its panel tells of alone ([`App::ext_panel_tells`]).
     pub(crate) notice: Option<kentos_ui::widget::toast::Id>,
+    /// It had a file opened (`file.open`, panel_files.rs): one a run.
+    pub(crate) opened: bool,
     /// The panel whose button started it: its rows go there (panels.rs, docs/adr/8057 §24).
     pub(crate) origin: Option<super::panels::PanelOrigin>,
 }
@@ -541,16 +543,21 @@ impl App {
         self.extensions.run_counter += 1;
         let id = self.extensions.run_counter;
         let session = self.document.as_ref().map(|d| d.session);
-        let notice = self.toasts.push(
-            Toast::info(format!("{name}: “{}” çalışıyor", call.title))
-                .body("Ayrı süreçte, kendi Python ortamında.")
-                .action("Durdur", msg(Event::StopRun(ext.to_owned())))
-                .sticky(),
-        );
         // A drawing tool's run gives its code the shape drawn (`ext.Shape`); a panel's button, the panel's values.
         let panel = (call.kind == "command")
             .then(|| self.ext_panel_take(ext, local))
             .flatten();
+        let told = panel
+            .as_ref()
+            .is_some_and(|p| self.ext_panel_tells(&p.origin));
+        let notice = (!told).then(|| {
+            self.toasts.push(
+                Toast::info(format!("{name}: “{}” çalışıyor", call.title))
+                    .body("Ayrı süreçte, kendi Python ortamında.")
+                    .action("Durdur", msg(Event::StopRun(ext.to_owned())))
+                    .sticky(),
+            )
+        });
         let Some(runner) = self.extensions.runners.get_mut(ext) else {
             return task;
         };
@@ -603,7 +610,8 @@ impl App {
             progress: None,
             read: call.read,
             write: call.write,
-            notice: Some(notice),
+            notice,
+            opened: false,
             origin: panel.map(|p| p.origin),
         });
         if let Some(registry) = self.extensions.registry.as_mut() {
@@ -937,6 +945,19 @@ impl App {
             }
             return;
         }
+        // A document it wrote, opened for the user (panel_files.rs).
+        if method == "file.open" {
+            let reply = match self.ext_open_file(ext, &params) {
+                Ok(result) => json!({"type": "reply", "id": id, "ok": true, "result": result}),
+                Err(e) => {
+                    json!({"type": "reply", "id": id, "ok": false, "code": e.code, "message": e.message})
+                }
+            };
+            if let Some(runner) = self.extensions.runners.get(ext) {
+                runner.host.send(&reply);
+            }
+            return;
+        }
         // Its panel changed as it runs (panel_session.rs): not the drawing's, no grant needed. A refused request is
         // the code's mistake (an id its panel has not, a wrong value): written in its log too, where its author looks,
         // for the code may catch the error and go on.
@@ -1228,7 +1249,9 @@ impl App {
                 body.push_str(" Bir grubu başarısız oldu: çizime yazdıkları geri alındı.");
             }
             self.extension_worked(ext, &part, "run_done", &format!("{said} ({seconds} sn)"));
-            self.toast(Toast::success(format!("{name}: {title}")).body(body));
+            if run.notice.is_some() || run.poisoned {
+                self.toast(Toast::success(format!("{name}: {title}")).body(body));
+            }
             self.extensions.result = Some((ext.to_owned(), title, result));
         } else if m.get("stopped").and_then(Value::as_bool) == Some(true) {
             self.extension_worked(
@@ -1237,13 +1260,15 @@ impl App {
                 "run_stopped",
                 "Durdur'la durdu; yazdıkları geri alındı.",
             );
-            self.toast(
-                Toast::info(format!("{name}: “{}” durduruldu", run.title)).body(if wrote {
-                    "Çizime yazdıkları geri alındı."
-                } else {
-                    "Çizimde bir şey değişmedi."
-                }),
-            );
+            if run.notice.is_some() {
+                self.toast(
+                    Toast::info(format!("{name}: “{}” durduruldu", run.title)).body(if wrote {
+                        "Çizime yazdıkları geri alındı."
+                    } else {
+                        "Çizimde bir şey değişmedi."
+                    }),
+                );
+            }
         } else if m.get("unavailable").and_then(Value::as_bool) == Some(true) {
             // An ability this KentOS lacks, not a fault of the extension's code: said calmly, no traceback.
             let said = m.get("message").and_then(Value::as_str).unwrap_or_default();

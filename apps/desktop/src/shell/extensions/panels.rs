@@ -111,8 +111,10 @@ pub(crate) struct OpenPanel {
     /// Each table's and card component's page shown (panel_view.rs `pager`); its first when its rows come again.
     pub(crate) pages: BTreeMap<String, usize>,
     /// Each row component's keyboard cursor (docs/adr/8057 §71): the row ↑ and ↓ reached, from the first of all its
-    /// rows; Enter shows its object. Gone with the rows it was on.
+    /// rows; Enter presses it. Gone with the rows it was on.
     pub(crate) cursor: BTreeMap<String, usize>,
+    /// Each row component's row pressed last (panel_chosen.rs, docs/adr/8057 §127).
+    pub(crate) chosen: BTreeMap<String, super::panel_chosen::Chosen>,
     /// Each component's rules compiled (`visibleWhen`, `requiredWhen`, `enabledWhen`; docs/adr/8057 §33), in the
     /// body's order: worked out from the panel's values as they change, no Python.
     pub(crate) rules: Vec<CompiledRules>,
@@ -184,8 +186,8 @@ pub enum PanelEvent {
     /// A multiple choice's option chosen or let go: (its id, the option's value).
     Toggle(String, String),
     Press(String),
-    /// A table's row with a `uid`: its object selected and zoomed to.
-    Show(String),
+    /// A row pressed (its component's id, the row from the first of all its rows): panel_chosen.rs.
+    Row(String, usize),
     /// A tree's group opened or closed (its key: the tree's id and the group's values).
     Fold(String),
     /// A table's or a card component's page of rows shown (its id, the page from 0).
@@ -255,6 +257,7 @@ impl OpenPanel {
             held: false,
             pages: BTreeMap::new(),
             cursor: BTreeMap::new(),
+            chosen: BTreeMap::new(),
             rules: Vec::new(),
             calc_order: Vec::new(),
             calculated: BTreeMap::new(),
@@ -631,7 +634,11 @@ impl OpenPanel {
     }
 
     /// Input `c`'s value into `out` by its id, or why it is wrong.
-    fn read_into(&self, c: &Component, out: &mut Map<String, Value>) -> Result<(), String> {
+    pub(super) fn read_into(
+        &self,
+        c: &Component,
+        out: &mut Map<String, Value>,
+    ) -> Result<(), String> {
         match c {
             Component::TextField { id, .. } => {
                 let text = self.texts.get(id).map_or("", |t| t.trim());
@@ -812,6 +819,16 @@ impl OpenPanel {
                     json!(self.checks.get(id).copied().unwrap_or(false)),
                 );
             }
+            // The row pressed, by its key, where a press runs a command (panel_chosen.rs).
+            Component::Table { id, .. }
+            | Component::Tree { id, .. }
+            | Component::Card { id, .. }
+            | Component::Stats { id, .. }
+                if c.on_select().is_some() =>
+            {
+                let key = self.chosen.get(id).map(|row| row.key.clone());
+                out.insert(id.clone(), key.unwrap_or(Value::Null));
+            }
             _ => {}
         }
         Ok(())
@@ -917,15 +934,14 @@ impl OpenPanel {
         // not empty the search's results).
         let filled = table.filter(|_| result.get("rows").is_some()).cloned();
         if let Some(table) = &filled {
-            self.tables.insert(table.clone(), (columns, rows.clone()));
-            // New rows from their first page.
-            self.pages.remove(table);
-            self.cursor.remove(table);
+            self.put_rows(table, columns, rows.clone());
         }
-        // Words its code said as it ran stay when its answer says none of its own (panel_session.rs).
+        // Words its code said as it ran stay when its answer says none of its own (panel_session.rs); a command that
+        // answers nothing has nothing said of it.
+        let nothing = result.get("kind").and_then(Value::as_str) == Some("none");
         match result.get("message").and_then(Value::as_str) {
             Some(said) => self.said = Some((words::Kind::Ok, said.to_owned())),
-            None if self.spoke && self.said.is_some() => {}
+            None if nothing || self.spoke && self.said.is_some() => {}
             None => self.said = Some((words::Kind::Ok, format!("{} satır.", rows.len()))),
         }
         filled
@@ -1349,12 +1365,7 @@ impl App {
                     panel.folded.insert(key);
                 }
             }
-            PanelEvent::Show(uid) => {
-                return self.ext_show_object(
-                    &uid,
-                    "Satırın nesnesi çizimde yok: silinmiş ya da başka bir çizim açık.",
-                );
-            }
+            PanelEvent::Row(id, row) => return self.ext_panel_row(at, &id, row),
         }
         Task::none()
     }
@@ -1458,9 +1469,10 @@ impl App {
         }
     }
 
-    /// An input changed: its `onChange` command runs with the panel's values, its rows to the panel's first table. A
-    /// change while a command runs waits for it: one rerun, with the values then. While an input it asks for has no
-    /// value yet, the command waits saying nothing, and the rows given before go.
+    /// An input changed: its `onChange` command runs with the panel's values, its rows to the panel's first table; a row
+    /// pressed: its component's `onSelect`. A change while a command runs waits for it: one rerun, with the values then.
+    /// While an input it asks for has no value yet, the command waits saying nothing, and the rows given before go; a
+    /// row's command is not about the form and does not wait.
     pub(super) fn ext_panel_changed(&mut self, at: usize, input: &str) -> Task<Message> {
         let Some(panel) = self.extensions.panels.get_mut(at) else {
             return Task::none();
@@ -1470,7 +1482,7 @@ impl App {
             .body
             .iter()
             .find(|c| c.id() == Some(input))
-            .and_then(Component::on_change)
+            .and_then(|c| c.on_change().or(c.on_select()))
             .map(str::to_owned)
         else {
             return Task::none();
@@ -1482,7 +1494,7 @@ impl App {
         // A change runs its command only with the values it asks for. One still to be given (an area let go with ✕,
         // a box ticked before the area is drawn) is not a mistake to say, as a button's press says it: said in red
         // twice, real window. The answer to the values before goes: it is not the answer to these.
-        if panel.waits_for_value() {
+        if !panel.selects(input) && panel.waits_for_value() {
             panel.said = None;
             if let Some(table) = panel.table_of(None) {
                 panel.tables.remove(&table);
@@ -1510,8 +1522,8 @@ impl App {
         Task::batch(tasks)
     }
 
-    /// The panel's `command` started by `trigger` (a button, a changed input) with the panel's values; a number that is
-    /// not one, or Python not ready, said in the panel and nothing run.
+    /// The panel's `command` started by `trigger` (a button, a changed input, a pressed row's component) with the panel's
+    /// values; a number that is not one, or Python not ready, said in the panel and nothing run.
     fn ext_panel_start(
         &mut self,
         at: usize,
@@ -1548,26 +1560,38 @@ impl App {
                 uids.retain(|u| !gone(u));
             }
         }
-        let params = match panel.check_params() {
-            Ok(params) => params,
-            Err((input, why)) => {
-                panel.said = Some((words::Kind::Error, why.clone()));
-                panel.reveal(&input);
-                panel.invalid = Some((input, why));
-                return Task::none();
+        // A row's command takes the form as it stands, and its words stay until it says its own (panel_chosen.rs).
+        let pressed = panel.selects(trigger);
+        let params = if pressed {
+            panel.params_as_they_are()
+        } else {
+            match panel.check_params() {
+                Ok(params) => {
+                    panel.invalid = None;
+                    panel.said = None;
+                    panel.show_in_own_units(&params);
+                    params
+                }
+                Err((input, why)) => {
+                    panel.said = Some((words::Kind::Error, why.clone()));
+                    panel.reveal(&input);
+                    panel.invalid = Some((input, why));
+                    return Task::none();
+                }
             }
         };
-        panel.invalid = None;
-        panel.show_in_own_units(&params);
         let origin = PanelOrigin {
             ext: ext.clone(),
             panel: panel.local.clone(),
             button: trigger.to_owned(),
-            table: panel.table_of(table.as_ref()),
+            table: if pressed {
+                None
+            } else {
+                panel.table_of(table.as_ref())
+            },
             instance: panel.instance,
         };
         panel.running = Some(trigger.to_owned());
-        panel.said = None;
         panel.touched.clear();
         panel.spoke = false;
         self.extensions.panel_calls.push(PanelCall {
@@ -1589,6 +1613,20 @@ impl App {
             .iter()
             .position(|c| c.ext == ext && c.command == command)?;
         Some(self.extensions.panel_calls.remove(at))
+    }
+
+    /// Whether a run started from `origin` is told by its panel alone (its running bar, its Durdur, its words): one a
+    /// change or a pressed row started, in the panel shown. A notice at each row looked at would be in the way.
+    pub(super) fn ext_panel_tells(&self, origin: &PanelOrigin) -> bool {
+        let Some(panel) = self.extensions.panel() else {
+            return false;
+        };
+        let button = panel
+            .definition
+            .body
+            .iter()
+            .any(|c| matches!(c, Component::Button { id, .. } if *id == origin.button));
+        panel.instance == origin.instance && !button
     }
 
     /// A panel call that did not start: the panel says why and its button can be pressed again.

@@ -6,14 +6,19 @@
 //! With `save` (§44) it is where a file is to be written: the computer's save window (it asks before going over a
 //! file), the file need not be there but its folder must, a name typed without an extension takes the first kind's.
 //! Writing is the extension's, which asks for `files.userSelectedWrite`.
+//!
+//! What it wrote is shown with `file.open` (`ctx.open_file`, §127): KentOS opens it in the computer's own program for
+//! it, a document to look at and never a file that runs.
 
 use std::path::{Path, PathBuf};
 
 use iced::Task;
+use kentos_extensions::manifest::Capability;
 use kentos_extensions::ui_panel::FileFilter;
+use kentos_headless::HeadlessError;
 use serde_json::{Value, json};
 
-use crate::app::Message;
+use crate::app::{App, Message};
 
 /// A file picker as its component writes it: what the value is checked against and what the window offers.
 #[derive(Clone, Debug)]
@@ -22,6 +27,87 @@ pub(super) struct Picker {
     pub(super) filters: Vec<FileFilter>,
     pub(super) save: bool,
     pub(super) default_name: Option<String>,
+}
+
+/// The kinds of file `file.open` opens: looked at in a program, none of them runs.
+const SHOWN: [&str; 9] = [
+    "pdf", "png", "jpg", "jpeg", "txt", "csv", "json", "docx", "xlsx",
+];
+
+/// The file `params` asks to be opened, for an extension the user `granted` files; or why not.
+pub(super) fn file_to_open(granted: bool, params: &Value) -> Result<PathBuf, HeadlessError> {
+    if !granted {
+        return Err(HeadlessError::new(
+            "capability",
+            "Eklenti dosya izni (files.userSelected ya da files.userSelectedWrite) istemedi; dosya açtıramaz.",
+        ));
+    }
+    let wrong = |why: String| HeadlessError::new("invalid_input", why);
+    let path = params
+        .get("path")
+        .and_then(Value::as_str)
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .ok_or_else(|| wrong("path gerekli: açılacak dosyanın tam yolu.".to_owned()))?;
+    let kind = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    if !SHOWN.contains(&kind.as_str()) {
+        return Err(wrong(format!(
+            "“{}” açtırılmaz: yalnız bakılan belgeler açılır (.{}).",
+            path.display(),
+            SHOWN.join(", .")
+        )));
+    }
+    if !path.is_file() {
+        return Err(wrong(format!("“{}” bir dosya değil.", path.display())));
+    }
+    Ok(path)
+}
+
+impl App {
+    /// `file.open` asked by `ext`'s running code: the file opened in the computer's program for it, one a run; or why
+    /// not.
+    pub(super) fn ext_open_file(
+        &mut self,
+        ext: &str,
+        params: &Value,
+    ) -> Result<Value, HeadlessError> {
+        let granted = self
+            .extensions
+            .registry
+            .as_ref()
+            .and_then(|r| r.grant(ext))
+            .is_some_and(|g| opens_files(&g.capabilities));
+        let path = file_to_open(granted, params)?;
+        let run = self
+            .extensions
+            .runners
+            .get_mut(ext)
+            .and_then(|r| r.run.as_mut())
+            .ok_or_else(|| HeadlessError::new("busy", "Eklentinin çalışan bir işlevi yok."))?;
+        if std::mem::replace(&mut run.opened, true) {
+            return Err(HeadlessError::new(
+                "busy",
+                "Bir çalışma bir dosya açtırır; ikincisi açılmadı.",
+            ));
+        }
+        crate::opener::open_with_viewer(&path).map_err(|e| {
+            HeadlessError::new("host", format!("“{}” açılamadı: {e}", path.display()))
+        })?;
+        Ok(json!({ "opened": true }))
+    }
+}
+
+/// Whether what the user granted lets an extension's file be opened.
+pub(super) fn opens_files(capabilities: &[Capability]) -> bool {
+    capabilities.iter().any(|c| {
+        matches!(
+            c,
+            Capability::FilesUserSelected | Capability::FilesUserSelectedWrite
+        )
+    })
 }
 
 /// The kinds `filters` offer, in words: “CSV (.csv) ya da GeoJSON (.geojson, .json)”.
@@ -156,6 +242,35 @@ pub(super) fn picker_of(panel: &super::panels::OpenPanel, id: &str) -> Option<Pi
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// docs/adr/8057 §127: a document of a kind that is only looked at is opened, by an extension the user gave files;
+    /// a program, a missing file, a relative path and an extension without the permission are refused.
+    #[test]
+    fn a_document_is_opened_and_a_program_is_not() {
+        let dir = std::env::temp_dir().join(format!("kentos-dosya-ac-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in ["rapor.PDF", "kur.exe", "calistir.sh"] {
+            std::fs::write(dir.join(name), "x").unwrap();
+        }
+        let ask = |granted: bool, path: &Path| {
+            file_to_open(granted, &json!({ "path": path.display().to_string() }))
+                .map_err(|e| e.code)
+        };
+        let report = dir.join("rapor.PDF");
+        assert_eq!(ask(true, &report), Ok(report.clone()));
+        assert_eq!(ask(false, &report), Err("capability"));
+        for wrong in ["kur.exe", "calistir.sh", "yok.pdf", ""] {
+            assert_eq!(ask(true, &dir.join(wrong)), Err("invalid_input"), "{wrong}");
+        }
+        assert_eq!(ask(true, Path::new("rapor.pdf")), Err("invalid_input"));
+        assert!(file_to_open(true, &json!({})).is_err());
+        assert!(opens_files(&[
+            Capability::DocumentRead,
+            Capability::FilesUserSelectedWrite
+        ]));
+        assert!(!opens_files(&[Capability::DocumentRead]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// None when empty; a file of the offered kind is its absolute path; a missing path and another kind are said by
     /// the label.

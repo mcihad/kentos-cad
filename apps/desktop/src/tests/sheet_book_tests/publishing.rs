@@ -413,7 +413,7 @@ fn sheet23_real_save_and_print_use_the_same_native_pdf() {
     app.sheet_export_to(kentos_sheet_ui::ExportKind::Pdf, Some(path.clone()));
     assert_eq!(std::fs::read(path).unwrap(), expected.bytes);
     let _ = app.sheet_print();
-    let path = crate::sheet_pdf::OPENED
+    let path = crate::opener::OPENED
         .with(|p| p.borrow().last().cloned())
         .unwrap();
     assert_eq!(std::fs::read(path).unwrap(), expected.bytes);

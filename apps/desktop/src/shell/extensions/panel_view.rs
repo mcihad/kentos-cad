@@ -22,9 +22,9 @@ use crate::exchange::words;
 
 /// Rows a table shows a page; its pager goes through the rest (an extension's table may hold
 /// tens of thousands of rows, and the 500 it drew before left the others out of reach).
-const PAGE_ROWS: usize = 200;
+pub(super) const PAGE_ROWS: usize = 200;
 /// Cards a card component shows a page (each is a few rows tall), and figures a stats component shows.
-const SHOWN_CARDS: usize = 100;
+pub(super) const SHOWN_CARDS: usize = 100;
 /// A tree's groups drawn and the leaves a group draws; the rest are counted. Its counts are all its rows': it grouped
 /// only the first 500 before, and a group past them was counted short.
 const TREE_GROUPS: usize = 300;
@@ -721,6 +721,7 @@ impl App {
                     id,
                     label: words,
                     group,
+                    ..
                 } => {
                     tables.push(panel_tree(p, id, words.as_deref(), group));
                 }
@@ -731,6 +732,7 @@ impl App {
                     value,
                     unit,
                     note,
+                    ..
                 } => {
                     tables.push(panel_stats(
                         p,
@@ -767,6 +769,7 @@ impl App {
                     label: words,
                     title,
                     tag,
+                    ..
                 } => {
                     tables.push(panel_cards(
                         p,
@@ -899,7 +902,13 @@ pub(super) fn keyed<'a>(
         .into()
 }
 
-/// A command's rows as a table, a page of [`PAGE_ROWS`] with its pager; `empty` said when there are none. A row's `uid` makes it show its object.
+/// Row `row` of component `id` pressed (panel_chosen.rs).
+fn press(id: &str, row: usize) -> Message {
+    msg(Event::Panel(PanelEvent::Row(id.to_owned(), row)))
+}
+
+/// A command's rows as a table, a page of [`PAGE_ROWS`] with its pager; `empty` said when there are none. A row naming
+/// an object or a place, or one whose press runs a command, is pressed (panel_chosen.rs).
 fn rows_table<'a>(
     p: &OpenPanel,
     id: &str,
@@ -918,13 +927,12 @@ fn rows_table<'a>(
         .spacing(4)
         .into();
     }
-    // A row's `uid` names its object: a click shows it; it is not a column.
-    let shown: Vec<&String> = columns.iter().filter(|c| c.as_str() != "uid").collect();
+    let shown = p.columns_of(id, columns);
     let mut table =
         Table::new(shown.iter().map(|c| Col::new((*c).clone()).width(Fill))).empty("Satır yok.");
     let (start, end, page) =
         page_range(rows.len(), PAGE_ROWS, p.pages.get(id).copied().unwrap_or(0));
-    let cursor = p.cursor.get(id).copied().filter(|&c| c < rows.len());
+    let cursor = p.marked(id, rows.len());
     for (at, row) in rows.iter().enumerate().take(end).skip(start) {
         let mut line = Row::new(
             shown
@@ -932,12 +940,12 @@ fn rows_table<'a>(
                 .map(|c| label::caption(cell_words(row.get(c.as_str()))).into()),
         )
         .selected(cursor == Some(at));
-        if let Some(uid) = row.get("uid").and_then(Value::as_str) {
-            line = line.on_press(msg(Event::Panel(PanelEvent::Show(uid.to_owned()))));
+        if p.pressable(id, row) {
+            line = line.on_press(press(id, at));
         }
         table = table.push(line);
     }
-    let table = keyed_rows(table.into(), id, rows, cursor, PAGE_ROWS);
+    let table = keyed_rows(p, table.into(), id, rows, cursor, PAGE_ROWS);
     let mut out = column![
         label::caption(words.unwrap_or("Sonuçlar").to_owned()),
         table
@@ -950,9 +958,10 @@ fn rows_table<'a>(
 }
 
 /// Rows the keyboard walks (docs/adr/8057 §71): the list one stop of Tab's round; ↑ and ↓ move its cursor (the first
-/// ↓ takes the first row, the first ↑ the last), the page follows it; Enter or Space shows the cursor's object when its
-/// row has a `uid`. A row a stop each would make Tab walk hundreds of them.
-pub(super) fn keyed_rows<'a>(
+/// ↓ takes the first row, the first ↑ the last), the page follows it; Enter or Space presses the cursor's row. A row a
+/// stop each would make Tab walk hundreds of them.
+fn keyed_rows<'a>(
+    p: &OpenPanel,
     list: Element<'a, Message>,
     id: &str,
     rows: &[Value],
@@ -961,11 +970,11 @@ pub(super) fn keyed_rows<'a>(
 ) -> Element<'a, Message> {
     let count = rows.len();
     let id = id.to_owned();
-    let show = cursor
-        .and_then(|c| rows.get(c)?.get("uid")?.as_str().map(str::to_owned))
-        .map(|uid| msg(Event::Panel(PanelEvent::Show(uid))));
+    let pressed = cursor
+        .filter(|&c| rows.get(c).is_some_and(|row| p.pressable(&id, row)))
+        .map(|c| press(&id, c));
     kentos_ui::widget::key_focus(list)
-        .on_activate_maybe(show)
+        .on_activate_maybe(pressed)
         .on_step(move |by| {
             let next = next_row(cursor, by, count)?;
             Some(msg(Event::Panel(PanelEvent::Cursor(
@@ -989,6 +998,9 @@ pub(super) fn next_row(cursor: Option<usize>, by: i32, count: usize) -> Option<u
     (cursor != Some(next)).then_some(next)
 }
 
+/// A row with its place among all the component's rows.
+type Placed<'a> = (usize, &'a Value);
+
 /// A cell's words.
 fn cell_words(value: Option<&Value>) -> String {
     match value {
@@ -1000,14 +1012,14 @@ fn cell_words(value: Option<&Value>) -> String {
     }
 }
 
-/// Rows grouped by a column's words, each group in the order its first row came.
-fn group_rows<'a>(rows: &[&'a Value], column: &str) -> Vec<(String, Vec<&'a Value>)> {
+/// Rows (each with its place among all of them) grouped by a column's words, each group in the order its first row came.
+fn group_rows<'a>(rows: &[(usize, &'a Value)], column: &str) -> Vec<(String, Vec<Placed<'a>>)> {
     // Found by a map, not a search of the groups so far: the view groups every frame, and thousands of rows of
     // thousands of values made that a row times the groups.
-    let mut out: Vec<(String, Vec<&'a Value>)> = Vec::new();
+    let mut out: Vec<(String, Vec<Placed<'a>>)> = Vec::new();
     let mut at: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     for row in rows {
-        let value = cell_words(row.get(column));
+        let value = cell_words(row.1.get(column));
         match at.get(&value) {
             Some(&i) => out[i].1.push(*row),
             None => {
@@ -1020,9 +1032,9 @@ fn group_rows<'a>(rows: &[&'a Value], column: &str) -> Vec<(String, Vec<&'a Valu
 }
 
 /// A tree's rows grouped by `group`'s columns (KentOS's tree view): each group in the order its first row came, its
-/// count beside it, open unless the user closed it; a leaf the row's first other column, its object shown when
-/// clicked. Its counts are all its rows'; groups past [`TREE_GROUPS`] and a group's leaves past [`TREE_LEAVES`] are
-/// counted, not drawn.
+/// count beside it, open unless the user closed it; a leaf the row's first other column, pressed as a table's row. Its
+/// counts are all its rows'; groups past [`TREE_GROUPS`] and a group's leaves past [`TREE_LEAVES`] are counted, not
+/// drawn.
 fn panel_tree<'a>(
     p: &'a OpenPanel,
     id: &str,
@@ -1039,10 +1051,11 @@ fn panel_tree<'a>(
     if rows.is_empty() {
         return column![title, label::muted("Satır yok.")].spacing(4).into();
     }
-    // A leaf's columns: the rows' own but the grouped ones and its uid; the first names the leaf.
-    let leaf: Vec<&String> = columns
-        .iter()
-        .filter(|c| c.as_str() != "uid" && !group.contains(c))
+    // A leaf's columns: the rows' own but the grouped ones; the first names the leaf.
+    let leaf: Vec<&String> = p
+        .columns_of(id, columns)
+        .into_iter()
+        .filter(|c| !group.contains(c))
         .collect();
     let mut cols = vec![Col::new(group[0].clone()).width(Fill)];
     cols.extend(
@@ -1051,17 +1064,19 @@ fn panel_tree<'a>(
             .map(|c| Col::new((*c).clone()).width(Fill)),
     );
     cols.push(Col::new("Sayı").width(40).align_right());
-    let all: Vec<&Value> = rows.iter().collect();
-    /// A row of the tree as it is drawn, in order: what Enter and the side arrows do on it (docs/adr/8057 §71).
+    let all: Vec<Placed<'a>> = rows.iter().enumerate().collect();
+    /// A row of the tree as it is drawn, in order: what Enter and the side arrows do on it (docs/adr/8057 §71); a leaf's
+    /// place among all the rows, and whether it is pressed.
     enum Seen {
         Group(String, bool),
-        Leaf(Option<String>),
+        Leaf(usize, bool),
         More,
     }
     #[allow(clippy::too_many_arguments)]
     fn nodes<'a>(
+        p: &OpenPanel,
         tree: &str,
-        rows: &[&'a Value],
+        rows: &[Placed<'a>],
         group: &'a [String],
         leaf: &[&'a String],
         depth: usize,
@@ -1072,10 +1087,16 @@ fn panel_tree<'a>(
     ) -> Vec<Node<'a, Message>> {
         if depth == group.len() {
             let more = rows.len().saturating_sub(TREE_LEAVES);
+            // The arrows' place marked, else the row pressed last.
+            let chosen = p
+                .chosen
+                .get(tree)
+                .map(|c| c.row)
+                .filter(|_| cursor.is_none());
             let mut leaves: Vec<Node<'a, Message>> = rows
                 .iter()
                 .take(TREE_LEAVES)
-                .map(|row| {
+                .map(|&(place, row)| {
                     let name = leaf
                         .first()
                         .map_or_else(|| "—".to_owned(), |c| cell_words(row.get(c.as_str())));
@@ -1085,12 +1106,14 @@ fn panel_tree<'a>(
                         .map(|c| label::caption(cell_words(row.get(c.as_str()))).into())
                         .collect();
                     cells.push(iced::widget::space::horizontal().width(0).into());
-                    let uid = row.get("uid").and_then(Value::as_str);
                     let at = seen.len();
-                    seen.push(Seen::Leaf(uid.map(str::to_owned)));
-                    let mut node = Node::new(name).cells(cells).selected(cursor == Some(at));
-                    if let Some(uid) = uid {
-                        node = node.on_press(msg(Event::Panel(PanelEvent::Show(uid.to_owned()))));
+                    let pressed = p.pressable(tree, row);
+                    seen.push(Seen::Leaf(place, pressed));
+                    let mut node = Node::new(name)
+                        .cells(cells)
+                        .selected(cursor == Some(at) || chosen == Some(place));
+                    if pressed {
+                        node = node.on_press(press(tree, place));
                     }
                     node
                 })
@@ -1123,6 +1146,7 @@ fn panel_tree<'a>(
                     .expanded(open, msg(Event::Panel(PanelEvent::Fold(key))));
                 if open {
                     node = node.extend(nodes(
+                        p,
                         tree,
                         &members,
                         group,
@@ -1141,16 +1165,20 @@ fn panel_tree<'a>(
     let cursor = p.cursor.get(id).copied();
     let mut seen = Vec::new();
     let tree = TreeView::new(cols).header(leaf.len() > 1).extend(nodes(
-        id, &all, group, &leaf, 0, "", &p.folded, cursor, &mut seen,
+        p, id, &all, group, &leaf, 0, "", &p.folded, cursor, &mut seen,
     ));
-    // One Tab stop (docs/adr/8057 §71): ↑↓ move among the rows as drawn, Enter shows a leaf's object or opens and
-    // closes a group, → opens a closed group and ← closes an open one.
+    // One Tab stop (docs/adr/8057 §71): ↑↓ move among the rows as drawn, from the row pressed last when the arrows have
+    // not moved yet; Enter presses a leaf or opens and closes a group, → opens a closed group and ← closes an open one.
     let count = seen.len();
-    let cursor = cursor.filter(|&c| c < count);
+    let cursor = cursor.filter(|&c| c < count).or_else(|| {
+        let row = p.chosen.get(id)?.row;
+        seen.iter()
+            .position(|s| matches!(s, Seen::Leaf(place, _) if *place == row))
+    });
     let here = cursor.and_then(|c| seen.into_iter().nth(c));
     let enter = match &here {
         Some(Seen::Group(key, _)) => Some(msg(Event::Panel(PanelEvent::Fold(key.clone())))),
-        Some(Seen::Leaf(Some(uid))) => Some(msg(Event::Panel(PanelEvent::Show(uid.clone())))),
+        Some(Seen::Leaf(place, true)) => Some(press(id, *place)),
         _ => None,
     };
     let group_here = match here {
@@ -1185,7 +1213,7 @@ fn panel_tree<'a>(
 
 /// A card component's rows, a card each, a page of [`SHOWN_CARDS`] (KentOS's info card, on the card surface):
 /// `title`'s column heads it (none: the first column), `tag`'s beside it, the other columns under it by name, a
-/// number in figures; a row with a `uid` is a card pressed to show its object, as a table's row.
+/// number in figures; a card is pressed as a table's row.
 fn panel_cards<'a>(
     p: &'a OpenPanel,
     id: &str,
@@ -1212,10 +1240,10 @@ fn panel_cards<'a>(
             .spacing(4)
             .into();
     }
-    let shown: Vec<&str> = columns
-        .iter()
+    let shown: Vec<&str> = p
+        .columns_of(id, columns)
+        .into_iter()
         .map(String::as_str)
-        .filter(|c| *c != "uid")
         .collect();
     let head = title.or_else(|| shown.first().copied());
     let lines: Vec<&str> = shown
@@ -1230,7 +1258,7 @@ fn panel_cards<'a>(
         SHOWN_CARDS,
         p.pages.get(id).copied().unwrap_or(0),
     );
-    let cursor = p.cursor.get(id).copied().filter(|&c| c < rows.len());
+    let cursor = p.marked(id, rows.len());
     for (at, row) in rows.iter().enumerate().take(end).skip(start) {
         let name = head.map_or_else(|| "—".to_owned(), |c| cell_words(row.get(c)));
         // As wide as the panel, every card the same.
@@ -1265,20 +1293,21 @@ fn panel_cards<'a>(
             );
         }
         let inside = container(card).padding([8, 10]).width(Fill);
-        cards = cards.push(match row.get("uid").and_then(Value::as_str) {
-            Some(uid) => Element::from(
+        cards = cards.push(if p.pressable(id, row) {
+            Element::from(
                 button(inside)
-                    .on_press(msg(Event::Panel(PanelEvent::Show(uid.to_owned()))))
+                    .on_press(press(id, at))
                     .padding(0)
                     .width(Fill)
                     .style(style::button::card(cursor == Some(at))),
-            ),
-            None => inside.style(style::container::bordered).into(),
+            )
+        } else {
+            inside.style(style::container::bordered).into()
         });
     }
     let mut out = column![
         heading,
-        keyed_rows(cards.into(), id, rows, cursor, SHOWN_CARDS)
+        keyed_rows(p, cards.into(), id, rows, cursor, SHOWN_CARDS)
     ]
     .spacing(6);
     if rows.len() > SHOWN_CARDS {
@@ -1288,8 +1317,8 @@ fn panel_cards<'a>(
 }
 
 /// A stats component's rows, a figure each (KentOS's stat card), side by side as the panel's width allows: `columns`
-/// names its title (none: the first column), its figure (none: the second), its unit and its note; a row with a `uid`
-/// is a card pressed to show its object. The first [`SHOWN_CARDS`].
+/// names its title (none: the first column), its figure (none: the second), its unit and its note; a figure is pressed
+/// as a table's row. The first [`SHOWN_CARDS`].
 fn panel_stats<'a>(
     p: &'a OpenPanel,
     id: &str,
@@ -1311,10 +1340,10 @@ fn panel_stats<'a>(
             .spacing(4)
             .into();
     }
-    let shown: Vec<&str> = names
-        .iter()
+    let shown: Vec<&str> = p
+        .columns_of(id, names)
+        .into_iter()
         .map(String::as_str)
-        .filter(|c| *c != "uid")
         .collect();
     let [title, value, unit, note] = columns;
     let title = title.or_else(|| shown.first().copied());
@@ -1328,7 +1357,7 @@ fn panel_stats<'a>(
     };
     let mut tiles = iced::widget::Row::new().spacing(8);
     let shown_rows = rows.len().min(SHOWN_CARDS);
-    let cursor = p.cursor.get(id).copied().filter(|&c| c < shown_rows);
+    let cursor = p.marked(id, shown_rows);
     for (at, row) in rows.iter().take(SHOWN_CARDS).enumerate() {
         let mut card = StatCard::new(
             given(row, title).unwrap_or_else(|| "—".to_owned()),
@@ -1344,13 +1373,14 @@ fn panel_stats<'a>(
         if let Some(note) = given(row, note) {
             card = card.note(note);
         }
-        if let Some(uid) = row.get("uid").and_then(Value::as_str) {
-            card = card.on_press(msg(Event::Panel(PanelEvent::Show(uid.to_owned()))));
+        if p.pressable(id, row) {
+            card = card.on_press(press(id, at));
         }
         tiles = tiles.push(card.selected(cursor == Some(at)));
     }
-    // One Tab stop (docs/adr/8057 §71): the arrows move among the cards, Enter shows the card's object.
+    // One Tab stop (docs/adr/8057 §71): the arrows move among the cards, Enter presses the card.
     let tiles = keyed_rows(
+        p,
         tiles.wrap().vertical_spacing(8).into(),
         id,
         &rows[..shown_rows],
@@ -1430,7 +1460,7 @@ mod tests {
         let rows: Vec<Value> = (0..700)
             .map(|i| json!({ "uid": format!("u{i}"), "Değer": format!("{}", i % 7), "Nesne": i }))
             .collect();
-        let refs: Vec<&Value> = rows.iter().collect();
+        let refs: Vec<Placed<'_>> = rows.iter().enumerate().collect();
         let groups = group_rows(&refs, "Değer");
         assert_eq!(groups.len(), 7);
         assert!(
@@ -1496,7 +1526,7 @@ mod tests {
             json!({ "uid": "c", "Değer": "102", "Nesne": "parsel=2" }),
             json!({ "uid": "d", "Nesne": "parsel=3" }),
         ];
-        let refs: Vec<&Value> = rows.iter().collect();
+        let refs: Vec<Placed<'_>> = rows.iter().enumerate().collect();
         let groups = group_rows(&refs, "Değer");
         let summary: Vec<(&str, usize)> =
             groups.iter().map(|(v, m)| (v.as_str(), m.len())).collect();

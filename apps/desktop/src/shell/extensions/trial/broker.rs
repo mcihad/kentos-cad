@@ -389,8 +389,13 @@ fn fill(
     layers: &[String],
 ) -> Result<Value, String> {
     for (id, value) in values {
-        panel_session::set(panel, &json!({ "id": id, "value": value }), Some(layers))
+        let applied = panel_session::set(panel, &json!({ "id": id, "value": value }), Some(layers))
             .map_err(|e| e.message)?;
+        if !applied && panel.selects(id) {
+            return Err(format!(
+                "“{id}”: key'i {value} olan satır yok; satırlarını önceki bir adım doldurmalı."
+            ));
+        }
     }
     panel.recalculate();
     panel.check_params().map_err(|(_, why)| why)
@@ -464,6 +469,12 @@ impl Broker<'_> {
                 return Ok(json!(true));
             }
             "dialog" => return self.dialog(params),
+            // A trial opens no window: the file is checked as the window checks it.
+            "file.open" => {
+                let granted = super::super::panel_files::opens_files(&self.rights.capabilities);
+                super::super::panel_files::file_to_open(granted, params)?;
+                return Ok(json!({ "opened": false }));
+            }
             m if m.starts_with("panel.") => return self.panel(m, params),
             // A trial spends none of the user's tokens and sends the drawing nowhere (docs/adr/9521 §1): the code is
             // told as it is when the user set no agent up, a case it must handle anyway.
@@ -582,6 +593,10 @@ impl Broker<'_> {
                 panel_session::say(panel, params)?;
                 json!({ "applied": true })
             }
+            "panel.show" => {
+                panel_session::show(panel, params)?;
+                json!({ "applied": true })
+            }
             // No window: the cursor goes nowhere.
             "panel.focus" => json!({ "applied": false }),
             "panel.close" => {
@@ -592,8 +607,8 @@ impl Broker<'_> {
                 return Err(HeadlessError::new(
                     "unknown_method",
                     format!(
-                        "“{other}” bir panel isteği değil: panel.open, panel.set, panel.rows, panel.say, panel.focus \
-                         ya da panel.close."
+                        "“{other}” bir panel isteği değil: panel.open, panel.set, panel.rows, panel.say, panel.show, \
+                         panel.focus ya da panel.close."
                     ),
                 ));
             }

@@ -87,7 +87,7 @@ yazılacak yeri sorar: `defaultName`, `files.userSelectedWrite`),
 line, polygon, rectangle, circle; çizimde çizilir, değeri GeoJSON), `attachments` (`id`, `label`, `of`: bir `featurePicker`; o kaydın ekleri,
 Aç ve KentOS'un ekle düğmeleri), `button` (`id`,
 `label`, `command`: bir `entrypoints.commands` kimliği, `table`,
-`primary`), `table` (`id`, `label`), `tree` (`id`, `label`, `group`: 1–3 sütun adı; düğmenin satırlarını bu sütunlara
+`primary`), `table` (`id`, `label`, `onSelect`), `tree` (`id`, `label`, `group`: 1–3 sütun adı; düğmenin satırlarını bu sütunlara
 göre açılıp kapanan gruplara dizer, her grubun sayısını yazar; yaprağın adı satırın ilk diğer sütunu, `uid`'li yaprak
 tıklanınca nesneyi gösterir), `card` (`id`, `label`, `title`, `tag`:
 sütun adları; her satır bir kart: `title` sütunu başlığında (yoksa ilk sütun), `tag` sütunu yanında, diğer sütunlar
@@ -106,7 +106,11 @@ bağlı `onChange` alır: değer değişince o komut panelin değerleriyle çal�
 da boşsa None, seçimin değeri, onay true/false); komutun `ctx.report(satırlar, message=…)` sonucu panelin tablosunu
 doldurur (boş liste de bir cevaptır: tablo boşalır; `ctx.message` tabloya dokunmaz) (`ctx.doc.entities(layer=…)` kayıt verir: `kayit.uid` kalıcı kimlik, öznitelikler `kayit.entity.attrs`'ta,
 kayıtta değil). Bir satırda `uid` (nesnenin kalıcı kimliği, `kayit.uid`) varsa satıra tıklamak nesneyi seçip yakınlaştırır;
-`uid` sütun olarak görünmez. Panel Python'suz açılır; ortam hazır değilse düğmeler nedenini söyler. İskelette
+`bbox` (`[x0, y0, x1, y1]`) varsa o yer gösterilir; ikisi sütun olarak görünmez. `table`, `tree`, `card` ve `stats`
+`onSelect` alır: satıra basınca o komut çalışır, satırın `key`'i `ctx.params[<bileşenin kimliği>]`'ndadır, satır seçili
+kalır. Form olduğu gibi verilir (zorunlu alan sorulmaz, yanlış değer None) ve komutun satırları bir tabloya gitmez:
+ayrıntıyı `ctx.panel.rows` ve `ctx.panel.set` ile doldurun. `ctx.panel.set(<kimlik>, value=key)` bir satırı koddan seçer.
+Panel Python'suz açılır; ortam hazır değilse düğmeler nedenini söyler. İskelette
 `panel` katkısı bir örnek verir. Bileşen kuralı Python'suz çalışır, küçük bir formülle panelin
 girdilerini kimlikleriyle okur: `visibleWhen` (her bileşen), `requiredWhen` (zorunlu olabilen girdi), `enabledWhen`
 (düğme ve metin, sayı, tarih, saat alanları), ör. `"visibleWhen": "içerir(bilgiler, 'tarih')"`; tireli kimlik köşeli
@@ -116,7 +120,8 @@ okuduğu girdiler değiştikçe yeniden hesaplar, alan yazılmaz ve kod onu değ
 okur, birbirini döngüyle okuyan hesaplar Kapı 1'de reddedilir. Katmanın sağ tık menüsünden (`contextMenus`, `target: "layer"`) çalışan komut tıklanan
 katmanın kimliğini `ctx.params["layer"]`'da alır. Panelden çalışan komut panelini çalışırken değiştirir (`ctx.panel`;
 panelden çalışmadıysa None; başka bir panelini `ctx.open_panel(id)` açıp verir): `set(id, value=…, options=…, enabled=…, visible=…, text=…, image=…)` (`image`: PNG ya da JPEG baytları ya da dosyasının yolu, en çok 4096 piksel; seçenekleri veriden doldurmak, düğmeyi
-kapatmak, alanı gizlemek), `rows(id, satırlar)`, `say(metin, kind)`, `focus(id)`, `close()`; yanlış kimlik ya da değer
+kapatmak, alanı gizlemek), `rows(id, satırlar)`, `say(metin, kind)`, `show(id)` (bileşenin sekmesini öne getirir),
+`focus(id)`, `close()`; yanlış kimlik ya da değer
 `kentos.HostError`, kullanıcının o sırada değiştirdiği alan onun kalır (False), kodun koyduğu değer `onChange`'i
 çalıştırmaz.
 
@@ -130,7 +135,8 @@ bütün adlar `icons` bölümünde), ya da paketteki 20×20 çizgi SVG'si (`asse
 
 `ctx.progress(n, toplam, metin)`, `ctx.check()` (Durdur'a basıldıysa `ext.Stopped` atar: uzun döngülerde çağırın),
 `ctx.is_stopped()`, `ctx.log(metin, level="info"|"warning"|"error")`, `ctx.report(satırlar, title=…, message=…)`,
-`ctx.message(metin)`, `ctx.cancelled()`; kullanıcıya sormak için `ctx.dialog(başlık, alanlar, ok=…, cancel=…)` (alanlar
+`ctx.message(metin)`, `ctx.cancelled()`, `ctx.open_file(yol)` (yazdığı PDF'i, resmi, metni ya da tabloyu bilgisayarın
+programında açar, bir çalışmada bir dosya; `files.userSelectedWrite` ister); kullanıcıya sormak için `ctx.dialog(başlık, alanlar, ok=…, cancel=…)` (alanlar
 bir panelin girdileri ve metinleri; düğme, komut, tablo, nesne/nokta/şekil seçici yok; Tamam değerleri kimlikleriyle,
 İptal None verir, çalışma yanıtı bekler; `steps=True`: sekmeler sihirbazın adımları), `ctx.confirm(metin)` (evet: True). Alanları ve seçenekleri elle JSON yerine `from kentos import ui_panel
 as ui` ile yazın: bileşen başına bir işlev, gerekli anahtarlar sırayla, kalanı adıyla (`ui.text_field("onek", "Önek",

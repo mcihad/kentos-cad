@@ -432,7 +432,7 @@ impl App {
                         .map(std::path::Path::to_path_buf)
                 });
                 if let Some(folder) = folder
-                    && let Err(e) = crate::sheet_pdf::open_with_viewer(&folder)
+                    && let Err(e) = crate::opener::open_with_viewer(&folder)
                 {
                     self.warn(format!(
                         "Klasör açılamadı: {}. Dosya yöneticisinde kendiniz açın: {}",
