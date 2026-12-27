@@ -10,14 +10,14 @@ from typing import Any
 
 from kentos import ext
 
-from . import digital, escape  # noqa: F401 — each puts its checks among the known ones
+from . import digital, escape, needs  # noqa: F401 — each puts its checks among the known ones
 from .auditor import Desk, Verdict, audit
 from .coded import CHECKS
 from .documents import KINDS, RULES, Clause, Document
 from .expression import Unknown, names_read, work_out
 from .learned import Learned, signature
 from .project import MEASURES, Project
-from .rules import AT_LEAST_OP, AT_MOST_OP, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, Outcome, check, kinds_of, measured, metres, settle, wanted
+from .rules import AT_LEAST_OP, AT_MOST_OP, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, Outcome, check, kinds_of, measured, settle, told_as, wanted
 from .stages import Scope, asks, binds, order, subject
 from .vocabulary import fold, listed, number, within
 
@@ -138,7 +138,7 @@ def _tell(project: Project, verdict: Verdict) -> None:
 def _because(project: Project, outcomes: list[Outcome], state: str) -> str:
     """The sizes the limit was worked out from, with how they were found: why it is this limit here."""
     said: dict[str, None] = {}
-    sizes = {n: v for i in project.of("proje") for n, v in i.values.items()}
+    sizes = project.sizes()
     for o in outcomes if state in (BROKEN, REVIEW) else []:
         if o.state != state or o.test is None or o.by_plan:
             continue
@@ -147,7 +147,7 @@ def _because(project: Project, outcomes: list[Outcome], state: str) -> str:
         for name in names_read(o.test.limit, names):
             if name in own and name != o.test.measure:
                 value = own[name]
-                said[f"{within(MEASURES[name].title)} {metres(value.amount, MEASURES[name].unit)}" + (f" ({value.note})" if value.note else "")] = None
+                said[f"{within(MEASURES[name].title)} {told_as(name, value.amount)}" + (f" ({value.note})" if value.note else "")] = None
     return f" Sınırı belirleyen: {listed(list(said)[:3])}." if said else ""
 
 
@@ -170,7 +170,10 @@ def told(outcomes: list[Outcome], state: str) -> str:
         if all(o.test.op == PRESENT for o in sure):  # type: ignore[union-attr]
             said.append(f"{title}: {places}bulunamadı")
             continue
-        said.append(f"{title}: {asked} istenir, {places}{found} ölçüldü" + ("" if sure[0].state == BROKEN else " (kesin değil)"))
+        counted = all(MEASURES[o.test.measure].unit == "adet" for o in sure)  # type: ignore[union-attr]
+        what = "bulunamadı" if found == "yok" else f"{found} bulundu" if counted else f"{found} ölçüldü"
+        rule = asked if asked == "olmamalı" else f"{asked} istenir"
+        said.append(f"{title}: {rule}, {places}{what}" + ("" if sure[0].state == BROKEN else " (kesin değil)"))
     if said:
         return ". ".join(said) + "."
     return "Ölçülen değerler hükmün sınırları içinde." if state == KEPT else ""
@@ -208,6 +211,9 @@ def jobs_of(project: Project, documents: list[Document], scope: Scope, method: s
                 if _applies((known or {}).get("when", ""), names):
                     papers.append(Paper(document, clause, topic, (known or {}).get("why") or _PAPER))
                 continue
+            if (paper := (known or {}).get("paper")) and _applies(paper.get("when", ""), names):
+                # The drawing answers one part of the clause, a paper or the person the other.
+                papers.append(Paper(document, clause, topic, paper["why"]))
             ready = by_rules(project, document, clause)
             if ready is None and method == "kural":
                 papers.append(Paper(document, clause, topic, _NO_RULE))

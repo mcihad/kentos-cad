@@ -72,10 +72,11 @@ def sample() -> Any:
 
 
 def article(text: str) -> tuple[str, str]:
-    """“PAİY 23/1-b” and “PAİY madde 23 (1) b” alike: the document's short name, the article with its paragraph."""
-    found = re.search(r"(\d+)\s*(?:/|\()\s*(\d+)", text)
+    """“PAİY 23/1-b” and “PAİY madde 23 (1) b” alike: the document's short name, the article with its paragraph where
+    it has any (“Sığınak 8/a” has none)."""
+    found = re.search(r"(\d+)(?:\s*[/(]\s*(\d+))?", text)
     assert found, text
-    return text.split()[0], f"{found[1]}/{found[2]}"
+    return text.split()[0], f"{found[1]}/{found[2] or ''}"
 
 
 def number(text: str) -> float:
@@ -84,9 +85,16 @@ def number(text: str) -> float:
     return float(found[0].replace(",", ".")) if found else 0.0
 
 
-def broken(result: Result, document: str) -> Counter[tuple[str, str, float, float]]:
-    """What a document's broken clauses measured and asked, each once whatever its places."""
-    return Counter({(*article(f.article), number(r.measured), number(r.wanted)) for f in result.of(BROKEN) if f.clause[0] == document for r in f.rows if r.state == BROKEN})
+def broken(result: Result, document: str = "") -> Counter[tuple[str, str, float, float]]:
+    """What a document's broken clauses measured and asked, each once whatever its places. Without one, every
+    document's but the digital project's, whose rules measure nothing."""
+    own = [f for f in result.of(BROKEN) if (f.clause[0] == document if document else f.stage != "dijital")]
+    return Counter({(*article(f.article), number(r.measured), number(r.wanted)) for f in own for r in f.rows if r.state == BROKEN})
+
+
+def faults(*known: list[tuple[str, str, float, float]]) -> Counter[tuple[str, str, float, float]]:
+    """The sample's own lists as ``broken`` tells them."""
+    return Counter({(*article(a), v, w) for rows in known for a, _, v, w in rows})
 
 
 class Scripted:
@@ -140,20 +148,32 @@ class TheSample(Case):
         revision = host.doc.revision
         said = host.run("denetle-tam")
         result = self.result(host, "tam")
-        self.assertEqual(broken(result, "paiy"), Counter({(*article(a), v, w) for a, _, v, w in known.KNOWN}))
+        self.assertEqual(broken(result), faults(known.KNOWN))
         digital = {f.ref for f in result.of(BROKEN) if f.clause[0].startswith("dijital")}
         self.assertEqual(len(digital), len(known.DIGITAL), digital)
-        self.assertFalse([f.article for f in result.of(BROKEN) if f.clause[0] == "bykhy"])
         self.assertIn(f"{len(result.of(BROKEN))} aykırı", str(said.message))
         self.assertEqual(host.doc.revision, revision, "an audit writes nothing into the drawing")
 
-    def test_the_taller_one_breaks_the_fire_regulation_as_well(self) -> None:
+    def test_the_taller_one_breaks_what_is_asked_of_a_taller_house(self) -> None:
         host, known = self.host("mevzuat-ornek-9-kat.dwg"), sample()
-        host.run("denetle-yangin")
-        found = broken(self.result(host, "yangin"), "bykhy")
-        for a, what, value, limit in known.TALL:
-            with self.subTest(what):
-                self.assertIn((*article(a), value, limit), found)
+        found: Counter[tuple[str, str, float, float]] = Counter()
+        for stage in ("yangin", "otopark"):
+            host.run(f"denetle-{stage}")
+            found += broken(self.result(host, stage))
+        # The rear garden's five places stand as they do in the first one.
+        self.assertEqual(found, faults(known.TALL, [k for k in known.KNOWN if k[0].startswith("Otopark")]))
+
+    def test_the_one_with_a_basement_a_car_park_and_a_shelter(self) -> None:
+        host, known = self.host("mevzuat-ornek-bodrumlu.dwg"), sample()
+        host.run("denetle-tam")
+        result = self.result(host, "tam")
+        self.assertEqual(broken(result), faults(known.INSIDE, known.CELLAR))
+        (shelter,) = (f for f in result.of(REVIEW) if f.clause == ("siginak", "8-a"))
+        self.assertEqual((shelter.rows[0].measured, shelter.rows[0].wanted), ("35,51 m²", "en az 36,00 m²"))
+        self.assertIn("madde 14", shelter.rows[0].note)
+        told = {title: value for title, value, _ in result.measures}
+        self.assertEqual((told["Otopark yeri sayısı"], told["Kapalı otopark yeri"], told["Bodrumlar dâhil kat adedi"]), ("6", "2", "7"))
+        self.assertFalse([n for n in result.notes if "tutmuyor" in n], "what the sheet writes agrees with what it shows")
 
 
 class TheCommands(Case):
@@ -227,6 +247,49 @@ class TheCommands(Case):
         for words in ("Lale Apartmanı", "Örnek Belediyesi", "D. Yılmaz", "Yan bahçe", "23 (1)", "2,60 m", "3,00 m"):
             with self.subTest(words):
                 self.assertIn(words, pages)
+
+    def test_the_report_s_page_is_filled_with_the_audit_and_keeps_what_is_typed(self) -> None:
+        shown = self.panel.values
+        self.assertEqual((shown["proje"], shown["parsel"]), ("Lale Apartmanı", "1245 / 7"))
+        self.assertEqual(Path(shown["dosya"]), (SAMPLES / "mevzuat-ornek-imar-ve-yaklasma-mesafeleri.pdf").resolve())
+        self.assertIn("sağlanmıyor", self.panel.parts["rapor_ozeti"]["text"])
+        zoning = shown["denetim_secimi"]
+        shown.update(yer="Merkez", muellif="A. Kaya", dosya=str(self.out / "x.pdf"))
+        self.kentos.run("denetle", on="denetim", kapsam="konu:çıkma")
+        self.assertEqual((shown["yer"], shown["muellif"], shown["proje"]), ("Merkez", "A. Kaya", "Lale Apartmanı"))
+        self.assertEqual(Path(shown["dosya"]), self.out / "mevzuat-ornek-cikmalar.pdf", "the folder stays, the file is this audit's")
+        shown["yer"] = "Merkez Mahallesi"
+        self.kentos.run("sonuc-ac", on="denetim", denetim_secimi=zoning)
+        self.assertEqual((shown["denetim_secimi"], shown["yer"]), (zoning, "Merkez Mahallesi"))
+        self.assertEqual(set(Store(self.data).about(self.kentos.doc).report), {"yer", "muellif", "klasor"}, "what the drawing says itself is not written over it")
+
+    def test_one_drawing_s_panel_says_nothing_of_another(self) -> None:
+        shown = self.panel.values
+        shown.update(yan_bahce=2.5, proje="Lale", dosya=str(self.out / "lale.pdf"))
+        lale, self.kentos.doc = self.kentos.doc, Document.open(SAMPLES / "konut-3-1.dwg")
+        store = Store(self.data)
+        for command, given in (("rapor-yaz", {}), ("bilgileri-kaydet", {}), ("karar-ver", {"bulgular": "0"}), ("bulgu-ac", {"bulgular": "0"})):
+            with self.subTest(command):
+                self.kentos.doc = lale
+                self.kentos.run("panel-ac")
+                shown.update(yan_bahce=2.5, proje="Lale", dosya=str(self.out / "lale.pdf"))
+                self.kentos.doc = Document.open(SAMPLES / "konut-3-1.dwg")
+                said = self.kentos.run(command, on="denetim", **given)
+                self.assertIn("Panel önceki çizimi gösteriyordu", str(said.message))
+                self.assertEqual((shown["yan_bahce"], shown["proje"], self.panel.lists["bulgular"]), (None, "", []))
+        self.assertFalse((self.out / "lale.pdf").exists())
+        self.kentos.doc = lale
+        self.kentos.run("panel-ac")
+        shown["yan_bahce"] = 2.5
+        house = self.kentos.doc = Document.open(SAMPLES / "konut-3-1.dwg")
+        self.kentos.run("denetle", on="denetim", kapsam="imar")
+        self.assertFalse(store.about(house).facts, "the other drawing's side garden is not this one's")
+        self.assertTrue(self.result(self.kentos, "imar"))
+
+    def test_an_audit_without_the_panel_leaves_the_facts_as_they_are(self) -> None:
+        self.kentos.run("bilgileri-kaydet", on="denetim", yan_bahce=2.5)
+        self.kentos.run("denetle", kapsam="imar")
+        self.assertEqual(self.result(self.kentos, "imar").facts["Yan bahçe"], "2.5")
 
     def test_a_report_is_not_written_without_an_audit_or_a_place(self) -> None:
         self.kentos.run("rapor-ac", on="denetim")

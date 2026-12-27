@@ -24,7 +24,7 @@ from .geometry import (
 )
 from .project import AT_MOST, Item, Part, Project, Shape, Value
 from .sheets import Thing
-from .vocabulary import AREA, COMMON, UNIT, fold, is_name, layer_role, number, room_kind, storey_key
+from .vocabulary import APART, AREA, COMMON, UNIT, fold, is_name, layer_role, number, room_kind, storey_key
 
 #: The openings KentOS reads where a wall is broken and no leaf is drawn: a passage, not a door.
 PASSAGE = "bosluk"
@@ -35,10 +35,14 @@ NUMBER = re.compile(r"[A-Z0-9]{3}_[A-Z0-9]{3}_[0-9]{3}")
 NUMBERS = re.compile(r"(?=.*\d)(?=.*[A-Z_-])[A-Z]{0,3}\d{1,3}(?:[-_.][A-Z]{0,3}\d{1,3}){1,2}|[A-Z]{1,2}\d{2,3}")
 #: The most a door's frame and leaf take of its drawn opening.
 FRAME = 0.15
+#: What makes joined rooms a flat: rooms one lives in. Stores and washrooms by themselves are none.
+LIVED = {"yatak odası", "oturma odası", "mutfak", "oda", ""}
+#: What a door leads out of a room to is no way out of it.
+CLOSETS = {"tuvalet", "banyo", "depo", "kiler", "hava bacası", "ışıklık", "asansör"}
 OPEN = "bitişik mahalle arasında duvar yok; alan çizimde yazılandan alındı"
 
 
-@dataclass
+@dataclass(eq=False)
 class Room:
     rings: list[list[Point]]
     net: float
@@ -52,12 +56,44 @@ class Room:
     more: list[tuple[str, str, float | None]] = field(default_factory=list)
     across: tuple[Point, Point] | None = None
     unit: str = ""
-    #: Which of the storey's flats it belongs to, told apart even where no text names them; -1 for a hall or a shop.
-    flat: int = -1
+    #: The flat or the shop it is a room of; none for the building's own rooms.
+    home: Home | None = field(default=None, repr=False)
     windows: float = 0.0
 
     def has(self, p: Point) -> bool:
         return any(inside(ring, p) for ring in self.rings)
+
+    @property
+    def kinds(self) -> set[str]:
+        """What it is, and what else its walls hold."""
+        return {self.kind, *(kind for _, kind, _ in self.more)}
+
+    @property
+    def lived(self) -> bool:
+        """Whether it is a room of a flat."""
+        return self.home is not None and self.home.kind == "daire"
+
+
+@dataclass(eq=False)
+class Home:
+    """The rooms of one flat or one shop on a storey, joined by the doors between them."""
+
+    #: “daire” or “dükkân”.
+    kind: str
+    rooms: list[Room]
+    unit: str = ""
+    #: The home this is a further storey of, where one lives on two.
+    of: Home | None = field(default=None, repr=False)
+    #: What tells it from every other home of the project.
+    key: str = ""
+    item: Item | None = None
+
+    @property
+    def whole(self) -> Home:
+        return self.of or self
+
+    def has(self, kind: str) -> bool:
+        return any(kind in r.kinds for r in self.rooms)
 
 
 @dataclass
@@ -105,8 +141,9 @@ class Floor:
         self.walls: list[str] = []
         self.rings: dict[str, list[Point]] = {}
         self.outline: list[Point] = []
-        names = part.storeys
-        self.storey = names[0] if len(names) == 1 else f"{names[0]} – {names[-1]}" if names else part.title
+        #: The flats and the shops.
+        self.homes: list[Home] = []
+        self.storey = part.storey or part.title
 
     def id(self, letter: str) -> str:
         self.serial[letter] += 1
@@ -114,7 +151,8 @@ class Floor:
 
     # -------------------------------------------------------------- reading
     def read(self, found: list[tuple[str, dict]], measured: dict[str, dict], clears: dict[str, float]) -> None:
-        """``found``: the walls, openings and rooms KentOS made of the plan; ``measured``: its rooms' own measures."""
+        """The rooms, the openings and the homes. ``found``: the walls, openings and rooms KentOS made of the plan;
+        ``measured``: its rooms' own measures."""
         walls: list[Point] = []
         for uid, data in found:
             if data["kind"] == "wall":
@@ -142,7 +180,10 @@ class Floor:
             # A corridor is as narrow as it gets anywhere; so is a room put together from pieces.
             if (room.kind in CORRIDORS or len(room.rings) > 1) and (found_ := narrowest(room.rings)):
                 room.narrow, room.across = found_
-        self._units()
+        self._homes()
+
+    def write(self) -> None:
+        """The storey's things with their measures, once it is known whose each room is."""
         self._write_rooms()
         self._write_doors()
         self._write_stairs()
@@ -209,8 +250,8 @@ class Floor:
             to.written = to.written if to.written is not None else lost.written
             del self.rooms[piece]
 
-    def _units(self) -> None:
-        """The flats: rooms joined by doors, parted from the halls of the building."""
+    def _homes(self) -> None:
+        """The flats and the shops: rooms joined by doors, parted from the halls of the building."""
         parent = list(range(len(self.rooms)))
 
         def find(i: int) -> int:
@@ -222,24 +263,38 @@ class Floor:
             a, b = opening.sides
             if a is None or b is None or opening.form == "window":
                 continue
-            if self.rooms[a].kind in COMMON or self.rooms[b].kind in COMMON:
+            if self.rooms[a].kind in APART or self.rooms[b].kind in APART:
                 continue
             parent[find(a)] = find(b)
-        flats = defaultdict(list)
+        joined = defaultdict(list)
         for i, room in enumerate(self.rooms):
-            if room.kind not in COMMON:
-                flats[find(i)].append(room)
+            if room.kind not in APART:
+                joined[find(i)].append(room)
         labels = [(m[1].strip(" ,.-"), centre(t.box)) for t in self.things for w in t.words if (m := UNIT.search(w))]
-        many = [rooms for rooms in flats.values() if len(rooms) > 1]
-        for n, rooms in enumerate(many):
-            label = next((n for n, p in labels if any(r.has(p) for r in rooms)), "")
-            for room in rooms:
-                room.unit, room.flat = f"Daire {label}" if label else "", n
-        self.flats = len(many)
+        for rooms in joined.values():
+            kinds = {k for r in rooms for k in r.kinds}
+            if "dükkân" in kinds and not kinds & {"yatak odası", "oturma odası"}:
+                self.homes.append(Home("dükkân", rooms))
+            elif len(rooms) > 1 and kinds & LIVED:
+                label = next((n for n, p in labels if any(r.has(p) for r in rooms)), "")
+                self.homes.append(Home("daire", rooms, f"Daire {label}" if label else ""))
+        flats = [h for h in self.homes if h.kind == "daire"]
+        self.flats = len(flats)
+        for n, home in enumerate(flats, start=1):
+            if self.flats > 1 and not home.unit:
+                home.unit = f"Numarasız daire {n}"
+        for n, home in enumerate(self.homes):
+            home.key = f"k{self.index}-{n}"
+            for room in home.rooms:
+                room.home, room.unit = home, home.unit
+        for n, room in enumerate(self.rooms):
+            # A hall that is in no flat and opens to the building's own rooms is one of them: a basement's “HOL”.
+            if room.kind == "hol" and not room.home and any(o.form != "window" and n in o.sides and any(s is not None and self.rooms[s].kind in APART for s in o.sides) for o in self.openings):
+                room.kind = "kat holü"
         self.common = any(r.kind in COMMON - {"merdiven"} for r in self.rooms)
 
     # -------------------------------------------------------------- the items
-    def _add(self, letter: str, kind: str, label: str, **more) -> Item:
+    def add(self, letter: str, kind: str, label: str, **more) -> Item:
         item = Item(self.id(letter), kind, label, storey=self.storey, part=self.index, **more)
         self.project.items.append(item)
         return item
@@ -262,16 +317,37 @@ class Floor:
                 values["mahal_alani"].note = f"çizimde {room.written:.2f} m² yazılı"
             if room.kind not in COMMON and room.kind != "balkon":
                 values["mahal_penceresi"] = Value(round(room.windows, 3))
+            values |= self._height(room)
+            if not room.lived and room.kind not in COMMON - {"sığınak", "ortak alan", "teknik hacim"}:
+                values["mahal_cikis_sayisi"] = Value(self._ways_out(room))
             across = room.across
             if across is None and (found_ := narrowest(room.rings)) and abs(found_[0] - room.narrow) < 0.02:
                 across = found_[1]
             if across:
-                shapes.append(Shape("line", list(across), of="mahal_dar_kenar"))
+                shapes.append(Shape("line", list(across), of=("mahal_dar_kenar",)))
             words = {k: v for k, v in (("ad", room.name), ("mahal_no", room.number)) if v}
-            self._add("M", "mahal", room.name or "Adsız mahal", role=room.kind or "adsız", unit=room.unit, values=values, shapes=shapes, uids=room.uids, words=words)
+            home = room.home.whole.key if room.home else ""
+            self.add("M", "mahal", room.name or "Adsız mahal", role=room.kind or "adsız", unit=room.unit, home=home, values=values, shapes=shapes, uids=room.uids, words=words)
             for name, kind, area_ in room.more:
                 own = {"mahal_alani": Value(area_, note=OPEN), "mahal_penceresi": Value(round(room.windows, 3))}
-                self._add("M", "mahal", name, role=kind, unit=room.unit, values=own, shapes=shapes, uids=room.uids)
+                self.add("M", "mahal", name, role=kind, unit=room.unit, home=home, values=own, shapes=shapes, uids=room.uids)
+
+    def _height(self, room: Room) -> dict[str, Value]:
+        """The storey's inner height; under a car park's beams it is less."""
+        heights = [i.values["ic_yukseklik"].amount for i in self.project.of("kat") if i.storey in self.part.storeys and "ic_yukseklik" in i.values]
+        if not heights or room.kind == "balkon":
+            return {}
+        return {"mahal_ic_yuksekligi": Value(min(heights), AT_MOST, "döşemeler arası; kiriş altı bundan azdır") if room.kind == "otopark" else Value(min(heights))}
+
+    def _ways_out(self, room: Room) -> int:
+        """The doors that lead on: to another room but a closet, or outside."""
+        index = self.rooms.index(room)
+        out = 0
+        for o in self.openings:
+            if o.form != "window" and index in o.sides and o.sides[0] != o.sides[1]:
+                other = o.sides[1] if o.sides[0] == index else o.sides[0]
+                out += other is None or self.rooms[other].kind not in CLOSETS
+        return out
 
     def _write_doors(self) -> None:
         doors = [(o, *(self.rooms[s] if s is not None else None for s in o.sides)) for o in self.openings if o.form == "door"]
@@ -283,13 +359,15 @@ class Floor:
                 role, label = "bina girişi", "Bina giriş kapısı"
             least = opening.clear if opening.clear is not None else opening.width - FRAME
             value = Value(round(opening.width, 3), AT_MOST, "çizilen açıklık; net genişlik kasa ve kanat payı kadar daha azdır", round(min(least, opening.width - 0.08), 3))
-            self._add("K", "kapı", label, role=role, unit=unit, values={"kapi_genisligi": value}, shapes=[Shape("area", opening.ring)], uids=[opening.uid])
+            self.add("K", "kapı", label, role=role, unit=unit, values={"kapi_genisligi": value}, shapes=[Shape("area", opening.ring)], uids=[opening.uid])
 
     def _door_role(self, a: Room | None, b: Room | None) -> tuple[str, str, str]:
         if a is None or b is None:
             room = a or b
             if room is None:
                 return "iç kapı", "Kapı", ""
+            if room.kind in ("otopark", "rampa"):
+                return "otopark kapısı", f"{room.name} kapısı", ""
             if room.kind in COMMON or room.kind in ("hol", "giriş") and not self.common:
                 return "bina girişi", "Bina giriş kapısı", room.unit
             if room.kind == "dükkân":
@@ -303,7 +381,9 @@ class Floor:
             own = b if shared[0] is a else a
             if own.unit or own.kind in ("hol", "dükkân", "oturma odası"):
                 return "daire girişi", f"{own.unit or own.name} giriş kapısı", own.unit
-            return "ortak alan kapısı", f"{own.name or 'Mahal'} kapısı", own.unit
+            # Nobody's way out leads through a washroom's door or a kitchen's.
+            role = {"tuvalet": "tuvalet kapısı", "banyo": "iç kapı", "mutfak": "iç kapı"}.get(own.kind, "ortak alan kapısı")
+            return role, f"{own.name or 'Mahal'} kapısı", own.unit
         if "balkon" in (a.kind, b.kind):
             return "balkon kapısı", "Balkon kapısı", a.unit or b.unit
         room = a if b.kind == "hol" or not b.kind else b
@@ -341,11 +421,11 @@ class Floor:
                 values["basamak_formulu"] = Value(round(200 * riser + 100 * values["basamak_genisligi"].amount, 1))
             if room is not None:
                 values |= self._landings(home, run)
-            inner = room is None or room.flat >= 0
+            inner = room is None or room.lived
             shapes = [Shape("area", f.ring) for f in run]
             escape = room is not None and any(w in fold(room.name) for w in ("yangin", "kacis"))
             role = "yangın merdiveni" if escape else "iç merdiven" if inner and self.flats else "ortak merdiven"
-            self._add("S", "merdiven", "Yangın merdiveni" if escape else "Merdiven", role=role, unit=room.unit if room else "", values=values, shapes=shapes, uids=[u for f in run for u in f.uids])
+            self.add("S", "merdiven", "Yangın merdiveni" if escape else "Merdiven", role=role, unit=room.unit if room else "", values=values, shapes=shapes, uids=[u for f in run for u in f.uids])
 
     def _landings(self, home: int, run: list[Flight]) -> dict[str, Value]:
         """The depth left at each end of the flights, to the wall opposite. The end with a door or an open passage
@@ -375,13 +455,13 @@ class Floor:
             if room.kind == "asansör":
                 note = "çizilen kuyunun ölçüsü; kabin bundan küçüktür"
                 values = {"asansor_dar_kenar": Value(round(room.narrow, 3), AT_MOST, note), "asansor_alani": Value(round(room.net, 3), AT_MOST, note)}
-                self._add("A", "asansör", room.name, role="asansör", values=values, shapes=shapes, uids=room.uids)
+                self.add("A", "asansör", room.name, role="asansör", values=values, shapes=shapes, uids=room.uids)
             elif room.kind == "ışıklık":
                 values = {"isiklik_dar_kenar": Value(round(room.narrow, 3)), "isiklik_alani": Value(round(room.net, 3))}
-                self._add("I", "ışıklık", room.name, role="ışıklık", values=values, shapes=shapes, uids=room.uids)
+                self.add("I", "ışıklık", room.name, role="ışıklık", values=values, shapes=shapes, uids=room.uids)
             elif room.kind == "hava bacası":
                 values = {"hava_bacasi_dar_kenar": Value(round(room.narrow, 3)), "hava_bacasi_alani": Value(round(room.net, 3))}
-                self._add("H", "hava bacası", room.name, role="hava bacası", values=values, shapes=shapes, uids=room.uids)
+                self.add("H", "hava bacası", room.name, role="hava bacası", values=values, shapes=shapes, uids=room.uids)
 
     # ---- projections
     def _write_projections(self) -> None:
@@ -399,7 +479,7 @@ class Floor:
             words = [w for t in self.things for w in t.words if in_box(centre(t.box), thing.box) and room_kind(w)]
             name = words[0] if words else "Çıkma"
             role = "açık" if room_kind(name) == "balkon" else "kapalı"
-            self._add("C", "çıkma", name, role=role, values={"cikma_derinligi": Value(round(deep, 3))}, shapes=[Shape("area", thing.points)], uids=[thing.uid])
+            self.add("C", "çıkma", name, role=role, values={"cikma_derinligi": Value(round(deep, 3))}, shapes=[Shape("area", thing.points)], uids=[thing.uid])
 
 
 @dataclass

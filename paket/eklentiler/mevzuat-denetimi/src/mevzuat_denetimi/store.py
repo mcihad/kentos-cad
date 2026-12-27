@@ -68,7 +68,7 @@ class About:
     facts: dict[str, str] = field(default_factory=dict)
     #: What the drawing itself wrote when it was read last.
     read: dict[str, str] = field(default_factory=dict)
-    #: The report's own fields: “proje”, “yer”, “parsel”, “muellif”, “not”.
+    #: The report's own fields where the person wrote other than the drawing says, and the folder they put it in.
     report: dict[str, str] = field(default_factory=dict)
 
 

@@ -33,7 +33,7 @@ from .rules import (
     names_of,
     wanted,
 )
-from .vocabulary import fold, number
+from .vocabulary import fold, number, opening, within
 
 SYSTEM = """Sen Türkiye'de ruhsat projelerini inceleyen bir mimari proje denetçisisin. Sana tek bir mevzuat hükmü ve \
 projenin çizimden ölçülmüş değerleri verilir. İşin, hükmün bu projede sağlanıp sağlanmadığını bulmaktır.
@@ -263,7 +263,7 @@ class Desk:
         if measure.kind != "mahal":
             scope = "her"
         key = (scope, tuple(roles)) if scope == "daire" else (f"her{i}", tuple(roles))
-        title = f"{', '.join(roles).capitalize()}: {measure.title.lower()}" if roles else measure.title
+        title = f"{opening(', '.join(roles))}: {within(measure.title)}" if roles else measure.title
         if key in made:
             made[key].tests.append(Test(measure.name, op, limit))
         else:

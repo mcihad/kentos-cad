@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
@@ -92,6 +93,7 @@ class _Page:
     def text(self, words: str, raw: bool = False, **style: Any) -> Any:
         from reportlab.platypus import Paragraph
 
+        words = _whole(words)
         return Paragraph(words if raw else escape(words).replace("\n", "<br/>"), self.style(**style))
 
     def heading(self, words: str, level: int = 0) -> Any:
@@ -233,12 +235,7 @@ class _Page:
         from reportlab.platypus import Table as Grid
         from reportlab.platypus import TableStyle
 
-        lines = [""]
-        for piece, strong in report.spans(f):
-            for n, part in enumerate(piece.split("\n")):
-                if n:
-                    lines.append("")
-                lines[-1] += f'<font name="{self.bold}">{escape(part)}</font>' if strong and part else escape(part)
+        lines = ["".join(f'<font name="{self.bold}">{escape(part)}</font>' if strong else escape(part) for part, strong in line) for line in report.quoted(f)]
         rows = [[self.text(line, raw=True, size=8.8, color="#374151", after=1)] for line in lines]
         return Grid(rows, colWidths=[self.width], style=TableStyle([("LINEBEFORE", (0, 0), (0, -1), 2.2, color), ("LEFTPADDING", (0, 0), (-1, -1), 9), ("TOPPADDING", (0, 0), (-1, -1), 0.6), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.6)]))
 
@@ -295,6 +292,15 @@ class _Page:
     def picture(self, shot: Shot, most: float = 0.42) -> list[Any]:
         file = self.result.image(shot)
         return [_photo(file, self.text(shot.title, size=8, color=SOFT, after=0, alignment=1), most * 700)] if file.exists() else []
+
+
+#: A figure with its unit, a storey's number with its name, and a limit with its figure.
+_FIGURES = re.compile(r"(?<=\d) (?=(?:m²|m|cm|mm)\b)|(?<=\d\.) (?=kat\b)|(?<=\ben) (?=(?:az|çok) [%\d])|(?<=\ben az) (?=[%\d])|(?<=\ben çok) (?=[%\d])")
+
+
+def _whole(words: str) -> str:
+    """The words with “en az 1,20 m” never broken over two lines."""
+    return _FIGURES.sub("\u00a0", words)
 
 
 def _box() -> Any:

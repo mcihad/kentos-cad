@@ -6,17 +6,18 @@ import unittest
 from pathlib import Path
 
 import mevzuat_denetimi
-from mevzuat_denetimi import layer_names, stages
+from mevzuat_denetimi import layer_names, report, stages
 from mevzuat_denetimi.audit import by_rules, jobs_of, precede
 from mevzuat_denetimi.auditor import Verdict
-from mevzuat_denetimi.building import counted
 from mevzuat_denetimi.documents import RULES, Clause, Document, load_all, parse
 from mevzuat_denetimi.expression import Unknown, Wrong, names_in, names_read, work_out
 from mevzuat_denetimi.geometry import area, free_way, inside, narrowest
 from mevzuat_denetimi.layer_names import better, fault
 from mevzuat_denetimi.limits import limits_in, same
 from mevzuat_denetimi.project import AT_LEAST, AT_MOST, MEASURES, Item, Layer, Project, Value
-from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, REVIEW, Condition, check, matches, metres, settle
+from mevzuat_denetimi.result import Finding, Row, _measures
+from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, check, matches, metres, settle, told_as
+from mevzuat_denetimi.section import counted
 from mevzuat_denetimi.vocabulary import number, room_kind, storeys_of, title_kind
 
 
@@ -69,6 +70,9 @@ class Limits(unittest.TestCase):
             ("Çıkmalar en fazla 1,50 m olabilir.", 1.5, "m", AT_MOST_OP),
             ("Asgari 9.00 m2 alan aranır.", 9.0, "m²", AT_LEAST_OP),
             ("Rıht yüksekliği 18 cm’yi aşamaz.", 18.0, "cm", AT_MOST_OP),
+            ("Çatılar en fazla % 40 eğimle yapılır.", 40.0, "%", AT_MOST_OP),
+            ("Çatı eğimi %33’ü geçemez.", 33.0, "%", AT_MOST_OP),
+            ("Eğim en çok yüzde 8 olur.", 8.0, "%", AT_MOST_OP),
         ):
             with self.subTest(text):
                 found = limits_in(text)
@@ -138,6 +142,15 @@ class Rules(unittest.TestCase):
         found = check(Project(items=flat + small), Condition.of({"title": "Yatak odası", **bedroom}))
         self.assertEqual({o.item.unit for o in found if o.state == BROKEN and o.item}, {"Daire 2"})
 
+    def test_an_exception_no_drawing_shows_leaves_a_breach_open(self) -> None:
+        # Whatever the rule holds for: each room, one of a flat's, one of the building's.
+        small = [room("Yatak odası", "yatak odası", "Daire 1", 2.4, 8.4)]
+        for scope in ("her", "daire", "bina"):
+            rule = {"measure": "mahal_dar_kenar", "op": AT_LEAST_OP, "limit": 2.5, "roles": ["yatak odası"], "scope": scope}
+            with self.subTest(scope):
+                self.assertEqual(self.state(Project(items=small), **rule), BROKEN)
+                self.assertEqual(self.state(Project(items=small), **rule, doubt="idareye sorun"), REVIEW)
+
     def test_a_rule_of_another_kind_of_building_does_not_bind(self) -> None:
         side = {"measure": "cekme_mesafesi", "op": AT_LEAST_OP, "limit": 5.0, "when": "umumi"}
         self.assertEqual(self.state(Project(items=[garden("yan", 3.0)], facts={"Kullanım": "Konut"}), **side), OUTSIDE)
@@ -167,12 +180,33 @@ class Rules(unittest.TestCase):
 
     def test_numbers_are_written_the_turkish_way(self) -> None:
         self.assertEqual((metres(1234.5, "m²"), metres(2.6, "m")), ("1.234,50 m²", "2,60 m"))
+        self.assertEqual((metres(8.3, "%"), metres(40.0, "%")), ("%8,3", "%40"))
+        self.assertEqual([told_as(n, 0.0) for n in ("otopark_sayisi", "siginak_alani", "cekme_mesafesi")], ["yok", "yok", "0,00 m"])
+
+    def said(self, sizes: dict[str, float], **raw: object) -> str:
+        document = Document("ek", "Ek belge", "Ek", kind="yonetmelik", clauses=[Clause("ek", "1", text="Hüküm.")])
+        document.checks["1"] = {"conditions": [{"title": "Kural", **raw}]}
+        made = by_rules(Project(items=[Item("P1", "proje", "Proje", values={n: Value(v) for n, v in sizes.items()})]), document, document.clauses[0])
+        assert made is not None
+        return made.reason
+
+    def test_what_is_counted_is_told_as_found_not_as_measured(self) -> None:
+        self.assertEqual(self.said({"otopark_sayisi": 5}, measure="otopark_sayisi", op=AT_LEAST_OP, limit=9), "Kural: en az 9 istenir, 5 bulundu.")
+        self.assertEqual(self.said({"otopark_sayisi": 0}, measure="otopark_sayisi", op=AT_LEAST_OP, limit=9), "Kural: en az 9 istenir, bulunamadı.")
+        self.assertEqual(self.said({"on_bahce_otopark": 2}, measure="on_bahce_otopark", op=AT_MOST_OP, limit=0), "Kural: olmamalı, 2 bulundu.")
+        self.assertEqual(self.said({"engelli_erisimi": 0}, measure="engelli_erisimi", op=PRESENT, limit=1), "Kural: bulunamadı.")
+        because = self.said({"siginak_alani": 20.0, "gereken_siginak_alani": 36.0}, measure="siginak_alani", op=AT_LEAST_OP, limit="gereken_siginak_alani")
+        self.assertEqual(because, "Kural: en az 36,00 m² istenir, 20,00 m² ölçüldü. Sınırı belirleyen: gereken sığınak alanı 36,00 m².")
 
 
 class Documents(unittest.TestCase):
     def test_a_regulation_falls_into_its_paragraphs(self) -> None:
         found = parse("Bahçe mesafeleri\nMADDE 5 – (1) Ön bahçe en az 5 m’dir.\n(2) Yan bahçe en az 3 m’dir.\nÇıkmalar\nMADDE 6 – (1) Çıkma 1.50 m’yi geçemez.", "yerel")
         self.assertEqual([(c.id, c.title) for c in found], [("5-1", "Bahçe mesafeleri"), ("5-2", "Bahçe mesafeleri"), ("6-1", "Çıkmalar")])
+
+    def test_a_heading_after_an_amendment_s_note_is_its_own(self) -> None:
+        text = "Kapsam\nMADDE 5 – (1) Ön bahçe en az 5 m’dir (yola bakan cephede.)\n(2) (Mülga: RG-1/1/2020-30999)\nÇıkmalar\nMADDE 6 – (1) Çıkma 1.50 m’yi geçemez."
+        self.assertEqual([(c.id, c.title) for c in parse(text, "yonetmelik")][-1], ("6-1", "Çıkmalar"))
 
     def test_a_plan_note_falls_into_its_numbers(self) -> None:
         found = parse("PLAN NOTLARI\n1- Yan bahçe 4.00 m’den az olamaz.\n2.1. Kapıcı dairesi zorunludur.\n", "plan")
@@ -208,6 +242,24 @@ class Shipped(unittest.TestCase):
                         for text in (condition.when, condition.needed, condition.spare, *(x for t in condition.tests for x in (t.limit, t.high or 0))):
                             self.assertLessEqual(names_in(text or 0), names)
                         self.assertLessEqual({t.measure for t in condition.tests}, set(MEASURES))
+
+    def test_a_paper_is_asked_for_beside_what_was_measured(self) -> None:
+        def asked(area_: float) -> tuple[set[str], set[str]]:
+            shelter = Item("P1", "proje", "Proje", values={"siginak_alani": Value(area_), "gereken_siginak_alani": Value(30.0)})
+            jobs, papers = jobs_of(Project(items=[shelter]), [self.DOCUMENTS["siginak"]], stages.WHOLE, "kural")
+            return {j.clause.id for j in jobs}, {p.clause.id for p in papers}
+
+        jobs, papers = asked(36.0)
+        self.assertLessEqual({"7", "8-a", "8-c"}, jobs)
+        self.assertLessEqual({"8-b", "8-c", "14"}, papers, "one part of 8/c is measured, the other looked at")
+        # Without a shelter there is no wall and no door to look at, but its place in the other projects is asked for.
+        self.assertEqual({"8-b", "8-c", "14"} & asked(0.0)[1], {"14"})
+
+    def test_the_annex_s_row_is_shown_with_the_clause_it_belongs_to(self) -> None:
+        parking = self.DOCUMENTS["otopark"]
+        clause = parking.clause("8-1")
+        assert clause is not None
+        self.assertTrue(any(line.startswith("Ek-1") for line in parking.text(clause).split("\n")))
 
     def test_a_municipality_s_regulation_binds_in_its_own_place(self) -> None:
         self.assertEqual({d.id: d.place for d in self.DOCUMENTS.values() if d.place}, {"sivas": "Sivas"})
@@ -275,6 +327,50 @@ class Shipped(unittest.TestCase):
         project = Project(items=[garden("yan", 2.6)])
         national = self.limit(project, "yonetmelik", 3.0)
         self.assertEqual(self.judged(project, self.limit(project, "yerel", 2.0), national), [(KEPT, 1), (BROKEN, 1)])
+
+
+class Reports(unittest.TestCase):
+    """What the report writes of a finding, apart from how the file draws it."""
+
+    LONG = "\n".join(["Otoparklar şöyle düzenlenir:", "a) " + "Birinci hüküm uzundur. " * 30, "b) Kapı en az 2.75 m olur.", "c) " + "Üçüncü hüküm uzundur. " * 30])
+
+    def finding(self, text: str, *quotes: str, rows: tuple[Row, ...] = ()) -> Finding:
+        return Finding(BROKEN, "Ek", "madde 1", "Kapı", "Otopark", text, quotes=list(quotes), rows=list(rows))
+
+    def lines(self, text: str, *quotes: str) -> list[str]:
+        return ["".join(words for words, _ in line) for line in report.quoted(self.finding(text, *quotes))]
+
+    def test_a_short_clause_is_quoted_whole(self) -> None:
+        text = "Kapılar:\na) Kapı en az 2.75 m olur.\nb) Rampa en çok %20 olur."
+        self.assertEqual(self.lines(text, "en az 2.75 m"), text.split("\n"))
+        self.assertIn([("a) Kapı ", False), ("en az 2.75 m", True), (" olur.", False)], report.quoted(self.finding(text, "en az 2.75 m")))
+
+    def test_of_a_long_clause_the_lines_that_decide_are_quoted(self) -> None:
+        self.assertGreater(len(self.LONG), report.LONG_CLAUSE)
+        self.assertEqual(self.lines(self.LONG, "en az 2.75 m"), ["Otoparklar şöyle düzenlenir:", "…", "b) Kapı en az 2.75 m olur.", "…"])
+        # Nothing of it named: as much of it as fits, from its beginning.
+        first = self.lines(self.LONG)
+        self.assertEqual((first[0], first[-1]), ("Otoparklar şöyle düzenlenir:", "…"))
+        self.assertLess(sum(map(len, first)), report.LONG_CLAUSE)
+
+    def test_things_of_one_kind_are_named_together(self) -> None:
+        rows = [Row(BROKEN, name, "", "", "1,20 m", "en az 4,90 m", mark=n) for n, name in enumerate(["Otopark yeri 1", "Otopark yeri 2", "Otopark yeri 3", "Otopark yeri 7", "Kapı"], start=1)]
+        self.assertEqual(report.what(rows), "Otopark yeri 1–3, 7, Kapı")
+        table = report.places_table(self.finding("Yol.", rows=tuple(rows)))
+        self.assertEqual([r[:2] for r in table.rows], [["1, 2, 3, 4", "Otopark yeri 1–3, 7"], ["5", "Kapı"]])
+
+    def test_the_sizes_of_one_subject_s_report(self) -> None:
+        sizes = {"parsel_alani": 528.0, "taks": 0.385, "otopark_sayisi": 5, "gereken_otopark": 4, "gereken_otopark_ust": 4, "toplam_kat": 4}
+        flat = Item("D1", "daire", "Daire 1", storey="Zemin kat", values={"daire_brut_alani": Value(86.81), "daire_net_alani": Value(75.89), "oda_sayisi": Value(3), "yatak_odasi_sayisi": Value(2)})
+        storeys = [Item(f"Z{n}", "kat", f"{n}. kat", values={"kat_yuksekligi": Value(3.0)}) for n in (1, 2, 3)]
+        project = Project(items=[Item("P1", "proje", "Proje", values={n: Value(v) for n, v in sizes.items()}), flat, *storeys])
+        parking = {title: told for title, told, _ in _measures(project, frozenset({"otopark"}))}
+        self.assertEqual({parking[MEASURES[n].title] for n in ("parsel_alani", "otopark_sayisi", "gereken_otopark", "toplam_kat")}, {"528,00 m²", "5", "4"})
+        self.assertNotIn(MEASURES["taks"].title, parking)
+        self.assertNotIn(MEASURES["gereken_otopark_ust"].title, parking, "the other reading is told only where it differs")
+        self.assertEqual(parking["Daire 1, zemin kat (brüt / net alan)"], "86,81 m² / 75,89 m²")
+        whole = {title: told for title, told, _ in _measures(project, stages.WHOLE.topics)}
+        self.assertEqual((whole["1. kat – 3. kat yüksekliği"], whole[MEASURES["taks"].title]), ("3,00 m", "0,385"))
 
 
 class Words(unittest.TestCase):

@@ -116,6 +116,17 @@ def free_way(p: Point, way: Point, rings: Sequence[Sequence[Point]]) -> float:
     return gone
 
 
+def to_first(p: Point, way: Point, rings: Iterable[Sequence[Point]]) -> float:
+    """How far the first edge of any ring lies from ``p`` along ``way`` (a unit vector); infinite when none does."""
+    met = (_crossing(p, way, a, b) for ring in rings for a, b in edges(ring))
+    return min((t for t in met if t is not None and t > 1e-6), default=math.inf)
+
+
+def along(p: Point, way: Point) -> float:
+    """How far a point lies in a direction."""
+    return p[0] * way[0] + p[1] * way[1]
+
+
 def middle(ring: Sequence[Point]) -> Point:
     """The ring's centre of area; its box's centre when that falls outside it."""
     twice = cx = cy = 0.0

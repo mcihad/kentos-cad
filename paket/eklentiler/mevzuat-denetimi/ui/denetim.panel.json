@@ -46,7 +46,7 @@
         },
         {
           "value": "konu:giriş",
-          "label": "– Bina girişi ve rampalar"
+          "label": "– Bina girişi"
         },
         {
           "value": "konu:merdiven",
@@ -132,6 +132,13 @@
       "label": "Denetle",
       "command": "denetle",
       "primary": true,
+      "tab": "Denetim"
+    },
+    {
+      "type": "textField",
+      "id": "cizim",
+      "label": "Çizim",
+      "visibleWhen": "cizim = '-'",
       "tab": "Denetim"
     },
     {
@@ -471,25 +478,29 @@
       "id": "yer",
       "label": "Yer",
       "placeholder": "İl, ilçe, mahalle",
-      "tab": "Rapor"
+      "tab": "Rapor",
+      "row": "yeri"
     },
     {
       "type": "textField",
       "id": "parsel",
       "label": "Ada / parsel",
-      "tab": "Rapor"
+      "tab": "Rapor",
+      "row": "yeri"
     },
     {
       "type": "textField",
       "id": "muellif",
       "label": "Proje müellifi",
-      "tab": "Rapor"
+      "tab": "Rapor",
+      "row": "kisiler"
     },
     {
       "type": "textField",
       "id": "denetleyen",
       "label": "Denetleyen",
-      "tab": "Rapor"
+      "tab": "Rapor",
+      "row": "kisiler"
     },
     {
       "type": "textField",

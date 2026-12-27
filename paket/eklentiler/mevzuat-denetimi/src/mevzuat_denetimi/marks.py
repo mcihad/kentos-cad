@@ -49,7 +49,7 @@ def marks_of(outcomes: Iterable[Outcome], first: int = 1) -> list[Mark]:
     """A mark for each place that breaks a rule or is to be looked at; one place's measures stand on one mark."""
     out: dict[tuple[int, str, str], Mark] = {}
     for o in outcomes:
-        if o.item is None or not o.item.shapes:
+        if o.item is None or not (shapes := _shapes(o)):
             continue
         key = (o.item.part, o.item.id, o.item.label)
         told = measured(o)
@@ -62,7 +62,7 @@ def marks_of(outcomes: Iterable[Outcome], first: int = 1) -> list[Mark]:
         else:
             asked = asked_of(o) if o.value or o.said else ""
             mark = out[key] = Mark(0, o.item, told, asked, sure)
-        for shape in _shapes(o):
+        for shape in shapes:
             if shape not in mark.shapes:
                 mark.shapes.append(shape)
     marks = sorted(out.values(), key=lambda m: (m.item.part, not m.sure))
@@ -78,7 +78,7 @@ def _shapes(o: Outcome) -> list[Shape]:
     if o.test and o.test.measure == "mahal_alani":
         return areas
     # A walked way or a shape of one measure alone shows only with that measure.
-    return [s for s in o.item.shapes if not s.of or o.test and s.of == o.test.measure]
+    return [s for s in o.item.shapes if not s.of or o.test and o.test.measure in s.of]
 
 
 def pictures(doc: Any, project: Project, marks: Sequence[Mark], *, side: int = 1500, whole: bool = False) -> list[Picture]:

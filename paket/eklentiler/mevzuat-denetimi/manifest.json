@@ -97,7 +97,7 @@
       },
       {
         "id": "denetle-konu-giris",
-        "title": "Bina girişi ve rampalar denetimi",
+        "title": "Bina girişi denetimi",
         "handler": "mevzuat_denetimi.buttons:denetle_konu_giris"
       },
       {
@@ -335,6 +335,7 @@
         "id": "kurum",
         "title": "Kurum ayarları",
         "side": "right",
+        "size": 400,
         "definition": "ui/kurum.panel.json"
       }
     ]

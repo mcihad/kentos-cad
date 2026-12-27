@@ -1,32 +1,44 @@
-"""What stands outside the floor plans: the parcel and its gardens on the site plan, the storeys' heights in the section,
-the zoning values the sheet's table writes."""
+"""What stands outside the floor plans: the parcel and its gardens on the site plan, the zoning values the sheet's table
+writes, and the sizes worked out of several drawings together."""
 
 from __future__ import annotations
 
 import math
 import re
+from collections.abc import Sequence
+from dataclasses import dataclass, field, replace
 
-from .geometry import Point, area, box_of, centre, distance, edge_to_ring, edges, inside, outward, to_ring
+from .geometry import Box, Point, along, area, centre, distance, edge_to_ring, edges, inside, outward, to_ring
 from .project import AT_MOST, TYPED, Item, Part, Project, Shape, Value
 from .sheets import Thing
-from .vocabulary import fold, layer_role, number, sentence, storey_key
+from .vocabulary import fold, layer_role, listed, number, opening, storey_key, within
 
 ROAD_WORDS = re.compile(r"\b(sokak|sokagi|cadde|caddesi|bulvar|bulvari|yol|yolu|kaldirim|tretuvar)\b")
 
 
-def _rings(things: list[Thing]) -> list[Thing]:
+def rings_of(things: list[Thing]) -> list[Thing]:
     return [t for t in things if t.kind == "polygon" and len(t.points) >= 3]
 
 
 # ---------------------------------------------------------------- the site plan
-def read_site(project: Project, part: Part, index: int, things: list[Thing], outline: list[Point] | None) -> None:
+@dataclass
+class Site:
+    """The parcel as it is drawn, for what stands on it besides the building."""
+
+    index: int
+    things: list[Thing]
+    parcel: list[Point]
+    building: list[Point] = field(default_factory=list)
+
+
+def read_site(project: Project, part: Part, index: int, things: list[Thing], outline: list[Point] | None) -> Site | None:
     """The parcel, the building on it and the distance to each side; ``outline`` is the plan's own walls when the plan
     is drawn on the parcel itself."""
-    rings = _rings(things)
+    rings = rings_of(things)
     named = [t for t in rings if layer_role(t.layer) == "parcel"]
     parcel = max(named, key=lambda t: area(t.points), default=None)
     if parcel is None:
-        return
+        return None
     inner = [t for t in rings if t is not parcel and all(inside(parcel.points, p) or to_ring(p, parcel.points) < 0.01 for p in t.points)]
     built = max((t for t in inner if layer_role(t.layer) == "building"), key=lambda t: area(t.points), default=None)
     ring = built.points if built else outline
@@ -36,26 +48,60 @@ def read_site(project: Project, part: Part, index: int, things: list[Thing], out
         foot = area(ring)
         values["taban_alani"] = Value(round(foot, 2))
         values["taks"] = Value(round(foot / whole, 3))
-        _gardens(project, index, parcel, ring, things)
+        if front := _gardens(project, index, parcel, ring, things):
+            values["parsel_cephesi"] = Value(round(front, 3))
     else:
+        ring = None
         project.notes.append("Vaziyet planında yapının oturumu bulunamadı: yapıyı kapalı bir çizgiyle “YAPI” adlı bir katmana çizin.")
-    _parking(project, index, inner)
-    merge(project, values, [Shape("area", parcel.points)], index)
+    shapes = [Shape("area", parcel.points, of=("parsel_alani", "emsal", "insaat_alani"))]
+    if ring:
+        shapes.append(Shape("area", list(ring), of=("taban_alani", "taks")))
+    merge(project, values, shapes, index)
+    return Site(index, things, parcel.points, list(ring or []))
 
 
-def merge(project: Project, values: dict[str, Value], shapes: list[Shape], part: int) -> None:
-    """The project's own values, gathered on one item."""
-    item = next(iter(project.of("proje")), None)
+def garden_at(at: Point, site: Site, gardens: list[Item]) -> Item | None:
+    """The garden a thing stands in: before the building's front, behind its back, else beside it."""
+    for role in ("ön", "arka", "yan", "yönü belirsiz"):
+        for g in gardens:
+            way = out_of(g, site)
+            if g.role == role and site.building and along(at, way) > max(along(p, way) for p in site.building):
+                return g
+    return None
+
+
+def out_of(garden: Item, site: Site) -> Point:
+    """The way out of the parcel over a garden's side."""
+    a, b = garden.shapes[1].points
+    return outward((a, b), site.parcel)
+
+
+#: The part of what is worked out rather than drawn in one place.
+NOWHERE = -1
+
+
+def merge(project: Project, values: dict[str, Value], shapes: Sequence[Shape] = (), part: int = NOWHERE) -> None:
+    """Adds values of the project itself, those of one drawing on one item; what is known already stays."""
+    known = project.sizes()
+    fresh = {name: value for name, value in values.items() if name not in known}
+    if not fresh:
+        return
+    own = project.of("proje")
+    item = next((i for i in own if i.part == part), None)
     if item is None:
-        item = Item("P1", "proje", "Proje", part=part, shapes=shapes)
-        project.items.insert(0, item)
-    for name, value in values.items():
-        item.values.setdefault(name, value)
-    if not item.shapes:
-        item.shapes, item.part = shapes, part
+        item = Item(f"P{len(own) + 1}", "proje", "Proje", part=part)
+        project.items.insert(len(own), item)
+    item.values |= fresh
+    item.shapes += shapes
 
 
-def _gardens(project: Project, index: int, parcel: Thing, building: list[Point], things: list[Thing]) -> None:
+def frame(box: Box) -> list[Point]:
+    """A box as a ring."""
+    return [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
+
+
+def _gardens(project: Project, index: int, parcel: Thing, building: list[Point], things: list[Thing]) -> float:
+    """The distance to each side of the parcel, by the garden it is; gives how long the parcel stands on its road."""
     sides = edges(parcel.points)
     normals = [outward(e, parcel.points) for e in sides]
     fronts = _fronts(sides, normals, parcel, things)
@@ -72,11 +118,13 @@ def _gardens(project: Project, index: int, parcel: Thing, building: list[Point],
         reach, on_side, on_building = edge_to_ring(side, building)
         serial += 1
         way = _compass(normals[i])
-        item = Item(f"B{serial}", "bahçe", f"{role.capitalize()} bahçe ({way})", role=role, part=index)
+        item = Item(f"B{serial}", "bahçe", f"{opening(role)} bahçe ({way})", role=role, part=index)
         item.values["cekme_mesafesi"] = Value(round(reach, 3))
         item.shapes = [Shape("line", [on_side, on_building]), Shape("edge", list(side))]
         item.uids = [parcel.uid]
         project.items.append(item)
+    # A side drawn in pieces is one front.
+    return max((math.fsum(distance(*sides[j]) for j in fronts if along(normals[i], normals[j]) > 0.98) for i in fronts), default=0.0)
 
 
 def _fronts(sides: list[tuple[Point, Point]], normals: list[Point], parcel: Thing, things: list[Thing]) -> set[int]:
@@ -113,120 +161,6 @@ def _against(a: Point, b: Point) -> bool:
 def _compass(n: Point) -> str:
     names = ("doğu", "kuzeydoğu", "kuzey", "kuzeybatı", "batı", "güneybatı", "güney", "güneydoğu")
     return names[round(math.atan2(n[1], n[0]) / (math.pi / 4)) % 8]
-
-
-def _parking(project: Project, index: int, rings: list[Thing]) -> None:
-    serial = 0
-    for t in rings:
-        if layer_role(t.layer) != "parking":
-            continue
-        box = t.box
-        short, long = sorted((box[2] - box[0], box[3] - box[1]))
-        if not (1.8 <= short <= 4.0 and 4.0 <= long <= 7.0):
-            continue
-        serial += 1
-        values = {"otopark_genisligi": Value(round(short, 3)), "otopark_uzunlugu": Value(round(long, 3))}
-        project.items.append(Item(f"O{serial}", "otopark", f"Otopark yeri {serial}", role="otopark", part=index, values=values, shapes=[Shape("area", t.points)], uids=[t.uid]))
-    if serial:
-        merge(project, {"otopark_sayisi": Value(serial)}, [], index)
-
-
-# ---------------------------------------------------------------- the section
-_LEVEL = re.compile(r"^[±+\-−]?\s*\d{1,3}[.,]\d{2}$")
-_STOREY = re.compile(r"\bkat\b")
-
-
-def read_section(project: Project, part: Part, index: int, things: list[Thing]) -> None:
-    """The storeys' heights from the level marks and the names between them."""
-    levels: list[tuple[float, float]] = []
-    names: list[tuple[str, Point]] = []
-    ground = None
-    for t in things:
-        for w in t.words:
-            at = centre(t.box)
-            text = w.strip().replace("−", "-")
-            if _LEVEL.match(text):
-                value = number(text)
-                if value is not None:
-                    levels.append((value, at[1]))
-            elif _STOREY.search(fold(w)) and "plan" not in fold(w):
-                names.append((w, at))
-    levels = sorted(set(levels))
-    if len(levels) < 3:
-        return
-    # The marks' own numbers tell the heights; where they stand tells whether the section is drawn to size.
-    if max(abs((b[1] - a[1]) - (b[0] - a[0])) for a, b in zip(levels, levels[1:], strict=False)) > 0.3:
-        project.notes.append(f"{part.title or 'Kesit'}: yazılan kotlarla çizilen yükseklikler uyuşmuyor; kat yükseklikleri yazılan kotlardan alındı.")
-    box = part.box
-    drawn = box_of(p for t in things if t.kind in ("polygon", "polyline") and layer_role(t.layer) == "section" for p in t.points) or box
-    top = None
-    serial = 0
-    for (low, y0), (high, y1) in zip(levels, levels[1:], strict=False):
-        name = next((n for n, p in names if min(y0, y1) < p[1] < max(y0, y1)), None)
-        if name is None:
-            if top is None and low < 0 <= high:
-                ground = low
-            continue
-        serial += 1
-        top = high
-        values = {"kat_yuksekligi": Value(round(high - low, 3))}
-        slab = _slab(things, high, y1, drawn)
-        if slab:
-            values["ic_yukseklik"] = Value(round(high - low - slab, 3), note=f"üst döşeme {slab * 100:.0f} cm çizilmiş")
-        ring = [(drawn[0], y0), (drawn[2], y0), (drawn[2], y1), (drawn[0], y1)]
-        storey = sentence(name)
-        project.items.append(Item(f"Z{serial}", "kat", storey, role=_storey_role(name), storey=_plan_name(name), part=index, values=values, shapes=[Shape("area", ring), Shape("line", [(drawn[2], y0), (drawn[2], y1)])]))
-    if top is None:
-        project.notes.append("Kesitte kat adları bulunamadı: her katın arasına adını yazın (“ZEMİN KAT”, “1. KAT”).")
-        return
-    above = [k for k in project.of("kat") if storey_key(k.storey)[0] != "b"]
-    base = ground if ground is not None else 0.0
-    every = project.of("kat")
-    values = {
-        "kat_adedi": Value(len(above)),
-        "toplam_kat": Value(len(every)),
-        "bahce_kat_adedi": counted(sum(k.values["kat_yuksekligi"].amount for k in above)),
-        "bina_yuksekligi": Value(round(top - base, 3), note=f"{base:+.2f} kotundan {top:+.2f} kotuna"),
-        "yapi_yuksekligi": Value(round(sum(k.values["kat_yuksekligi"].amount for k in every), 3), note=f"{len(every)} katın yüksekliklerinin toplamı"),
-    }
-    if levels[-1][0] > top:
-        values["mahya_yuksekligi"] = Value(round(levels[-1][0] - top, 3))
-    merge(project, values, [], index)
-    sides = project.of("proje")[0]
-    if not sides.shapes:
-        sides.shapes = [Shape("area", [(drawn[0], drawn[1]), (drawn[2], drawn[1]), (drawn[2], drawn[3]), (drawn[0], drawn[3])])]
-
-
-def counted(height: float) -> Value:
-    """The storeys the gardens are worked out by: the storeys' heights together over three, a rest above 2.50 m one
-    more (PAİY 23/1-d). A basement that stands above the ground on one side is not in it."""
-    whole, rest = divmod(round(height, 3), 3)
-    return Value(int(whole) + (rest > 2.501), note=f"katların toplam yüksekliği {height:.2f} m ÷ 3".replace(".", ","))
-
-
-def _slab(things: list[Thing], level: float, y: float, drawn: tuple[float, float, float, float]) -> float | None:
-    """The thickness of the slab drawn under a level: a wide, flat ring whose top is there."""
-    for t in _rings(things):
-        wide, high = t.box[2] - t.box[0], t.box[3] - t.box[1]
-        if wide > 0.5 * (drawn[2] - drawn[0]) and 0.05 < high < 0.6 and abs(t.box[3] - y) < 0.05:
-            return round(high, 3)
-    return None
-
-
-def _storey_role(name: str) -> str:
-    key = storey_key(name)
-    return "bodrum kat" if key.startswith("b") else {"z": "zemin kat", "a": "asma kat"}.get(key, "normal kat")
-
-
-def _plan_name(name: str) -> str:
-    key = storey_key(name)
-    if key == "z":
-        return "Zemin kat"
-    if key == "a":
-        return "Asma kat"
-    if key.startswith("b"):
-        return f"{key[1:]}. bodrum kat" if key != "b1" else "Bodrum kat"
-    return f"{key}. kat" if key.isdigit() else sentence(name)
 
 
 # ---------------------------------------------------------------- the table and the notes
@@ -286,31 +220,42 @@ def written(project: Project, name: str) -> float | None:
 
 
 def add_totals(project: Project, ground: list[Point] | None = None) -> None:
-    """The values that follow from the others: the floor area ratio, the flats, the lifts of one storey. Without a
+    """The values that follow from the others: the floor area ratio, the storeys, the lifts of one storey. Without a
     site plan the parcel's area is the written one, the building's place the ground floor's outline."""
-    item = next(iter(project.of("proje")), None)
-    if item is None:
-        merge(project, {}, [], 0)
-        item = project.of("proje")[0]
-    plans = [p for p in project.parts if p.storeys]
-    if "kat_adedi" not in item.values and plans:
-        above = [s for p in plans for s in p.storeys if not storey_key(s).startswith("b")]
-        item.values["kat_adedi"] = Value(len(above), note="kat planlarının başlıklarından")
-        item.values["toplam_kat"] = Value(sum(len(p.storeys) for p in plans), note="kat planlarının başlıklarından")
-    lifts = [sum(1 for i in project.of("asansör") if i.part == n) for n, p in enumerate(project.parts) if p.storeys]
-    if lifts:
-        item.values["asansor_sayisi"] = Value(max(lifts))
-    if "parsel_alani" not in item.values and (whole := written(project, "Parsel alanı")):
-        item.values["parsel_alani"] = Value(whole, note=TYPED)
-        if "taban_alani" not in item.values and ground:
-            item.values["taban_alani"] = Value(round(area(ground), 2), note="zemin kat planının dış hattından")
-        if built := item.values.get("taban_alani"):
-            item.values["taks"] = Value(round(built.amount / whole, 3), note=built.note)
-    parcel, foot, storeys = (item.values.get(n) for n in ("parsel_alani", "taban_alani", "kat_adedi"))
+    plans = [(n, p) for n, p in enumerate(project.parts) if p.storeys]
+    if plans:
+        above = sum(not storey_key(s).startswith("b") for _, p in plans for s in p.storeys)
+        note = "kat planlarının başlıklarından"
+        merge(project, {"kat_adedi": Value(above, note=note), "toplam_kat": Value(sum(len(p.storeys) for _, p in plans), note=note)})
+        lifts = {n: [i for i in project.of("asansör") if i.part == n] for n, _ in plans}
+        most = max(lifts, key=lambda n: len(lifts[n]))
+        shapes = [replace(s, of=("asansor_sayisi",)) for i in lifts[most] for s in i.shapes]
+        merge(project, {"asansor_sayisi": Value(len(lifts[most]))}, shapes, most if shapes else NOWHERE)
+    known = project.sizes()
+    if "parsel_alani" not in known and (whole := written(project, "Parsel alanı")):
+        values = {"parsel_alani": Value(whole, note=TYPED)}
+        foot = known.get("taban_alani") or (Value(round(area(ground), 2), note="zemin kat planının dış hattından") if ground else None)
+        if foot:
+            values |= {"taban_alani": foot, "taks": Value(round(foot.amount / whole, 3), note=foot.note)}
+        merge(project, values)
+        known = project.sizes()
+    parcel, foot, storeys = (known.get(n) for n in ("parsel_alani", "taban_alani", "kat_adedi"))
+    # What is worked out over the parcel is shown on it.
+    site = next((i.part for i in project.of("proje") if "parsel_alani" in i.values), NOWHERE)
     total = written(project, "Toplam inşaat alanı")
     if total:
-        item.values["insaat_alani"] = Value(total, note="çizimdeki tablodan")
+        merge(project, {"insaat_alani": Value(total, note="çizimdeki tablodan")}, part=site)
     if parcel and total:
-        item.values["emsal"] = Value(round(total / parcel.amount, 3), AT_MOST, "yazılan toplam inşaat alanından; emsal dışı alanlar düşülmedi")
+        merge(project, {"emsal": Value(round(total / parcel.amount, 3), AT_MOST, "yazılan toplam inşaat alanından; emsal dışı alanlar düşülmedi")}, part=site)
     elif parcel and foot and storeys:
-        item.values["emsal"] = Value(round(foot.amount * storeys.amount / parcel.amount, 3), AT_MOST, "taban alanı × kat adedi; emsal dışı alanlar düşülmedi")
+        merge(project, {"emsal": Value(round(foot.amount * storeys.amount / parcel.amount, 3), AT_MOST, "taban alanı × kat adedi; emsal dışı alanlar düşülmedi")}, part=site)
+
+
+def unseen(project: Project) -> str:
+    """Why the building may hold more than its plans show; empty when every storey of the section has its plan."""
+    drawn = {storey_key(k.storey): k.storey for k in project.of("kat")}
+    if not drawn:
+        return "kesit bulunamadı; bodrum kat olup olmadığı bilinmiyor"
+    planned = {storey_key(s) for p in project.parts for s in p.storeys}
+    left = [name for key, name in drawn.items() if key not in planned]
+    return f"{listed([within(n) for n in left])} planı dosyada yok" if left else ""

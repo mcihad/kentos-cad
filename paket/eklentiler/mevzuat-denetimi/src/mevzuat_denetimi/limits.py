@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from .rules import AT_LEAST_OP, AT_MOST_OP
 
 _NUMBER = re.compile(
-    r"(?<![\d/.,-])(\d+(?:[.,]\d+)?)\s*(m2|m²|metrekare|metre|santimetre|cm|mm|m\b|%|kat\b|adet\b)?(?![\d/])", re.IGNORECASE
+    r"(?<![\d/.,-])(?:(%|\byüzde)\s*)?(\d+(?:[.,]\d+)?)\s*(m2|m²|metrekare|metre|santimetre|cm|mm|m\b|%|kat\b|adet\b)?(?![\d/])", re.IGNORECASE
 )
 _LEAST_AFTER = re.compile(
     r"\b(az|düşük|küçük|dar|kısa|alçak|altında|aşağı)\s+(olamaz|olmamak|olmayacak|olmaması|olmaz|yapılamaz|bırakılamaz)|fazla\s+yaklaş|düşürülemez|düşürülebilir|kadar düşür"
@@ -44,7 +44,7 @@ def limits_in(text: str) -> list[Limit]:
     over = AT_LEAST_OP if _LEAST_LIST.search(head) else AT_MOST_OP if _MOST_LIST.search(head) else ""
     out = []
     for found in _NUMBER.finditer(flat):
-        unit = UNITS.get((found[2] or "").lower(), "")
+        unit = "%" if found[1] else UNITS.get((found[3] or "").lower(), "")
         after = re.split(r"(?<=[a-zçğıöşü])[.](?:\s|$)", flat[found.end() : found.end() + 240].lower())[0]
         before = flat[max(0, found.start() - 45) : found.start()].lower()
         least, most = _LEAST_BEFORE.search(before), _MOST_BEFORE.search(before)
@@ -54,7 +54,7 @@ def limits_in(text: str) -> list[Limit]:
             least, most = (a, None) if a and (not b or a.start() < b.start()) else (None, b)
         op = AT_LEAST_OP if least and not most else AT_MOST_OP if most and not least else over
         around = flat[max(0, found.start() - 60) : found.end() + 40].strip()
-        out.append(Limit(float(found[1].replace(",", ".")), unit, op, around))
+        out.append(Limit(float(found[2].replace(",", ".")), unit, op, around))
     return out
 
 

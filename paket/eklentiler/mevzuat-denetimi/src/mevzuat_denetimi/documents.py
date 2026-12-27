@@ -138,7 +138,10 @@ def clean(text: str) -> str:
 
 
 def _ends(line: str) -> bool:
-    if line[-1] in ".:;!?":
+    # The notes of an amendment end no sentence, and a paragraph of nothing else is a whole one; a sentence may end
+    # within its own brackets.
+    said = _PARAGRAPH.sub("", _ARTICLE.sub("", _unnoted(line)))
+    if not said or said.rstrip(")”\"")[-1:] in tuple(".:;!?"):
         return True
     # An article's first words, cut only by the page's width, are no heading.
     return _is_heading(line) and not (_ARTICLE.match(line) and _ARTICLE.sub("", line))

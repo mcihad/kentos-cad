@@ -16,7 +16,7 @@ from .layer_names import LONGEST, ask, better, codes, contents, fault, plain
 from .project import Drawn, File, Item, Layer, Part, Project, Shape
 from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW, Outcome
 from .sheets import Thing
-from .vocabulary import FACADE, FLOOR, ROOF, SECTION, SITE, fold, layer_role, listed, sentence, storey_key
+from .vocabulary import FACADE, FLOOR, ROOF, SECTION, SITE, fold, layer_role, listed, opening, sentence, storey_key
 
 #: How many places of one kind are outlined on a picture; more would hide the plan.
 MOST_SHOWN = 60
@@ -183,11 +183,11 @@ def emsal_layers(project: Project) -> Found:
     for kind, about in _EMSAL.items():
         name = f"MM-EMSL-{kind}"
         if kind in found:
-            out.outcomes.append(place(KEPT, about.capitalize(), Item("", "katman", name)))
+            out.outcomes.append(place(KEPT, opening(about), Item("", "katman", name)))
         elif kind != "DIGER":
-            out.outcomes.append(_emsal(BROKEN, about.capitalize(), "katmanı yok", name))
+            out.outcomes.append(_emsal(BROKEN, opening(about), "katmanı yok", name))
         elif found:
-            out.outcomes.append(_emsal(REVIEW, about.capitalize(), "katmanı yok", name, note="projede böyle bir alan yoksa bu katman gerekmez"))
+            out.outcomes.append(_emsal(REVIEW, opening(about), "katmanı yok", name, note="projede böyle bir alan yoksa bu katman gerekmez"))
     colors = Counter(x.color for x in found.values())
     for color, n in colors.items():
         if n > 1 and color:
@@ -549,6 +549,6 @@ def one_drawing(project: Project) -> Found:
         storey = next((c for s in p.storeys if (c := _storey_code(s))), "") or "NNN"
         name = f"ABC123_00_MM_XXXX_{_NAMED[p.kind]}_{storey}"
         names[name] += 1
-        title = sentence(p.title) or named[p.kind].capitalize()
+        title = sentence(p.title) or opening(named[p.kind])
         out.outcomes.append(place(BROKEN, "Tek çizim", Item("", "dosya", title), cells=[title, f"{name}_{names[name]:02d}_000"]))
     return out

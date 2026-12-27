@@ -17,12 +17,12 @@ resmi üzerinde kırmızıyla gösterir ve maddesiyle birlikte **PDF rapor** yaz
 | Sıra | Aşama | Bakılan |
 |---|---|---|
 | 1 | İmar ve yaklaşma mesafeleri | Yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS, kat adedi |
-| 2 | Yükseklik, çatı ve çıkmalar | Kat ve bina yükseklikleri, çıkma, saçak, mahya |
+| 2 | Yükseklik, çatı ve çıkmalar | Kat ve bina yükseklikleri, çıkma, saçak, mahya, çatı eğimi |
 | 3 | Giriş, merdiven ve asansör | Bina girişi, ortak merdiven, asansör, ışıklık ve hava bacaları |
 | 4 | Bağımsız bölümler | Mahal ölçüleri, koridorlar, kapı ve pencereler |
 | 5 | Yangın ve kaçış | Kaçış merdiveni, kaçış uzaklığı, çıkışlar, yangın bölmeleri |
-| 6 | Erişilebilirlik | Rampa, kapı, asansör ve dolaşım |
-| 7 | Otopark ve sığınak | Yerlerin sayısı ve ölçüsü |
+| 6 | Erişilebilirlik | Bina girişine engelli erişimi, giriş rampasının eğimi |
+| 7 | Otopark ve sığınak | Otopark yerlerinin sayısı, ölçüsü ve önündeki yol; otopark kapısı ve rampası; sığınağın gerekip gerekmediği, alanı, yüksekliği |
 | 8 | Dijital proje (BIM) | Katman, blok ve dosya adları, mahal numaraları, yazı, çizgi tipi, taramalar |
 
 Çizimde yazmayan ya da yanlış okunan bilgiyi (kullanım, nizam, TAKS, bahçe mesafeleri …) panele yazarsınız; sizin
@@ -30,10 +30,10 @@ yazdığınız önce gelir ve o çizim için saklanır.
 
 ## Belgeler: kendi yönetmeliğiniz ve plan notunuz
 
-Eklenti şu belgelerle gelir: Planlı Alanlar İmar Yönetmeliği, Binaların Yangından Korunması Hakkında Yönetmelik, Dijital
-Proje (BIM) Yönetmeliği ile EK-2, EK-3 ve EK-4, Sivas Belediyesi İmar Yönetmeliği. Belediyenin yönetmeliği kendi yerinde
-geçerlidir: **Kurum ayarları**nda kurumun adı “Sivas …” olunca denetime girer, başka kurumda kapalıdır. Her kurum kendi
-belgesini **Belgeler** panelinden ekler:
+Eklenti şu belgelerle gelir: Planlı Alanlar İmar Yönetmeliği, Binaların Yangından Korunması Hakkında Yönetmelik, Otopark
+Yönetmeliği ile Ek-1 tablosu, Sığınak Yönetmeliği, Dijital Proje (BIM) Yönetmeliği ile EK-2, EK-3 ve EK-4, Sivas
+Belediyesi İmar Yönetmeliği. Belediyenin yönetmeliği kendi yerinde geçerlidir: **Kurum ayarları**nda kurumun adı
+“Sivas …” olunca denetime girer, başka kurumda kapalıdır. Her kurum kendi belgesini **Belgeler** panelinden ekler:
 
 - **Belge ekle:** PDF, Word (docx) ya da düz metin. Yönetmelik maddelerine ve fıkralarına, plan notu numaralarına ayrılır.
   Taranmış PDF'te yazı yoktur; metnini ekleyin.
@@ -44,7 +44,8 @@ belgesini **Belgeler** panelinden ekler:
 
 Aynı ölçüye birden çok belge sınır koyarsa önce plan ve plan notu, sonra kurumun kendi kuralı, belediyenin yönetmeliği ve
 Planlı Alanlar İmar Yönetmeliği uygulanır (o yönetmeliğin 69. maddesi). Hüküm bir kez, bağlayan maddesiyle yazılır.
-Yangın ve dijital proje yönetmelikleri yerel hükümle değişmez. Yalnız yapay zekânın okuduğu bir hüküm, hazır kuralın
+Yangın, otopark, sığınak ve dijital proje yönetmelikleri yerel hükümle yumuşamaz; belediyenin ya da planın daha çok
+istediği (ör. daireye 1 otopark yeri) onlarla birlikte denetlenir. Yalnız yapay zekânın okuduğu bir hüküm, hazır kuralın
 bulduğu aykırılığı silmez: bulgu incelemeye kalır.
 
 **Kurum ayarları**nda kurumun adı, birimi, amblemi ve denetleyen kişi yazılır; raporun başında görünür. **Kurum paketi**
@@ -75,8 +76,10 @@ belgeler, `denetimler/` son 40 denetim ve resimleri, `projeler/` çizim başına
 - Rapor ön denetimdir; ilgili idarenin incelemesinin ve onayının yerine geçmez.
 - Çizimde gösterilmeyen şey denetlenmez, “çizimde bilgisi eksik” diye yazılır. Rapor, hesap, malzeme ve tesisat isteyen
   hükümler “belgesinden bakılacak” listesindedir.
-- Otopark ve Sığınak yönetmelikleri ile TS 9111 eklentiyle gelmez; bu aşamalar eklenti belgelerindeki hükümlerle ve
-  kurumun ekleyeceği belgelerle denetlenir.
+- Gereken otopark ve sığınak konut ve dükkân için hesaplanır; başka kullanımda (okul, otel, hastane …) gereken sayı
+  yönetmeliğin o kullanıma ayırdığı satırdan elle bulunur.
+- TS 9111 gibi standartların metni eklentiyle gelmez (dağıtımı serbest değildir). Erişilebilirlik, gelen belgelerin
+  hükümleriyle ve kurumun ekleyeceği belgelerle denetlenir.
 - Dijital Proje Yönetmeliği 1.9.2027'de yürürlüğe girer; o güne kadar bulguları hazırlık içindir.
 
 ## Geliştirme

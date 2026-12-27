@@ -1,104 +1,34 @@
-"""The ways out. On the copy every storey, flat and room gets its name, so that KentOS's own escape walk knows a flat's
-door from the stair's and the stair from the street; what it walks is measured here: from a flat's farthest corner to
-its door, from there to the stair or outside, and from the stair's foot to the building's door."""
+"""The ways out, from KentOS's own walk through the named rooms: from a flat's farthest corner to its door, from there to
+the stair or outside, and from the stair's foot to the building's door."""
 
 from __future__ import annotations
 
 import math
-from collections import defaultdict
-from typing import Any
 
 from .coded import Found, check, place
-from .floors import Floor, Opening, Room
+from .floors import Floor, Home, Room
 from .geometry import Point, box_of, centre, distance
+from .homes import elevation, is_ground
 from .project import AT_LEAST, AT_MOST, Item, Project, Shape, Value
 from .rules import KEPT, LACKING, OUTSIDE, kinds_of
-from .vocabulary import fold, storey_key
+from .vocabulary import fold
 
 #: The floor area for one person (BYKHY Ek-5/A), by the words of a shop's name; the first line that has one.
 PERSONS = ((("ofis", "buro"), 10.0), (("lokanta", "restoran", "kafe", "cafe", "kahve"), 1.5), ((), 5.0))
-#: How KentOS is told that a stair's further pieces, and the stair where the street is the way out, are no exits.
-PIECE = "Kol"
 
 
-def read_escape(copy: Any, project: Project, floors: list[Floor]) -> None:
-    """Writes the escape's measures into the project; a plan no way out can be walked on is told in its notes."""
-    try:
-        rooms = _walk(copy, floors)
-    except Exception as refused:  # noqa: BLE001 — the other stages go on without it
-        project.notes.append(f"Kaçış yolları yürünemedi ({refused}); kaçış uzaklıkları denetlenmedi.")
-        return
-    serial: dict[str, int] = defaultdict(int)
+def read_escape(project: Project, floors: list[Floor], walks: dict[str, dict]) -> None:
+    """Writes the escape's measures into the project; ``walks``: every room's way out by its object."""
     for floor in floors:
-        for flat in range(floor.flats):
-            _flat(project, floor, [r for r in floor.rooms if r.flat == flat], rooms, serial)
+        for home in floor.homes:
+            (_flat if home.kind == "daire" else _shop)(project, floor, home, walks)
         for room in floor.rooms:
-            if room.kind == "dükkân":
-                _shop(project, floor, room, rooms, serial)
-            elif room.kind == "yangın güvenlik holü":
+            if room.kind == "yangın güvenlik holü":
                 _hall(project, floor, room)
-        _exits(project, floor, rooms, serial)
+        _exits(project, floor, walks)
 
 
 # ---------------------------------------------------------------- the walk
-def elevation(floor: Floor) -> float:
-    """How a storey stands to the street: only the ground floor and a basement lead outside."""
-    key = storey_key(floor.part.storeys[0]) if floor.part.storeys else "z"
-    if key == "z":
-        return 0.0
-    if key.startswith("b"):
-        return -3.0 * int(key[1:] or 1)
-    return 3.0 * int(key) if key.isdigit() else 3.0
-
-
-def is_ground(floor: Floor) -> bool:
-    return elevation(floor) == 0.0
-
-
-def _walk(copy: Any, floors: list[Floor]) -> dict[str, dict]:
-    """Every room's walk by its object: KentOS's ``escape`` of it."""
-    from kentos.cad import levels, program, settings, spaces
-    from kentos.cad.types import ArchSettings, BuildingProgram, ProgramAssign, SetSpacesOperation
-
-    settings.set(copy, arch=ArchSettings.from_json({"levels": [{"id": f"k{n}", "name": f.storey or f"Kat {n}", "elevation": elevation(f), "height": 3.0} for n, f in enumerate(floors)]}))
-    units, assign = [], []
-    for n, floor in enumerate(floors):
-        levels.assign(copy, level=f"k{n}", uids=floor.walls + [u for r in floor.rooms for u in r.uids])
-        groups: dict[str, list[Room]] = defaultdict(list)
-        for i, room in enumerate(floor.rooms):
-            if room.flat >= 0 or room.kind == "dükkân":
-                groups[f"k{n}-{room.flat}" if room.flat >= 0 else f"k{n}-d{i}"].append(room)
-            stair = room.kind == "merdiven" and room.flat < 0 and not is_ground(floor)
-            for uid in room.uids:
-                # Of a stair in pieces one is the exit, or it would be counted as two ways out.
-                name = ("Merdiven" if uid == _entry(floor, room) else PIECE) if stair else PIECE if room.kind == "merdiven" else room.name or "Adsız"
-                spaces.edit(copy, uids=[uid], operation=SetSpacesOperation(name=name))
-        for id, rooms in groups.items():
-            units.append({"id": id, "number": id, "kind": "unit", "nature": "Daire", "name": rooms[0].unit or id})
-            assign.append(ProgramAssign.from_json({"unit": id, "uids": [u for r in rooms for u in r.uids]}))
-    if units:
-        program.edit(copy, program=BuildingProgram.from_json({"units": units}), assign=assign)
-    facts = copy.audit_facts()["project"]
-    return {r["uid"]: r.get("escape") or {} for r in (facts.get("architecture") or {}).get("rooms", [])}
-
-
-def _entry(floor: Floor, room: Room) -> str:
-    """The piece of a stair its door stands in: the first one a door touches, else the first."""
-    doors = [middle_of(o) for o in floor.openings if o.form == "door" and floor.rooms.index(room) in o.sides]
-    for uid in room.uids:
-        ring = floor.rings.get(uid)
-        box = box_of(ring) if ring else None
-        if box and any(box[0] - 0.4 <= x <= box[2] + 0.4 and box[1] - 0.4 <= y <= box[3] + 0.4 for x, y in doors):
-            return uid
-    return room.uids[0]
-
-
-def middle_of(opening: Opening) -> Point:
-    box = box_of(opening.ring)
-    assert box is not None
-    return centre(box)
-
-
 def _path(walk: dict | None) -> list[Point]:
     return [(p[0], p[1]) for p in (walk or {}).get("path", [])]
 
@@ -120,15 +50,15 @@ def _long(path: list[Point]) -> float:
 
 
 # ---------------------------------------------------------------- a flat and a shop
-def _flat(project: Project, floor: Floor, rooms: list[Room], walks: dict[str, dict], serial: dict[str, int]) -> None:
+def _flat(project: Project, floor: Floor, home: Home, walks: dict[str, dict]) -> None:
     """The flat's farthest corner to its door, and its door to the storey's way out."""
-    own = [walks.get(u, {}) for r in rooms for u in r.uids]
+    own = [walks.get(u, {}) for r in home.rooms for u in r.uids]
     inner = [w for w in own if w.get("entrance")]
-    if not inner:
+    if home.item is None or not inner:
         return
     far = max(inner, key=lambda w: w["entrance"]["length"])
     values = {"kapiya_uzaklik": Value(round(far["entrance"]["length"], 2))}
-    shapes = [Shape("path", _path(far["entrance"]), of="kapiya_uzaklik")]
+    shapes = [Shape("path", _path(far["entrance"]), of=("kapiya_uzaklik",))]
     out = [w for w in inner if w.get("exit")]
     if out:
         longest = max(out, key=lambda w: w["exit"]["length"] - w["entrance"]["length"])
@@ -138,31 +68,34 @@ def _flat(project: Project, floor: Floor, rooms: list[Room], walks: dict[str, di
         values["cikisa_tek_yon"] = Value(round(one, 2))
         if not is_ground(floor):
             values["ulasilan_merdiven_sayisi"] = Value(longest["exit"]["exits"])
-        tail = _after(_path(longest["exit"]), before)
-        shapes += [Shape("path", tail, of=name) for name in ("cikisa_uzaklik", "cikisa_tek_yon", "ulasilan_merdiven_sayisi")]
+        shapes.append(Shape("path", _after(_path(longest["exit"]), before), of=("cikisa_uzaklik", "cikisa_tek_yon", "ulasilan_merdiven_sayisi")))
     elif not any(w.get("storeyExits") for w in inner):
         project.notes.append(f"{floor.storey}: merdiven ya da dış kapı bulunamadı; kapıdan çıkışa uzaklık ölçülemedi.")
-    serial["D"] += 1
-    unit = rooms[0].unit
-    project.items.append(Item(f"D{serial['D']}", "daire", unit or "Konut", role="konut", storey=floor.storey, unit=unit, part=floor.index, values=values, shapes=shapes, uids=[u for r in rooms for u in r.uids]))
+    home.item.values |= values
+    home.item.shapes += shapes
 
 
-def _shop(project: Project, floor: Floor, room: Room, walks: dict[str, dict], serial: dict[str, int]) -> None:
+def _shop(_: Project, floor: Floor, home: Home, walks: dict[str, dict]) -> None:
     """How many people a shop holds, how many doors it has to the street and how far the farthest corner is from one."""
-    index = floor.rooms.index(room)
-    doors = sum(1 for o in floor.openings if o.form != "window" and index in o.sides and None in o.sides)
-    each = next(area for words, area in PERSONS if not words or any(w in fold(room.name) for w in words))
+    if home.item is None:
+        return
+    indexes = {floor.rooms.index(r) for r in home.rooms}
+    doors = sum(1 for o in floor.openings if o.form != "window" and indexes & set(o.sides) and None in o.sides)
+    each = next(area for words, area in PERSONS if not words or any(w in fold(home.item.label) for w in words))
+    # A shop's store and washroom hold nobody of their own.
+    sold = [r for r in home.rooms if r.kind == "dükkân"] or home.rooms
+    net = math.fsum(r.net for r in sold)
     values = {
-        "kullanici_sayisi": Value(math.ceil(room.net / each - 1e-9), AT_LEAST, f"net {room.net:.0f} m², kişi başına {each:g} m²; brüt alanla artar".replace(".", ",", 1)),
+        "kullanici_sayisi": Value(math.ceil(net / each - 1e-9), AT_LEAST, f"net {net:.0f} m², kişi başına {each:g} m²; brüt alanla artar".replace(".", ",", 1)),
         "dis_kapi_sayisi": Value(doors),
     }
-    shapes = [Shape("area", r, of=n) for n in ("kullanici_sayisi", "dis_kapi_sayisi") for r in room.rings]
-    walk = max((w for u in room.uids if (w := walks.get(u, {}).get("exit"))), key=lambda w: w["length"], default=None)
+    shapes = [Shape("area", ring, of=("kullanici_sayisi", "dis_kapi_sayisi")) for r in sold for ring in r.rings]
+    walk = max((w for r in home.rooms for u in r.uids if (w := walks.get(u, {}).get("exit"))), key=lambda w: w["length"], default=None)
     if walk and doors:
         values["dis_kapiya_uzaklik"] = Value(round(walk["length"], 2))
-        shapes.append(Shape("path", _path(walk), of="dis_kapiya_uzaklik"))
-    serial["T"] += 1
-    project.items.append(Item(f"T{serial['T']}", "dükkân", room.name, role="dükkân", storey=floor.storey, unit=room.unit, part=floor.index, values=values, shapes=shapes, uids=room.uids))
+        shapes.append(Shape("path", _path(walk), of=("dis_kapiya_uzaklik",)))
+    home.item.values |= values
+    home.item.shapes += shapes
 
 
 def _hall(project: Project, floor: Floor, room: Room) -> None:
@@ -179,10 +112,10 @@ def _hall(project: Project, floor: Floor, room: Room) -> None:
 
 
 # ---------------------------------------------------------------- the storey's stairs
-def _exits(project: Project, floor: Floor, walks: dict[str, dict], serial: dict[str, int]) -> None:
+def _exits(project: Project, floor: Floor, walks: dict[str, dict]) -> None:
     """The storey's common stairs, how many of them are closed off, and on the ground floor the way from each outside."""
     drawn = [i for i in project.of("merdiven") if i.part == floor.index and i.role != "iç merdiven"]
-    stairs = [r for r in floor.rooms if r.kind == "merdiven" and r.flat < 0]
+    stairs = [r for r in floor.rooms if r.kind == "merdiven" and not r.lived]
     loose = [i for i in drawn if not any(r.has(_middle(i)) for r in stairs)]
     closed = outside = 0
     for room in stairs:
@@ -208,8 +141,7 @@ def _exits(project: Project, floor: Floor, walks: dict[str, dict], serial: dict[
     if is_ground(floor):
         values["disari_acilan_merdiven_sayisi"] = Value(outside)
     shapes = [Shape("area", ring) for r in stairs for ring in r.rings] + [s for i in loose for s in i.shapes if s.kind == "area"]
-    serial["X"] += 1
-    project.items.append(Item(f"X{serial['X']}", "kat çıkışı", "Ortak merdiven" if len(shapes) else "Kat çıkışı", role=where, storey=floor.storey, part=floor.index, values=values, shapes=shapes or [Shape("area", floor.outline)]))
+    floor.add("X", "kat çıkışı", "Ortak merdiven" if shapes else "Kat çıkışı", role=where, values=values, shapes=shapes or [Shape("area", floor.outline)])
 
 
 def _middle(item: Item) -> Point:
@@ -227,7 +159,7 @@ def _foot(room: Room, item: Item, walks: list[dict | None]) -> None:
     rest = path[last + 1 :]
     item.values["merdiven_cikis_uzakligi"] = Value(round(_long(rest), 2))
     if len(rest) > 1:
-        item.shapes.append(Shape("path", rest, of="merdiven_cikis_uzakligi"))
+        item.shapes.append(Shape("path", rest, of=("merdiven_cikis_uzakligi",)))
 
 
 # ---------------------------------------------------------------- the exemption

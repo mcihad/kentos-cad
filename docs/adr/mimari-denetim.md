@@ -22,7 +22,9 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
   şeritte kendi düğmesi, kendi saklanan denetimi ve kendi raporu vardır; şerit, komutlar ve panel bu tablodan üretilir. (9522)
 - **§2 Model yorumlar, kod ölçer.** Dil modeline her seferinde tek hüküm ve çizimden ölçülenler verilir; hükmün bu projede
   hangi ölçüye hangi sınırı koyduğunu söyler, karşılaştırmayı kod yapar. Hükümde yazmayan sınır, ters yönlü koşul, hükümde
-  geçmeyen alıntı ve ölçüyle çelişen sonuç geri çevrilir. Sonuca varmayan hüküm uzman incelemesidir, uygun sayılmaz. (9522)
+  geçmeyen alıntı ve ölçüyle çelişen sonuç geri çevrilir. Sonuca varmayan hüküm uzman incelemesidir, uygun sayılmaz.
+  Deneme (DeepSeek, kurmaca 11 maddelik plan notu): konulara ayırma tek çağrı, 3,9 sn; tam denetim 8 hükmü 19 turda sordu,
+  26,2 sn sürdü ve nota konan dört aykırılığın dördünü buldu; ikinci denetim hiç sormadan 5,7 sn'de aynı sonucu verdi. (9522)
 - **§3 Hazır kurallar.** Gelen belgelerin ölçülebilen hükümlerinin kuralı `denetimler.json`'dadır ve ajansız çalışır;
   varsayılan yöntem önce onlardır. Yöntem “ikisi birden” seçilince modelle karşılaştırılır, ayrılık raporda yazar. (9522)
 - **§4 Belge veridir.** Yönetmelik, plan notu ve kurum kuralı aynı biçimdedir (`belge.json`, `metin.txt`,
@@ -40,27 +42,52 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
   Bir parçası ölçülemeyen hüküm uygun değil “bilgi eksik”tir. (9522)
 - **§8 Bir hüküm bir kez söylenir.** Aynı ölçüde plan ve plan notu, kurumun yazdığı kural, belediyenin yönetmeliği, PAİY
   sırasıyla uygulanır; alttakinin aynı ölçüsü “uygun” diye de yazılmaz, aynı belge isteği bir kez listelenir.
-  PAİY 69'un değiştirilemez saydığı maddeleri ile yangın ve dijital proje yönetmelikleri kimseye yer vermez. Yalnız modelin
-  okuduğu hüküm, hazır kuralın bulduğu aykırılığı silmez: inceleme olur. (9522)
+  PAİY 69'un değiştirilemez saydığı maddeleri ile yangın, otopark, sığınak ve dijital proje yönetmelikleri kimseye yer
+  vermez; yerelin daha sıkı isteği (Otopark 8/2) onların yanında ayrıca denetlenir. Yalnız modelin okuduğu hüküm, hazır
+  kuralın bulduğu aykırılığı silmez: inceleme olur. (9522)
 - **§9 Bahçenin kat sayısı yükseklikten bulunur** (3,00 m bir kat; 2,50 m'yi aşan artık bir kat: PAİY 23/1-d). Çıkma,
   üzerinde durduğu bahçenin yaklaşma sınırından ölçülür. Merdivenin kata vardığı sahanlık ara sahanlıktan ayrı ölçüdür. (9522)
 - **§10 Rapor PDF'tir** (`reportlab`, BSD; resim `pillow`, HPND; okuma `pypdf`, BSD): eklentinin kendi ortamındadır,
   programa bağımlılık katmaz. Madde metni, ölçülen, istenen, işaretli yer, kişinin kararı ve önceki denetime göre
-  değişen birlikte yazılır. (9522)
+  değişen birlikte yazılır. Uzun hükmün yalnız ölçüyü taşıyan cümleleri alıntılanır, atlanan yer “…” ile görünür. (9522)
+- **§11 Kesit.** Katı döşemesi belirler: kot yazıları arasında döşemenin üstünde duran kattır, kapı ve denizlik kotu kat
+  sayılmaz. Yazı çizginin üstünde durabilir (en çok 0,60 m). Birden çok kesitte en çok katı gösteren, ölçekli çizilmiş
+  olan önce gelir; öbürü eksik katı tamamlar, ayrı söylediği yükseklik kendi adıyla ayrıca denetlenir. Tabii zemin
+  yazısından, yazı yoksa bodrumun üstündeki ya da −1,50 m'ye kadarki adsız kottan bulunur. (9522)
+- **§12 Bağımsız bölüm katlar arasında birdir.** Mutfağı olmayan ve kat holüne kapısı açılmayan mahaller altındaki, yoksa
+  üstündeki daireye aittir. Brüt alan KentOS'un kendi ölçüsüdür (PAİY 4/1-ğ); balkon, ışıklık ve hava bacası girmez. (9522)
+- **§13 Otopark.** Yer; dikdörtgenden, çizgilerden ya da araç sembolünden okunur; çizilen sayı yazılanla karşılaştırılır.
+  Gereken sayı Ek-1'in konut ve ticaret satırlarındandır. Satır sınırına 0,5 m²'den yakın dairenin satırı açık bırakılır:
+  en az ve en çok birlikte hesaplanır, arada kalan incelemedir. Bir katın planı yoksa sayı “en az”dır. 250 m²'den küçük
+  ya da cephesi 9 m'den dar parselde yarısı aranır, kalanı incelemedir (8/2). Yerin bahçesi, önündeki yol (doğrudan yola
+  açılan yerde aranmaz), kapı ve rampa ölçülür. Konut ve dükkân dışındaki kullanımın sayısı elle bulunur. (9522)
+- **§14 Sığınak.** Kişi sayısı 8/a'dandır (1 odalı 2, 2 odalı 3, daha çoğu 4 kişi); oturma odası sayılmadan ve sayılarak
+  iki ayrı sonuç verirse arası incelemedir. Bağımsız bölümü ondan az konutta ve 1.500 m²'den az karma yapıda aranmaz (7).
+  Tuvalet ve mutfak nişi alandan düşülür. Kapalı otoparkı olan yapıda eksik alan aykırı değil incelemedir: otopark sığınak
+  niteliğinde yapılabilir (14). (9522)
+- **§15 Rampa ve engelli erişimi.** Rampa adından, yoksa genişliğinden ve eğiminden tanınır; eğimi yazılandır. 30/12'nin
+  eğimi yükselmeye bağlıdır: %8,3'ü geçen aykırı, %5–8,3 arası yükselme bilinmeden incelemedir. (9522)
 
-Kanıt: örnek apartmanın (`samples/mevzuat_ornek.py`) bilinen 17 imar ve 7 dijital proje aykırılığının hepsi bulunur,
-başka aykırılık bulunmaz; 9 katlısı yangın yönetmeliğinin altı hükmüne daha takılır. Kurum Sivas olunca aynı apartmanın
-yan bahçesi yalnız belediyenin maddesiyle söylenir, arka bahçesi de kalır (6,60 m; istenen h/2 = 6,75 m). Tam denetim
-(27 resim ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5 sn'ye indi.
+Kanıt: `samples/mevzuat_ornek.py` üç yapı çizer ve her birinin bilinen aykırılıklarını yazar; tam denetim hepsini bulur,
+başka aykırılık bulmaz. Dört katlısında 18 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan
+sekiz ölçü daha; bodrumlusunda (kapalı otopark, sığınak, iki rampa) ilkinin iç ölçüleri ve sekiz ölçü. Kurum Sivas olunca
+ilkinin yan bahçesi yalnız belediyenin maddesiyle söylenir, arka bahçesi de kalır (6,60 m; istenen h/2 = 6,75 m). Tam
+denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5 sn'ye indi.
 
 | İş | MCP | Asistan | Python | Eklenti |
 |---|---|---|---|---|
 | Denetim aşamaları | yok: sonraki dilimde eklenti komutu çalıştırma ile | yok: aynı | yok: betik `cad.arch.audit`'i çağırır | var |
 | Eski kural denetimi (`cad.arch.audit`) | var | var | var | var |
 
+Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 28 (15), Sivas 30 (20), BYKHY 20 (22), Otopark 12 (8), Sığınak
+3 (5). PAİY'nin son eklenenleri 15/7, 28/6, 30/11–13, 34/9–10, 39/2 ve 48/5; Sivas'ın 40/5-g'si (çatı eğimi en çok %40).
+
 Kaynaklar: PAİY (RG 3.7.2017/30113, son değişiklik RG 24.12.2026/33470), BYKHY (RG 19.12.2007/26735, son değişiklik
-RG 1.7.2025/32943), Dijital Proje Yönetmeliği ve ekleri (RG 5.8.2026/33331), Sivas Belediyesi İmar Yönetmeliği
-(RG 10.11.2022/32009, değişiklik RG 16.5.2026/33255).
+RG 1.7.2025/32943), [Otopark Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.24408.pdf) ve
+[Ek-1'i](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.24408-Ek.docx) (RG 22.2.2018/30340, son değişiklik
+RG 27.12.2025/33120), [Sığınak Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.4883.pdf)
+(RG 25.8.1988/19910, son değişiklik RG 7.11.2025/33070), Dijital Proje Yönetmeliği ve ekleri (RG 5.8.2026/33331), Sivas
+Belediyesi İmar Yönetmeliği (RG 10.11.2022/32009, değişiklik RG 16.5.2026/33255).
 
 ## Yapı yönetmeliği
 

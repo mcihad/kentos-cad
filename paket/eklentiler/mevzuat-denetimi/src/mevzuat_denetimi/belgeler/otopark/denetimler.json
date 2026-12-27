@@ -1,0 +1,496 @@
+{
+ "about": "Otopark Yönetmeliği'nin mimari projeden ölçülebilen hükümleri: konusu, ölçüleri ve metinden okunup elle doğrulanmış koşulları; çizimden okunamayanlarda neye bakılacağı.",
+ "clauses": {
+  "4-1-a": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "sayısı madde 8 ile, istisnası (e) ve (f) bentleriyle birlikte bakılır"
+  },
+  "4-1-b": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "istisnaları madde 5/1-ç ile birlikte bakılır"
+  },
+  "4-1-c": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "yönetim kuralı"
+  },
+  "4-1-ç": {
+   "topic": "otopark",
+   "measures": [
+    "kapali_otopark_alani"
+   ],
+   "paper": {
+    "when": "known(otopark_sayisi, 1) > 0",
+    "why": "manevra alanının ve şeklinin planda gösterilip gösterilmediğine bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Kapalı otoparkta araç başına alan",
+     "measure": "kapali_otopark_alani",
+     "op": "en az",
+     "limit": "20 * kapali_otopark_sayisi",
+     "when": "known(kapali_otopark_sayisi, 0) > 0",
+     "absent": "Yapıda kapalı otopark yok",
+     "doubt": "manevra alanı kapalı otoparkın dışında kalıyorsa o da sayılır",
+     "advice": "Araç başına manevrayla birlikte en az 20 m² ayırın ya da yer sayısını azaltın.",
+     "quote": "Binek otoları için birim park alanı, manevra alanı dâhil en az 20 m2’dir."
+    }
+   ]
+  },
+  "4-1-g": {
+   "topic": "otopark",
+   "how": "belge",
+   "when": "known(otopark_sayisi, 1) > 0",
+   "why": "araç giriş ve çıkışının yeri, önündeki yolun durumuyla birlikte vaziyet planından bakılır"
+  },
+  "4-1-h": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "plan ve idare için kural"
+  },
+  "4-1-ı": {
+   "topic": "otopark",
+   "measures": [
+    "engelli_otopark"
+   ],
+   "conditions": [
+    {
+     "title": "Engelli otopark yeri",
+     "measure": "engelli_otopark",
+     "op": "en az",
+     "limit": "max(1, floor(otopark_sayisi / 20))",
+     "when": "known(umumi, 0)",
+     "advice": "Girişe ve asansöre en yakın yerlerden her 20’de birini engellilere ayırın.",
+     "quote": "birden az olmamak şartıyla, her 20 park yerinden birinin engelli işareti konularak engelliler için ayrılması zorunludur"
+    },
+    {
+     "title": "Engelli otopark yeri, kalan yerler için",
+     "measure": "engelli_otopark",
+     "op": "en az",
+     "limit": "ceil(otopark_sayisi / 20)",
+     "when": "known(umumi, 0) and known(otopark_sayisi, 0) > 20 and engelli_otopark >= floor(otopark_sayisi / 20)",
+     "doubt": "20’nin katından artan yerler için de bir yer istenip istenmediğini idareye sorun",
+     "quote": "birden az olmamak şartıyla, her 20 park yerinden birinin engelli işareti konularak engelliler için ayrılması zorunludur"
+    }
+   ]
+  },
+  "4-1-i": {
+   "topic": "otopark",
+   "how": "belge",
+   "when": "known(otopark_sayisi, 1) > 0",
+   "why": "bisiklet ve motosiklet yeri vaziyet ya da bodrum planında gösterilir"
+  },
+  "4-1-l": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "yaya alanları için kural"
+  },
+  "4-1-m": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "zemin kaplaması madde 5/1-b ile birlikte bakılır"
+  },
+  "5-1-b": {
+   "topic": "otopark",
+   "how": "belge",
+   "when": "known(otopark_sayisi, 1) > 0",
+   "why": "bahçedeki yerlerin zemin kaplaması ve bahçe altındaki otoparkın toprak örtüsü vaziyet planında ve kesitte yazılır",
+   "with": [
+    "4-1-m"
+   ]
+  },
+  "5-1-c": {
+   "topic": "otopark",
+   "measures": [
+    "cekme_mesafesi",
+    "otopark_yaninda_kalan"
+   ],
+   "conditions": [
+    {
+     "title": "Arka bahçedeki otoparka geçiş",
+     "measure": "cekme_mesafesi",
+     "roles": [
+      "yan"
+     ],
+     "op": "en az",
+     "limit": 3.0,
+     "scope": "bina",
+     "when": "known(arka_bahce_otopark, 0) > 0",
+     "absent": "Yan bahçe yok: arka bahçedeki otoparka bina içinden en az 2,75 m genişliğinde geçiş gerekir",
+     "doubt": "bina içinden en az 2,75 m genişliğinde bir geçiş varsa yan bahçe bundan dar olabilir",
+     "advice": "Bir yan bahçeyi en az 3,00 m yapın ya da bina içinden en az 2,75 m genişliğinde geçiş verin.",
+     "quote": "Arka bahçede otopark yeri tefrik ve tesis edilebilmesi için yan bahçenin en az 3,00 metre olması veya bina içinden en az 2,75 metre genişliğinde geçiş yolu düzenlenmesi şarttır."
+    },
+    {
+     "title": "Otoparktan sonra kalan yan bahçe",
+     "measure": "otopark_yaninda_kalan",
+     "op": "en az",
+     "limit": 3.0,
+     "when": "known(arka_bahce_otopark, 0) > 0",
+     "absent": "Yan bahçede otopark yeri yok",
+     "advice": "Yan bahçedeki yeri kaldırın ya da yanında 3,00 m boş bahçe bırakın.",
+     "quote": "Yan bahçede otopark yeri de tesis edilecekse bunun için yan bahçede tesis edilecek otopark yeri haricinde en az 3,00 metre yan bahçe kalması sağlanır."
+    },
+    {
+     "title": "Otoparktan sonra kalan yan bahçe",
+     "measure": "otopark_yaninda_kalan",
+     "op": "en az",
+     "limit": 3.0,
+     "when": "known(arka_bahce_otopark, 0) == 0",
+     "absent": "Yan bahçede otopark yeri yok",
+     "doubt": "arka bahçede otopark yokken bu genişliğin aranıp aranmadığını idareye sorun",
+     "advice": "Yan bahçedeki yerin yanında 3,00 m boş bahçe bırakın.",
+     "quote": "Yan bahçede otopark yeri de tesis edilecekse bunun için yan bahçede tesis edilecek otopark yeri haricinde en az 3,00 metre yan bahçe kalması sağlanır."
+    }
+   ]
+  },
+  "5-1-ç": {
+   "topic": "otopark",
+   "measures": [
+    "on_bahce_otopark",
+    "otopark_yapiya_uzaklik"
+   ],
+   "conditions": [
+    {
+     "title": "Ön bahçede otopark",
+     "measure": "on_bahce_otopark",
+     "op": "en çok",
+     "limit": 0,
+     "when": "bagimsiz_bolum_sayisi > 1",
+     "doubt": "ön bahçe 5,00 m’den derinse ve öteki bahçelerle bodrum yetmiyorsa idarenin kararıyla olur",
+     "advice": "Yerleri önce bodrumda, arka ve yan bahçede ayırın; yetmiyorsa idarenin iznini alın.",
+     "quote": "5,00 metreden fazla ön bahçe mesafesi olan yerlerde"
+    },
+    {
+     "title": "Ön bahçedeki yerin yapıya uzaklığı",
+     "measure": "otopark_yapiya_uzaklik",
+     "roles": [
+      "ön"
+     ],
+     "op": "en az",
+     "limit": 2.0,
+     "when": "bagimsiz_bolum_sayisi > 1",
+     "absent": "Ön bahçede otopark yeri yok",
+     "advice": "Yerleri yapının cephesinden en az 2,00 m uzaklaştırın.",
+     "quote": "bina cephesinden itibaren 2 metre dışında kalan kısmın"
+    },
+    {
+     "title": "Tek konutun ön bahçesinde otopark",
+     "measure": "on_bahce_otopark",
+     "op": "en çok",
+     "limit": 0,
+     "when": "bagimsiz_bolum_sayisi == 1",
+     "doubt": "tek bağımsız bölümlü konutta idarenin onayıyla olur",
+     "advice": "İdarenin onayını alın; yer kaldırımın sürekliliğini kesmemeli.",
+     "quote": "Tek bağımsız bölümlü (villa gibi) müstakil konut binalarında varsa yaya kaldırımı sürekliliğini engellememek ve ilgili idare onayı alınmak kaydı ile"
+    }
+   ]
+  },
+  "5-1-g": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "plan için kural"
+  },
+  "5-1-h-1": {
+   "topic": "otopark",
+   "how": "belge",
+   "when": "known(kapali_otopark_alani, 0) > 0",
+   "why": "rampaya ve yola yerleştirilen yerlerden sonra kalan genişlik otopark planından bakılır"
+  },
+  "5-1-h-2": {
+   "topic": "otopark",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Otopark giriş kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "otopark kapısı"
+     ],
+     "op": "en az",
+     "limit": 2.75,
+     "absent": "Çizimde otopark kapısı yok",
+     "advice": "Otopark kapısını net 2,75 m yapın.",
+     "quote": "Otopark giriş kapısı genişliği net 2,75 metreden az olamaz."
+    }
+   ]
+  },
+  "5-1-h-3": {
+   "topic": "otopark",
+   "how": "belge",
+   "when": "known(kapali_otopark_alani, 0) > 0",
+   "why": "otopark kapısının yüksekliği kapı listesinde ya da kesitte yazılır"
+  },
+  "5-1-h-4": {
+   "topic": "otopark",
+   "measures": [
+    "mahal_ic_yuksekligi"
+   ],
+   "conditions": [
+    {
+     "title": "Otoparkın iç yüksekliği",
+     "measure": "mahal_ic_yuksekligi",
+     "roles": [
+      "otopark"
+     ],
+     "op": "en az",
+     "limit": 2.1,
+     "absent": "Yapıda kapalı otopark yok",
+     "advice": "Kirişlerin altında da net 2,10 m bırakın.",
+     "quote": "Otopark iç yüksekliği kiriş altı dâhil olmak üzere hiçbir yerde net 2,10 metreden az olamaz."
+    }
+   ]
+  },
+  "5-1-h-5": {
+   "topic": "otopark",
+   "measures": [
+    "rampa_egimi"
+   ],
+   "conditions": [
+    {
+     "title": "Otopark rampasının eğimi",
+     "measure": "rampa_egimi",
+     "roles": [
+      "otopark rampası"
+     ],
+     "op": "en çok",
+     "limit": "15 if known(umumi, 0) else 20",
+     "absent": "Çizimde otopark rampası yok",
+     "advice": "Rampayı uzatarak eğimini düşürün.",
+     "quote": "binalarda otopark rampası eğimi % 20’den fazla olamaz"
+    }
+   ]
+  },
+  "5-1-h-6": {
+   "topic": "otopark",
+   "measures": [
+    "rampa_genisligi"
+   ],
+   "paper": {
+    "when": "known(kapali_otopark_alani, 0) > 0",
+    "why": "dönen rampanın iç yarıçapı otopark planından bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Otopark rampasının genişliği",
+     "measure": "rampa_genisligi",
+     "roles": [
+      "otopark rampası"
+     ],
+     "op": "en az",
+     "limit": 2.75,
+     "absent": "Çizimde otopark rampası yok",
+     "advice": "Rampayı en az 2,75 m genişliğinde yapın.",
+     "quote": "Otopark rampa genişliği 2,75 metreden az olamaz."
+    }
+   ]
+  },
+  "5-1-h-7": {
+   "topic": "otopark",
+   "measures": [
+    "otopark_yolu_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Otopark yerlerinin önündeki yol",
+     "measure": "otopark_yolu_genisligi",
+     "op": "en az",
+     "limit": 4.9,
+     "when": "known(otopark_sayisi, 0) < 15 and not known(umumi, 0)",
+     "absent": "Çizimde yan yana dizilen otopark yeri yok",
+     "advice": "Yerlerin önünü açın ya da yerleri yapıdan uzaklaştırın.",
+     "quote": "15 adetten az otoparkı bulunan binalarda tek yönlü olarak düzenlenmesi halinde, dönüşlerde yeterli genişlik sağlanmak kaydı ile 4,90 metreden az olmayacak şekilde belirlenebilir"
+    },
+    {
+     "title": "Yerlerin önündeki yol iki yönlüyse",
+     "measure": "otopark_yolu_genisligi",
+     "op": "en az",
+     "limit": 6.0,
+     "when": "known(otopark_sayisi, 0) < 15 and not known(umumi, 0) and otopark_yolu_genisligi >= 4.899",
+     "absent": "Çizimde yan yana dizilen otopark yeri yok",
+     "doubt": "yol tek yönlü düzenlenmişse 4,90 m yeter",
+     "advice": "Yerlerin önünü açın ya da yerleri yapıdan uzaklaştırın.",
+     "quote": "Umumi otoparklar haricinde bu ölçü 6,00 metreden az olamaz."
+    },
+    {
+     "title": "Otopark yerlerinin önündeki yol",
+     "measure": "otopark_yolu_genisligi",
+     "op": "en az",
+     "limit": "6.50 if known(umumi, 0) else 6.00",
+     "when": "known(otopark_sayisi, 0) >= 15 or known(umumi, 0)",
+     "absent": "Çizimde yan yana dizilen otopark yeri yok",
+     "advice": "Yerlerin önünü açın ya da yerleri yapıdan uzaklaştırın.",
+     "quote": "gidiş ve dönüş yolu genişlikleri toplamı 6,50 metreden az olamaz. Umumi otoparklar haricinde bu ölçü 6,00 metreden az olamaz."
+    }
+   ]
+  },
+  "5-1-h-8": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "ölçüleri 9 numaralı alt bentle birlikte bakılır"
+  },
+  "5-1-h-9": {
+   "topic": "otopark",
+   "measures": [
+    "otopark_genisligi",
+    "otopark_uzunlugu"
+   ],
+   "with": [
+    "5-1-h-8"
+   ],
+   "conditions": [
+    {
+     "title": "Otopark yerinin genişliği",
+     "measure": "otopark_genisligi",
+     "roles": [
+      "otopark yeri",
+      "elektrikli araç yeri"
+     ],
+     "op": "en az",
+     "limit": 2.4,
+     "absent": "Çizimde otopark yeri yok",
+     "advice": "Yerleri en az 2,40 m genişliğinde çizin.",
+     "quote": "diğerleri için en az 2,40 metre genişliğinde olmak zorundadır"
+    },
+    {
+     "title": "Engelli otopark yerinin genişliği",
+     "measure": "otopark_genisligi",
+     "roles": [
+      "engelli yeri"
+     ],
+     "op": "en az",
+     "limit": 3.5,
+     "absent": "Çizimde engelli otopark yeri yok",
+     "advice": "Engelli yerini en az 3,50 m genişliğinde çizin.",
+     "quote": "engelliler için en az 3,50 metre"
+    },
+    {
+     "title": "Otopark yerinin uzunluğu",
+     "measure": "otopark_uzunlugu",
+     "op": "en az",
+     "limit": 4.9,
+     "absent": "Çizimde otopark yeri yok",
+     "advice": "Yerleri en az 4,90 m uzunluğunda çizin.",
+     "quote": "uzun kenarı en az 4,90 metre"
+    }
+   ]
+  },
+  "5-1-j": {
+   "topic": "otopark",
+   "measures": [
+    "sarjli_otopark",
+    "gereken_otopark"
+   ],
+   "conditions": [
+    {
+     "title": "Elektrikli araç yeri",
+     "measure": "sarjli_otopark",
+     "op": "en az",
+     "limit": "max(1, ceil(gereken_otopark * 0.05 - 0.000001))",
+     "when": "gereken_otopark >= 20",
+     "advice": "Zorunlu yerlerin yirmide birine şarj ünitesi koyun ve yerin üstüne yazın.",
+     "quote": "Zorunlu otopark adedi 20 ve üzeri olan yeni yapılacak yapılara ilişkin yapı ruhsatı başvurularında zorunlu otopark alanlarının 1 adetten az olmamak üzere en az % 5’inin"
+    }
+   ]
+  },
+  "8-1": {
+   "topic": "otopark",
+   "measures": [
+    "otopark_sayisi",
+    "gereken_otopark"
+   ],
+   "with": [
+    "8-3",
+    "8-4",
+    "Ek-1#1- Meskenler",
+    "Ek-1#Dükkân",
+    "Ek-1#Market",
+    "Ek-1#Büro",
+    "Ek-1#Lokanta"
+   ],
+   "conditions": [
+    {
+     "title": "Otopark yeri sayısı",
+     "measure": "otopark_sayisi",
+     "op": "en az",
+     "limit": "gereken_otopark",
+     "when": "not (known(parsel_alani, 250) < 250 or known(parsel_cephesi, 9) < 9)",
+     "advice": "Eksik yerleri parselde ya da bodrumda ayırın. Teknik raporla sığmadığı gösterilirse komşu ya da başka parselden, o da olmazsa bölge otoparkından karşılanır (madde 4/1-e, f).",
+     "quote": "Otopark aranması gereken kullanımlar ve miktarları Ek-1’de yer almaktadır."
+    },
+    {
+     "title": "Küçük parselde otopark yeri sayısı",
+     "measure": "otopark_sayisi",
+     "op": "en az",
+     "limit": "ceil(gereken_otopark / 2)",
+     "when": "(known(parsel_alani, 250) < 250 or known(parsel_cephesi, 9) < 9)",
+     "advice": "Yerlerin en az yarısını parselde ayırın (madde 8/2).",
+     "quote": "Otopark aranması gereken kullanımlar ve miktarları Ek-1’de yer almaktadır."
+    },
+    {
+     "title": "Küçük parselde otoparkın tamamı",
+     "measure": "otopark_sayisi",
+     "op": "en az",
+     "limit": "gereken_otopark",
+     "when": "(known(parsel_alani, 250) < 250 or known(parsel_cephesi, 9) < 9) and known(otopark_sayisi, 0) >= ceil(gereken_otopark / 2)",
+     "doubt": "parsel 250 m²’den ya da cephesi 9 m’den küçük: ihtiyacın yarısı parselde karşılanınca idare gerekeni yarıya kadar azaltabilir (madde 8/2)",
+     "advice": "Eksik yerler için idarenin 8/2’ye göre azaltma yapıp yapmadığını sorun.",
+     "quote": "Otopark aranması gereken kullanımlar ve miktarları Ek-1’de yer almaktadır."
+    },
+    {
+     "title": "Sınırdaki alanlarla otopark yeri sayısı",
+     "measure": "otopark_sayisi",
+     "op": "en az",
+     "limit": "gereken_otopark_ust",
+     "when": "not (known(parsel_alani, 250) < 250 or known(parsel_cephesi, 9) < 9) and known(gereken_otopark_ust, 0) > gereken_otopark and known(otopark_sayisi, 0) >= gereken_otopark",
+     "doubt": "brüt alanı Ek-1’deki bir satırın sınırına yakın bölüm var ya da kullanımlar ayrı ayrı yuvarlanınca sayı artıyor: projedeki brüt alanlarla yeniden sayın",
+     "quote": "Otopark aranması gereken kullanımlar ve miktarları Ek-1’de yer almaktadır."
+    }
+   ]
+  },
+  "8-2": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "azaltma ve artırma, 8/1 ile birlikte bakılır"
+  },
+  "8-3": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "sayım kuralı, 8/1 ile birlikte bakılır"
+  },
+  "8-4": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "sayım kuralı, 8/1 ile birlikte bakılır"
+  },
+  "8-5": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "sayım kuralı, 8/1 ile birlikte bakılır"
+  },
+  "8-6": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "idare için kural"
+  },
+  "10-1": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "ruhsat ve kullanma izni kuralı"
+  },
+  "10-2": {
+   "topic": "otopark",
+   "how": "belge",
+   "why": "otopark sayısı, yerleşimi ve varsa rampası mimari projede sayılarıyla yazılmalıdır"
+  },
+  "Ek-1": {
+   "topic": "otopark",
+   "how": "ilgisiz",
+   "why": "tablo; 8/1 ile birlikte okunur"
+  }
+ }
+}

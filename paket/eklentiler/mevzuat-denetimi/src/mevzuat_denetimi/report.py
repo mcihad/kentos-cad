@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from .coded import MARK
 from .result import STATES, Finding, Result, Row
 from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
-from .vocabulary import listed, within
+from .vocabulary import listed, opening, within
 
 NOTICE = (
     "Bu rapor bir ön denetimdir: çizimden okunabilen hükümleri inceler, ruhsat onayı ya da idarenin kararı yerine "
@@ -76,7 +76,7 @@ def counts(result: Result) -> list[tuple[str, int]]:
 def headline(result: Result) -> str:
     """The outcome in two sentences, before any table. What is not in force yet is told apart from what is."""
     if not result.findings:
-        return "Bu konuda çizimden denetlenecek hüküm bulunamadı."
+        return f"{opening(nothing_measured(result))}."
     now = [f for f in result.findings if not f.since]
     later = [f for f in result.findings if f.since]
     said = [_told(now)] if now else []
@@ -88,6 +88,12 @@ def headline(result: Result) -> str:
         else:
             said.append(f"{day} gününde yürürlüğe girecek kurallarda aykırılık bulunmadı.")
     return " ".join(said)
+
+
+def nothing_measured(result: Result) -> str:
+    """What is said of a subject whose clauses ask for papers rather than for anything a drawing shows."""
+    papers = len(result.papers)
+    return f"bu konuda çizimden ölçülecek hüküm yok, {papers} hüküm belgesinden bakılacak" if papers else "bu konuda denetlenecek hüküm bulunamadı"
 
 
 def since_words(result: Result) -> list[str]:
@@ -168,6 +174,39 @@ def spans(finding: Finding) -> list[tuple[str, bool]]:
     return out
 
 
+#: A clause longer than this is told by the lines the judgement rests on.
+LONG_CLAUSE = 1300
+_LEFT_OUT = [("…", False)]
+
+
+def quoted(finding: Finding) -> list[list[tuple[str, bool]]]:
+    """The clause line by line as the report shows it, the words the judgement rests on told apart. Of a long one only
+    the lines that hold them, each under the line it belongs to; its first ones where nothing in it was named."""
+    lines: list[list[tuple[str, bool]]] = [[]]
+    for piece, strong in spans(finding):
+        for n, part in enumerate(piece.split("\n")):
+            if n:
+                lines.append([])
+            if part:
+                lines[-1].append((part, strong))
+    if len(finding.text) <= LONG_CLAUSE:
+        return lines
+    told = ["".join(words for words, _ in line) for line in lines]
+    kept = {n for n, line in enumerate(lines) if any(strong for _, strong in line)}
+    if kept:
+        # “… aşağıdaki şekildedir:” is what a line under it is read with.
+        kept |= {next((m for m in range(n - 1, -1, -1) if told[m].endswith(":")), n) for n in kept}
+    else:
+        kept = {n for n in range(len(told)) if not n or sum(map(len, told[: n + 1])) <= LONG_CLAUSE}
+    out: list[list[tuple[str, bool]]] = []
+    for n, line in enumerate(lines):
+        if n in kept:
+            out.append(line)
+        elif not out or out[-1] is not _LEFT_OUT:
+            out.append(_LEFT_OUT)
+    return out
+
+
 def where(rows: list[Row]) -> str:
     """The places in words, each storey once: “Zemin kat: Daire 1, Daire 2; 1. kat – 3. kat: Daire 3-5-7”."""
     by: dict[str, list[str]] = defaultdict(list)
@@ -182,11 +221,32 @@ def where(rows: list[Row]) -> str:
 
 
 def what(rows: list[Row], most: int = 3) -> str:
-    """What the places are: “BANYO kapısı, WC kapısı”, “16 yer: KİLER kapısı, …”."""
-    names = list(dict.fromkeys(r.label for r in rows))
+    """What the places are: “BANYO kapısı, WC kapısı”, “16 yer: KİLER kapısı, …”, “Otopark yeri 1–5”."""
+    names = _named([r.label for r in rows])
     if len(names) <= most:
         return ", ".join(names)
     return f"{len(rows)} yer: {', '.join(names[: most + 1])} …"
+
+
+def _named(labels: list[str]) -> list[str]:
+    """Each name once, the numbers of things of one kind together."""
+    by: dict[str, list[int]] = {}
+    for label in labels:
+        found = re.fullmatch(r"(.*\D) (\d+)", label)
+        numbers = by.setdefault(found[1] if found else label, [])
+        if found and int(found[2]) not in numbers:
+            numbers.append(int(found[2]))
+    out = []
+    for name, numbers in by.items():
+        runs: list[list[int]] = []
+        for n in sorted(numbers):
+            if runs and n == runs[-1][-1] + 1:
+                runs[-1].append(n)
+            else:
+                runs.append([n])
+        told = ", ".join(str(r[0]) if len(r) == 1 else f"{r[0]}{'–' if len(r) > 2 else ', '}{r[-1]}" for r in runs)
+        out.append(f"{name} {told}".strip())
+    return out
 
 
 def spread(values: list[str]) -> str:
@@ -203,6 +263,8 @@ def summary(result: Result, state: str = BROKEN) -> Table:
         own = [r for r in f.rows if r.state == state] or f.rows
         storeys = ", ".join(dict.fromkeys(r.storey for r in own if r.storey))
         there = what(own, 2) + (f" ({storeys})" if storeys and storeys not in what(own, 2).split(", ") else "")
+        if all(within(r.label) in within(f.title) for r in own):
+            there = storeys or "Proje geneli"
         rows.append([str(f.number), f.article, f.title, there, spread([r.measured for r in own]), spread([r.wanted for r in own])])
     return Table(["No", "Hüküm", "Konu", "Yer", "Ölçülen", "İstenen"], rows, [0.05, 0.18, 0.21, 0.27, 0.13, 0.16], [state] * len(rows))
 
@@ -225,7 +287,8 @@ def places_table(finding: Finding) -> Table:
         return Table([*finding.heads, "Sonuç"], [[*r.cells, RESULTS[r.state]] for r in told], [*finding.widths, round(1 - sum(finding.widths), 3)], [r.state for r in told])
     groups: dict[tuple[str, ...], list[Row]] = defaultdict(list)
     for r in finding.rows:
-        name = r.label if r.state == BROKEN or finding.state == REVIEW else ""
+        # The places of one row in a car park are told together, as the rooms of one kind are not.
+        name = re.sub(r" \d+$", "", r.label) if r.state == BROKEN or finding.state == REVIEW else ""
         groups[r.state, name, r.measured, r.wanted].append(r)
     rows, states = [], []
     for (state, _, value, asked), group in sorted(groups.items(), key=lambda g: g[0][0] != BROKEN):
@@ -236,7 +299,7 @@ def places_table(finding: Finding) -> Table:
 
 
 def notes_of(finding: Finding) -> list[str]:
-    out = [f"{n[0].upper()}{n[1:]}." for n in dict.fromkeys(r.note for r in finding.rows if r.note and r.note not in finding.reason)]
+    out = [f"{opening(n)}." for n in dict.fromkeys(r.note for r in finding.rows if r.note and r.note not in finding.reason)]
     if finding.kept:
         out.append(f"Uygun ölçülenler: {finding.kept}.")
     if finding.lacking and finding.state != LACKING:
@@ -300,8 +363,8 @@ def method_words(result: Result) -> list[str]:
         "Kapı genişliği çizilen açıklıktır. Net genişlik kasa ve kanat payı kadar daha az olduğundan sınırda kalan "
         "kapılar “uygun” değil, “incelenmeli” yazılır.",
         "Aynı konuyu birden çok belge düzenliyorsa önce plan ve plan notları, sonra belediyenin yönetmeliği, sonra Planlı "
-        "Alanlar İmar Yönetmeliği uygulanır ve yalnız uygulanan hüküm yazılır. Yangın ve dijital proje yönetmelikleri "
-        "bunlarla değişmez.",
+        "Alanlar İmar Yönetmeliği uygulanır ve yalnız uygulanan hüküm yazılır. Yangın, otopark, sığınak ve dijital "
+        "proje yönetmelikleri bunlarla değişmez.",
     ]
     return out
 

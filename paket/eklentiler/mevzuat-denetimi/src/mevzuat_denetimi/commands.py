@@ -11,14 +11,14 @@ from kentos import ext
 from . import report_pdf, screens
 from .conduct import NothingToAudit, conduct
 from .documents import add
-from .forms import NONE, SHOWN
+from .forms import CHOSEN, NONE, SHOWN, TYPED
 from .institution import Institution, add_rule, drop_rule, emblem_of, institution, own_rules, read_pack, roles_of, save_institution, write_pack
 from .report import About as ReportAbout
 from .result import STATES, Result
 from .rules import BROKEN, KEPT, REVIEW
 from .sorting import sort
 from .stages import WHOLE, scope
-from .store import Kept, Store
+from .store import Kept, Store, drawing_key
 from .vocabulary import listed
 
 AUDIT, DOCUMENTS, INSTITUTION = "denetim", "belgeler", "kurum"
@@ -56,6 +56,20 @@ def drawing(ctx: ext.CommandContext) -> Any:
     return ctx.doc
 
 
+def _of_another(ctx: ext.CommandContext) -> bool:
+    """Whether the panel was filled for another drawing than the one in front."""
+    return ctx.doc is not None and (ctx.params.get("cizim") or drawing_key(ctx.doc)) != drawing_key(ctx.doc)
+
+
+def _own_panel(ctx: ext.CommandContext, store: Store) -> None:
+    """Keeps a drawing's facts, audits and report from being taken for another's: a panel filled for the drawing that
+    was in front before is filled for this one, and nothing else is done."""
+    if _of_another(ctx):
+        screens.show_audit_page(ctx.panel, store, ctx.doc)
+        screens.show_results(ctx.panel, store, ctx.doc)
+        raise Told("Panel önceki çizimi gösteriyordu; bu çizimin bilgileri ve denetimleri getirildi.")
+
+
 # ---------------------------------------------------------------- auditing
 def pressed(ctx: ext.CommandContext, id: str) -> ext.CommandResult:
     """A button of the ribbon: its subject audited, and the results' page of the panel opened with it."""
@@ -90,12 +104,19 @@ def _audited(ctx: ext.CommandContext, panel: Any, store: Store) -> ext.CommandRe
 @ext.command("denetle")
 @told
 def run_audit(ctx: ext.CommandContext) -> ext.CommandResult:
-    """The panel's Denetle: what is written in it is kept, then what it names is audited."""
-    drawing(ctx)
-    store = _kept_form(ctx)
+    """The panel's Denetle: what is written in it is kept, then what it names is audited. A panel filled for another
+    drawing says only what to audit and how; the facts are this drawing's own."""
+    doc = drawing(ctx)
+    store, panel = store_of(ctx), ctx.panel or ctx.open_panel(AUDIT)
     store.settings.scope = ctx.params.get("kapsam") or WHOLE.id
+    _method(ctx, store)
     store.save_settings()
-    return _audited(ctx, ctx.panel or ctx.open_panel(AUDIT), store)
+    if _of_another(ctx):
+        screens.show_audit_page(panel, store, doc)
+    else:
+        _keep_facts(ctx, store)
+        _keep_report(ctx, store)
+    return _audited(ctx, panel, store)
 
 
 @ext.command("panel-ac")
@@ -112,7 +133,9 @@ def open_audit_panel(ctx: ext.CommandContext) -> ext.CommandResult:
 def save_facts(ctx: ext.CommandContext) -> ext.CommandResult:
     """What the person wrote about the project, kept for this drawing: the ribbon's buttons go by it too."""
     drawing(ctx)
-    _kept_form(ctx)
+    store = store_of(ctx)
+    _own_panel(ctx, store)
+    _keep_facts(ctx, store)
     return ctx.message("Proje bilgileri bu çizim için kaydedildi; bundan sonraki denetimler bunlara göre yapılır.")
 
 
@@ -130,14 +153,33 @@ def _method(ctx: ext.CommandContext, store: Store) -> None:
     store.settings.deep = bool(ctx.params.get("derin"))
 
 
-def _kept_form(ctx: ext.CommandContext) -> Store:
-    store = store_of(ctx)
-    _method(ctx, store)
-    store.save_settings()
+def _keep_facts(ctx: ext.CommandContext, store: Store) -> None:
+    """What is written about the project in the panel, kept for the drawing; without a panel there is nothing new."""
+    if not ctx.params.keys() & (CHOSEN.keys() | TYPED.keys()):
+        return
     about = store.about(ctx.doc)
     about.facts = screens.facts_of(ctx.params)
     store.save_about(ctx.doc, about)
-    return store
+
+
+def _keep_report(ctx: ext.CommandContext, store: Store) -> None:
+    """What the person wrote on the report's page, kept for the drawing whichever audit is shown next; what they left
+    as the drawing says it stays the drawing's to say."""
+    p, kept = ctx.params, next((k for k in store.audits_of(ctx.doc) if k.id == ctx.params.get("denetim_secimi")), None)
+    result = store.result(kept.id) if kept else None
+    if kept is None or result is None:
+        return
+    said = {k: str(p.get(k) or "").strip() for k in screens.REPORT}
+    path = Path(str(p.get("dosya") or ""))
+    said["klasor"] = str(path.parent) if path.is_absolute() else ""
+    own = screens.suggested(ctx.doc, kept, result)
+    about = store.about(ctx.doc)
+    about.report = {k: v for k, v in said.items() if v and v != own.get(k)}
+    store.save_about(ctx.doc, about)
+    office = institution(store)
+    if (name := str(p.get("denetleyen") or "").strip()) != office.inspector:
+        office.inspector = name
+        save_institution(store, office)
 
 
 @ext.command("ajani-dene")
@@ -155,6 +197,7 @@ def try_agent(ctx: ext.CommandContext) -> ext.CommandResult:
 def _chosen(ctx: ext.CommandContext) -> tuple[Store, str, Result]:
     """The audit the panel shows."""
     store = store_of(ctx)
+    _own_panel(ctx, store)
     id = str(ctx.params.get("denetim_secimi") or "")
     result = store.result(id)
     if result is None:
@@ -166,6 +209,7 @@ def _chosen(ctx: ext.CommandContext) -> tuple[Store, str, Result]:
 @told
 def open_result(ctx: ext.CommandContext) -> ext.CommandResult:
     store, id, result = _chosen(ctx)
+    _keep_report(ctx, store)
     screens.show_results(ctx.panel, store, ctx.doc, id)
     return ctx.message(f"{result.subject}: {screens.outcome_words(result)}.")
 
@@ -236,6 +280,7 @@ def decide(ctx: ext.CommandContext) -> ext.CommandResult:
         if learned.forget(*finding.clause):
             learned.save()
     show = ctx.params.get("goster") or "sorun"
+    _keep_report(ctx, store)
     screens.show_results(ctx.panel, store, ctx.doc, id, show)
     if finding.state in SHOWN[show][1]:
         ctx.panel.set("bulgular", value=key)
@@ -251,11 +296,10 @@ def open_report_page(ctx: ext.CommandContext) -> ext.CommandResult:
     store, doc = store_of(ctx), drawing(ctx)
     kept = _to_report(ctx, store)
     panel = ctx.panel
-    if panel is None or panel.id != AUDIT:
+    if panel is None or panel.id != AUDIT or _of_another(ctx):
         panel = ctx.open_panel(AUDIT)
         screens.show_audit_page(panel, store, doc)
         screens.show_results(panel, store, doc, kept.id)
-    screens.show_report_page(panel, store, doc, kept)
     panel.show("dosya")
     return ctx.message("Raporun yerini ve bilgilerini denetleyip PDF raporu yaz'a basın.")
 
@@ -272,7 +316,9 @@ def _to_report(ctx: ext.CommandContext, store: Store) -> Kept:
 @told
 def write_report(ctx: ext.CommandContext) -> ext.CommandResult:
     """The audit as a PDF where the person said; opened when they asked for it."""
-    store, doc = store_of(ctx), drawing(ctx)
+    store = store_of(ctx)
+    drawing(ctx)
+    _own_panel(ctx, store)
     p = ctx.params
     result = store.result(_to_report(ctx, store).id)
     if result is None:
@@ -280,15 +326,9 @@ def write_report(ctx: ext.CommandContext) -> ext.CommandResult:
     path = str(p.get("dosya") or "")
     if not path:
         raise Told("Raporun yazılacağı dosyayı seçin.")
-    about = store.about(doc)
-    about.report = {k: str(p.get(k) or "").strip() for k in ("proje", "yer", "parsel", "muellif", "aciklama")}
-    store.save_about(doc, about)
-    office = institution(store)
-    if (name := str(p.get("denetleyen") or "").strip()) != office.inspector:
-        office.inspector = name
-        save_institution(store, office)
-    said = about.report
-    emblem = emblem_of(store)
+    _keep_report(ctx, store)
+    said = {k: str(p.get(k) or "").strip() for k in screens.REPORT}
+    office, emblem = institution(store), emblem_of(store)
     ctx.progress(0, None, "Rapor yazılıyor")
     head = ReportAbout(
         project=said["proje"],
@@ -445,9 +485,11 @@ def remove_own_rule(ctx: ext.CommandContext) -> ext.CommandResult:
 
 # ---------------------------------------------------------------- the institution
 @ext.command("kurum-ac")
-def open_institution(ctx: ext.CommandContext) -> None:
+def open_institution(ctx: ext.CommandContext) -> ext.CommandResult:
     store, panel = store_of(ctx), ctx.open_panel(INSTITUTION)
     _show_institution(panel, store)
+    name = institution(store).name
+    return ctx.message(f"Kurum: {name}." if name else "Kurumun adını yazıp kaydedin: raporun başında görünür, belediyenin yönetmeliği de ona göre kullanılır.")
 
 
 def _show_institution(panel: Any, store: Store) -> None:

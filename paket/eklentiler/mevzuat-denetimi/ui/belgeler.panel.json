@@ -178,7 +178,7 @@
         },
         {
           "value": "erişilebilirlik",
-          "label": "Erişilebilirlik"
+          "label": "Engelli erişimi ve rampalar"
         },
         {
           "value": "sığınak",
@@ -190,7 +190,7 @@
         },
         {
           "value": "giriş",
-          "label": "Bina girişi ve rampalar"
+          "label": "Bina girişi"
         },
         {
           "value": "merdiven",
@@ -254,6 +254,14 @@
           "label": "Mahallin pencere genişliği"
         },
         {
+          "value": "mahal_ic_yuksekligi",
+          "label": "Mahallin iç yüksekliği"
+        },
+        {
+          "value": "mahal_cikis_sayisi",
+          "label": "Mahallin çıkış sayısı"
+        },
+        {
           "value": "kapi_genisligi",
           "label": "Kapı genişliği"
         },
@@ -300,6 +308,26 @@
         {
           "value": "merdivene_acilan_asansor",
           "label": "Merdivene açılan asansör"
+        },
+        {
+          "value": "daire_brut_alani",
+          "label": "Daire brüt alanı"
+        },
+        {
+          "value": "daire_net_alani",
+          "label": "Daire net alanı"
+        },
+        {
+          "value": "oda_sayisi",
+          "label": "Dairedeki oda sayısı"
+        },
+        {
+          "value": "yatak_odasi_sayisi",
+          "label": "Dairedeki yatak odası sayısı"
+        },
+        {
+          "value": "dukkan_brut_alani",
+          "label": "Dükkân brüt alanı"
         },
         {
           "value": "kapiya_uzaklik",
@@ -394,6 +422,26 @@
           "label": "Otopark yeri uzunluğu"
         },
         {
+          "value": "otopark_yolu_genisligi",
+          "label": "Otopark yerinin önündeki yol"
+        },
+        {
+          "value": "otopark_yapiya_uzaklik",
+          "label": "Otopark yerinin yapıya uzaklığı"
+        },
+        {
+          "value": "otopark_yaninda_kalan",
+          "label": "Otopark yerinin yanında kalan bahçe"
+        },
+        {
+          "value": "rampa_egimi",
+          "label": "Rampa eğimi"
+        },
+        {
+          "value": "rampa_genisligi",
+          "label": "Rampa genişliği"
+        },
+        {
           "value": "kat_adedi",
           "label": "Kat adedi"
         },
@@ -418,8 +466,16 @@
           "label": "Mahya yüksekliği"
         },
         {
+          "value": "cati_egimi",
+          "label": "Çatı eğimi"
+        },
+        {
           "value": "parsel_alani",
           "label": "Parsel alanı"
+        },
+        {
+          "value": "parsel_cephesi",
+          "label": "Parsel cephesi"
         },
         {
           "value": "insaat_alani",
@@ -448,6 +504,66 @@
         {
           "value": "otopark_sayisi",
           "label": "Otopark yeri sayısı"
+        },
+        {
+          "value": "gereken_otopark",
+          "label": "Gereken otopark yeri"
+        },
+        {
+          "value": "gereken_otopark_ust",
+          "label": "Gereken otopark yeri, üst sınır"
+        },
+        {
+          "value": "on_bahce_otopark",
+          "label": "Ön bahçedeki otopark yeri"
+        },
+        {
+          "value": "arka_bahce_otopark",
+          "label": "Arka bahçedeki otopark yeri"
+        },
+        {
+          "value": "engelli_otopark",
+          "label": "Engelli otopark yeri"
+        },
+        {
+          "value": "sarjli_otopark",
+          "label": "Elektrikli araç yeri"
+        },
+        {
+          "value": "kapali_otopark_alani",
+          "label": "Kapalı otopark alanı"
+        },
+        {
+          "value": "kapali_otopark_sayisi",
+          "label": "Kapalı otopark yeri"
+        },
+        {
+          "value": "siginak_kisi_sayisi",
+          "label": "Sığınak kişi sayısı"
+        },
+        {
+          "value": "gereken_siginak_alani",
+          "label": "Gereken sığınak alanı"
+        },
+        {
+          "value": "gereken_siginak_ust",
+          "label": "Gereken sığınak alanı, üst sınır"
+        },
+        {
+          "value": "siginak_alani",
+          "label": "Sığınak net alanı"
+        },
+        {
+          "value": "siginak_tuvalet_sayisi",
+          "label": "Sığınaktaki tuvalet sayısı"
+        },
+        {
+          "value": "siginak_mutfak_alani",
+          "label": "Sığınaktaki mutfak nişi"
+        },
+        {
+          "value": "engelli_erisimi",
+          "label": "Girişe engelli erişimi"
         },
         {
           "value": "asansor_sayisi",

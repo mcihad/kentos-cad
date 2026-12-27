@@ -7,12 +7,17 @@ from collections.abc import Callable, Collection, Mapping
 from pathlib import PurePath
 from typing import Any
 
-from .building import add_totals, merge, read_facts, read_section, read_site, written
+from .building import add_totals, read_facts, read_site, written
 from .digital import read_file
 from .escape import read_escape
 from .floors import Floor
+from .homes import count_homes, join_storeys, read_homes
+from .needs import add_needs
+from .parking import read_places
 from .project import MEASURES, TYPED, Project, Value
+from .ramps import read_ramps
 from .rules import metres
+from .section import read_sections
 from .sheets import Thing, parts_of, things_of
 from .stages import WHOLE
 from .vocabulary import FACADE, FLOOR, OTHER, SECTION, SITE, TABLE, fold, storey_key, within
@@ -26,6 +31,8 @@ _WALLS = ("duvar", "wall", "perde", "bolme")
 
 #: The subjects read from the file itself, and the ones among them no wall has to be found for.
 _OF_FILE, _FILE_ONLY = {"katman", "pafta", "dosya"}, {"katman", "dosya"}
+#: The subjects that ask about a flat as a whole: its area, its rooms, the way out of it.
+_OF_HOMES = {"kaçış", "otopark", "sığınak", "mahal", "diğer"}
 
 
 def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = WHOLE.topics, facts: Mapping[str, str] | None = None) -> Project:
@@ -55,8 +62,7 @@ def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = 
         return project
     for index, (part, group) in enumerate(parts):
         project.texts += [(w, ((t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2), index) for t in group for w in t.words]
-        if part.kind == SECTION:
-            read_section(project, part, index, group)
+    read_sections(project, [(n, part, group) for n, (part, group) in enumerate(parts) if part.kind == SECTION])
     outlines: dict[int, list] = {}
     floors = []
     for index, (part, group) in enumerate(parts):
@@ -88,17 +94,25 @@ def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = 
         floor.read(found, measured, clears)
         plans.append(floor)
         outlines[index] = floor.outline
-        _count_flats(project, floor, part)
-    if plans and "kaçış" in topics:
-        say("Kaçış yolları yürünüyor")
-        read_escape(copy, project, plans)
-    sites = [(i, p, g) for i, (p, g) in enumerate(parts) if p.kind == SITE]
-    for index, part, group in sites or [(i, p, g) for i, p, g, _ in floors[:1]]:
-        read_site(project, part, index, group, outlines.get(index))
+    join_storeys(project, plans)
+    for floor in plans:
+        floor.write()
+    count_homes(project, plans)
+    if plans and _OF_HOMES & set(topics):
+        say("Daireler ve kaçış yolları ölçülüyor")
+        walks = read_homes(copy, project, plans)
+        if walks and "kaçış" in topics:
+            read_escape(project, plans, walks)
+    drawn = [(i, p, g) for i, (p, g) in enumerate(parts) if p.kind == SITE] or [(i, p, g) for i, p, g, _ in floors[:1]]
+    sites = [s for i, p, g in drawn if (s := read_site(project, p, i, g, outlines.get(i)))]
     _projections_to_parcel(project, outlines)
+    read_places(copy, project, sites, plans, serial)
+    read_ramps(project, sites, plans, serial)
     _tables(project, parts)
     ground = next((outlines[i] for i, p, _, _ in floors if any(storey_key(s) == "z" for s in p.storeys)), None)
     add_totals(project, ground)
+    if {"otopark", "sığınak", "diğer"} & set(topics):
+        add_needs(project, plans)
     _check(project)
     return project
 
@@ -121,25 +135,13 @@ def _lies(data: dict, box: tuple[float, float, float, float]) -> bool:
     return box[0] - 0.5 <= x <= box[2] + 0.5 and box[1] - 0.5 <= y <= box[3] + 0.5
 
 
-def _count_flats(project: Project, floor: Floor, part: Any) -> None:
-    if not floor.flats:
-        return
-    merge(project, {}, [], floor.index)
-    values = project.of("proje")[0].values
-    above = sum(storey_key(s)[0] not in "zab" for s in part.storeys)
-    for name, storeys in (("bagimsiz_bolum_sayisi", max(1, len(part.storeys))), ("ust_kat_konut_sayisi", above)):
-        before = values[name].amount if name in values else 0
-        values[name] = Value(before + floor.flats * storeys)
-
-
 def _projections_to_parcel(project: Project, outlines: dict[int, list]) -> None:
     """How near a balcony comes to the parcel's side, over the garden it stands in: its plan is laid on the site plan
     where the two outlines agree."""
     from .geometry import box_of, edge_to_ring
 
     gardens = project.of("bahçe")
-    site = next(iter(project.of("proje")), None)
-    if not gardens or site is None or not site.shapes:
+    if not gardens:
         return
     built = box_of(p for g in gardens for p in [g.shapes[0].points[1]])
     for item in project.of("çıkma"):
@@ -185,7 +187,7 @@ def _check(project: Project) -> None:
     if unnamed:
         project.notes.append(f"{len(unnamed)} mahallin adı yok ya da tanınmadı; cinsine bağlı ölçüler onlarda denetlenmez.")
     for name, measure, drawn in _BOTH:
-        said, found = written(project, name), next((i.values[measure] for i in project.of("proje") if measure in i.values), None)
+        said, found = written(project, name), project.sizes().get(measure)
         if said is None or found is None or found.note == TYPED:
             continue
         unit = MEASURES[measure].unit

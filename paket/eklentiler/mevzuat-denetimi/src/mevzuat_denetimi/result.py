@@ -8,6 +8,7 @@ import json
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
+from itertools import groupby
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ from .documents import KINDS, Document
 from .geometry import box_of
 from .marks import Mark, Picture, marks_of, pictures
 from .project import MEASURES, Project
-from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW, Outcome, asked_of, measured, metres, wanted
+from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW, Outcome, asked_of, measured, metres, told_as, wanted
 from .stages import STAGES, TOPICS, WHOLE, Scope, order, stage_of, topic
 from .vocabulary import listed, within
 
@@ -227,7 +228,7 @@ def make(
     everything: list[tuple[int, list[Outcome]]] = []
     number = 0
     for verdict in ranked:
-        finding = _finding(verdict, topics.get((verdict.document.id, verdict.clause.id), "diğer"), now.date().isoformat())
+        finding = _finding(project, verdict, topics.get((verdict.document.id, verdict.clause.id), "diğer"), now.date().isoformat())
         result.findings.append(finding)
         if verdict.state not in (BROKEN, REVIEW):
             continue
@@ -259,7 +260,7 @@ def make(
     result.papers = [Left(stage_of(p.topic).id, _article(p.document, p.clause.ref), p.clause.title or topic(p.topic).title, p.clause.plain, p.why) for p in papers]
     result.facts = dict(project.facts)
     if scope.topics & _MEASURED:
-        result.measures = _measures(project, wide=bool(scope.topics & {"bahçe", "imar", "kat yüksekliği"}))
+        result.measures = _measures(project, scope.topics)
         result.notes = list(project.notes)
     used = {v.document.id for v in count.verdicts} | {p.document.id for p in papers}
     result.documents = [{"label": d.label, "name": d.name, "kind": KINDS.get(d.kind, ""), "source": d.source, "date": d.date, "since": d.since, "note": d.note} for d in documents if d.id in used]
@@ -283,8 +284,8 @@ def _write(folder: Path, name: str, shot: Picture) -> Shot:
     return Shot(shot.title, name)
 
 
-def _finding(v: Verdict, topic_id: str, today: str) -> Finding:
-    rows = [_row(o) for o in v.outcomes if o.state in (BROKEN, REVIEW)]
+def _finding(project: Project, v: Verdict, topic_id: str, today: str) -> Finding:
+    rows = [_row(project, o) for o in v.outcomes if o.state in (BROKEN, REVIEW)]
     kept = [o for o in v.outcomes if o.state == KEPT]
     return Finding(
         state=v.state,
@@ -319,14 +320,21 @@ def _title(v: Verdict) -> str:
     return v.clause.title or (names[0] if names else v.document.label)
 
 
-def _row(o: Outcome) -> Row:
+#: Where a thing stands that is on no storey.
+_GARDENS = {"ön": "Ön bahçe", "yan": "Yan bahçe", "arka": "Arka bahçe"}
+
+
+def _row(project: Project, o: Outcome) -> Row:
     item = o.item
     # What is measured, not the boundary it is measured from.
     box = box_of(p for s in item.shapes if s.kind != "edge" for p in s.points) if item else None
+    # A size of the project itself is known by its own name, and stands on the storey whose plan shows it.
+    whole = item is None or item.kind == "proje" and o.test is not None
+    on = project.parts[item.part].storey if item and item.kind == "proje" and 0 <= item.part < len(project.parts) else ""
     return Row(
         o.state,
-        item.label if item else o.condition.title,
-        item.storey if item else "",
+        o.condition.title if whole or item is None else item.label,
+        (item.storey or _GARDENS.get(item.side, "") or on) if item else "",
         item.unit if item else "",
         measured(o) or "—",
         asked_of(o),
@@ -345,8 +353,7 @@ def _kept(outcomes: list[Outcome]) -> str:
     said = []
     for (title, measure), group in by.items():
         values = [o.value.amount for o in group if o.value]
-        unit = MEASURES[measure].unit
-        span = metres(min(values), unit) + (f" – {metres(max(values), unit)}" if max(values) > min(values) else "")
+        span = told_as(measure, min(values)) + (f" – {told_as(measure, max(values))}" if max(values) > min(values) else "")
         first = group[0]
         assert first.test is not None and first.limit is not None
         said.append(f"{title}: {span} ({wanted(first.test, first.limit, first.high)})")
@@ -372,18 +379,53 @@ def _overview(everything: list[tuple[int, list[Outcome]]]) -> list[Mark]:
 #: The subjects something is measured for; the others are read from the file itself.
 _MEASURED = frozenset(t.id for t in TOPICS if t.stage != "dijital")
 #: What decides which of a clause's limits is the project's: told in the report of a single subject too.
-_DECIDING = ("kat_adedi", "toplam_kat", "bina_yuksekligi", "yapi_yuksekligi", "bagimsiz_bolum_sayisi", "asansor_sayisi")
+_DECIDING = frozenset({"kat_adedi", "toplam_kat", "bina_yuksekligi", "yapi_yuksekligi", "bagimsiz_bolum_sayisi", "asansor_sayisi"})
+#: What one subject's limits are worked out from besides.
+_BESIDE = {
+    "çatı": ("cati_egimi", "mahya_yuksekligi"),
+    "erişilebilirlik": ("engelli_erisimi",),
+    "otopark": ("parsel_alani", "parsel_cephesi", "otopark_sayisi", "gereken_otopark", "gereken_otopark_ust", "on_bahce_otopark", "arka_bahce_otopark", "engelli_otopark", "sarjli_otopark", "kapali_otopark_sayisi", "kapali_otopark_alani"),
+    "sığınak": ("siginak_alani", "siginak_kisi_sayisi", "gereken_siginak_alani", "gereken_siginak_ust", "kapali_otopark_alani"),
+}
+#: The other reading of a size: told only where the two differ.
+_UPPER = {"gereken_otopark_ust": "gereken_otopark", "gereken_siginak_ust": "gereken_siginak_alani"}
 
 
-def _measures(project: Project, wide: bool) -> list[tuple[str, str, str]]:
+def _measures(project: Project, topics: frozenset[str]) -> list[tuple[str, str, str]]:
+    """What was read of the project: all of it where the zoning is audited, else what the subject's limits hang on."""
+    wide = bool(topics & {"bahçe", "imar", "kat yüksekliği"})
+    asked = _DECIDING.union(*(_BESIDE.get(t, ()) for t in topics))
+    sizes = project.sizes()
     out = []
-    for item in project.of("proje"):
-        out += [(MEASURES[n].title, metres(v.amount, MEASURES[n].unit), v.note) for n, v in item.values.items() if wide or n in _DECIDING]
+    for name, value in sizes.items():
+        same = sizes.get(_UPPER.get(name, ""))
+        if (wide or name in asked) and (same is None or same.amount != value.amount):
+            out.append((MEASURES[name].title, told_as(name, value.amount), value.note))
+    if wide or topics & {"otopark", "sığınak"}:
+        out += _homes(project)
     if not wide:
         return out
     for item in project.of("bahçe"):
         out.append((item.label, metres(item.values["cekme_mesafesi"].amount, "m"), ""))
-    for item in project.of("kat"):
-        told = " / ".join(metres(v.amount, "m") for v in item.values.values())
-        out.append((f"{item.label} (kat / iç yükseklik)" if len(item.values) > 1 else f"{item.label} yüksekliği", told, ""))
+    for (told, both), alike in groupby(project.of("kat"), key=lambda k: (" / ".join(metres(v.amount, "m") for v in k.values.values()), len(k.values) > 1)):
+        labels = [k.label for k in alike]
+        name = labels[0] if len(labels) == 1 else f"{labels[0]} – {labels[-1]}"
+        out.append((f"{name} (kat / iç yükseklik)" if both else f"{name} yüksekliği", told, ""))
+    return out
+
+
+def _homes(project: Project) -> list[tuple[str, str, str]]:
+    """The flats and the shops with the areas and the rooms the parking and the shelter are counted by."""
+    out = []
+    for item in [*project.of("daire"), *project.of("dükkân")]:
+        value = {n: v.amount for n, v in item.values.items()}
+        gross = value.get("daire_brut_alani", value.get("dukkan_brut_alani"))
+        if gross is None:
+            continue
+        name, net = ", ".join(p for p in (item.label, within(item.storey)) if p), value.get("daire_net_alani")
+        rooms = f"{value['oda_sayisi']:.0f} oda, {value['yatak_odasi_sayisi']:.0f} tanesi yatak odası" if "oda_sayisi" in value else ""
+        if net:
+            out.append((f"{name} (brüt / net alan)", f"{metres(gross, 'm²')} / {metres(net, 'm²')}", rooms))
+        else:
+            out.append((f"{name} (brüt alan)", metres(gross, "m²"), rooms))
     return out

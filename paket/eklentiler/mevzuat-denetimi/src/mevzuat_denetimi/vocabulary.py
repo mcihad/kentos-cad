@@ -17,8 +17,7 @@ def sentence(text: str) -> str:
     """Lower case with a capital first letter, by Turkish: “ZEMİN KAT” → “Zemin kat”; a section's letters stay as they
     are: “A-A KESİTİ” → “A-A kesiti”."""
     words = [w if re.fullmatch(r"\w(-\w)+", w) else w.replace("I", "ı").replace("İ", "i").lower() for w in text.split()]
-    low = " ".join(words)
-    return low[:1].replace("i", "İ").replace("ı", "I").upper() + low[1:]
+    return opening(" ".join(words))
 
 
 def within(text: str) -> str:
@@ -26,6 +25,11 @@ def within(text: str) -> str:
     if len(text) < 2 or not text[1].islower():
         return text
     return {"I": "ı", "İ": "i"}.get(text[0], text[0].lower()) + text[1:]
+
+
+def opening(text: str) -> str:
+    """The same words at a sentence's head: “içinden geçilen” → “İçinden geçilen”, “ışıklık” → “Işıklık”."""
+    return {"ı": "I", "i": "İ"}.get(text[:1], text[:1].upper()) + text[1:]
 
 
 def listed(words: list[str]) -> str:
@@ -60,6 +64,7 @@ def layer_role(name: str) -> str:
 #: A room's kind and the words that name it, the more telling first.
 ROOMS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("asansör", ("asansor",)),
+    ("rampa", ("rampa",)),
     ("merdiven", ("merdiven",)),
     ("ışıklık", ("isiklik", "aydinlik")),
     ("hava bacası", ("hava baca", "saft", "havalandirma baca", "tesisat baca")),
@@ -76,7 +81,7 @@ ROOMS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("hol", ("hol", "koridor", "antre", "gecis")),
     ("kiler", ("kiler",)),
     ("depo", ("depo", "sandik", "komurluk", "ardiye")),
-    ("dükkân", ("dukkan", "magaza", "isyeri", "is yeri", "ticari", "ofis", "buro")),
+    ("dükkân", ("dukkan", "magaza", "isyeri", "is yeri", "ticari", "ofis", "buro", "market", "supermarket", "lokanta", "restoran", "kafe", "cafe", "kahvehane", "pastane", "banka", "eczane", "kuafor")),
     ("otopark", ("otopark", "garaj")),
     ("teknik hacim", ("kazan", "tesisat", "enerji odasi", "elektrik odasi", "su deposu", "hidrofor")),
     ("ortak alan", ("ortak alan", "bisiklet", "cop oda", "toplanti", "cok amacli")),
@@ -86,6 +91,9 @@ ROOMS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 #: The kinds that belong to the whole building, not to a flat.
 COMMON = {"asansör", "merdiven", "ışıklık", "hava bacası", "bina girişi", "yangın güvenlik holü", "kat holü", "sığınak", "teknik hacim", "ortak alan"}
+
+#: What stands apart from the flats and the shops it opens to, though a house may have one of its own.
+APART = COMMON | {"otopark", "rampa"}
 
 _WORD = re.compile(r"[a-z]{2,}")
 
@@ -98,8 +106,14 @@ def room_kind(name: str) -> str:
             at = plain.find(word)
             # A word starts where a word starts: “hol” is not in “alkol”.
             if at >= 0 and (at == 0 or not plain[at - 1].isalpha()):
-                return kind
+                return _of_shelter(plain) if kind == "sığınak" else kind
     return ""
+
+
+def _of_shelter(plain: str) -> str:
+    """The shelter's own room, or what serves it: “SIĞINAK GİRİŞİ” and “SIĞINAK WC” are none of its area."""
+    other = room_kind(re.sub(r"\bsiginak\w*", " ", plain))
+    return "kat holü" if other in ("giriş", "hol", "bina girişi") else other or "sığınak"
 
 
 def is_name(text: str) -> bool:
@@ -114,6 +128,15 @@ def number(text: str) -> float | None:
     """The first number of a text, with a point or a comma."""
     found = re.search(r"[+-]?\d+(?:[.,]\d+)?", text.replace("±", ""))
     return float(found.group().replace(",", ".")) if found else None
+
+
+_PERCENT = re.compile(r"(?:%|\byuzde)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%")
+
+
+def percent(text: str) -> float | None:
+    """The percentage a text writes: “ÇATI EĞİMİ %45”, “% 33,3 EĞİM”, “8%”."""
+    found = _PERCENT.search(fold(text))
+    return float((found[1] or found[2]).replace(",", ".")) if found else None
 
 
 # ---------------------------------------------------------------- the sheets' titles
@@ -139,9 +162,17 @@ def title_kind(text: str) -> str:
     return ""
 
 
+_COUNTED = {"birinci": "1.", "ikinci": "2.", "ucuncu": "3.", "dorduncu": "4.", "besinci": "5.", "altinci": "6.", "yedinci": "7.", "sekizinci": "8.", "dokuzuncu": "9.", "onuncu": "10."}
+
+
+def _numbered(plain: str) -> str:
+    """“birinci kat” as “1. kat”."""
+    return re.sub(rf"\b({'|'.join(_COUNTED)})\b", lambda m: _COUNTED[m[1]], plain)
+
+
 def storeys_of(title: str) -> list[str]:
     """The storeys a floor plan's title names: “1. 2. 3. NORMAL KAT PLANI” names three."""
-    plain = fold(title)
+    plain = _numbered(fold(title))
     if "bodrum" in plain:
         numbers = re.findall(r"\d+", plain)
         return [f"{n}. bodrum kat" for n in numbers] or ["Bodrum kat"]
@@ -160,7 +191,7 @@ def storeys_of(title: str) -> list[str]:
 
 def storey_key(name: str) -> str:
     """A storey's name as it is matched between the plans and the section."""
-    plain = fold(name)
+    plain = _numbered(fold(name))
     if "bodrum" in plain:
         n = re.search(r"\d+", plain)
         return f"b{n.group() if n else 1}"

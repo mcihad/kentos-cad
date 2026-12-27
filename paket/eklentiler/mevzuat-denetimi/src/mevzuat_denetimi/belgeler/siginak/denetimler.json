@@ -1,0 +1,192 @@
+{
+ "about": "Sığınak Yönetmeliği'nin mimari projeden ölçülebilen hükümleri: konusu, ölçüleri ve metinden okunup elle doğrulanmış koşulları; çizimden okunamayanlarda neye bakılacağı.",
+ "clauses": {
+  "7": {
+   "topic": "sığınak",
+   "measures": [
+    "gereken_siginak_alani"
+   ],
+   "code": "siginak-muafiyeti",
+   "with": [
+    "7-a",
+    "7-b",
+    "7-c"
+   ]
+  },
+  "7-a": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-b": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-c": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-ç": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-d": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-e": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-f": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "7-g": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "istisnalar, maddenin başıyla birlikte bakılır"
+  },
+  "8-a": {
+   "topic": "sığınak",
+   "measures": [
+    "siginak_alani",
+    "gereken_siginak_alani",
+    "siginak_kisi_sayisi",
+    "siginak_tuvalet_sayisi",
+    "siginak_mutfak_alani",
+    "mahal_ic_yuksekligi"
+   ],
+   "with": [
+    "14#Konutlarda"
+   ],
+   "conditions": [
+    {
+     "title": "Sığınak alanı",
+     "measure": "siginak_alani",
+     "op": "en az",
+     "limit": "gereken_siginak_alani",
+     "when": "gereken_siginak_alani > 0 and known(kapali_otopark_alani, 0) < gereken_siginak_alani",
+     "advice": "Bodrumda bu alanda bir sığınak ayırın; tuvalet, duş ve mutfak nişi bu alana girmez.",
+     "quote": "Kişi başına en az net bir metrekarelik sığınak yeri ayrılır."
+    },
+    {
+     "title": "Sığınak alanı",
+     "measure": "siginak_alani",
+     "op": "en az",
+     "limit": "gereken_siginak_alani",
+     "when": "gereken_siginak_alani > 0 and known(kapali_otopark_alani, 0) >= gereken_siginak_alani",
+     "doubt": "kapalı otopark sığınak niteliğinde yapılmışsa ayrıca sığınak aranmaz (madde 14)",
+     "advice": "Otoparkı sığınak niteliğinde yapın ya da ayrı bir sığınak ayırın.",
+     "quote": "Kişi başına en az net bir metrekarelik sığınak yeri ayrılır."
+    },
+    {
+     "title": "Oturma odası da sayılınca sığınak alanı",
+     "measure": "siginak_alani",
+     "op": "en az",
+     "limit": "gereken_siginak_ust",
+     "when": "gereken_siginak_alani > 0 and known(gereken_siginak_ust, 0) > gereken_siginak_alani and known(siginak_alani, 0) >= gereken_siginak_alani",
+     "doubt": "kişi sayısı dairenin oda sayısından bulunur; madde oturma odasının sayılıp sayılmadığını söylemiyor, idareye sorun",
+     "quote": "Kişi başına en az net bir metrekarelik sığınak yeri ayrılır."
+    },
+    {
+     "title": "Sığınaktaki tuvalet sayısı",
+     "measure": "siginak_tuvalet_sayisi",
+     "op": "en az",
+     "limit": "2 * (floor(siginak_kisi_sayisi / 100) + (1 if siginak_kisi_sayisi - 100 * floor(siginak_kisi_sayisi / 100) > 50 else 0))",
+     "when": "known(siginak_alani, 0) > 0",
+     "doubt": "tuvalet sığınağın girişindeki bir hole açılıyorsa o da sayılır",
+     "advice": "Erkekler ve kadınlar için ayrı birer tuvalet ayırın.",
+     "quote": "her yüz kişi için erkek ve kadın olmak üzere ayrı ayrı birer tuvalet ve lavabo yeri ayrılır"
+    },
+    {
+     "title": "Sığınaktaki mutfak nişi",
+     "measure": "siginak_mutfak_alani",
+     "op": "en az",
+     "limit": 2.3,
+     "when": "known(siginak_alani, 0) > 100",
+     "doubt": "niş ayrı bir mahal olarak adlandırılmamışsa planda bakın",
+     "advice": "En az 2,30 m² alanlı, lavabolu bir mutfak nişi ayırın.",
+     "quote": "en az 2.30 m2 alanlı mutfak nişi yapılır"
+    },
+    {
+     "title": "Sığınağın iç yüksekliği",
+     "measure": "mahal_ic_yuksekligi",
+     "roles": [
+      "sığınak"
+     ],
+     "op": "en az",
+     "limit": 2.4,
+     "absent": "Çizimde sığınak yok",
+     "advice": "Sığınağın iç yüksekliğini en az 2,40 m yapın.",
+     "quote": "Sığınakların iç yüksekliği net 2.40 metreden aşağı olamaz."
+    }
+   ]
+  },
+  "8-b": {
+   "topic": "sığınak",
+   "how": "belge",
+   "when": "known(siginak_alani, 0) > 0",
+   "why": "duvar ve tavan döşemesinin kalınlığı ve malzemesi kesitten ve malzeme listesinden okunur"
+  },
+  "8-c": {
+   "topic": "sığınak",
+   "measures": [
+    "mahal_cikis_sayisi"
+   ],
+   "paper": {
+    "when": "known(siginak_alani, 0) > 0",
+    "why": "girişin dik açıyla dönmesine planda, demir kapıya kapı listesinde bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Büyük sığınağın çıkış sayısı",
+     "measure": "mahal_cikis_sayisi",
+     "roles": [
+      "sığınak"
+     ],
+     "op": "en az",
+     "limit": 2,
+     "when": "known(siginak_alani, 0) > 100",
+     "absent": "Çizimde sığınak yok",
+     "advice": "Sığınağa ikinci bir çıkış verin.",
+     "quote": "100 metrekareden büyük sığınaklarda iki çıkışın sağlanması zorunludur"
+    }
+   ]
+  },
+  "8-ç": {
+   "topic": "sığınak",
+   "how": "belge",
+   "when": "known(siginak_alani, 0) > 0",
+   "why": "havalandırma, filtre ve jeneratör mekanik ve elektrik tesisat projesindedir"
+  },
+  "8-d": {
+   "topic": "sığınak",
+   "how": "belge",
+   "when": "known(siginak_alani, 0) > 0",
+   "why": "klozet, gider ve geri tepme ventili tesisat projesindedir"
+  },
+  "8-e": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "standartlar için kural"
+  },
+  "14": {
+   "topic": "sığınak",
+   "how": "belge",
+   "when": "known(gereken_siginak_alani, 0) > 0",
+   "why": "sığınak bilgileri statik ve mekanik tesisat projelerinde de yazılmalıdır"
+  },
+  "15": {
+   "topic": "sığınak",
+   "how": "ilgisiz",
+   "why": "genel sığınaklar ve planlar için kural"
+  }
+ }
+}

@@ -97,21 +97,32 @@ class Outcome:
 
 
 def metres(value: float, unit: str) -> str:
-    """A measure as Turkish writes it: “2,60 m”, “1.248,40 m²”, “0,385”, “4”."""
+    """A measure as Turkish writes it: “2,60 m”, “1.248,40 m²”, “%33,3”, “0,385”, “4”."""
     if unit == "adet" and float(value).is_integer():
         return f"{int(value)}"
+    if unit == "%":
+        return _written(value, unit, 0 if abs(value - round(value)) < 0.05 else 1)
     places = 1 if unit == "cm" else 3 if unit != "m²" and abs(value * 100 - round(value * 100)) > 0.05 else 2
     return _written(value, unit, places)
 
 
 def _written(value: float, unit: str, places: int) -> str:
-    return f"{value:,.{places}f} {unit}".strip().translate(str.maketrans(".,", ",."))
+    figure = f"{value:,.{places}f}".translate(str.maketrans(".,", ",."))
+    return f"%{figure}" if unit == "%" else f"{figure} {unit}".strip()
+
+
+def told_as(measure: str, value: float) -> str:
+    """A measured value in words; a count or an area of nothing is “yok”."""
+    unit = MEASURES[measure].unit
+    return "yok" if not value and unit in ("adet", "m²") else metres(value, unit)
 
 
 def wanted(test: Test, limit: float, high: float | None = None) -> str:
     unit = MEASURES[test.measure].unit if test.measure in MEASURES else ""
     if test.op == PRESENT:
         return "bulunmalı"
+    if test.op == AT_MOST_OP and unit == "adet" and not limit:
+        return "olmamalı"
     if test.op == BETWEEN and high is not None:
         return f"{metres(limit, unit)} – {metres(high, unit)}"
     return f"{test.op} {metres(limit, unit)}"
@@ -127,9 +138,7 @@ def measured(o: Outcome) -> str:
     if o.value is None or o.test is None:
         return o.said
     unit = MEASURES[o.test.measure].unit
-    if o.test.op == PRESENT and not o.value.amount:
-        return "yok"
-    text = metres(o.value.amount, unit)
+    text = told_as(o.test.measure, o.value.amount)
     if o.state != BROKEN or unit == "adet" or o.limit is None:
         return text
     for places in (3, 4):
@@ -154,8 +163,7 @@ PLAN_NAMES = {
 def names_of(project: Project) -> dict[str, Any]:
     """The names a limit may use: the project's values, and what kind of building it is."""
     out: dict[str, Any] = {}
-    for item in project.of("proje"):
-        out.update({name: value.amount for name, value in item.values.items()})
+    out.update({name: value.amount for name, value in project.sizes().items()})
     use = fold(project.facts.get("Kullanım", ""))
     rooms = {i.role for i in project.of("mahal")}
     if use or rooms:
@@ -285,11 +293,16 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
             value = item.values.get(test.measure)
             if value is None:
                 continue
-            state, note = judge(value, test, limit, high), value.note
-            if state == BROKEN and condition.doubt:
-                state, note = REVIEW, condition.doubt
-            out.append(Outcome(state, condition, item, test, value, limit, high, note, own is not None))
+            out.append(_outcome(condition, item, test, value, limit, high, own is not None))
     return out or [_unknown(condition, name) for name in unread] or [Outcome(OUTSIDE, condition)]
+
+
+def _outcome(condition: Condition, item: Item, test: Test, value: Value, limit: float, high: float | None, by_plan: bool = False) -> Outcome:
+    """One value against one limit; what an exception the drawing cannot show may allow is only to be looked at."""
+    state, note = judge(value, test, limit, high), value.note
+    if state == BROKEN and condition.doubt:
+        state, note = REVIEW, condition.doubt
+    return Outcome(state, condition, item, test, value, limit, high, note, by_plan)
 
 
 def _unknown(condition: Condition, name: str) -> Outcome:
@@ -300,14 +313,16 @@ def _unknown(condition: Condition, name: str) -> Outcome:
 def _per_flat(project: Project, condition: Condition, limits: list[tuple[float, float | None]], names: dict[str, Any]) -> list[Outcome]:
     """Each flat has at least one room that keeps every test: the one that comes nearest is judged, a further one is
     asked for nothing."""
-    flats: dict[tuple[int, str], list[Item]] = defaultdict(list)
+    flats: dict[tuple[str, int, str], list[Item]] = defaultdict(list)
     rooms = project.of("mahal")
-    many = any(r.unit for r in rooms)
+    many = any(r.home or r.unit for r in rooms)
     for room in rooms:
-        if room.unit or not many:
-            flats[room.part, room.unit].append(room)
+        if room.home:
+            flats[room.home, -1, room.unit].append(room)
+        elif room.unit or not many:
+            flats["", room.part, room.unit].append(room)
     out = []
-    for (_, unit), mine in flats.items():
+    for (_, _, unit), mine in flats.items():
         count = sum(1 for r in mine if r.role in ("yatak odası", "oturma odası", "oda"))
         own = [r for r in mine if matches(r, condition.roles)]
         if not own:
@@ -329,7 +344,7 @@ def _best(condition: Condition, items: list[Item], limits: list[tuple[float, flo
         for test, (limit, high) in zip(condition.tests, limits, strict=True):
             value = item.values.get(test.measure)
             if value is not None:
-                results.append(Outcome(judge(value, test, limit, high), condition, item, test, value, limit, high, value.note))
+                results.append(_outcome(condition, item, test, value, limit, high))
         judged.append((sum(r.state != KEPT for r in results), results))
     judged.sort(key=lambda j: j[0])
     return judged[0][1] + [r for _, results in judged[1:] if all(r.state == KEPT for r in results) for r in results]

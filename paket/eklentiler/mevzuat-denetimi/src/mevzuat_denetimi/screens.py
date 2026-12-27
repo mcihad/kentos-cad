@@ -11,12 +11,12 @@ from .documents import KINDS, RULES, Document
 from .forms import CHOSEN, NONE, SHOWN, TYPED
 from .institution import institution, roles_of
 from .project import MEASURES
-from .report import decided, headline, since_words
+from .report import decided, headline, nothing_measured, since_words
 from .result import STATES, Finding, Left, Result
 from .rules import BROKEN, KEPT, LACKING, REVIEW
 from .stages import STAGES, stage_of
-from .store import About, Kept, Store, slug
-from .vocabulary import within
+from .store import About, Kept, Store, drawing_key, slug
+from .vocabulary import opening, within
 
 
 # ---------------------------------------------------------------- the audit's own page
@@ -30,6 +30,7 @@ def facts_of(params: dict[str, Any]) -> dict[str, str]:
 def show_audit_page(panel: Any, store: Store, doc: Any) -> None:
     """The panel's first page as the person left it."""
     s = store.settings
+    panel.set("cizim", value=drawing_key(doc) if doc is not None else "")
     panel.set("kapsam", value=s.scope)
     panel.set("yontem", value=s.method)
     panel.set("derin", value=s.deep)
@@ -48,7 +49,7 @@ def documents_words(store: Store) -> str:
     if not used:
         return "Kullanılan belge yok: Belgeler'den en az birini açın."
     names = list(dict.fromkeys(d.label.split(" EK-")[0] for d in used))
-    return f"Belgeler: {', '.join(names)}. Kendi yönetmeliğinizi ve plan notunuzu Belgeler'den ekleyin."
+    return f"Belgeler: {', '.join(names).rstrip('.')}. Kendi yönetmeliğinizi ve plan notunuzu Belgeler'den ekleyin."
 
 
 def read_words(about: About) -> str:
@@ -65,18 +66,21 @@ def show_results(panel: Any, store: Store, doc: Any, id: str | None = None, show
     if not audits:
         panel.set("denetim_secimi", options=[{"value": NONE, "label": "Henüz denetim yapılmadı"}], value=NONE)
         _empty(panel, "Bu çizimde denetim yapılmadı.")
+        _no_report(panel)
         return None
     chosen = next((k for k in audits if k.id == id), audits[0])
     panel.set("denetim_secimi", options=[{"value": k.id, "label": audit_words(k)} for k in audits], value=chosen.id)
     result = store.result(chosen.id)
     if result is None:
         _empty(panel, "Bu denetimin dosyaları silinmiş; yeniden denetleyin.")
+        _no_report(panel)
         return None
     show = show or ("sorun" if _count(result, "sorun") else "hepsi")
     panel.set("goster", options=[{"value": v, "label": f"{label} ({_count(result, v)})"} for v, (label, _) in SHOWN.items()], value=show)
     since = since_words(result)[:1]
     panel.set("sonuc_sozu", text="".join(since), visible=bool(since))
     list_findings(panel, result, show)
+    show_report_page(panel, store, doc, chosen, result)
     return result
 
 
@@ -195,18 +199,35 @@ def _no_finding(panel: Any) -> None:
 
 
 # ---------------------------------------------------------------- the report's page
-def show_report_page(panel: Any, store: Store, doc: Any, kept: Kept) -> None:
-    said = store.about(doc).report
-    result = store.result(kept.id)
+#: The report's fields that are the project's own.
+REPORT = ("proje", "yer", "parsel", "muellif", "aciklama")
+#: What a drawing nobody named is called.
+UNNAMED = "Yeni proje"
+
+
+def suggested(doc: Any, kept: Kept, result: Result) -> dict[str, str]:
+    """What the drawing itself says for the report's fields, and the folder it is in."""
+    folder = Path(str(doc.path)).resolve().parent if doc is not None and doc.path else Path.home()
+    named = str(doc.name or "") if doc is not None else ""
+    return {"proje": named if named not in ("", UNNAMED) else kept.title, "parsel": result.facts.get("Ada / parsel", ""), "klasor": str(folder)}
+
+
+def show_report_page(panel: Any, store: Store, doc: Any, kept: Kept, result: Result) -> None:
+    """The report of the audit that is shown: what the person wrote for this drawing, else what the drawing says."""
+    said = suggested(doc, kept, result) | (store.about(doc).report if doc is not None else {})
     panel.set("rapor_sozu", text=f"Rapor edilecek denetim: {audit_words(kept)}. Başkasını Sonuçlar'dan seçin.")
-    panel.set("rapor_ozeti", text=headline(result) if result else "", visible=result is not None)
-    panel.set("proje", value=said.get("proje") or kept.title)
-    panel.set("parsel", value=said.get("parsel") or (result.facts.get("Ada / parsel", "") if result else ""))
-    for id in ("yer", "muellif", "aciklama"):
+    panel.set("rapor_ozeti", text=headline(result), visible=True)
+    for id in REPORT:
         panel.set(id, value=said.get(id, ""))
     panel.set("denetleyen", value=institution(store).inspector)
-    folder = Path(str(doc.path)).resolve().parent if doc is not None and doc.path else Path.home()
-    panel.set("dosya", value=str(folder / f"{slug(kept.title) or 'proje'}-{slug(kept.subject)}.pdf"))
+    panel.set("dosya", value=str(Path(said["klasor"]) / f"{slug(kept.title) or 'proje'}-{slug(kept.subject)}.pdf"))
+
+
+def _no_report(panel: Any) -> None:
+    panel.set("rapor_sozu", text="Bu çizimde rapor edilecek denetim yok: önce denetleyin.")
+    panel.set("rapor_ozeti", text="", visible=False)
+    for id in (*REPORT, "dosya"):
+        panel.set(id, value="")
 
 
 # ---------------------------------------------------------------- the documents
@@ -252,10 +273,10 @@ def show_rules(panel: Any, store: Store) -> None:
 def show_roles(panel: Any, measure: str) -> None:
     unit = MEASURES[measure].unit
     panel.set("tur", options=[{"value": NONE, "label": "Hepsi"}, *({"value": r, "label": r} for r in roles_of(measure))], value=NONE)
-    panel.set("olcu_sozu", text=f"{MEASURES[measure].about.split('; tür:')[0].capitalize()}{f' ({unit})' if unit and unit != 'adet' else ''}.")
+    panel.set("olcu_sozu", text=f"{opening(MEASURES[measure].about.split('; tür:')[0])}{f' ({unit})' if unit and unit != 'adet' else ''}.")
 
 
 def outcome_words(result: Result) -> str:
     """“3 aykırı, 1 uzman incelemesi, 12 uygun”: what an audit's end says."""
     said = [f"{n} {within(STATES[state])}" for state in (BROKEN, REVIEW, LACKING, KEPT) if (n := len(result.of(state)))]
-    return ", ".join(said) or "çizimden denetlenecek hüküm bulunamadı"
+    return ", ".join(said) or nothing_measured(result)

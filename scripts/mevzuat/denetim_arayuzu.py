@@ -17,7 +17,7 @@ from mevzuat_denetimi import __version__, forms  # noqa: E402
 from mevzuat_denetimi.documents import KINDS  # noqa: E402
 from mevzuat_denetimi.project import MEASURES  # noqa: E402
 from mevzuat_denetimi.stages import STAGES, TOPICS, WHOLE, scope  # noqa: E402
-from mevzuat_denetimi.vocabulary import fold  # noqa: E402
+from mevzuat_denetimi.vocabulary import fold, opening  # noqa: E402
 
 
 def _builders() -> Any:
@@ -118,6 +118,8 @@ def audit_panel() -> dict[str, Any]:
         ui.select("kapsam", "Ne denetlensin", [ui.choice(v, label) for v, label in forms.subjects()], value=WHOLE.id, tab=one),
         ui.text("Projeyi seçtiğiniz konuda mevzuata göre denetler; bulguları planın resminde işaretler, çizime dokunmaz.", id="belge_sozu", tab=one),
         ui.button("denetle", "Denetle", "denetle", primary=True, tab=one),
+        # Never shown: which drawing the panel was filled for, so that no other one is given its facts.
+        ui.text_field("cizim", "Çizim", visible_when="cizim = '-'", tab=one),
         ui.section("Proje bilgileri", id="bilgiler", collapsed=True, tab=one),
         ui.text("Çizimde yazanlar denetlenirken okunur. Buraya yazdığınız, çizimde yazandan önce gelir.", id="okunan", tab=one),
     ]
@@ -145,10 +147,10 @@ def audit_panel() -> dict[str, Any]:
         ui.text("Rapor, Sonuçlar'da seçili denetimindir.", id="rapor_sozu", tab=three),
         ui.text("Denetlenince sonucu burada özetlenir.", id="rapor_ozeti", tab=three),
         ui.text_field("proje", "Proje", tab=three),
-        ui.text_field("yer", "Yer", placeholder="İl, ilçe, mahalle", tab=three),
-        ui.text_field("parsel", "Ada / parsel", tab=three),
-        ui.text_field("muellif", "Proje müellifi", tab=three),
-        ui.text_field("denetleyen", "Denetleyen", tab=three),
+        ui.text_field("yer", "Yer", placeholder="İl, ilçe, mahalle", tab=three, row="yeri"),
+        ui.text_field("parsel", "Ada / parsel", tab=three, row="yeri"),
+        ui.text_field("muellif", "Proje müellifi", tab=three, row="kisiler"),
+        ui.text_field("denetleyen", "Denetleyen", tab=three, row="kisiler"),
         ui.text_field("aciklama", "Not", tab=three),
         ui.file_picker("dosya", "PDF dosyası", filters=[ui.file_filter("PDF", "pdf")], save=True, default_name="mevzuat-denetimi.pdf", tab=three),
         ui.checkbox("yazinca_ac", "Yazınca aç", value=True, tab=three),
@@ -181,7 +183,7 @@ def documents_panel() -> dict[str, Any]:
             ui.text_field("kural_adi", "Kuralın adı", placeholder="Ortak merdiven kolu genişliği", tab=three),
             ui.select("konu", "Konusu", [ui.choice(t.id, t.title) for t in TOPICS], value="bahçe", tab=three),
             ui.select("olcu", "Ölçüsü", [ui.choice(m.name, m.title) for m in MEASURES.values()], value=first, on_change="kural-olcusu", tab=three),
-            ui.text(MEASURES[first].about.split("; tür:")[0].capitalize() + " (m).", id="olcu_sozu", tab=three),
+            ui.text(opening(MEASURES[first].about.split("; tür:")[0]) + " (m).", id="olcu_sozu", tab=three),
             ui.select("tur", "Neyin", [ui.choice(forms.NONE, "Hepsi")], value=forms.NONE, tab=three),
             ui.select("kosul", "Koşul", _choice(forms.LIMITS), value="en az", tab=three),
             ui.number_field("sinir", "Sınır", tab=three, row="sinirlar"),
@@ -298,7 +300,7 @@ def manifest() -> dict[str, Any]:
             "panels": [
                 {"id": "denetim", "title": "Mevzuat denetimi", "side": "right", "size": 440, "definition": "ui/denetim.panel.json"},
                 {"id": "belgeler", "title": "Denetim belgeleri", "side": "right", "size": 400, "definition": "ui/belgeler.panel.json"},
-                {"id": "kurum", "title": "Kurum ayarları", "side": "right", "definition": "ui/kurum.panel.json"},
+                {"id": "kurum", "title": "Kurum ayarları", "side": "right", "size": 400, "definition": "ui/kurum.panel.json"},
             ],
         },
         "contributions": {"ribbonTabs": [ribbon()]},

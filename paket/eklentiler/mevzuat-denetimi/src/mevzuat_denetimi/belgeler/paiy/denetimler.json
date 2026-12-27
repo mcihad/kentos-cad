@@ -800,9 +800,38 @@
    "why": "banyo, kiler, geçit gibi yerlerin iç yüksekliği kesitte ve mahal listesinde yazılır"
   },
   "30-12": {
-   "topic": "giriş",
-   "how": "belge",
-   "why": "rampaların eğimi ve kotları giriş detayında ve kesitte yazılır"
+   "topic": "erişilebilirlik",
+   "measures": [
+    "rampa_egimi"
+   ],
+   "conditions": [
+    {
+     "title": "Giriş rampasının eğimi",
+     "measure": "rampa_egimi",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en çok",
+     "limit": "100 / 12",
+     "absent": "Çizimde eğimi yazılı bir giriş rampası yok",
+     "advice": "Rampayı uzatarak eğimini düşürün.",
+     "quote": "rampaların eğimleri aşağıdaki değerlere uygun olmak zorundadır"
+    },
+    {
+     "title": "Giriş rampasının yüksekliğine göre eğimi",
+     "measure": "rampa_egimi",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en çok",
+     "limit": 5,
+     "when": "rampa_egimi <= 100 / 12",
+     "absent": "Çizimde eğimi yazılı bir giriş rampası yok",
+     "doubt": "yükselme 15 cm’ye kadarsa %8, 50 cm’ye kadarsa %7, 100 cm’ye kadarsa %6 olabilir; rampanın yüksekliğine bakın",
+     "advice": "Rampanın yükselmesine göre eğimini düşürün.",
+     "quote": "rampaların eğimleri aşağıdaki değerlere uygun olmak zorundadır"
+    }
+   ]
   },
   "33-1": {
    "topic": "ışıklık",
@@ -843,6 +872,99 @@
    "topic": "bahçe",
    "how": "belge",
    "why": "bahçe duvarının yüksekliği vaziyet planında ve görünüşte yazılır"
+  },
+  "15-7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "bahçe kapısından bina girişine giden yolun eğimi vaziyet planındaki kotlardan bulunur"
+  },
+  "28-6": {
+   "topic": "kat yüksekliği",
+   "measures": [
+    "mahal_ic_yuksekligi"
+   ],
+   "conditions": [
+    {
+     "title": "Otoparkın, deponun ve teknik hacmin iç yüksekliği",
+     "measure": "mahal_ic_yuksekligi",
+     "roles": [
+      "otopark",
+      "teknik hacim",
+      "depo"
+     ],
+     "op": "en az",
+     "limit": 2.2,
+     "absent": "Yapıda kapalı otopark, depo ya da teknik hacim yok",
+     "advice": "İç yüksekliği en az 2,20 m yapın.",
+     "quote": "hizmetin gerektirdiği şekilde 2.20 metrenin altında olmamak kaydıyla"
+    }
+   ]
+  },
+  "30-11": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "engelli_erisimi"
+   ],
+   "conditions": [
+    {
+     "title": "Bina girişine engelli erişimi",
+     "measure": "engelli_erisimi",
+     "op": "var",
+     "advice": "Girişe parsel sınırından başlayan bir rampa, engelli asansörü yeri ya da platform çizin ve adını yazın. Kaldırımla giriş aynı kottaysa bunu planda kotuyla gösterin.",
+     "quote": "ön bahçede parsel sınırına kadar giriş rampası veya merdivene bitişik dar kenarı en az 0.90 metre ve alanı en az 1.20 m² engelli asansörü yeri ya da mekanik kaldırma iletme platformu yapılır"
+    }
+   ]
+  },
+  "30-13": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "rampadaki küpeştelerin yüksekliği ve çapı giriş detayında yazılır",
+   "when": "known(engelli_erisimi, 0) > 0"
+  },
+  "34-9": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "bina girişinden asansöre kadar basamak bulunup bulunmadığına planda ve kesitte bakılır",
+   "when": "asansorlu"
+  },
+  "34-10": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kabinin engelliler için donanımı asansör projesindedir",
+   "when": "asansorlu"
+  },
+  "39-2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kapı eşikleri kapı detayında gösterilir"
+  },
+  "48-5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "engelli tuvaletinin sayısı yapının kapasitesine göre bulunur",
+   "when": "known(umumi, 0)"
+  },
+  "5-30-b": {
+   "topic": "çıkma",
+   "measures": [
+    "cikma_derinligi",
+    "kat_adedi"
+   ],
+   "conditions": [
+    {
+     "title": "Zemin üstü 7 ve daha çok katlı konutta kapalı çıkma",
+     "measure": "cikma_derinligi",
+     "roles": [
+      "kapalı"
+     ],
+     "op": "en çok",
+     "limit": 0,
+     "when": "known(konut, 0) and kat_adedi >= 8",
+     "absent": "Çizimde kapalı çıkma yok",
+     "advice": "Kapalı çıkmayı kaldırın ya da açık çıkma yapın.",
+     "quote": "İçerisinde konut yer alan zemin hariç 7 kat ve üzeri binalarda kapalı çıkma yapılamaz"
+    }
+   ]
   }
  }
 }
