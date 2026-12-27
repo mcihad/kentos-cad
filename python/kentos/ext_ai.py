@@ -89,7 +89,8 @@ class NoAgent(AgentFailed):
 class Field:
     """A tool's input: its kind (``text``, ``number``, ``integer``, ``flag``: yes or no, ``choice``: one of
     ``options``, ``texts``: a list of texts, ``rows``: a list of objects of ``fields``), what it is, whether it is
-    needed. ``unit`` is written into its description (``m``, ``m²``)."""
+    needed. ``unit`` is written into its description (``m``, ``m²``). ``also`` names the other words a model writes for
+    an option (``{"en fazla": "en_cok", "≤": "en_cok"}``): each costs a small model one call less."""
 
     kind: FieldKind
     about: str
@@ -97,6 +98,11 @@ class Field:
     options: Sequence[str] = ()
     unit: str | None = None
     fields: Mapping[str, Field] | None = None
+    also: Mapping[str, str] | None = None
+
+    def __post_init__(self) -> None:
+        if strange := sorted(set((self.also or {}).values()) - set(self.options)):
+            raise ValueError(f"also yalnız options'taki bir seçeneği gösterir; {', '.join(strange)} orada yok.")
 
     def schema(self) -> dict[str, Any]:
         """Its JSON Schema."""
@@ -716,11 +722,11 @@ def _read_value(value: Any, spec: Field, name: str, tool: str) -> Any:
             return False
         raise TryAgain(f"“{name}” true ya da false olmalı.")
     if spec.kind == "choice":
-        return _choice(value, spec.options, name)
+        return _choice(value, spec, name)
     if spec.kind == "texts":
         items = value if isinstance(value, list) else re.split(r"[,;\n]+", str(value))
         texts = [str(i).strip() for i in items if str(i).strip()]
-        return [_choice(t, spec.options, name) for t in texts] if spec.options else texts
+        return [_choice(t, spec, name) for t in texts] if spec.options else texts
     if spec.kind == "rows":
         if isinstance(value, str):
             value = _json_in(value)
@@ -732,18 +738,19 @@ def _read_value(value: Any, spec: Field, name: str, tool: str) -> Any:
     return value.strip() if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def _choice(value: Any, options: Sequence[str], name: str) -> str:
+def _choice(value: Any, spec: Field, name: str) -> str:
     said = str(value).strip()
-    if said in options:
+    if said in spec.options:
         return said
-    folded = {_fold(o): o for o in options}
-    word = _fold(said)
-    if word in folded:
-        return folded[word]
-    near = difflib.get_close_matches(word, list(folded), n=1, cutoff=0.8)
+    # The options over the other words for them; a sign (≤) has no letters and stands as it is.
+    known = {_fold(w) or w: o for w, o in [*(spec.also or {}).items(), *((o, o) for o in spec.options)]}
+    word = _fold(said) or said
+    if word in known:
+        return known[word]
+    near = difflib.get_close_matches(word, list(known), n=1, cutoff=0.8)
     if near:
-        return folded[near[0]]
-    raise TryAgain(f"“{name}” şunlardan biri olmalı: {', '.join(options)}. “{said[:40]}” yazdın.")
+        return known[near[0]]
+    raise TryAgain(f"“{name}” şunlardan biri olmalı: {', '.join(spec.options)}. “{said[:40]}” yazdın.")
 
 
 #: Metres in a unit of length, square metres in one of area: a number written in another unit than its field's.

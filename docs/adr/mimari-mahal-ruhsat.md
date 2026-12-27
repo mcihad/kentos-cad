@@ -48,6 +48,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Mevzuat d
 - Balkonun emsal dışı payı bölümün net alanının %20'sidir; fazlası emsale girer. (8069)
 - Emsal zonları kat kat ve durum durum tablo taşır; cephe köşesi ortak duvarın ekseninden bölünür. (8097, 8126)
 - Otopark ve sığınak gereksinimi kullanım, alan ve bağımsız bölüm sayısından hesaplanır. (8036, 8149)
+- Otopark satırları Otopark Yönetmeliği Ek-1'in sözüyledir: konut satırı alt sınırında başlar (80,00 m² “80–120”dedir),
+  market 40 m²'ye 1, dükkân ve büro 50 m²'ye 1 ve bölüm başına en az 1'dir. (8036, 27 Aralık 2026)
 
 ## Görünüm işareti ve paftalar
 

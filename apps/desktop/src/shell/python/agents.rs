@@ -409,13 +409,11 @@ impl App {
                     everything,
                 )
                 .map_err(|e| (e.code.to_owned(), e.message))?;
+                kentos_headless::rpc::with_file(method, &mut answer, doc.path.as_deref());
                 if method == "summary"
                     && let Some(fields) = answer.as_object_mut()
                 {
                     fields.insert("document".into(), json!(doc.session));
-                    if let Some(path) = &doc.path {
-                        fields.insert("path".into(), json!(path.display().to_string()));
-                    }
                 }
                 let execute = params
                     .get("op")

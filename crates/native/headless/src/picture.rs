@@ -65,7 +65,7 @@ pub fn picture(doc: &Document, params: &Value) -> Result<Value, HeadlessError> {
             ]
         })
         .or_else(|| kentos_plot::model_plot::extents(doc));
-    let (image, plotted) = kentos_plot::model_plot::picture(doc, &plot, "", "", None, dpi)
+    let (image, plotted) = kentos_plot::model_plot::picture(doc, &plot, None, dpi)
         .map_err(|e| HeadlessError::new("invalid_input", e.message))?;
     // The part stands in the page's middle at the plot's scale: a metre is 1000 / scale millimetres of the page.
     let center = shown.map(|b| [b[0] + (b[2] - b[0]) / 2.0, b[1] + (b[3] - b[1]) / 2.0]);

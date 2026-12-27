@@ -728,12 +728,7 @@ impl App {
             method,
             params,
         )?;
-        if method == "summary"
-            && let Some(fields) = answer.as_object_mut()
-            && let Some(path) = &doc.path
-        {
-            fields.insert("path".into(), json!(path.display().to_string()));
-        }
+        kentos_headless::rpc::with_file(method, &mut answer, doc.path.as_deref());
         Ok(answer)
     }
 

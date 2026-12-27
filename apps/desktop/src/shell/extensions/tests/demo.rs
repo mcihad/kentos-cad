@@ -324,6 +324,18 @@ fn an_extensions_panel_opens_in_the_dock_and_its_table_takes_its_commands_rows()
             "1 yapı bulundu.".to_owned()
         ))
     );
+    // Words its code said as a warning do not turn into a success when its answer says them again.
+    let warning = (
+        crate::exchange::words::Kind::Warn,
+        "3 yapı numarasız.".to_owned(),
+    );
+    let panel = &mut app.extensions.panels[0];
+    (panel.said, panel.spoke) = (Some(warning.clone()), true);
+    app.ext_panel_answer(
+        &origin,
+        Ok(serde_json::json!({ "message": "3 yapı numarasız." })),
+    );
+    assert_eq!(app.extensions.panel().unwrap().said, Some(warning));
     let _ = app.extension_panel_view();
     let _ = app.extensions_event(Event::Panel(PanelEvent::Close(0)));
     assert!(app.extensions.panel().is_none());
@@ -860,6 +872,57 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
     app.docks.update(Dock::Shared(side, weights));
     open(&mut app);
     assert!((share(&app).1 - 0.8).abs() < 1e-3, "kept");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// docs/adr/8057 §128: a panel that asks for more room than its side has gets it while it is open, three quarters of the
+/// side's height with it, and the user's kept width and share come back when it closes; a width the user drags is
+/// theirs, whatever the panel asked for.
+#[test]
+fn a_panel_has_the_width_it_asks_for_while_it_is_open() {
+    use crate::app::Panel;
+    use kentos_ui::widget::docking::{Event as Dock, Side};
+
+    let dir = temp("genislik");
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let width = |app: &App| app.docks.size(Side::Right);
+    let share = |app: &App| {
+        let stacks = app.docks.stacks(Side::Right);
+        assert_eq!(stacks.len(), 2, "Katmanlar's and Özellikler's");
+        stacks[0].weight / (stacks[0].weight + stacks[1].weight)
+    };
+    let open = |app: &mut App| {
+        let _ = app.extensions_event(Event::OpenPanel(
+            "tr.ornek.vitrin".into(),
+            "yapi-paneli".into(),
+        ));
+        app.extensions.panels[0].size = Some(440);
+        let _ = app.show_extension_panel();
+    };
+    let _ = app.update(crate::app::Message::Dock(Dock::Shared(
+        Side::Right,
+        vec![0.4, 0.6],
+    )));
+    app.apply_sizes();
+    let kept = width(&app);
+    assert!(kept < 440.0, "{kept}");
+    open(&mut app);
+    assert!((width(&app) - 440.0).abs() < 1.0, "{}", width(&app));
+    assert!((share(&app) - 0.75).abs() < 1e-3, "{}", share(&app));
+    let _ = app.ext_panel_close(0);
+    assert_eq!(width(&app), kept, "closed: the user's width again");
+    assert!((share(&app) - 0.4).abs() < 1e-3, "{}", share(&app));
+    open(&mut app);
+    let _ = app.update(crate::app::Message::Dock(Dock::Closed(Panel::Extension)));
+    assert_eq!(width(&app), kept, "its tab closed: the user's width again");
+    assert!((share(&app) - 0.4).abs() < 1e-3, "{}", share(&app));
+    // The user's own drag wins, and stays once the panel is closed.
+    open(&mut app);
+    let _ = app.update(crate::app::Message::Dock(Dock::Resized(Side::Right, 360.0)));
+    assert!((width(&app) - 360.0).abs() < 1.0, "{}", width(&app));
+    let _ = app.ext_panel_close(0);
+    assert!((width(&app) - 360.0).abs() < 1.0, "{}", width(&app));
     let _ = std::fs::remove_dir_all(&dir);
 }
 

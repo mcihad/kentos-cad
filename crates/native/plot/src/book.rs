@@ -142,6 +142,17 @@ type ScaledKey = (
     Option<&'static str>,
 );
 
+/// How a page's viewports are drawn.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Drawn {
+    /// As the PDF has them: lines and letters, painted only where it cannot write them.
+    Written,
+    /// Painted at the sheet's own fineness: a sheet's preview.
+    Painted,
+    /// Painted this many dots to the inch: a picture that goes on its page dot for dot.
+    PaintedAt(u16),
+}
+
 /// Draws the viewports of a book's pages as vectors (the book PDF's): each viewport of a display
 /// list its content at its scale, what could not be said told in `finish`.
 pub(crate) struct ViewportDrawer<'a> {
@@ -156,7 +167,7 @@ pub(crate) struct ViewportDrawer<'a> {
     pub(crate) notes: Vec<String>,
     errors: Vec<String>,
     pub(crate) drawing: Option<String>,
-    pub(crate) raster_only: bool,
+    pub(crate) drawn: Drawn,
     pub(crate) sources: Option<std::sync::Arc<crate::source_images::SourceImages>>,
     /// Inspect the exact prepared source without producing any viewport pixels.
     line_type_check: Option<Result<Vec<String>, String>>,
@@ -173,7 +184,7 @@ impl<'a> ViewportDrawer<'a> {
             notes: Vec::new(),
             errors: Vec::new(),
             drawing: None,
-            raster_only: false,
+            drawn: Drawn::Written,
             sources: None,
             line_type_check: None,
         }
@@ -299,7 +310,7 @@ impl<'a> ViewportDrawer<'a> {
             _ => self.spatial,
         };
         let labels = crate::labels::viewport_labels(src.doc, label_spatial, m);
-        let vector = if self.raster_only {
+        let vector = if self.drawn != Drawn::Written {
             Err(Vec::new())
         } else {
             crate::viewports::vector_content_clipped(
@@ -318,7 +329,10 @@ impl<'a> ViewportDrawer<'a> {
         let content = match vector {
             Ok(content) => content,
             Err(unsupported) => {
-                let dpi = book.sheet(sheet).map_or(300, |s| s.export.dpi);
+                let dpi = match self.drawn {
+                    Drawn::PaintedAt(dpi) => dpi,
+                    _ => book.sheet(sheet).map_or(300, |s| s.export.dpi),
+                };
                 match crate::raster::viewport(
                     src,
                     m,
@@ -418,7 +432,8 @@ pub fn book_pdf_captured(
 ) -> Result<BookPdf, PlotError> {
     let doc = &captured.doc;
     let drawing = captured.drawing.as_deref();
-    let (book, mut inputs, defaults, notes) = prepare_captured(captured, sheets, false, progress)?;
+    let (book, mut inputs, defaults, notes) =
+        prepare_captured(captured, sheets, Drawn::Written, progress)?;
     inputs.keywords = Some(captured.keywords()?);
     let options = options.unwrap_or(defaults);
     crate::images::svg_assets(
@@ -487,7 +502,7 @@ pub fn book_pdf_captured(
 pub(crate) fn prepare_captured(
     captured: &crate::provenance::Capture,
     sheets: &[String],
-    raster_only: bool,
+    drawn: Drawn,
     progress: Option<&kentos_native_application::jobs::Progress>,
 ) -> Result<(SheetBook, PdfInputs, PdfOptions, Vec<String>), PlotError> {
     let doc = &captured.doc;
@@ -551,7 +566,7 @@ pub(crate) fn prepare_captured(
         return Err(PlotError::new("no_sheets", "Pafta kitabında pafta yok."));
     }
     let mut drawer = ViewportDrawer::new(doc, &spatial, &library);
-    drawer.raster_only = raster_only;
+    drawer.drawn = drawn;
     drawer.drawing = drawing.map(str::to_owned);
     drawer.sources = sources.clone();
     let mut viewports: Vec<PdfViewport> = Vec::new();
@@ -594,7 +609,12 @@ pub(crate) fn prepare_captured(
         .collect();
     let inputs = PdfInputs {
         render,
-        fonts: crate::fonts::pdf_fonts(),
+        // Only a PDF carries them.
+        fonts: if drawn == Drawn::Written {
+            crate::fonts::pdf_fonts()
+        } else {
+            Vec::new()
+        },
         assets,
         viewports,
         keywords: None,

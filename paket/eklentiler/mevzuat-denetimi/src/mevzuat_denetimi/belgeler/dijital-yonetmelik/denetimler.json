@@ -1,0 +1,10 @@
+{
+ "about": "Hazır denetimler. code: mevzuat_denetimi içindeki denetimin adı; with: birlikte gösterilen hükümler.",
+ "clauses": {
+  "8-2": {
+   "topic": "dosya",
+   "code": "tek-cizim",
+   "advice": "Her paftayı ayrı bir dosyaya alın ve EK-2’ye göre adlandırın."
+  }
+ }
+}

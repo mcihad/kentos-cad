@@ -32,6 +32,7 @@ class Field:
     options: Sequence[str] = ()
     unit: str | None = None
     fields: Mapping[str, Field] | None = None
+    also: Mapping[str, str] | None = None
     def schema(self) -> dict[str, Any]:
         """Its JSON Schema."""
 

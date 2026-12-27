@@ -8,13 +8,16 @@ use kentos_domain::Document;
 use kentos_native_application::sheets_fit::extent_of;
 use kentos_sheet::kinds::{GroundPoint, ItemKind, default_kind};
 use kentos_sheet::model::{Item, Orientation, Paper, Sheet, SheetBook};
+use kentos_sheet::pdf::ViewportContent;
 use kentos_sheet::plot_profile::{
     PlotColor, PlotProfile, PlotStyle, StyleEntry, StyleKey, TableKind,
 };
 use kentos_sheet::print_setup::{AppliedPageSetup, PlotSettings};
 use kentos_sheet::units::{Margins, RectUm, Um};
+use resvg::tiny_skia::Pixmap;
 
-use crate::book::{BookPdf, PlotError};
+use crate::book::{BookPdf, Drawn, PlotError, prepare_captured};
+use crate::provenance::Capture;
 
 /// The page's id in the copy's book.
 pub const PAGE: &str = "model";
@@ -292,16 +295,73 @@ pub fn pdf(
     Ok((made, page.plotted))
 }
 
-/// The page as a picture `dpi` fine: the window's preview, the PDF's own drawing.
+/// A picture of the page: its dots as red, green, blue, opaque, and the same as a PNG.
+pub struct Picture {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+    pub png: Vec<u8>,
+}
+
+/// The page as a picture `dpi` fine: the window's preview, the PDF's own drawing. The drawing is painted at the
+/// picture's own fineness and put on the page dot for dot (docs/adr/9522 §6): through the sheets' preview it was
+/// painted at the print's 300 dpi, written as a file, read again and scaled down.
 pub fn picture(
     doc: &Document,
     plot: &ModelPlot,
-    user: &str,
-    date: &str,
     drawing: Option<&str>,
     dpi: u16,
-) -> Result<(crate::preview::PageImage, ModelPlotted), PlotError> {
+) -> Result<(Picture, ModelPlotted), PlotError> {
+    if !(36..=1200).contains(&dpi) {
+        return Err(PlotError::new("bad_dpi", "Çözünürlük 36–1200 dpi olmalı."));
+    }
     let page = page(doc, plot)?;
-    let made = crate::preview::page(&page.doc, PAGE, user, date, drawing, dpi)?;
+    let captured = Capture::new(&page.doc, "", "", drawing)?;
+    let (book, inputs, _, _) =
+        prepare_captured(&captured, &[PAGE.into()], Drawn::PaintedAt(dpi), None)?;
+    let size = book
+        .sheet(PAGE)
+        .map(|s| s.page.size)
+        .ok_or_else(|| PlotError::new("book_unreadable", "Pafta yok."))?;
+    let dots = |um: Um| (f64::from(um) * f64::from(dpi) / 25_400.0).ceil().max(1.0) as u32;
+    let (width, height) = (dots(size.width), dots(size.height));
+    if width > 16_384 || height > 16_384 || u64::from(width) * u64::from(height) > 120_000_000 {
+        return Err(PlotError::new(
+            "page_too_large",
+            "Resim 16384 piksel/120 MP sınırını aşıyor; çözünürlüğü düşürün.",
+        ));
+    }
+    let mut rgba = vec![255; width as usize * height as usize * 4];
+    for viewport in inputs.viewports {
+        let ViewportContent::Raster(painted) = viewport.content else {
+            continue;
+        };
+        let part = Pixmap::decode_png(&painted.png)
+            .map_err(|e| PlotError::new("preview_unwritable", e.to_string()))?;
+        // The page's one viewport stands in its middle.
+        let (left, top) = (
+            width.saturating_sub(part.width()) / 2,
+            height.saturating_sub(part.height()) / 2,
+        );
+        let wide = part.width().min(width) as usize;
+        let lines = part.pixels().chunks_exact(part.width() as usize);
+        for (y, line) in lines.take(height as usize).enumerate() {
+            let start = ((top as usize + y) * width as usize + left as usize) * 4;
+            let out = rgba[start..start + wide * 4].as_chunks_mut::<4>().0;
+            for (dot, p) in out.iter_mut().zip(line) {
+                // The colours come multiplied by how much they cover; the paper's white shows through the rest.
+                let paper = 255 - p.alpha();
+                *dot = [p.red() + paper, p.green() + paper, p.blue() + paper, 255];
+            }
+        }
+    }
+    let png = crate::raster::png_at(&rgba, width, height, Some(dpi))
+        .map_err(|e| PlotError::new("preview_unwritable", e))?;
+    let made = Picture {
+        width,
+        height,
+        rgba,
+        png,
+    };
     Ok((made, page.plotted))
 }

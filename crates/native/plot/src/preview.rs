@@ -1,5 +1,5 @@
 //! Window-free print preview: the PDF's scene, profiles, physical transform and bundled faces.
-use crate::book::PlotError;
+use crate::book::{Drawn, PlotError};
 use kentos_domain::Document;
 use kentos_sheet::{
     display::{self, Prim},
@@ -40,7 +40,7 @@ pub fn page_captured(
         return Err(PlotError::new("bad_dpi", "Çözünürlük 36–1200 dpi olmalı."));
     }
     let (book, inputs, _, _) =
-        crate::book::prepare_captured(captured, &[sheet.into()], true, None)?;
+        crate::book::prepare_captured(captured, &[sheet.into()], Drawn::Painted, None)?;
     let list = display::display_list(&book, sheet, &inputs.render)
         .map_err(|e| PlotError::new(&e.code, e.message))?;
     let mut options = SvgOptions {

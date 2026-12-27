@@ -1,0 +1,584 @@
+{
+  "format": "kentos.ui.panel",
+  "schemaVersion": 1,
+  "title": "Denetim belgeleri",
+  "body": [
+    {
+      "type": "text",
+      "text": "Denetim, kullanılan belgelerin hükümlerine göre yapılır. Aynı konuda önce plan ve plan notu, sonra belediyenin yönetmeliği, sonra genel yönetmelik geçer.",
+      "tab": "Belgeler"
+    },
+    {
+      "type": "button",
+      "id": "kullan",
+      "label": "Kullan / kapat",
+      "command": "belge-kullan",
+      "tab": "Belgeler",
+      "row": "is"
+    },
+    {
+      "type": "button",
+      "id": "ayir",
+      "label": "Sınıflandır",
+      "command": "belge-ayir",
+      "tab": "Belgeler",
+      "row": "is"
+    },
+    {
+      "type": "button",
+      "id": "sil",
+      "label": "Sil…",
+      "command": "belge-sil",
+      "tab": "Belgeler",
+      "row": "is"
+    },
+    {
+      "type": "table",
+      "id": "belgeler",
+      "label": "Belgeler",
+      "onSelect": "belge-sec",
+      "tab": "Belgeler"
+    },
+    {
+      "type": "card",
+      "id": "belge",
+      "title": "ad",
+      "tag": "kullanım",
+      "tab": "Belgeler"
+    },
+    {
+      "type": "text",
+      "text": "Kurumunuzun yönetmeliğini, plan notunu ya da meclis kararını ekleyin: hükümlerine ayrılır ve sonraki denetimlerde kullanılır. Taranmış (resim) PDF okunmaz.",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "filePicker",
+      "id": "dosya",
+      "label": "Dosya",
+      "filters": [
+        {
+          "name": "Belge",
+          "extensions": [
+            "pdf",
+            "docx",
+            "txt"
+          ]
+        }
+      ],
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "textField",
+      "id": "ad",
+      "label": "Adı",
+      "placeholder": "Merkez İmar Planı Notları",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "textField",
+      "id": "kisa",
+      "label": "Kısa adı",
+      "placeholder": "Raporda görünen ad: Plan notu",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "select",
+      "id": "belge_turu",
+      "label": "Türü",
+      "options": [
+        {
+          "value": "plan",
+          "label": "Plan ve plan notu"
+        },
+        {
+          "value": "yerel",
+          "label": "Belediyenin yönetmeliği"
+        },
+        {
+          "value": "idare",
+          "label": "İdarenin yazısı ya da kararı"
+        },
+        {
+          "value": "yonetmelik",
+          "label": "Yönetmelik"
+        },
+        {
+          "value": "diger",
+          "label": "Başka belge"
+        }
+      ],
+      "value": "yerel",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "dateField",
+      "id": "tarih",
+      "label": "Tarihi",
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "checkbox",
+      "id": "siniflandir",
+      "label": "Yapay zekâ hükümleri konularına ayırsın (bir kez sorulur)",
+      "value": true,
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "button",
+      "id": "ekle",
+      "label": "Belgeyi ekle",
+      "command": "belge-ekle",
+      "primary": true,
+      "tab": "Belge ekle"
+    },
+    {
+      "type": "text",
+      "text": "Ölçüsü belli bir kural, belge ve yapay zekâ gerektirmeden denetlenir.",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "textField",
+      "id": "kural_adi",
+      "label": "Kuralın adı",
+      "placeholder": "Ortak merdiven kolu genişliği",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "select",
+      "id": "konu",
+      "label": "Konusu",
+      "options": [
+        {
+          "value": "bahçe",
+          "label": "Yaklaşma mesafeleri"
+        },
+        {
+          "value": "imar",
+          "label": "TAKS, KAKS ve kat adedi"
+        },
+        {
+          "value": "kat yüksekliği",
+          "label": "Kat ve bina yükseklikleri"
+        },
+        {
+          "value": "çıkma",
+          "label": "Çıkmalar"
+        },
+        {
+          "value": "çatı",
+          "label": "Çatı ve saçak"
+        },
+        {
+          "value": "kaçış",
+          "label": "Yangın merdiveni ve kaçış yolu"
+        },
+        {
+          "value": "yangın",
+          "label": "Yangın bölmeleri"
+        },
+        {
+          "value": "erişilebilirlik",
+          "label": "Erişilebilirlik"
+        },
+        {
+          "value": "sığınak",
+          "label": "Sığınak"
+        },
+        {
+          "value": "otopark",
+          "label": "Otopark"
+        },
+        {
+          "value": "giriş",
+          "label": "Bina girişi ve rampalar"
+        },
+        {
+          "value": "merdiven",
+          "label": "Merdivenler"
+        },
+        {
+          "value": "asansör",
+          "label": "Asansör"
+        },
+        {
+          "value": "ışıklık",
+          "label": "Işıklık ve hava bacası"
+        },
+        {
+          "value": "mahal",
+          "label": "Mahal ölçüleri"
+        },
+        {
+          "value": "kapı",
+          "label": "Kapı ve pencereler"
+        },
+        {
+          "value": "katman",
+          "label": "Katman ve blok adları"
+        },
+        {
+          "value": "pafta",
+          "label": "Mahal numarası, yazı ve çizgi tipleri"
+        },
+        {
+          "value": "dosya",
+          "label": "Dosya adı ve düzeni"
+        },
+        {
+          "value": "diğer",
+          "label": "Öteki hükümler"
+        }
+      ],
+      "value": "bahçe",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "select",
+      "id": "olcu",
+      "label": "Ölçüsü",
+      "options": [
+        {
+          "value": "cekme_mesafesi",
+          "label": "Bahçe (çekme) mesafesi"
+        },
+        {
+          "value": "mahal_alani",
+          "label": "Mahal net alanı"
+        },
+        {
+          "value": "mahal_dar_kenar",
+          "label": "Mahal dar kenarı"
+        },
+        {
+          "value": "mahal_penceresi",
+          "label": "Mahallin pencere genişliği"
+        },
+        {
+          "value": "kapi_genisligi",
+          "label": "Kapı genişliği"
+        },
+        {
+          "value": "kat_yuksekligi",
+          "label": "Kat yüksekliği"
+        },
+        {
+          "value": "ic_yukseklik",
+          "label": "İç yükseklik"
+        },
+        {
+          "value": "merdiven_kol_genisligi",
+          "label": "Merdiven kolu genişliği"
+        },
+        {
+          "value": "sahanlik_genisligi",
+          "label": "Sahanlık genişliği"
+        },
+        {
+          "value": "kat_sahanligi_genisligi",
+          "label": "Kat sahanlığı genişliği"
+        },
+        {
+          "value": "basamak_genisligi",
+          "label": "Basamak genişliği (b)"
+        },
+        {
+          "value": "basamak_yuksekligi",
+          "label": "Basamak yüksekliği (a)"
+        },
+        {
+          "value": "basamak_formulu",
+          "label": "2a+b"
+        },
+        {
+          "value": "kol_basamak_sayisi",
+          "label": "Koldaki basamak sayısı"
+        },
+        {
+          "value": "merdiven_cikis_uzakligi",
+          "label": "Merdivenden bina kapısına uzaklık"
+        },
+        {
+          "value": "merdivene_acilan_asansor",
+          "label": "Merdivene açılan asansör"
+        },
+        {
+          "value": "kapiya_uzaklik",
+          "label": "Daire içinde kaçış uzaklığı"
+        },
+        {
+          "value": "cikisa_uzaklik",
+          "label": "Kapıdan kat çıkışına uzaklık"
+        },
+        {
+          "value": "cikisa_tek_yon",
+          "label": "Kapıdan tek yönde kaçış uzaklığı"
+        },
+        {
+          "value": "ulasilan_merdiven_sayisi",
+          "label": "Ulaşılan merdiven sayısı"
+        },
+        {
+          "value": "kullanici_sayisi",
+          "label": "Kullanıcı sayısı"
+        },
+        {
+          "value": "dis_kapi_sayisi",
+          "label": "Dışarı açılan kapı sayısı"
+        },
+        {
+          "value": "dis_kapiya_uzaklik",
+          "label": "Dükkânda kaçış uzaklığı"
+        },
+        {
+          "value": "merdiven_sayisi",
+          "label": "Kattaki ortak merdiven sayısı"
+        },
+        {
+          "value": "kapali_merdiven_sayisi",
+          "label": "Kapalı merdiven yuvası sayısı"
+        },
+        {
+          "value": "guvenlik_holu_sayisi",
+          "label": "Yangın güvenlik holü sayısı"
+        },
+        {
+          "value": "disari_acilan_merdiven_sayisi",
+          "label": "Doğrudan dışarı açılan merdiven sayısı"
+        },
+        {
+          "value": "kacis_yonu_boyu",
+          "label": "Kaçış yönündeki boy"
+        },
+        {
+          "value": "asansor_dar_kenar",
+          "label": "Asansör dar kenarı"
+        },
+        {
+          "value": "asansor_alani",
+          "label": "Asansör alanı"
+        },
+        {
+          "value": "isiklik_dar_kenar",
+          "label": "Işıklık dar kenarı"
+        },
+        {
+          "value": "isiklik_alani",
+          "label": "Işıklık alanı"
+        },
+        {
+          "value": "hava_bacasi_dar_kenar",
+          "label": "Hava bacası dar kenarı"
+        },
+        {
+          "value": "hava_bacasi_alani",
+          "label": "Hava bacası alanı"
+        },
+        {
+          "value": "cikma_derinligi",
+          "label": "Çıkma derinliği"
+        },
+        {
+          "value": "cikma_cephe_mesafesi",
+          "label": "Çıkmanın çıktığı cephenin parsel sınırına uzaklığı"
+        },
+        {
+          "value": "cikma_sinir_mesafesi",
+          "label": "Çıkmanın parsel sınırına uzaklığı"
+        },
+        {
+          "value": "otopark_genisligi",
+          "label": "Otopark yeri genişliği"
+        },
+        {
+          "value": "otopark_uzunlugu",
+          "label": "Otopark yeri uzunluğu"
+        },
+        {
+          "value": "kat_adedi",
+          "label": "Kat adedi"
+        },
+        {
+          "value": "toplam_kat",
+          "label": "Bodrumlar dâhil kat adedi"
+        },
+        {
+          "value": "bahce_kat_adedi",
+          "label": "Bahçe hesabındaki kat adedi"
+        },
+        {
+          "value": "bina_yuksekligi",
+          "label": "Bina yüksekliği"
+        },
+        {
+          "value": "yapi_yuksekligi",
+          "label": "Yapı yüksekliği"
+        },
+        {
+          "value": "mahya_yuksekligi",
+          "label": "Mahya yüksekliği"
+        },
+        {
+          "value": "parsel_alani",
+          "label": "Parsel alanı"
+        },
+        {
+          "value": "insaat_alani",
+          "label": "Toplam inşaat alanı"
+        },
+        {
+          "value": "taban_alani",
+          "label": "Taban alanı"
+        },
+        {
+          "value": "taks",
+          "label": "TAKS"
+        },
+        {
+          "value": "emsal",
+          "label": "KAKS (emsal)"
+        },
+        {
+          "value": "bagimsiz_bolum_sayisi",
+          "label": "Bağımsız bölüm sayısı"
+        },
+        {
+          "value": "ust_kat_konut_sayisi",
+          "label": "Zemin kat üstündeki konut sayısı"
+        },
+        {
+          "value": "otopark_sayisi",
+          "label": "Otopark yeri sayısı"
+        },
+        {
+          "value": "asansor_sayisi",
+          "label": "Asansör sayısı"
+        }
+      ],
+      "value": "cekme_mesafesi",
+      "onChange": "kural-olcusu",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "text",
+      "text": "Yapı ile parsel sınırı arasındaki en kısa uzaklık (m).",
+      "id": "olcu_sozu",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "select",
+      "id": "tur",
+      "label": "Neyin",
+      "options": [
+        {
+          "value": "yok",
+          "label": "Hepsi"
+        }
+      ],
+      "value": "yok",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "select",
+      "id": "kosul",
+      "label": "Koşul",
+      "options": [
+        {
+          "value": "en az",
+          "label": "En az"
+        },
+        {
+          "value": "en çok",
+          "label": "En çok"
+        },
+        {
+          "value": "arasında",
+          "label": "Arasında"
+        }
+      ],
+      "value": "en az",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "numberField",
+      "id": "sinir",
+      "label": "Sınır",
+      "tab": "Kendi kuralım",
+      "row": "sinirlar"
+    },
+    {
+      "type": "numberField",
+      "id": "ust_sinir",
+      "label": "Üst sınır",
+      "visibleWhen": "kosul = 'arasında'",
+      "tab": "Kendi kuralım",
+      "row": "sinirlar"
+    },
+    {
+      "type": "select",
+      "id": "ne_zaman",
+      "label": "Nerede geçerli",
+      "options": [
+        {
+          "value": "yok",
+          "label": "Her projede"
+        },
+        {
+          "value": "konut",
+          "label": "Konutta"
+        },
+        {
+          "value": "ticaret",
+          "label": "Ticaret olan binada"
+        },
+        {
+          "value": "umumi",
+          "label": "Umumi binada"
+        },
+        {
+          "value": "asansorlu",
+          "label": "Asansörlü binada"
+        },
+        {
+          "value": "ayrik",
+          "label": "Ayrık nizamda"
+        },
+        {
+          "value": "bitisik",
+          "label": "Bitişik ve blok nizamda"
+        }
+      ],
+      "value": "yok",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "textField",
+      "id": "dayanak",
+      "label": "Dayanağı",
+      "placeholder": "Belediye Meclisi 5.3.2026/42",
+      "tab": "Kendi kuralım"
+    },
+    {
+      "type": "button",
+      "id": "kural_ekle",
+      "label": "Kuralı ekle",
+      "command": "kural-ekle",
+      "primary": true,
+      "tab": "Kendi kuralım",
+      "row": "kural"
+    },
+    {
+      "type": "button",
+      "id": "kural_sil",
+      "label": "Seçileni sil",
+      "command": "kural-sil",
+      "tab": "Kendi kuralım",
+      "row": "kural"
+    },
+    {
+      "type": "table",
+      "id": "kurallar",
+      "label": "Kurumun kuralları",
+      "tab": "Kendi kuralım"
+    }
+  ]
+}

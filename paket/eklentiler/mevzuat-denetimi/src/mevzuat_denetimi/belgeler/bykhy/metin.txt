@@ -1,0 +1,1185 @@
+BİNALARIN YANGINDAN KORUNMASI HAKKINDA YÖNETMELİK
+Tanımlar
+MADDE 4- (1) Bu Yönetmeliğin uygulanmasında;
+a) (Değişik: 16/3/2015-2015/7401 K.) Acil durum: Toplumun tamamının veya belli
+kesimlerinin normal hayat ve faaliyetlerini durduran veya kesintiye uğratan ve acil müdahaleyi
+gerektiren olayları ve bu olayların oluşturduğu kriz halini,
+b) Acil durum ekibi: Yangın, deprem ve benzeri afetlerde binada bulunanların tahliyesini
+sağlayan, olaya ilk müdahaleyi yapan, arama-kurtarma ve söndürme işlerine katılan ve
+gerektiğinde ilk yardım uygulayan ekibi,
+c) Acil durum planları: Acil durumlarda yapılacak müdahale, koruma, arama-kurtarma ve
+ilk yardım iş ve işlemlerinin nasıl ve kimler tarafından yapılacağını gösteren ve acil durum
+öncesinde hazırlanması gereken planları,
+ç) Acil durum asansörü (İtfaiye asansörü): Binalarda bulunan, kullanımı doğrudan yangın
+söndürme ve kurtarma ekiplerinin veya itfaiyenin denetimi altında bulunan ve ek korunum
+uygulanmış olan özel asansörü,
+d) Açık arazi işletmesi: Tabiat şartlarına açık olan ve otopark, tank sahaları, hurda
+sahaları, kimyevi madde, kereste deposu, piknik alanı ve turistik tesis gibi amaçlarla kullanılan
+muhtelif büyüklükteki arazi işletmesini,
+e) Alevlenme noktası: Isınan maddeden çıkan gazların, bir alevin geçici olarak
+yaklaştırılıp uzaklaştırılması sonucunda yanmayı sürdürdüğü en düşük sıcaklığı,
+f) Apartman: İçinde bağımsız mutfak ve banyoya sahip en az üç mesken bulunan binayı,
+g) (Değişik: 10/8/2009-2009/15316 K.) Atrium: İki veya daha çok sayıda katın içine
+açıldığı, merdiven yuvası, asansör kuyusu, yürüyen merdiven boşluğu veya su, elektrik,
+havalandırma, iklimlendirme, haberleşme, tesisat bacaları ve şaftlar hariç, üstü kapalı geniş ve
+yüksek hacmi,
+ğ) Basınçlandırma: Kaçış yollarındaki iç hava basıncını yapının diğer mekânlarındaki
+basınca göre daha yüksek tutarak duman sızıntısını önleme yöntemini,
+h) Bina yüksekliği: Binanın kot aldığı noktadan saçak seviyesine kadar olan mesafeyi
+veya imar planında ve bu Yönetmelikte öngörülen yüksekliği,
+ı) (Değişik: 16/3/2015-2015/7401 K.) Bodrum katı: Su basman kotunun altında inşa
+edilen, kısmen tabii veya tesviye edilmiş zemin altında kalan katı,
+i) (Değişik: 10/8/2009-2009/15316 K.) Çıkmaz koridor mesafesi: Mekân içerisinden
+mekânın koridora bağlanan kapısına kadar olan mesafe göz önüne alınmaksızın, kaçışta,
+mekânların bağlı olduğu koridorun en uzak noktasından koridor boyunca bir çıkışa veya iki yönde
+kaçış imkânına sahip olunan noktaya kadar olan mesafeyi,
+j) Duman haznesi: İçinde dumanın toplanması amacıyla tavanda tasarlanan hacmi,
+k) Duman kontrolü: Yangın hâlinde duman ve sıcak gazların yapı içindeki hareketini veya
+yayılımını denetlemek için alınan tedbirleri,
+l) Duman perdesi: Yükselen dumanın yanal yayılımını sınırlamak amacıyla tavanda sabit
+konumda, uzaktan kapatılabilen veya bir algılayıcı uyarısıyla kapanan, yangına karşı dayanıklı
+bölücü perdeyi,
+m) Duman tahliyesi: Dumanın yapının dışına kendiliğinden çıkmasını veya mekanik
+yollarla zorlamalı olarak atılmasını,
+n) Duman yönlendirme bacası: Yangın hâlinde, dumanların istenilen yöne çekilerek
+yangının genişlemesini önlemeye yönelik bacaları,
+o) EN: Avrupa standartlarını,
+ö) Güvenlik bölgesi: Binadan tahliye edilen şahısların bina dışında güvenli olarak
+bekleyebilecekleri bölgeyi,
+p) Islak borulu yağmurlama sistemi: Boruları sürekli olarak su ile dolu durumda tutulan
+otomatik söndürme sistemini,
+r) İlgili standart: Türk standartlarını, bu standartların olmaması hâlinde Avrupa
+standartlarını, Türk veya Avrupa standartlarında düzenlenmeyen hususlarda, uluslararası
+geçerliliği kabul edilen standartları,
+s) Kademeli yatay tahliye: Kullanıcıların yangından uzaklaşarak aynı kat seviyesinde yer
+alan yangın geçirimsiz komşu kompartımana sığınmasını,
+ş) (Değişik: 10/8/2009-2009/15316 K.) Acil durum aydınlatması: Olağan aydınlatma
+devrelerinin kesintiye uğraması hâlinde, armatürün kendi gücüyle veya ikinci bir enerji
+kaynağından beslenerek sağlanan aydınlatmayı,
+t) Kaçış (Yangın) merdiveni: Yangın hâlinde ve diğer acil hâllerde binadaki insanların
+emniyetli ve süratli olarak tahliyesi için kullanılabilen, yangına karşı korunumlu bir şekilde
+düzenlenen ve tabiî zemin seviyesinde güvenlikli bir alana açılan merdiveni,
+u) (Değişik: 10/8/2009-2009/15316 K.) Kaçış uzaklığı: Herhangi bir katta bir mekân
+içinde durulabilen en uzak noktada bulunan bir kullanıcının kendisine en yakın kat çıkışına kadar
+almak zorunda olduğu yürüme yolunun uzunluğunu,
+ü) Kaçış yolu: Oda ve diğer müstakil hacimlerden çıkışlar, katlardaki koridor ve benzeri
+geçişler, kat çıkışları, zemin kata ulaşan merdivenler ve bina son çıkışına giden yollar dâhil olmak
+üzere binanın herhangi bir noktasından yer seviyesindeki cadde veya sokağa kadar olan ve hiçbir
+şekilde engellenmemiş bulunan yolun tamamını,
+v) Kamuya açık kullanım: Binanın, herkesin giriş ve çıkışına açık olarak kullanılmasını,
+y) Kamuya açık bina: Otel, sinema, tiyatro, hastane, lokanta, okul, yurt, lokal, işyeri, açık
+ve kapalı spor tesisleri, eğitim ve dinlenme tesisi ve benzeri binaları,
+z) Konut: Ticari amaç gözetmeksizin bir veya birçok insanın iş zamanı dışında barınma,
+dinlenme ve uyuma amacıyla ikamet ettiği, imar planında bu amaca ayrılmış olan yeri,
+aa) Kullanıcı yükü: Herhangi bir anda, bir binada veya binanın esas alınan belirli bir
+bölümünde bulunma ihtimali olan toplam insan sayısını,
+bb) Kullanıcı yük katsayısı: Yapılarda kişi başına düşen kullanım alanının metrekare
+cinsinden m2/kişi olarak ifadesini,
+cc) Kuru boru sistemi: Normalde içinde su bulunmayan, yangın hâlinde itfaiyenin zemin
+seviyesinden su basabileceği boruyu,
+çç) Kuru borulu yağmurlama sistemi: Çalışma öncesi, kontrol vanasından sonraki boru
+hattı, basınçlı hava veya inert gaz ile dolu durumda tutulan otomatik söndürme sistemini,
+dd) Korunumlu koridor veya hol: Bitişik olduğu mekânlardan yangına karşı dayanıklı
+yapı elemanlarıyla ayırılmak suretiyle yangın etkilerinden korunmuş koridoru veya holü,
+ee) Korunumlu merdiven: Yangına karşı dayanıklı bir malzeme ile çevrili veya yangından
+etkilenmeyecek şekilde düzenlenen merdiveni,
+ff) (Değişik: 10/8/2009-2009/15316 K.) Mevcut yapı: Bu Yönetmeliğin yürürlüğe
+girmesinden önce yapı ruhsatı alınıp yapımı devam eden veya yapımı tamamlanan yapı, bina,
+tesis ve işletmeyi,
+gg) (Değişik: 10/8/2009-2009/15316 K.) Ortak merdiven: Birden çok sayıda kullanım
+birimine hizmet veren ve kaçış merdiveni olarak da kullanılabilen bina merdivenini,
+ğğ) Sertifika: Herhangi bir ekipman, malzeme veya hizmet için, Türk Standartları
+Enstitüsü veya Türk Standartları Enstitüsü tarafından kabul gören uluslararası bir onay kuruluşu
+tarafından test edilerek verilen ve ilgili standartlara uygunluğu gösteren belgeyi,
+hh) Sıvılaştırılmış petrol gazı (LPG): Petrolden ve doğalgazdan elde edilerek basınç
+altında sıvılaştırılan propan, bütan ve izomerleri gibi hidrokarbonları veya bunların karışımını,
+ıı) Site: Herhangi bir şekilde çevresinden ayrılan ortak kullanım alanları, güvenlik teşkilatı
+ve sistemleri ile yönetim bütünlüğü olan konut veya işyeri topluluğunu,
+ii) Son çıkış: Bir yapıdan kaçış sağlayan yolun yapı dışındaki yol ve cadde gibi güvenlikli
+bir alana geçit veren bitiş noktasını,
+jj) Sulu boru sistemi: Sürekli olarak su ile dolu durumda tutulan boruyu,
+kk) Tek yönlü kaçış mesafesi: Bir mekân içindeki kişilerin sadece tek bir yönde hareket
+ederek bir çıkışa veya alternatifli iki yönde kaçış imkânına sahip olduğu noktaya kadar olan
+mesafeyi,
+ll) TS: Türk Standartları Enstitüsünce yürürlüğe konulmuş Türk standartlarını,
+mm) Yağmurlama (sprinkler) sistemi: Yangını söndürmek, soğutmayı sağlamak ve
+gelişen yangını itfaiye gelinceye kadar sınırlamak amacı ile kurulan ve su püskürtmesi yapan
+otomatik sistemi,
+nn) Yangına karşı dayanım (direnç): Bir yapı bileşeninin veya elemanının yük taşıma,
+bütünlük ve yalıtkanlık özelliklerini belirlenmiş bir süre koruyarak yangına karşı dayanmasını,
+oo) Yangına tepki: Belirli şartlar altında bir ürünün yangına maruz kaldığında gösterdiği
+tepkiyi,
+öö) Yangın bölgesi (zonu): Yangın hâlinde, uyarı ve söndürme tedbirleri diğer
+bölümlerdeki sistemlerden ayrı olarak devreye giren bölümü,
+pp) Yangın kesici: Bina içinde, yangının ve dumanın ilerlemesini ve yayılmasını
+belirlenmiş bir süre için durduran, yatay veya düşey konumlu elemanı,
+rr) Yangın duvarı: İki bina arasında veya aynı bina içinde farklı yangın yüküne sahip
+hacimlerin birbirinden ayrılması gereken hâllerde, yangının ilerlemesini ve yayılmasını
+belirlenmiş bir süre için durduran düşey elemanı,
+ss) Yangın güvenlik holü: Kaçış merdivenlerine yangının ve dumanın geçişini engellemek için
+yapılacak bölümü,
+şş) Yangın kapısı: Bir yapıda kullanıcılar, hava veya nesneler için dolaşım imkânı sağlayan, kapalı
+tutulduğunda duman, ısı ve alev geçişine belirli bir süre direnecek nitelikteki kapı, kapak veya kepengi,
+tt) Yangın kompartımanı: Bir bina içerisinde, tavan ve taban döşemesi dâhil olmak üzere, her yanı en
+az 60 dakika yangına karşı dayanıklı yapı elemanları ile duman ve ısı geçirmez alanlara ayrılmış bölgeyi,
+uu) Yangın perdesi: Korunması gereken nesne, ürün veya alt yapının yangına karşı korunması veya
+ısının yatay veya düşey olarak yayılmasını engellemek maksadıyla kullanılan özel donanımlı bariyerleri,
+üü) Yangın tahliye projesi: Mimari proje üzerinde, kaçış yollarının, yangın merdivenlerinin, acil
+durum asansörlerinin, yangın dolaplarının, itfaiye su verme ve alma ağızlarının ve yangın pompalarının
+yerlerinin renkli olarak işaretlendiği projeyi,
+vv) Yangın türü: Yanmakta olan maddeye göre;
+1) A sınıfı yangınlar: Odun, kömür, kâğıt, ot, doküman ve plastik gibi yanıcı katı maddeler yangınını,
+2) B sınıfı yangınlar: Benzin, benzol, makine yağları, laklar, yağlı boyalar, katran ve asfalt gibi yanıcı
+sıvı maddeler yangınını,
+3) C sınıfı yangınlar: Metan, propan, bütan, LPG, asetilen, havagazı ve hidrojen gibi yanıcı gaz
+maddeler yangınını,
+4) D sınıfı yangınlar: Lityum, sodyum, potasyum, alüminyum ve magnezyum gibi yanabilen hafif ve
+aktif metaller ile radyoaktif maddeler gibi metaller yangınını,
+yy) Yangın yükü: Bir yapı bölümünün içinde bulunan yanıcı maddelerin kütleleri ile alt ısıl değerleri
+çarpımları toplamının, plandaki toplam alana bölünmesi ile elde edilen ve MJ/m2 olarak ifade edilen
+büyüklüğü,
+zz) Yapı sahibi: Yapı üzerinde mülkiyet hakkına sahip olan gerçek veya tüzel kişiyi,
+aaa) Yapı sorumluları: Yapım işlerinde görev alan yapı müteahhidi, proje müellifi, tasarımcı, şantiye
+şefi ve yapı denetimi kuruluşunu,
+bbb) Yapı yüksekliği: Bodrum katlar, asma katlar ve çatı arası piyesler dâhil olmak üzere, yapının
+inşa edilen bütün katlarının toplam yüksekliğini,
+ccc) (Değişik: 10/8/2009-2009/15316 K.) Yüksek bina: Bina yüksekliği 21.50 m’den, yapı
+yüksekliği 30.50 m’den fazla olan binaları,
+ççç) (Mülga: 10/8/2009-2009/15316 K.)
+ddd) Yüksek tehlike: Yüksek tehlike sınıfına giren maddelerin üretildiği, kullanıldığı ve depolandığı
+yerleri,
+eee) (Ek: 16/3/2015-2015/7401 K.) Dış yüzey cephe kaplaması: Yapıyı dış etkenlere karşı koruyan
+yapının taşıyıcı sisteminin ve duvarlarının malzeme veya farklı malzeme katmanlarından oluşan sistem ile
+kaplanmasını,
+fff) (Ek: 16/3/2015-2015/7401 K.) Gaz dedektörü: İlgili standardına uygun elektrik kesilmesine karşı
+kendinden bataryalı algılama ve uyarı cihazını,
+ggg) (Ek: 16/3/2015-2015/7401 K.) Geleneksel cephe kaplaması: Bir yapıda taşıyıcı sistemi ve/veya
+dış duvarları oluşturan yapı elemanlarının, arada havalandırma boşluğu teşkil edilmeyecek şekilde çeşitli yapı
+malzemeleri kullanılarak kaplanmasını,
+ğğğ) (Ek: 16/3/2015-2015/7401 K.) Giydirme cephe: Binanın taşıyıcı sistemine kendine ait bir
+konstrüksiyon yardımı ile asılı olarak yapının kabuğunu oluşturan, binanın yükünü almayan, önceden
+üretilmiş değişik malzemelerden oluşan dış duvarları,
+hhh) (Ek: 16/3/2015-2015/7401 K.) Yapı malzemeleri: Bina ve diğer inşaat işleri de dâhil olmak
+üzere, bütün yapı işlerinde kalıcı olarak kullanılmak amacı ile üretilen bütün malzemeleri,
+ifade eder.
+İKİNCİ BÖLÜM
+İlkeler, Görevler, Yetkiler, Sorumluluklar ve Yasaklar
+Binanın inşası
+MADDE 20- (1) Bir bina, yangın çıkması hâlinde;
+a) Binanın yük taşıma kapasitesi belirli bir süre için korunabilecek,
+b) Yangının ve dumanın binanın bölümleri içerisinde genişlemesi ve yayılması
+sınırlandırılabilecek,
+c) Yangının civarındaki binalara sıçraması sınırlandırılabilecek,
+ç) Kullanıcıların binayı terk etmesine veya diğer yollarla kurtarılmasına imkân verecek,
+d) İtfaiye ve kurtarma ekiplerinin emniyeti göz önüne alınacak,
+şekilde inşa edilir.
+Binaların yerleşimi
+MADDE 21- (1) İmar planları yapılırken; konut, ticaret, sanayi ve organize sanayi gibi
+fonksiyon bölgeleri arasında, yangın havuzları ve su ikmal noktalarının yapımına imkân verecek
+şekilde yeşil kuşaklar ayrılması mecburidir.
+(2) İmar planlarının tasarımında donatı alanları ile yerleşim fonksiyonları belirlenirken,
+bina sınıflandırmalarındaki yangın tedbirleri esas alınır.
+(3) Yeni planlanan alanlarda bitişik nizamda teşekkül edecek imar adalarının uzunluğu 75
+m’den fazla olamaz. Uzunluğu 75 m’den fazla olan bitişik nizam yapı adalarında, yangına karşı
+güvenliğe ve erişim kontrolüne ilişkin düzenlemeler yapılır ve alınması gereken tedbirler plan
+müellifi tarafından plan notunda belirtilir.
+(4) Plan yapımı ve revizyonlarında, planlama alanı ve nüfus dikkate alınarak, 0.05 m²/kişi
+üzerinden itfaiye yerleri ayrılır.
+(5) (Ek:RG-20/11/2021-31665-CK-4825/5 md.) 7 nci maddenin on ikinci fıkrasında
+belirtilen alanlarda yapı cephesinden itibaren yatayda 300 m, arazi eğiminin % 40’tan fazla
+olduğu alanlarda ise yatayda 500 m mesafede, kendiliğinden doğal yetişen orman örtüsünün
+bulunmaması ile düşük yanıcılık özelliğine sahip orman örtüsünün bulunması veya bu mesafeler
+içerisinde parsel sınırı dışında 50 m’den daha geniş karayolu, akarsu ve benzeri yangının
+ilerlemesine mani olabilecek fiziki engeller bulunması durumları hariç olmak üzere; orman
+yangınlarından kaynaklı alev ve/veya sıcaklığın tesislere ait yapılara ve depolama sahasına sirayet
+etmesini engellemek amacıyla tesise ait yapı cephesinden ve depolama sahasından itibaren 100 m
+mesafe içerisinde dış yangın bölgesi teşkil edilir ve bu Yönetmelikte belirtilen ilave tedbirler
+alınır. Arazi eğiminin % 30 ila % 55 arasında olduğu alanlarda bu mesafe eğimin binaya göre
+aşağı yönünde 2 kat, diğer yönlerde 1,5 kat artırılır. Arazi eğiminin % 55’ten fazla olduğu
+alanlarda bu mesafe eğimin binaya göre aşağı yönünde 4 kat, diğer yönlerde 2 kat artırılır. Orman
+örtüsünün yanıcılık özelliği Orman Bölge Müdürlüklerince belirlenir. Dış yangın bölgelerinde
+yapı cephesinden itibaren;
+a) 1,5 m mesafe içerisinde yanıcı malzeme ve bitki bulundurulmaz, bu alan çakıl, beton
+gibi yanmaz malzeme ile kaplanır.
+b) 1,5-10 m mesafe içerisinde yanıcı malzeme bulundurulmaz, ağaçlandırma yapılmaz.
+Bu mesafe içerisinde arazi eğiminin % 20’yi geçtiği hâllerde yapı cephesinden 3,5 m mesafeye
+kadar olan alan çakıl, beton gibi yanmaz malzeme ile kaplanır.
+c) 10-30 m mesafe içerisinde varsa ağaç araları 3 m’den az olamaz, tabi zeminden       2
+m’ye kadar olan dallar temizlenir, zemin yüzeyi her altı ayda bir kuru nebattan temizlenir.
+ç) 30-100 m mesafe içerisinde tabi zeminden 2 m’ye kadar olan ağaç dalları temizlenir,
+zemin yüzeyi her altı ayda bir kuru nebattan temizlenir.
+(6) (Ek:RG-20/11/2021-31665-CK-4825/5 md.) Beşinci fıkrada belirtilen alanlarda, söz
+konusu fıkradaki tedbirler ilgisine göre yapı sahibi ve yetkili idaresince alınmadıkça 7 nci
+maddenin on ikinci fıkrasında sayılan kullanım sınıfına haiz yapı yapılamaz, bunlara ruhsat
+düzenlenemez ve faaliyetlerine izin verilemez.
+(7) (Ek:RG-20/11/2021-31665-CK-4825/5 md.) Orman alanlarına bitişik parsel
+oluşturulamaz. İmar planı hazırlanırken, yangına müdahaleyi kolaylaştırmak bakımından, itfaiye
+araçlarının ulaşımını sağlamak üzere, orman sınırı ile parsel arasında asgari 10 m yol bırakılır.
+Binaya ulaşım yolları
+MADDE 22- (1) İtfaiye araçlarının şehrin her binasına ulaşabilmesi için, ulaşım
+yollarının tamamında itfaiye araçlarının engellenmeden geçmesine yetecek genişlikte yolun
+trafiğe açık olmasına özen gösterilir. Özellikle park edilmiş araçlar sebebiyle itfaiye araçlarının
+geçişinin engellenmemesi için, 2918 sayılı Karayolları Trafik Kanunu ve bu Kanun uyarınca
+çıkarılan yönetmeliklere göre, belediye trafik birimleri ile emniyet trafik şube müdürlüğü, normal
+zamanlarda yolları açık tutmakla yükümlüdür. Bunlar, yangın anında ulaşımın sağlanması için,
+park edilmiş araçlara veya özel mülkiyete zarar vermeyecek tedbirleri alarak ulaşım yollarını
+açma yetkisine sahiptirler.
+(2) İtfaiye araçlarının yaklaşabildiği son noktadan binanın dış cephesindeki herhangi bir
+noktasına olan yatay uzaklık en çok 45 m olabilir.
+(3) İç ulaşım yolları, herhangi bir binaya ana yoldan erişimi sağlayan yollardır. İç ulaşım
+yollarında olağan genişlik en az 4 m ve çıkmaz sokak bulunması hâlinde en az 8 m olur.
+Dönemeçte iç yarıçap en az 11 m, dış yarıçap en az 15 m, eğim en çok  % 6 ve düşey kurp en az
+R=100 m yarıçaplı olur. Serbest yükseklik, en az 4 m ve taşıma yükü 10 tonluk arka dingil yükü
+düşünülerek en az 15 ton alınır.
+(4) İç ulaşım yolundan binaya erişim için gerekli açılı mesafe, o bölgeye hizmet verecek
+itfaiyede bulunan araçların erişim imkânlarından daha uzak ise, itfaiye aracının binaya
+yanaşmasına engel olabilecek çevre veya bahçe duvarları, itfaiye aracı tarafından kolaylıkla
+yıkılabilecek şekilde zayıf olarak yapılır. Bu şekilde zayıf olarak yapılan duvar bölümü, en az 8 m
+uzunluğunda olur; kolayca görünebilecek şekilde kırmızı çapraz işaret konularak gösterilir ve
+önüne araç park edilemez.
+(5) (Ek:RG-20/11/2021-31665-CK-4825/6 md.) 7 nci maddenin on ikinci fıkrasında
+belirtilen alanlarda, orman ile parsel sınırı arasında 21 inci maddenin yedinci fıkrasındaki koşulun
+sağlanamaması hâlinde binaların parsel sınırında üçüncü fıkrada belirtildiği şekilde orman sınırı
+boyunca beton iç ulaşım yolu yapılır. Bu yollara araç park edilemez, itfaiye araçlarının geçişine
+engel olacak şekilde malzeme depolanamaz.
+İKİNCİ BÖLÜM
+Taşıyıcı Sistem Stabilitesi
+Bina taşıyıcı sistemi stabilitesi
+MADDE 23- (1) Bina taşıyıcı sisteminin yangın direncinin belirlenmesinde, yük taşıma
+kapasitesi, bütünlüğü ve yalıtımı göz önüne alınır.
+(2) Bina taşıyıcı sistem ve elemanlarının, gerek bir bütün olarak ve gerekse her bir
+elemanıyla, bir yangında insanların tahliyesi veya söndürme süresinde korunmaları için yeterli bir
+zaman boyunca stabil kalmalarını sağlayacak şekilde hesaplanarak boyutlandırılması mecburidir.
+(3) Yapı elemanları ile birleşik olarak kullanılan mamuller dâhil olmak üzere, yapı
+elemanlarının yangın karşısındaki tepkileri ve dirençleri için ilgili yönetmelikler ve standartlar
+esas alınır.
+(4) Çevreye yangın yayma tehlikesi olmayan ve yangın sırasında içindeki yanıcı maddeler
+çelik elemanlarında 540 0C üzerinde bir sıcaklık artışına sebep olmayacak bütün çelik yapılar,
+yangına karşı dayanıklı kabul edilir. Alanı 5000 m2’den az olan tek katlı yapılar hariç olmak
+üzere, diğer çelik yapılarda, çeliğin sıcaktan uygun şekilde yalıtılması gerekir. Yalıtım, yangına
+dayanıklı püskürtme sıva ile sıvama, yangına dayanıklı boya ile boyama, yangına dayanıklı
+malzemeler ile çevreyi sarma, kutuya alma ve kütlesel yalıtım şeklinde yapılabilir.
+(5) (Değişik: 16/3/2015-2015/7401 K.) Betonarme ve ön gerilmeli betondan mamul
+taşıyıcı sistem elemanlarında ilgili yönetmelik ve standartlara uyulur. Çok katlı ve özellikle yatay
+yangın bölmeli binalarda, sistem bir bütün olarak incelenir, eleman genleşmelerinin kısıtlandığı
+durumlarda doğan ek zorlamalar gözönünde tutulur. Betonarme veya betonarme-çelik kompozit
+elemanların Ek-3/B’ye göre 120 dakika yangına karşı dayanıklı olabilmesi için, en dıştaki çelik
+profil veya donatının dış yüzü ile en dış beton lifi arasında kalan mesafe olan net beton ölçüsünün,
+kolonlarda en az 35 mm, kirişlerde 25 mm ve döşemelerde ise en az 20 mm olması gerekir.
+Yangına karşı dayanımı 120 dakikadan daha az olan betondan mamul taşıyıcı sistem
+elemanlarında TS 500 standardına uyulur.
+(6) Ahşap elemanların yangın mukavemet hesapları yanma hızına dayandırılır. Yanma
+hızı 0.6 ilâ 0.8 mm/dak kabul edilip; ahşap elemanın bu şekilde azalan en kesitiyle ve güvenlik
+katsayısı 1.00'e eşit alınarak, üzerine gelen gerçek yükü taşıyabildiği süre yangın mukavemet
+süresi kabul edilir. En az 19 cm kalınlığında kagir taşıyıcı duvar, kemer, tonoz ve kubbeler, diğer
+yönetmelik ve standartlara uygun inşa edilmiş olmaları kaydıyla, 4 saatten kısa süreli yangınlar
+için ayrı bir kontrolü gerektirmez.
+ÜÇÜNCÜ BÖLÜM
+Yangın Kompartımanları, Duvarlar, Döşemeler, Cepheler ve Çatılar
+Yangın kompartımanları
+MADDE 24- (1) Yangın kompartıman duvar ve döşemelerinin yangına en az direnç
+sürelerine Ek-3/B’de yer verilmiştir.
+(2) İki veya daha çok bina tarafından ortak kullanılan duvarlar, kazan dairesi, otopark, ana
+elektrik dağıtım odaları, yapı içindeki trafo merkezleri, orta gerilim merkezleri, jeneratör grubu
+odaları ve benzeri yangın tehlikesi olan kapalı alanların duvarları ve döşemeleri kompartıman
+duvarı özelliğinde olur.
+(3) İki veya daha çok binaya ait müşterek duvarlar yangına dayanıklı duvar olarak inşa
+edilir. İkiz evleri birbirinden ayıran her duvar yangın duvarı olarak inşa edilir ve evler ayrı binalar
+olarak değerlendirilir.
+(4) (Değişik: 16/3/2015-2015/7401 K.) Bina yüksekliği 21.50 m’den fazla olan konut
+harici binalarda ve bina yüksekliği 30.50 m’den fazla olan konut binalarında belirtilen
+yüksekliklerden daha yukarıda olan katlarında en çok üç kat bir yangın kompartımanı olarak
+düzenlenir.
+(5) (Değişik: 10/8/2009-2009/15316 K.) Atriumlu bölümlere, sadece düşük ve orta
+tehlikeli sınıfları içeren kullanımlara sahip binalarda müsaade edilir. Atrium alanının hiçbir
+noktada 90 m2’den küçük olmaması esastır. Alanı 90 m2’den küçük olan atrium boşluklarının
+çevresi her katta en az 45 cm yüksekliğinde duman perdesi ile çevrelenir ve yağmurlama sistemi
+ile korunan binalarda duman perdesinden 15 ila 30 cm uzaklıkta, aralarındaki mesafe en çok 2 m
+olacak şekilde yağmurlama başlığı yerleştirilir. Atriumlarda doğal veya mekanik olarak duman
+kontrolü yapılır.
+(6) Binalarda olması gereken en fazla kompartıman alanına Ek-4’de yer verilmiştir.
+(7) Yangın kompartımanlarının etkili olabilmesi için, kompartımanı çevreleyen
+elemanların yangına dayanıklılığı birleşme noktalarında da sürekli olur ve kompartımanlar
+arasında yangına dayanıksız açıklıklar bulunamaz.
+Yangın duvarları
+MADDE 25- (1) Bitişik nizam yapıları birbirinden ayıran yangın duvarları, yangına en az
+90 dakika dayanıklı olarak projelendirilir. Yangın duvarlarının cephe ve çatılarda göstermeleri
+gereken özellikler ilgili maddelerde belirtilmiştir.
+(2) Yangın duvarlarında delik ve boşluk bulunamaz. Duvarlarda kapı ve sabit ışık
+penceresi gibi boşluklardan kaçınmak mümkün değil ise, bunların en az yangın duvarının
+direncinin yarı süresi kadar yangına karşı dayanıklı olması gerekir. Kapıların kendiliğinden
+kapanması ve duman sızdırmaz özellikte olması mecburidir. Bu tür yarı mukavemetli boşlukların
+çevresi her türlü yanıcı maddeden arındırılır. Su, elektrik, ısıtma, havalandırma tesisatının ve
+benzeri tesisatın yangın duvarından geçmesi hâlinde, tesisat çevresi, açıklık kalmayacak şekilde
+en az yangın duvarı yangın dayanım süresi kadar, yangın ve duman geçişine karşı yalıtılır.
+(3) Yüksek binalarda, çöp, haberleşme, evrak ve teknik donanım gibi, düşey tesisat şaft ve
+baca duvarlarının yangına en az 120 dakika ve kapaklarının en az 90 dakika dayanıklı ve duman
+sızdırmaz olması gerekir.
+Döşemeler
+MADDE 26- (1) Bütün döşemelerin yangın duvarı niteliğinde olması gerekir.
+Döşemelerin yangına dayanım sürelerine Ek-3/B’de yer verilmiştir. (Ek cümleler: 16/3/2015-
+2015/7401 K.) Kat döşemelerinde ön dökümlü olmayan dişli döşeme kullanılan betonarme
+binalarda, dişlerin arasına konulan dolgu malzemesi en az zor alevlenici olmalıdır. Normal
+alevlenici sınıfına tabi dolgu malzemesi kullanılan durumlarda, dolgu malzemesi ile tavan
+kaplama malzemelerinin birlikte oluşturduğu sistemin en az zor alevlenici ve yangına dayanım
+sınıfının Ek-3/B’ye uygun olduğunun, ilgili standartlar kapsamında akredite bir laboratuvar
+tarafından sertifikalandırılması ve piyasaya arz dokümanında sistem detayının yer alması gerekir.
+(2) Döşeme kaplamaları en az normal alevlenici, yüksek binalarda ise en az zor alevlenici
+malzemeden yapılır.
+(3) Döşeme üzerinde kolay alevlenen malzemeden ısı yalıtımı yapılmasına, üzeri en az 2
+cm kalınlığında şap tabakası ile örtülmek şartı ile müsaade edilir.
+(4) Ayrık nizamda müstakil konutlar dışındaki binaların tavan kaplamaları ve asma
+tavanlarının malzemesinin en az zor alevlenici olması gerekir.
+(5) (Ek: 10/8/2009-2009/15316 K.) Su, elektrik, ısıtma ve havalandırma tesisatı ile
+benzeri tesisatların döşemeden geçmesi hâlinde, tesisat çevresi, açıklık kalmayacak şekilde en az
+döşeme yangın dayanım süresi kadar, yangın ve duman geçişine karşı yalıtılır.
+Cepheler
+MADDE 27- (Değişik: 16/3/2015-2015/7401 K.)
+(1) Dış cephelerin, bina yüksekliği 28.50 m’den fazla olan binalarda zor yanıcı
+malzemeden ve diğer binalarda ise en az zor alevlenici malzemeden olması gerekir. Alevlerin bir
+kattan diğer bir kata geçmesini engellemek için iki katın pencere gibi korumasız boşlukları
+arasında, düşeyde en az 100 cm yüksekliğinde yangına dayanıklı cephe elamanıyla dolu yüzey
+oluşturulur veya cephe iç kısmına en çok 2 m aralıklarla cepheye en fazla 1.5 m mesafede
+yağmurlama başlıkları yerleştirilerek cephe otomatik yağmurlama sistemi ile korunur.
+(2) Geleneksel cephe sistemleri;
+a) Isı yalıtım malzemesi, ısı yalıtım yapıştırıcısı, dübel, sıva filesi, sıva ve benzeri diğer
+teçhizat kullanılarak teşkil edilen ısı yalıtım sistemi uygulandığında, sistem, ilgili standartlar
+kapsamında akredite bir laboratuvar tarafından sertifikalandırılmalıdır. Sertifikalandırılan sistem
+detayları ve teknik özellikleri piyasaya arz dokümanlarında yer alır.
+b) Dış cephesi zor alevlenici malzeme veya sistemden oluşan, yüksekliği 28.50 m’den az
+olan binalarda, tabii veya tesviye edilmiş zemin kotu üzerindeki 1.5 m mesafe hiç yanmaz
+malzeme ile kaplanmalı; bina yüksekliği 6.50 m’den fazla olan binalarda pencere ve benzeri
+boşluklarının yan kenarları en az 15 cm ve üst kenarı en az 30 cm eninde hiç yanmaz malzeme ile
+yangın bariyerleri oluşturulmalıdır.
+c) Farklı yüksekliğe sahip bitişik nizamdaki yapılarda, alçak binanın çatı hizasındaki
+yüksek bina katının dış cephe kaplaması hiç yanmaz malzeme veya sistem ile kaplanmalıdır.
+(3) Giydirme cephe sistemleri;
+a) Cephe elemanları ile alevlerin geçebileceği boşlukları bulunmayan döşemelerin
+kesiştiği yerler, alevlerin komşu katlara atlamasını engelleyecek şekilde döşeme yangın
+dayanımını sağlayacak süre kadar yalıtılır.
+b) Derzleri açık veya havalandırmalı giydirme cephe sistemli binalarda kullanılan cephe
+ve yalıtım malzemeleri en az zor yanıcı olmalıdır.
+(4) (Ek:RG-20/11/2021-31665-CK-4825/7 md.) 21 inci maddenin beşinci fıkrasında
+belirtilen alanlarda yapılacak binaların tüm dış cephelerinin (balkon, çıkma, baca, teras ve
+benzerleri dâhil); hiç yanmaz malzemeden olması, kapı ve pencere doğramalarının hiç yanmaz
+malzemeden olması ve en az 30 dakika yangına dayanıklı olması, kapı ve pencerelerde asgari çift
+cam kullanılması veya kullanılacak camın kırılmaz ya da 30 dakika yangına dayanıklı olması
+gerekir. Binaya 15 m’den daha yakın eklentilerin dış cephelerinin de hiç yanmaz malzemeden
+veya en az 30 dakika yangına dayanıklı olması gerekir. Bu fıkrada verilen yanıcılık sınıfı ve
+yangına dayanım özellikleri için bu Yönetmeliğin ilgili bölümlerinde daha üst seviyede kriterler
+tanımlanmış olması hâlinde bu kriterlere uyulur.
+Çatılar
+MADDE 28- (Değişik: 10/8/2009-2009/15316 K.)
+(1) Çatıların inşasında;
+a) Çatının çökmesi,
+b) Çatıdan yangının girişi ve çatı kaplaması yüzeyinin tutuşması,
+c) Çatının altında ve içinde yangının yayılması,
+ç) Çatı ışıklığı üzerindeki rüzgâr etkileri,
+d) Çatı ışıklığından binaya yangının geçmesi,
+e) Yangının çatı kaplamasının dış yüzeyi üzerine veya katmanlarının içerisine yayılması
+ve alev damlalarının oluşması,
+f) Bitişik nizam binalarda, çatılarda çıkan yangının komşu çatıya geçmesi,
+ihtimalleri göz önünde bulundurulur.
+(2) Çatı kaplamalarının BROOF sınıfı malzemelerden, çatı kaplamaları altında yer alan
+yüzeyin veya yalıtımın en az zor alevlenici malzemelerden olması gerekir. Ancak, çatı kaplaması
+olarak yanmaz malzemelerin kullanılması durumunda üzerine çatı kaplaması uygulanan yüzeyin
+en az normal alevlenen malzemelerden olmasına izin verilir.
+(3) Yüksek binalarda ve bitişik nizam yapılarda;
+a) Çatıların oturdukları döşemelerin yatay yangın kesici niteliğinde,
+b) Çatı taşıyıcı sistemi ve çatı kaplamalarının yanmaz malzemeden,
+olması gerekir.
+(4) (Ek:RG-20/11/2021-31665-CK-4825/8 md.) 21 inci maddenin beşinci fıkrasında
+belirtilen alanlarda yapılacak binaların çatı kaplamalarının; çatı deresi, baca kenarı, yağmur oluğu
+ve borusu gibi malzemelerin, çatı taşıyıcı sisteminin hiç yanmaz malzemeden, çatı kaplamaları
+altında yer alan yüzeyin veya yalıtımın en az zor yanıcı malzemeden olması gerekir.
+DÖRDÜNCÜ BÖLÜM
+Binalarda Kullanılacak Yapı Malzemeleri
+Binalarda kullanılacak yapı malzemeleri
+MADDE 29- (1) (Mülga: 16/3/2015-2015/7401 K.)
+(2) Yangına karşı güvenlik bakımından, kolay alevlenen yapı malzemelerinin inşaatta
+kullanılmasına müsaade edilmez. Kolay alevlenen yapı malzemeleri, ancak, bir kompozit içinde
+normal alevlenen malzemeye dönüştürülerek kullanılabilir.
+(3) (Değişik: 16/3/2015-2015/7401 K.) Duvarlarda iç kaplamalar ile içte uygulanacak ısı
+ve ses yalıtımları; en az normal alevlenici, yüksek binalarda ve kapasitesi 100 kişiden fazla olan
+sinema, tiyatro, konferans ve düğün salonu gibi yerlerde ise en az zor alevlenici malzemeden
+yapılır.
+ (4) Yüksek binalarda ıslak hacimlerden geçen branşman boruları hariç olmak üzere, 70
+mm’den daha büyük çaplı tesisat borularının en az zor alevlenici malzemeden olması gerekir. (Ek
+cümle: 16/3/2015-2015/7401 K.) Normal alevlenici malzemeden pis su tesisat borusu
+kullanılması halinde, pis su borusu kat geçişlerinde yangın kompartıman duvarının yangına
+dayanım süresi kadar yangına dayanım sağlayacak yangın kesicileri kullanılır.
+(5) Yapı malzemelerinin yangına tepki sınıflarının belirlenmesinde ilgili yönetmelik ve
+standartlar esas alınır.
+(6) Malzemelerin yanıcılık sınıflarını gösteren tablolar aşağıda belirtilmiştir.
+a) Ek-2/A’da döşeme malzemeleri hariç olmak üzere, yapı malzemeleri için yanıcılık
+sınıfları,
+b) Ek-2/B’de döşeme malzemeleri için yanıcılık sınıfları,
+c) Ek-2/C’de yanıcılık sınıfı A1 olan yapı malzemeleri,
+ç) (Değişik: 10/8/2009-2009/15316 K.) Ek-2/Ç’de TS EN 13501-1 ve TS EN 13501-5’e
+göre malzemelerin yanıcılık sınıfları.
+(7) Yangına dayanım sembollerini ve sürelerini gösteren tablolar aşağıda belirtilmiştir:
+a) Ek-3/A’da yapı elemanlarının yangına dayanım sembolleri,
+b) Ek-3/B’de yapı elemanlarının yangına dayanım süreleri,
+c) Ek-3/C’de bina kullanım sınıflarına göre yangına dayanım süreleri.
+ÜÇÜNCÜ KISIM
+Kaçış Yolları, Kaçış Merdivenleri ve Özel Durumlar
+BİRİNCİ BÖLÜM
+Genel Hükümler
+Kaçış güvenliği esasları
+MADDE 30- (1) İnsanlar tarafından kullanılmak üzere tasarlanan her yapı, yangın veya
+diğer acil durumlarda kullanıcıların hızla kaçışlarını sağlayacak yeterli kaçış yolları ile donatılır.
+Kaçış yolları ve diğer tedbirler, yangın veya diğer acil durumlarda can güvenliğinin yalnızca tek
+bir tedbire dayandırılmayacağı biçimde tasarlanır.
+(2) Her yapının, yangın veya diğer acil durumlarda yapıdan kaçış sırasında kullanıcıları,
+ısı, duman veya panikten doğan tehlikelerden koruyacak şekilde yapılması, donatılması, bakım
+görmesi ve işlevini sürdürmesi gerekir.
+(3) Her yapıda, bütün kullanıcılara elverişli kaçış imkânı sağlayacak şekilde, yapının
+kullanım sınıfına, kullanıcı yüküne, yangın korunum düzeyine, yapısına ve yüksekliğine uygun
+tip, sayı, konum ve kapasitede kaçış yolları düzenlenir.
+(4) Her yapının içinde, yapının kullanıma girmesiyle her kesimden serbest ve engelsiz
+erişilebilen şekilde kaçış yollarının düzenlenmesi ve bakım altında tutulması gerekir. Herhangi bir
+yapının içinden serbest kaçışları engelleyecek şekilde çıkışlara veya kapılara kilit, sürgü ve
+benzeri bileşenler takılamaz. Zihinsel engelli, tutuklu veya ıslah edilenlerin barındığı, yetkili
+personeli sürekli görev başında olan ve yangın veya diğer acil durumlarda kullanıcıları
+nakledecek yeterli imkânları bulunan yerlerde kilit kullanılmasına izin verilir.
+(5) Her çıkışın açıkça görünecek şekilde yapılması, ayrıca, çıkışa götüren yolun, sağlıklı
+her kullanıcının herhangi bir noktadan kaçacağı doğrultuyu kolayca anlayabileceği biçimde
+görünür olması gerekir. Çıkış niteliği taşımayan herhangi bir kapı veya bir çıkışa götüren yol
+gerçek çıkışla karıştırılmayacak şekilde düzenlenir veya işaretlenir. Bir yangın hâlinde veya
+herhangi bir acil durumda, kullanıcıların yanlışlıkla çıkmaz alanlara girmemeleri ve kullanılan
+odalardan ve mekânlardan geçmek zorunda kalmaksızın bir çıkışa veya çıkışlara doğrudan
+erişmeleri için gerekli tedbirler alınır.
+İKİNCİ BÖLÜM
+Kaçış Yolları
+Kaçış Yolları
+MADDE 31- (1) Kaçış yolları, bir yapının herhangi bir noktasından yer seviyesindeki
+caddeye kadar olan devamlı ve engellenmemiş yolun tamamıdır. Kaçış yolları kapsamına;
+a) Oda ve diğer bağımsız mekânlardan çıkışlar,
+b) Her kattaki koridor ve benzeri geçitler,
+c) Kat çıkışları,
+ç) Zemin kata ulaşan merdivenler,
+d) Zemin katta merdiven ağızlarından aynı katta yapı son çıkışına götüren yollar,
+e) Son çıkış,
+dâhildir.
+(2) Asansörler kaçış yolu olarak kabul edilmez.
+(3) Kaçış yollarının belirlenmesinde yapının kullanım sınıfı, kullanıcı yükü, kat alanı,
+çıkışa kadar alınacak yol ve çıkışların kapasitesi esas alınır. Her katta, o katın kullanıcı yüküne ve
+en uzun kaçış uzaklığına göre çıkış imkânları sağlanır.
+(4) (Değişik: 10/8/2009-2009/15316 K.) Kaçış merdivenleri bodrum katlar dahil bütün
+katlara hizmet verebilir.
+(5) Değişik bölümleri veya katları, değişik tipte kullanımlar için tasarlanan veya içinde
+aynı zamanda değişik amaçlı kullanımların sürdürüldüğü yapılarda, yapı bütününe veya kat
+bütününe ilişkin gerekler, en sıkı kaçış gerekleri olan kullanım tipi esas alınarak tespit edilir veya
+her bir yapı bölümüne ilişkin gerekler ayrı ayrı belirlenir.
+(6) Tuvaletler, soyunma odaları, depolar ve personel kantinleri gibi mekânlar, holler ve
+koridorlar gibi diğer mekânlara hizmet veren ancak diğer mekânlar ile aynı katta olduğu hâlde
+aynı zamanda kullanılmayan mekânların döşeme alanları, yer aldıkları katın kullanıcı yükü
+hesaplanmalarında dikkate alınmayabilir.
+(7) (Değişik: 16/3/2015-2015/7401 K.) Bir katı geçmeyen açık merdivenler ile bir kat
+inilerek veya çıkılarak bina dışına tahliyesi olan kata ulaşılan yürüyen merdivenler ve rampalar,
+bina dışına ulaşım noktasına veya korunmuş kaçış noktasına olan uzaklıklar, tek yönde ve iki
+yönde korunmuş kaçış yollarına olan uzaklıklar ve Ek-5/B’de belirtilen uzaklıklara uygun olmak
+şartıyla, kaçış yolu olarak kabul edilir. Ancak kullanıcı sayısı 50 kişiyi geçen katlarda kaçış
+yollarının kapasite ve sayı bakımından en az yarısının korunmuş olması gerekir.
+Çıkış kapasitesi ve kaçış uzaklığı
+MADDE 32- (1) Kullanıcı yükü katsayısı olarak, gerekli kaçış ve panik hesaplarında
+kullanılmak üzere Ek-5/A’da belirtilen değerler esas alınır.
+(2) Çıkış genişliği için, çıkış kapıları, kaçış merdivenleri, koridorlar ve diğer kaçış
+yollarının kapasiteleri 50 cm’lik genişlik birim alınarak hesaplanır. Birim genişlikten geçen kişi
+sayısı bina kullanım sınıflarına göre Ek-5/B’de gösterilmiştir.
+(3) Kaçış uzaklığı, kullanım sınıfına göre Ek-5/B’de belirtilen değerlerden daha büyük
+olamaz.
+(4) Kullanılan bir mekân içindeki en uzak noktadan en yakın çıkışa olan uzaklık, Ek-
+5/B’de belirlenen sınırları aşamaz.
+(5) Odalara, koridorlara ve benzeri alt bölümlere ayrılmış büyük alanlı bir katta, direkt
+(kuş uçuşu) kaçış uzaklığı Ek-5/B’de izin verilen en çok kaçış uzaklığının 2/3’ünü aşmıyor ise
+kabul edilir.
+(6) Kaçış uzaklığı ölçülecek en uzak nokta mekân içinde mekânı çevreleyen duvarlardan
+40 cm önde alınır.
+(7)Yangına en az 60 dakika dayanıklı ve duman geçişi önlenmiş yatay tahliye alanı
+sağlanan hastane gibi yerlerde kaçış uzaklığı, yatay tahliye alanına götüren koridorun çıkış
+kapısına kadar olan ölçüdür. Her yatay tahliye alanından en az bir korunumlu kaçış yoluna
+ulaşılması gerekir.
+(8) Zemin kattaki dükkân ve benzeri yerlerde kişi sayısı 50’nin altında ve kaçış uzaklığı
+en uzak noktadan dış ortama açılan kapıya olan uzaklık 25 m’den az ise, bina dışına tek çıkış
+yeterli kabul edilir.
+Kaçış yolu sayısı ve genişliği
+MADDE 33- (1) (Değişik: 16/3/2015-2015/7401 K.) Toplam çıkış genişliği, 32 nci
+maddeye göre hesaplanan bir kattaki kullanım alanlarındaki toplam kullanıcı sayısının birim
+genişlikten geçen kişi sayısına bölümü ile elde edilen değerin 0.5 m ile çarpılması ile bulunan
+değerden az olamaz. Toplam kullanıcı sayısı 50 ila 500 kişi arasında ise kattaki bir kaçış yolunun
+genişliği 100 cm’den, 501 ila 2000 kişi arasında ise kattaki bir kaçış yolunun genişliği 150
+cm’den, 2001 ve daha fazla ise kattaki bir kaçış yolunun genişliği 200 cm’den az olmayacak
+şekilde çıkış sayısı bulunur.  Kaçış yolu, bu özelliği dışında, yapının mekânlarına hizmet veren
+koridor ve hol olarak kullanılıyor ise 110 cm’den az genişlikte olamaz. Hiçbir çıkış veya kaçış
+merdiveni veyahut diğer kaçış yolları, hesaplanan bu değerlerden ve 80 cm’den daha dar
+genişlikte olamaz.
+(2) Yüksek binalarda kaçış yollarının ve merdivenlerin genişliği 120 cm’den az olamaz.
+(3) Genişliği 200 cm’yi aşan merdivenler, korkuluklar ile 100 cm’den az olmayan ve 160
+cm’den fazla olmayan parçalara ayrılır. Kaçış yolu koridoru yüksekliği 210 cm’den az olamaz.
+(4) İki çıkış gereken mekânlarda, her bir çıkışın toplam kullanıcı yükünün en az yarısını
+karşılayacak genişlikte olması gerekir.
+(5) Genişlikler, temiz genişlik olarak ölçülür. Kaçış merdivenlerinde ve çıkış kapısında
+temiz genişlik aşağıda belirtilen şekilde ölçülür:
+a) Kaçış merdivenlerinde temiz genişlik hesaplanırken, küpeştenin yaptığı çıkıntının 80
+mm’si temiz genişliğe dâhil edilir.
+b) Çıkış kapısında; tek kanatlı kapıda temiz genişlik, kapı kasası veya lamba çıkıntısı ile
+90 derece açılmış kanat yüzeyi arasındaki ölçüdür. Tek kanatlı bir çıkış kapısının temiz genişliği
+80 cm’den az ve 120 cm’den çok olamaz. İki kanatlı kapıda temiz genişlik, her iki kanat 90
+derece açık durumdayken kanat yüzeyleri arasındaki ölçüdür.
+(6) Bütün çıkışların ve erişim yollarının aşağıda belirtilen şartlara uygun olması gerekir:
+a) Çıkışların ve erişim yollarının açıkça görülebilir olması veya konumlarının simgeler ile
+vurgulanması ve her an kullanılabilmesi için engellerden arındırılmış hâlde bulundurulması
+gerekir.
+b) Bir yapıda veya katlarında bulunan her kullanıcı için, diğer kullanıcıların kullanımında
+olan odalardan veya mekânlardan geçmek zorunda kalınmaksızın, bir çıkışa veya çıkışlara
+doğrudan erişim sağlanması gerekir.
+Yangın güvenlik holü
+MADDE 34- (1) Yangın güvenlik holleri; kaçış merdivenlerine dumanın geçişinin
+engellenmesi, söndürme ve kurtarma elemanlarınca kullanılması ve gerektiğinde engellilerin ve
+yaralıların bekletilmesi için yapılır. Hollerin, kullanıcıların kaçış yolu içindeki hareketini
+engellemeyecek şekilde tasarlanması şarttır.
+(2) Yangın güvenlik hollerinin duvar, tavan ve tabanında hiçbir yanıcı malzeme
+kullanılamaz ve bu hollerin, yangına en az 120 dakika dayanıklı duvar ve en az 90 dakika
+dayanıklı duman sızdırmaz kapı ile diğer bölümlerden ayrılması gerekir.
+(3) Yangın güvenlik hollerinin taban alanı, 3 m²’den az, 6 m2’den fazla ve kaçış
+yönündeki boyutu ise 1.8 m’den az olamaz.
+(4) Acil durum asansörü önünde yapılacak yangın güvenlik holü alanı, 6 m2’den az, 10
+m2’den çok ve herhangi bir boyutu 2 m’den daha az olamaz.
+(5) Döşemeye, asansör holünde çıkış kapısına doğru 1/200’ü aşmayacak bir eğim verilir.
+(6) (Değişik: 10/8/2009-2009/15316 K.) Aksi belirtilmedikçe kaçış merdivenlerine, bir
+yangın güvenlik holünden veya kullanım alanlarından bir kapı ile ayrılan hol, koridor veya
+lobiden geçilerek ulaşılır.
+(7) (Değişik: 10/8/2009-2009/15316 K.) Acil durum asansörü ile yapı yüksekliği 51.50
+m’den fazla olan binalarda kaçış merdiveni önüne yangın güvenlik holü yapılması zorunludur.
+Acil durum asansörünün yangın merdiveni önündeki güvenlik holüne açılması gerekir.
+(8) Yangın güvenlik hollerinin kullanmaya uygun şekilde boş bulundurulmasından, bina
+veya işyeri sahibi ve yöneticileri sorumludur.
+Kaçış yolları gerekleri
+MADDE 35- (1) Bütün yapılar için bu Kısımda belirtilen imkânlardan biri veya daha
+fazlası kullanılarak kaçış yolları sağlanır. Yapının kullanımda olduğu sürece zorunlu çıkışların
+kolayca erişilebilir, kapıların açılabilecek durumda olması ve önlerinde engelleyicilerin
+bulunmaması gerekir.
+Korunumlu iç kaçış koridorları ve geçitler
+MADDE 36- (1) Korunumlu iç kaçış koridorları ve geçitler için aşağıda belirtilen şartlar
+aranır:
+a) Bir binada veya bina katında, kaçış yolu olarak hizmet veren korunumlu koridorların
+veya korunumlu hollerin yangına dayanım sürelerinin Ek-3/B ve Ek-3/C’de belirtilen sürelere
+uygun olması mecburidir.
+b) İç kaçış koridorlarının ve geçitlerin aşağıda belirtilen özelliklerde olması gerekir.
+1) Bir iç kaçış koridoruna veya geçidine açılan çıkış kapılarının, kaçış merdivenlerine
+açılan çıkış kapılarına eşdeğer düzeyde yangına karşı dayanıklı olması ve otomatik olarak
+kendiliğinden kapatan düzenekler ile donatılması mecburidir.
+2) İç kaçış koridorunun en az genişliği ve kapasitesi, 33 üncü maddeye göre belirlenen
+değerlere uygun olmak zorundadır.
+3) Kaçış koridoru boyunca döşemede yapılacak dört basamaktan az kot farkları, en çok %
+10 eğimli rampalarla bağlanır. Bu rampaların zemininin kaymayı önleyen malzeme ile
+kaplanması şarttır.
+Dış kaçış geçitleri
+MADDE 37- (1) Kaçış yolu olarak, bir iç koridor yerine dış geçit kullanılabilir. Ancak,
+dış geçide bitişik yapı dış duvarında düzenlenecek duvar boşluklarına konulacak menfezlerin
+yanmaz nitelikte olması, boşluğun parapet üst kotu ile döşeme bitmiş kotu arasında 1.8 m veya
+daha fazla yükseklikte kalması ve bu tür havalandırma boşluklarının bir kaçış merdivenine ait
+herhangi bir duvar boşluğuna 3.0 m’den daha yakın olmaması şarttır.
+(2) Bir dış geçide açılan çıkış kapısının, yangına karşı 30 dakika dayanıklı olması ve
+kendiliğinden kapatan düzenekler ile donatılması gerekir.
+ÜÇÜNCÜ BÖLÜM
+Kaçış Merdivenleri
+Kaçış merdivenleri
+MADDE 38- (1) Yapının ortak merdivenlerinin yangın ve diğer acil hâllerde
+kullanılabilecek özellikte olanları, kaçış merdiveni olarak kabul edilir.
+(2) Kaçış merdivenleri, yangın ve diğer acil hâl tahliyelerinde kullanılan kaçış yolları
+bütününün bir parçasıdır ve diğer kaçış yolları öğelerinden bağımsız tasarlanamazlar.
+(3) Kaçış merdivenlerinin duvar, tavan ve tabanında hiçbir yanıcı malzeme kullanılamaz
+ve bu merdivenler, yangına en az 120 dakika dayanıklı duvar ve en az 90 dakika dayanıklı duman
+sızdırmaz kapı ile diğer bölümlerden ayrılır.
+(4) Kaçış merdivenlerinin kullanıma uygun şekilde boş bulundurulmasından, bina veya
+işyeri sahibi ve yöneticileri sorumludur.
+Acil çıkış zorunluluğu
+MADDE 39- (1) Bütün yapılarda, aksi belirtilmedikçe, en az 2 çıkış tesis edilmesi ve
+çıkışların korunmuş olması gerekir.
+(2) (Değişik: 10/8/2009-2009/15316 K.)  Çıkış sayısı, 33 üncü madde esas alınarak
+belirlenecek sayıdan az olamaz. Aksi belirtilmedikçe, 25 kişinin aşıldığı yüksek tehlikeli
+mekânlar ile 50 kişinin aşıldığı her mekânda en az 2 çıkış bulunması şarttır. Kişi sayısı 500 kişiyi
+geçer ise en az 3 çıkış ve 1000 kişiyi geçer ise en az 4 çıkış bulunmak zorundadır.
+(3) (Değişik: 10/8/2009-2009/15316 K.) Çıkışların birbirinden olabildiğince uzakta
+olması gerekir. Bölünmemiş tek mekânlarda 2 çıkış gerekiyor ise çıkışlar arasındaki mesafe
+yağmurlama sistemi bulunmadığı takdirde diyagonal mesafenin 1/2’sinden ve yağmurlama
+sistemi mevcut ise diyagonal mesafenin 1/3’ünden az olamaz.
+(4) (Değişik: 10/8/2009-2009/15316 K.) Çıkış mesafelerinin kapıdan alındığı bina
+kullanım sınıflarında, bir koridor içindeki 2 kaçış merdiveni arasındaki mesafe, yağmurlama
+sistemi olmayan yapılarda koridor uzunluğunun yarısından ve yağmurlama sistemi olan yapılarda
+ise koridor uzunluğunun 1/3’ünden az olamaz.
+Kaçış merdiveni yuvalarının yeri ve düzenlenmesi
+MADDE 40- (1) Yangın hangi noktada çıkarsa çıksın, o kotta bütün insanların
+çıkışlarının sağlanması için kaçış yollarının ve kaçış merdivenlerinin birbirlerinin alternatifi
+olacak şekilde konumlandırılması gerekir. Kaçış yolları ve kaçış merdivenleri, yan yana
+yapılamaz. Kaçış merdivenine giriş ile kat sahanlığının aynı kotta olması gerekir. Genel
+merdivenlerden geçilerek kaçış merdivenine ulaşılamaz. Kaçış merdiveni yuvalarının yerinin
+belirlenmesinde, en uzak kaçış mesafesi ve kullanıcı yükü esas alınır.
+(2) Merdiven yuvalarının yeri, binadaki insanların güvenlikle bina dışına kaçışlarını
+kolaylaştıracak şekilde seçilir. Kaçış merdivenlerinin, başladıkları kottan çıkış kotuna kadar
+süreklilik göstermesi gerekir.
+(3) (Mülga: 10/8/2009-2009/15316 K.)
+Kaçış merdiveni özellikleri
+MADDE 41- (1) Kaçış merdivenlerinin kapasite ve sayı bakımından en az yarısının
+doğrudan bina dışına açılması gerekir.
+ (2) Kaçış merdiveninin, zemin düzeyindeki dışarı çıkışın görülebildiği ve engellenmediği
+hol, koridor, fuaye, lobi gibi bir dolaşım alanına inmesi hâlinde, kaçış merdiveninin indiği nokta
+ile dış açık alan arasındaki uzaklık, kaçış merdiveni bir kattan daha fazla kata hizmet veriyor ise
+10 m’yi aşamaz. Yağmurlama sistemi olan yapılarda bu uzaklık en fazla 15 m olabilir. Dışa açık
+alanın, kaçış merdiveninin indiği noktadan açıkça görülmesi ve güvenlikli bir şekilde doğrudan
+erişilebilir olması gerekir. İç kaçış merdivenlerinden boşalan kullanıcı yükünü karşılayacak yeterli
+genişlikte dışa açık kapı bulunması şarttır.
+ (3) (Değişik: 10/8/2009-2009/15316 K.) Kaçış merdivenlerinde her döşeme düzeyinde
+17 basamaktan çok olmayan ve 4 basamaktan az olmayan aralıkla sahanlıklar düzenlenir. Bina
+yüksekliği 15.50 m’den veya bir kattaki kullanıcı sayısı 100 kişiden fazla olan binalarda
+dengelenmiş kaçış merdivenlerine izin verilmez.
+(4) Sahanlığın en az genişliği ve uzunluğu, merdivenin genişliğinden az olamaz.
+Basamakların kaymayı önleyen malzemeden olması şarttır.
+(5) Kaçış merdiveni sahanlığına açılan kapılar  hiçbir zaman kaçış yolunun 1/3’ nden
+fazlasını daraltacak şekilde konumlandırılamaz.
+(6) Merdivenlerde baş kurtarma yüksekliğinin, basamak üzerinden en az 210 cm ve
+sahanlıklar arası kot farkının en çok 300 cm olması gerekir.
+(7) Herhangi bir kaçış merdiveninde basamak yüksekliği 175 mm’den çok ve basamak
+genişliği 250 mm’den az olamaz.
+(8) Kaçış için kullanılmasına izin verilen merdivenlerde, basamağın kova hattındaki en
+dar basamak genişliği, konutlarda 100 mm’den ve diğer yapılarda 125 mm' den az olamaz. Her
+kaçış merdiveninin her iki yanında duvar, korkuluk veya küpeşte bulunması gerekir.
+(9) (Değişik: 10/8/2009-2009/15316 K.) Kaçış merdiveni yuvasına ve yangın güvenlik
+holüne elektrik ve mekanik tesisat şaftı kapakları açılamaz, kombi kazanı, iklimlendirme dış
+ünitesi, sayaç ve benzeri cihaz konulamaz.
+Dış kaçış merdivenleri
+MADDE 42- (1) Dışarıda yapılan açık kaçış merdiveni, ilgili gereklere uyulması şartıyla
+iç kaçış merdivenleri yerine kullanılabilir. Dış kaçış merdiveninin korunumlu yuva içinde
+bulunması şart değildir.
+(2) Açık dış kaçış merdiveninin herhangi bir bölümüne, yanlardan yatay ve alttan düşey
+uzaklık olarak 3 m içerisinde merdivenin özelliklerinden daha az korunumlu kapı ve pencere gibi
+duvar boşluğu bulunamaz.
+(3) Bina yüksekliği 21.50 m’den fazla olan binalarda, bina dışında açık merdivenlere  izin
+verilmez.
+Dairesel merdiven
+MADDE 43- (1) Dairesel merdivenler; yanmaz malzemeden yapılmaları ve en az 100 cm
+genişlikte olmaları hâlinde, kullanıcı yükü 25 kişiyi aşmayan herhangi bir kattan, ara kattan, veya
+balkonlardan zorunlu çıkış olarak hizmet verebilir. Belirtilen şartları sağlamayan dairesel
+merdivenler, zorunlu çıkış olarak kullanılamaz.
+(2) Dairesel merdivenler 9.50 m'den daha yüksek olamaz.
+(3) Basamağın kova merkezinden en fazla 50 cm uzaklıktaki basış genişliği 250 mm’den
+az olamaz.
+(4) Basamak yüksekliği 175 mm'den çok olamaz.
+(5) Baş kurtarma yüksekliği 2.50 m'den az olamaz.
+Kaçış rampaları
+MADDE 44- (1) İç ve dış kaçış rampaları, aşağıda belirtilen esaslara uygun olmak
+şartıyla, kaçış merdivenleri yerine kullanılabilir:
+a) Kaçış rampalarının eğimi % 10'dan daha dik olamaz. Kaçış rampaları düz kollu olur ve
+doğrultu değişiklikleri sadece sahanlıklarda yapılır. Ancak, herhangi bir yerindeki eğimi 1/12'den
+daha fazla olmayan kaçış rampaları kavisli yapılabilir.
+b) Bütün kaçış rampalarının başlangıç ve bitiş düzeylerinde ve gerektiğinde ara
+düzeylerde yatay düzlüklerin, yani sahanlıkların bulunması gerekir. Kaçış rampalarına giriş ve
+rampalardan çıkış için kullanılan her kapıda, yatay sahanlıklar düzenlenir. Sahanlığın en az
+genişliği ve uzunluğu, rampa genişliğinden az olamaz. Ancak, düz kollu bir rampada sahanlık
+uzunluğunun 1 m’den daha büyük olması gerekmez.
+c) Kaçış rampalarına, merdivenlere ilişkin gereklere uygun biçimde duvar, korkuluk veya
+küpeştelerin yapılması mecburidir.
+ç) Bütün kaçış rampalarında kaymayı önleyen yüzey kaplamalarının kullanılması şarttır.
+d) Kaçış rampaları, kaçış merdivenlerine ilişkin gereklere uygun şekilde havalandırılır.
+e) Kaçış yolu olarak yalnızca tek bir bodrum kata hizmet veren kaçış rampalarının
+korunumlu yuva içinde bulunması gerekmez.
+(2) (Değişik: 10/8/2009-2009/15316 K.) Bir kat inilerek veya çıkılarak doğrudan bina
+dışına ulaşılan ve eğimi % 10’dan fazla olmayan araç rampaları, kaçış rampası olarak kabul edilir.
+Kaçış merdiveni havalandırması
+MADDE 45- (Değişik: 10/8/2009-2009/15316 K.)
+(1) Bütün korunmuş kaçış merdivenlerinin, doğal yolla veya Altıncı Kısımdaki gereklere
+uygun olarak mekanik yolla havalandırılması veya basınçlandırılması gerekir. Kaçış merdiveni ve
+kullanım alanları, aydınlatma ve havalandırma amacı ile aynı aydınlığı veya baca boşluğunu
+paylaşamaz.
+Bodrum kat kaçış merdivenleri
+MADDE 46- (1) Bir yapının bodrum katına hizmet veren herhangi bir kaçış
+merdiveninin, kaçış merdivenlerinde uyulması gereken bütün şartlara uygun olması gerekir.
+(2) Normal kat merdiveninin devam ederek bodrum kata hizmet vermesi hâlinde, aşağıda
+belirtilen esaslara uyulur:
+a) Merdiven, bodrum katlar dâhil 4 kattan çok kata hizmet veriyor ise, konutlar için özel
+durumlar hariç olmak üzere, bodrum katlarda merdivene giriş için yangın güvenlik holü
+düzenlenir.
+b) Herhangi bir acil durumda üst katları terk eden kullanıcıların bodrum kata inmelerini
+önlemek için, merdivenin zemin düzeyindeki sahanlığının bodrum merdiveninden kapı veya
+benzeri bir fiziki engel ile ayrılması veya görülebilir uygun yönlendirme yapılması gerekir.
+Kaçış yolu kapıları
+MADDE 47- (1) Kaçış yolu kapılarının en az temiz genişliği 80 cm’den ve yüksekliği
+200 cm’den az olamaz. Kaçış yolu kapılarında eşik olmaması gerekir. Dönel kapılar ile turnikeler,
+çıkış kapısı olarak kullanılamaz.
+(2) Kaçış yolu kapıları kanatlarının, kullanıcıların hareketini engellememesi gerekir.
+Kullanıcı yükü 50 kişiyi aşan mekânlardaki çıkış kapılarının kaçış yönüne doğru açılması şarttır.
+Kaçış yolu kapılarının el ile açılması ve kilitli tutulmaması gerekir.
+(3) Kaçış merdiveni ve yangın güvenlik holü kapılarının; duman sızdırmaz ve 4 kattan
+daha az kata hizmet veriyor ise en az 60 dakika, bodrum katlara ve 4 kattan daha fazla kata hizmet
+veriyor ise en az 90 dakika yangına karşı dayanıklı olması şarttır. Kapıların, kendiliğinden
+kapatan düzenekler ile donatılması ve itfaiyecilerin veya görevlilerin gerektiğinde dışarıdan
+içeriye girmelerine imkân sağlayacak şekilde olması gerekir.
+(4) Kaçış kapısında, tek kanatlı kapıda temiz genişlik, kapı kasası veya lamba çıkıntısı ile
+90 derece açılmış kanat yüzeyi arasındaki ölçüdür. Tek kanatlı bir çıkış kapısının temiz genişliği
+80 cm’den az ve 120 cm’den çok olamaz. İki kanatlı kapıda temiz genişlik, her iki kanat 90
+derece açık durumda iken, kanat yüzeyleri arasındaki ölçüdür.
+(5) Merdivenden tabii zemin seviyesinde güvenlikli bir alana açılan bütün kaçış yolu
+kapıları ile bir kattaki kişi sayısının 100’ü geçmesi hâlinde, kaçış merdiveni, kaçış koridoru ve
+yangın güvenlik holü kapıları, kaçış yönünde kapı kolu kullanılmadan açılabilecek şekilde
+düzenlenir.
+(6) Kapıların en çok 110 N kuvvetle açılabilecek şekilde tasarlanması gerekir.
+DÖRDÜNCÜ BÖLÜM
+Bina Kullanım Sınıflarına Göre Özel Düzenlemeler
+Konutlar
+MADDE 48- (Değişik: 10/8/2009-2009/15316 K.)
+             (1) Bodrum katlar dâhil 4 katı geçmeyen konutlar ile tek evler, ikiz evler ve sıra evler gibi
+konutlarda, tek bir kullanıma hizmet veren binalarda veya böyle bir binanın ayrılmış bir
+bölümünde kaçışlar, kaçış mesafesi aranmaksızın normal merdivenlerle sağlanabilir. Bu
+merdivenlerde başka herhangi bir özellik aranmaz.
+             (2) Birinci fıkrada belirtilenler dışındaki konutlarda, konut içindeki herhangi bir noktadan
+konut çıkış kapısına kadar olan uzaklığın  20 m’yi, yağmurlama sistemi olan konutlarda 30 m’yi
+geçmemesi gerekir. İkiden çok ara kat bulunmayan apartman dairelerinde tek kapı bulunması
+hâlinde, bu kapı üst katta düzenlenemez. Üstteki katın döşeme alanı, bu kat için ayrı bir çıkış
+sağlanmadıkça 70 m2’yi aşamaz.
+             (3) Konut birimlerinden bütün çıkışların, kaçış merdivenlerine veya güvenli bir açık alana
+doğrudan erişim imkânı sağlayacak şekilde olması gerekir.
+             (4) Kaçış uzaklığı, apartman dairelerinin kapısından başlanarak ölçülür. Bir apartman
+dairesi için aynı kat düzeyinde iki kapı gerektiğinde, yalnızca tek doğrultuda kaçış veya tek bir
+kaçış merdiveni sağlanıyor ise kaçış uzaklığı en uzaktaki kapıdan başlanarak ve iki ayrı
+doğrultuda kaçış imkânı sağlanabiliyor ise kaçış uzaklığı her bir kapıdan başlanarak ölçülür.
+             (5) Kaçış mesafeleri uygun olmak şartıyla, binaların sadece konut bölümlerine hizmet
+veren kaçış merdivenleri aşağıdaki şekilde düzenlenir:
+             a) Yapı yüksekliği 21.50 m’nin altındaki konutlarda korunumsuz normal merdiven kaçış
+yolu olarak kabul edilir ve ikinci çıkış aranmaz.
+             b) Yapı yüksekliği 21.50 m’den fazla ve 30.50 m’den az olan konutlarda, en az 2
+merdiven düzenlenmesi, merdivenlerden en az birisinin korunumlu olması ve her daireden 2
+merdivene de ulaşılması gerekir.
+             c) Yapı yüksekliği 30.50 m’den fazla ve 51.50 m’den az olan konutlarda, birbirlerine
+alternatif, her ikisi de korunumlu ve en az birinde yangın güvenlik holü düzenlenmiş veya
+basınçlandırma uygulanmış 2 kaçış merdiveni yapılması mecburidir. Kattaki konutların her
+birinin içinden bir yangın güvenlik holünden geçilerek yangın merdivenine ulaşılıyor ise binanın
+genel merdiveninin korunumlu olması gerekli değildir.
+             ç) Yapı yüksekliği 51.50 m’den yüksek olan konutlarda, birbirlerine alternatif ve yangın
+güvenlik holü olan ve basınçlandırılan en az 2 kaçış merdiveni yapılması şarttır.
+             (6) Konut yapılarının farklı amaçla kullanılan bodrum katlarında, konut ile  ortak
+kullanılan kaçış merdivenlerinin önüne yangın güvenlik holü düzenlenmesi gerekir.
+             (7) Giriş, çıkış ve şaftları üst katlardan 120 dakika yangına dayanıklı döşeme veya bölme
+ile ayrılan bodrum katlar, beşinci fıkrada belirtilen yapı yüksekliklerine dahil edilmez ve yangın
+güvenlik tedbirleri bakımından ayrı değerlendirilir.
+             (8) Çatı arası piyeslerden binanın normal merdivenine veya korunumlu kaçış merdivenine
+alternatif kaçış imkânı sağlanması durumunda, çatı arası piyes yüksekliği beşinci fıkrada belirtilen
+yapı yüksekliklerine dahil edilmez.
+Sağlık yapıları
+MADDE 49- (1) Sağlık yapıları kapsamında olan, hastanelerde, yaşlılar için dinlenme ve
+bakım evleri ve bedensel ve zihinsel engelliler için olan bakım evlerinde aşağıda belirtilen şartlara
+uyulur:
+a) Kullanıcı yükü 15 kişiyi aşan herhangi bir hasta yatak odası veya süit oda için
+birbirinden uzakta konuşlandırılmış 2 kapı bulunması gerekir.
+b) (Değişik: 10/8/2009-2009/15316 K.) Hastanelerin ve bakımevlerinin 300 m2’den
+büyük olan yatılan katlarının her biri, en az yarısı büyüklüğünde iki veya daha fazla yangın
+kompartımanına ayrılır veya korunumlu yatay tahliye alanları teşkil edilir. Yatay tahliye
+alanlarının hesaplanmasında kullanıcı yükü 2.8 m²/kişi olarak dikkate alınır.
+(2) Hastanelerde koridor genişlikleri 2 m’den az olamaz.
+Oteller, moteller ve yatakhaneler
+MADDE 50- (1) Otellerin, motellerin ve diğer binaların yatakhane olarak kullanılan
+bölümlerinin aşağıda belirtilen şartlara uygun olması gerekir:
+a) Yatak odaları, iç koridordan en az 60 dakika yangına karşı dayanıklı bir duvar ile
+ayrılır. Toplam yatak sayısı 20’den fazla veya kat sayısı ikiden fazla olan otellerde her katta en az
+2 çıkış sağlanır. Yatak sayısı 20’den az ve yapı yüksekliği 15.50 m’den az olan bina veya
+bloklarda ise, merdiven korunumlu yapıldığı veya basınçlandırıldığı takdirde, tek merdiven yeterli
+kabul edilir.
+b) İç koridora açılan kapıların yangına karşı en az 30 dakika dayanıklı olması ve
+kendiliğinden kapatan düzenekler ile donatılması gerekir.
+c) İç koridorlar, bir dış duvarda yer alan boşluklar ile doğal yolla havalandırılır veya
+mekanik duman tahliyesi yapılır.
+ç) Yatak odası koridoruna açılan diğer odaların veya koridorun bir parçasını oluşturup
+kaçışları tehlikeye sokabilecek diğer mekânlar için, yatak odalarıyla aynı düzeyde bir
+kompartıman özelliğinin sağlanması şarttır.
+(2) Bir dış koridor ile erişilen otel yatak odalarının aşağıda belirtilen şartlara uygun olması
+gerekir.
+a) Yatak odalarının, yangına en az 60 dakika dayanıklı bir duvar ile dış koridordan
+ayrılması gerekir. Ancak, parapet üst kotu koridor bitmiş döşeme üst kotundan 1.1 m veya daha
+yukarda konumlandırılan yanmaz malzemeden yapılmış havalandırma boşlukları için bu şart
+aranmaz.
+b) Dış koridora açılan kapıların yangına karşı en az 30 dakika dayanıklı olması ve
+kendiliğinden kapatan düzenekler ile donatılması gerekir.
+c) Dış koridorlarda dış kaçış geçitlerine ilişkin en az genişlik, döşemede kot değişimleri,
+çatı korunumu koridor dış kenarı boyunca korkuluk yapılması ve benzeri şartlara uyulması
+gerekir.
+(3) Otel yatak odasında veya süit odada en uzak bir noktadan çıkış kapısına kadar ölçülen
+uzaklığın 15 m’yi aşmaması hâlinde, tek kaçış kapısı bulunması yeterli kabul edilir. Ancak:
+a) Otel yatak odasında veya süit odada en uzak bir noktadan çıkış kapısına kadar ölçülen
+uzaklığın 15 m’yi aşması hâlinde, birbirinden uzakta konuşlandırılmış en az 2 çıkış kapısı
+bulunması gerekir.
+b) Tamamı yağmurlama sistemi ile donatılmış otellerin yatak odalarında veya süit
+odalarında, en uzak bir noktadan kapıya kadar ölçülen uzaklığın 20 m’yi aşmaması gerekir.
+(4) Kaçış uzaklığı, yatak odası veya süit odanın çıkış kapısından başlayarak bir kaçış
+merdivenine, dış kaçış geçidine veya dış açık alana açılan çıkış kapısına kadar olan ölçüdür.
+(5) Koridor boyunca yalnızca tek yönde kaçış imkânı var ise, kaçış uzaklığı en uzaktaki
+yatak odası çıkış kapısından itibaren ölçülür. İki yönde kaçış sağlanabiliyor ise, kaçış uzaklığı her
+bir yatak odasının çıkış kapılarından ölçülür.
+(6) Doğal veya mekanik yolla havalandırılmayan iç koridorlar; yağmurlama sistemi olan
+binalarda 45 m ve yağmurlama sistemi bulunmayan binalarda 30 m aralıklarla duman kesicileri
+ile bölümlendirilir ve buralarda aşağıdaki şartlara uyulur:
+a) Duman kesicileri yangına en az 60 dakika dayanıklı olur. Bölme içinde yer alan kaçış
+kapılarının yangına en az 60 dakika dayanıklı ve duman sızdırmaz nitelikte olması şarttır. Duman
+kesicilerin, koridoru kuşatan duvar da dâhil olmak üzere, bütün kat yüksekliğince tavana veya çatı
+örtüsünün altına kadar devam etmesi ve ara kesitleri sıkıca kapatması gerekir.
+b) Duman kesicileri ile oluşturulan bölmelerin her birinden bir çıkışa, kaçış merdivenine,
+dış kaçış geçidine veya kaçış rampasına doğrudan engelsiz erişim imkânı sağlanması gerekir.
+c) Duman sızdırmaz kapılara, camlı kapılar hariç olmak üzere, alanı her bir kanat yüzey
+alanının en az % 25’i değerinde net görüş sağlayan cam paneller konulur.
+ç) Duman sızdırmaz kapılar tek veya çift kanatlı olabilir. Ancak, kendiliğinden kapatan
+düzenekler ile donatılması ve kanatların, içinde yer aldığı boşluğu bütünüyle kapatması şarttır.
+Kasaların duvar boşluğuna sıkıca yerleştirilmesi ve kanat ile döşeme arasındaki aralığın 4 mm’yi
+aşmaması gerekir.
+d) Duman sızdırmaz kapıların normal olarak kapalı durumda tutulması gerekir. Ancak, bu
+kapılar algılama sistemi yolu ile çalışan elektro-manyetik veya elektro-mekanik düzenekler ile
+otomatik olarak kapatılabiliyor ise açık durumda tutulabilir.
+Toplanma amaçlı binalar
+MADDE 51- (1) Tiyatro, sinema, oditoryum, konser salonu ve bunlar gibi sabit koltuklu
+toplantı amaçlı salonlarda iki koltuk sırası arasındaki geçitlerin aşağıda belirtilen şekilde olması
+gerekir:
+a) Salonlarda ve balkonlarda kapılara veya çıkış kapılarına götüren ve genişliği koridor
+genişliğinden az olmayan ara dolaşım alanlarının sağlanması gerekir.
+b) Koltuk sıralarının oluşturduğu kümeler arasında dolaşım alanlarının düzenlenmesi ve
+bir koltuk sırası içindeki koltuk sayısının Ek-6'da belirtilen şartlara uygun olması gerekir. Sıra iç
+geçiş temiz genişliği 30 cm’den az olamaz ve bu genişlik sıranın arkasından otomatik kalkan
+koltuklar dâhil olmak üzere, dik durumdaki koltuğun en yakın çıkıntısına kadar yatay olarak
+ölçülür. Sıra iç geçiş genişliğinin bütün sıra boyunca sabit tutulması gerekir.
+c) Ara dolaşım alanlarında eğim % 10’u aşmadıkça kot değişimlerinin çözümü için
+basamak yapılamaz.
+ç) Ara dolaşım alanlarında, basamakların eğimi 30 dereceyi veya rampa eğimi % 10’u
+aştığı takdirde, koltukları yandan kuşatan korkulukların yapılması gerekir.
+d) Ara dolaşım alanlarını oluşturan basamakların ve rampaların bitiş kaplamalarında
+kaymayı önleyen malzemeler kullanılması şarttır.
+e) Her bir basamağın, genel aydınlatmanın kesilmesi hâlinde net olarak görülebilecek
+şekilde ışıklandırılması gerekir.
+(2) (Değişik: 10/8/2009-2009/15316 K.) Karışık kullanım amaçlı binalarda, tiyatro,
+sinema veya konser salonlarında gerekli çıkışların sayısının ve kapasitesinin en az yarısının, kendi
+kompartımanı kapsamında düşünülmesi gerekir.
+Fabrika, imalathane, mağaza, dükkân, depo, büro binaları ve ayakta tedavi merkezi (1)
+MADDE 52- (Değişik: 10/8/2009-2009/15316 K.)
+(1) Fabrika, imalathane, mağaza, dükkân, depo, büro binaları ve ayakta tedavi
+merkezlerinde en az 2 bağımsız kaçış merdiveni veya başka çıkışların sağlanması gerekir. Ancak,
+a) Yapı yüksekliğinin 21.50 m’den az olması,
+b) Bir kattaki kullanıcı sayısının 50 kişiden az olması,
+c) Bütün katlarda en fazla kaçış uzaklığının Ek-5/B’deki uzaklıklara uygun olması,
+ç) Yapımda yanmaz ürünler kullanılmış olması,
+d) İmalât ve depolamada kolay alevlenici ve parlayıcı maddelerin kullanılmaması,
+şartlarının hepsinin birlikte gerçekleşmesi hâlinde tek kaçış merdiveni yeterli kabul edilir.
+DÖRDÜNCÜ KISIM
+Bina Bölümlerine ve Tesislerine İlişkin Düzenlemeler
+BİRİNCİ BÖLÜM
+Bina Bölümleri ve Tesisler
+Bina bölümleri ve tesisler
+MADDE 53- (1) Binaların yangın bakımından kritik özellikler gösteren kazan daireleri,
+yakıt depoları, sobalar ve bacalar, sığınaklar, otoparklar, mutfaklar, çatılar, asansörler,
+yıldırımdan korunma tesisatı, transformatör ve jeneratör gibi kısımlarda alınacak tedbirler bu
+Kısımda gösterilmiştir.
+(2) Birinci fıkrada belirtilen yerlere yanıcı madde atılması veya depolanması yasaktır. Bu
+yerlerin belirli aralıklarla temizlenmesi şart olup, bina sahibi veya yöneticisi bunu sağlamakla
+mükelleftir.
+İKİNCİ BÖLÜM
+Kazan Daireleri
+Kazan daireleri
+MADDE 54- (1) Kazan dairelerinin ilgili Türk Standartlarına uygun olması şarttır.
+(2) Kazan dairesi, binanın diğer kısımlarından, yangına en az 120 dakika dayanıklı
+bölmelerle ayrılmış olarak merkezi bir yerde ve bütün hâlinde bulunur. Bina dilatasyonu, kazan
+dairesinden geçemez.
+(3) Kazan dairelerinde duman bacalarına ilave olarak temiz ve kirli hava bacaları
+yaptırılması şarttır.
+(4) (Değişik: 10/8/2009-2009/15316 K.) Kazan dairesi kapısının, kaçış merdivenine veya
+genel kullanım merdivenlerine doğrudan açılmaması ve mutlaka bir ortak hol veya koridora
+açılması gerekir.
+(5) Isıl kapasiteleri 50 kW-350 kW arasında olan kazan dairelerinde en az bir kapı,
+döşeme alanı 100 m2’nin üzerindeki veya ısıl kapasitesi 350 kW’ın üzerindeki kazan dairelerinde
+en az 2 çıkış kapısı olur. Çıkış kapılarının olabildiği kadar biribirinin ters yönünde yerleştirilmesi,
+yangına en az 90 dakika dayanıklı, duman sızdırmaz ve kendiliğinden kapanabilecek özellikte
+olması gerekir.
+–––––––––––––
+(1) Bu madde başlığı “Fabrika, imalathane, dükkân, depo ve büro binaları” iken, 10/8/2009 tarihli ve
+2009/15316 sayılı Bakanlar Kurulu Kararı Eki Yönetmeliğin 21 inci maddesiyle metne işlendiği şekilde
+değiştirilmiştir.
+(6) Kazan dairesi tabanına sıvı yakıt dökülmemesi için gerekli tedbir alınır ve dökülen
+yakıtın kolayca boşaltılacağı bir kanal sistemi yapılır.
+(7) Sıvı yakıtlı kazan dairesinde en az 0.25 m3 hacminde uygun yerde betondan pis su
+çukuru yapılır. Zemin suları uygun noktalardan bodrum süzgeçleri ile toplanarak pis su çukuruna
+akıtılır ve bu pis su çukuru kanalizasyona bağlanır. Kot düşük ise, pis su çukuru pompa konularak
+kanalizasyona bağlanır. Sıvı yakıt akıntıları yakıt ayırıcıdan geçirildikten sonra pis su çukuruna
+akıtılır ve kontrollü bir şekilde kazan dairesinden uzaklaştırılır.
+(8) Kazan dairesinde en az 1 adet 6 kg’lık çok maksatlı kuru kimyevi tozlu yangın
+söndürme cihazı ve büyük kazan dairelerinde en az 1 adet yangın dolabı bulundurulur.
+Doğalgaz ve LPG tesisatlı kazan daireleri
+MADDE 55- (1) Kazan dairelerinde doğalgaz ve LPG kullanılması hâlinde, bu madde ile
+Sekizinci Kısmın ilgili hükümleri uygulanır. Kazan dairesinin doğalgaz ve LPG tesisatı, projesi,
+malzeme seçimi ve montajı ilgili standartlara ve gaz kuruluşlarının teknik şartnamelerine uygun
+olarak yapılır.
+(2) Sayaçların kazan dairesi dışına yerleştirilmesi gerekir.
+(3) Herhangi bir tehlike anında gazı kesecek olan ana kapama vanası ile elektrik akımını
+kesecek ana devre kesici ve ana elektrik panosu, kazan dairesi dışında kolayca ulaşılabilecek bir
+yere konulur. Gaz ana vanasının yerini gösteren plaka, bina girişinde kolayca görülebilecek bir
+yere asılır.
+(4) Gaz kullanılan kapalı bölümlerde, gaz kaçağına karşı doğal veya mekanik
+havalandırma sağlanması gerekir.
+(5) Kazan dairesinde doğalgaz veya LPG kullanılması hâlinde, bu gazları algılayacak gaz
+algılayıcıların kullanılması şarttır.
+(6) Kazan dairesi topraklaması 21/8/2001 tarihli ve 24500 sayılı Resmi Gazetede
+yayımlanan Elektrik Tesislerinde Topraklamalar Yönetmeliğine uygun şekilde yapılır.
+(7) Kullanılan gazın özelliği dikkate alınarak, aydınlatma ve açma-kapama anahtarları ile
+panolar, kapalı tipte uygun yerlere tesis edilir.
+(8) Kullanılan gazın özelliği dikkate alınarak, tablolar, anahtarlar, prizler, borular gibi
+bütün elektrik tesisatının ilgili yönetmeliklere ve Türk Standartlarına uygun olarak tasarlanması
+ve tesis edilmesi gerekir. Bu tesisat ve sistemlerde kullanılacak her türlü cihaz ve kabloların ilgili
+standartlara uygun olması gerekir.
+(9) Doğalgaz tesisatlı kazan dairesi tavanının mümkün olduğu kadar düz olması ve gaz
+sızıntısı hâlinde gazın birikeceği ceplerin bulunmaması gerekir.
+(10) LPG kullanılan kazan daireleri bodrum katta yapılamaz. Bodrumlarda LPG tüpleri
+bulundurulamaz.
+(11) LPG kullanan ısı merkezlerinde, gaz algılayıcının ortamdaki gaz kaçağını algılayıp
+uyarması ile devreye giren ve bina girişinde, otomatik emniyet vanası ve ani kapama vanası gibi
+gaz akışını kesen emniyet vanası bulunması gerekir.
+(12) Yetkili bir kurum tarafından verilen kazan dairesi işletmeciliği kursunu bitirdiğine
+dair sertifikası bulunmayan şahıslar, kazan dairesini işletmek üzere çalıştırılamaz.
+ÜÇÜNCÜ BÖLÜM
+Yakıt Depoları
+Yakıt depoları
+MADDE 56- (1) Yakıt depoları, yangına dayanıklı bölmelerle korunmuş bir hacme
+yerleştirilir. Yakıt deposu ile kazan dairesinin yangına 120 dakika dayanıklı bir bölme ile ayrılmış
+olması gerekir. Depoda yeterli havalandırmanın sağlanması ve tank kapasitesinin en az üçte birini
+alacak şekilde havuzlama yapılması şarttır. Yakıt tankları, ilgili Türk Standartlarına göre
+hesaplanır ve yerleştirilir.
+(2) Akaryakıt depoları; merdiven altına, merdiven boşluğuna, mutfağa, banyoya ve yatak
+odasına konulamaz.
+(3) Kalorifer yakıtı olarak kullanılan sıvı yakıtlar; aşağıda belirtilen şekilde ve miktarlarda
+depolanabilir:
+a) 1000 litreye kadar bodrumda ve varil içinde,
+b) 3000 litreye kadar bodrumda ve sızıntısız sac kaplarda,
+c) (Değişik: 10/8/2009-2009/15316 K.) 40000 litreye kadar bina içinde bodrum katta,
+yangına 120 dakika dayanıklı kâgir odada sızıntısız tanklarda veya bina dışında sızıntısız yeraltı
+ve yerüstü tanklarında,
+ç) (Mülga: 10/8/2009-2009/15316 K.)
+d) Stok ihtiyacının 40000 litreden fazla olması hâlinde, yakıt tankları, binadan ayrı,
+bağımsız, tek katlı bir binaya yerleştirilmiş ve Sekizinci Kısımda belirtilen emniyet tedbirleri
+alınmış şekilde.
+(4) Akaryakıt depolarının metal bölümleri, ilgili yönetmeliklere göre statik elektriğe karşı
+topraklanır.
+(5) Akaryakıt yakan kat kaloriferinin yakıt depoları daire içinde merdiven boşluklarına ve
+mutfağa, banyoya ve yatak odasına konulamaz. Bu depolar, bu Yönetmelikte belirtilen hususlara
+ve ilgili standartlara uymak kaydıyla, bodrumda en fazla 2000 litre hacminde yapılabilir. Günlük
+yakıt deposu ise, en fazla 100 litre olmak üzere, daire içinde kapalı bir hacimde yapılabilir.
+Günlük yakıt deposu sadece havalık ile atmosfere açılır, taşma borusu ana yakıt deposuna
+bağlanır.
+(6) Kat kaloriferi tesisatı bulunan veya gazyağı kullanan binalarda, en az 1 adet 6 kg'lık
+kuru ABC tozlu el yangın söndürme cihazı bulundurulması şarttır.
+(7) Kömürlük; kazan dairesine bitişik, taban kotu el ile veya stoker ile yükleme ve
+boşaltmaya elverişli olarak tesis edilir. Kömürün rahat taşınabilmesi ve cürufun kolay atılabilmesi
+gerekir. Kömürlük alanı 1.5 m kömür yüksekliği esas alınarak hesaplanır.
+DÖRDÜNCÜ BÖLÜM
+Mutfaklar, Çay Ocakları, Sobalar ve Bacalar
+Mutfaklar ve çay ocakları
+MADDE 57- (1) Konutlar hariç olmak üzere, alışveriş merkezleri, yüksek binalar içinde
+bulunan mutfaklar ve yemek fabrikaları ile bir anda 100'den fazla kişiye hizmet veren mutfakların
+davlumbazlarına otomatik söndürme sistemi yapılması ve ocaklarda kullanılan gazın özelliklerine
+göre gaz algılama,  gaz kesme ve uyarı tesisatının kurulması şarttır.
+(2) Mutfakların bodrumda olması ve gaz kullanılması hâlinde, havalandırma sistemleri
+yapılır. İkinci bir çıkış tesis edilmeksizin gaz kullanılması yasaktır.
+(3) Mutfak ve çay ocakları binanın diğer kısımlarından en az 120 dakika süreyle yangına
+dayanıklı bölmeler ile ayrılmış biçimde konumlandırılır. Bölme olarak ahşap ve diğer kolay
+yanıcı maddeler kullanılamaz.
+(4) LPG kullanılan mutfaklarda, LPG tüpleri bodrum katta bulundurulamaz. LPG
+kullanılan mutfakların bodrum katta olması hâlinde; gaz algılayıcının ortamdaki gaz kaçağını
+algılayıp uyarması ile devreye giren ve gaz akışını kesen, otomatik emniyet vanası veya ani
+kapama vanası gibi bir emniyet vanasının ve havalandırmanın bulunması gerekir.
+(5) Mutfaklarda doğalgaz kullanılması hâlinde, 112 nci maddede belirtilen esaslara
+uyulması şarttır.
+Soba ve bacalar
+MADDE 58- (1) Baca tesisatının, ilgili Türk Standartlarındaki esaslara uygun olması
+şarttır. Her kazan için tercihan ayrı bir baca kullanılır, soba ve şofben boruları kazan bacalarına
+bağlanamaz.
+(2) Kazan dairesi için ayrıca havalandırma bacası yapılır. Baca çekişinin azalmaması
+bakımından, bacaların mümkün ise, komşu yüksek binalardan en az 6 m uzaklıkta yapılması ve
+ait olduğu bina mahyasının en az 0.8 m üzerine kadar çıkarılması gerekir.
+(3) Kazana ait baca duvarları 500 0C sıcaklığa dayanıklı olan malzemeden yapılır ve
+yapılmasında delikli tuğla ve briket kullanılamaz.
+(4) Sıcak baca gazlarının yaladığı baca iç yüzeylerinin sıvanmaması hâlinde,
+projelendirmede en uygun derzlendirme biçiminin seçimi gibi tedbirler alınır. Baca duvarlarının
+dış yüzeyleri uygun şekilde sıvanır.
+(5) Sıvı ve katı yakıtlı kazanların bacalarının altında bir kurum temizleme menfezi
+bulunması ve yılda en az iki defa yetkili kişilere temizlettirilmesi gerekir. Bacaların temizliğinden
+bina sahibi ve yöneticisi sorumludur.
+(6) Isıtma aracı olarak soba kullanılan yerlerde soba, tahta ve boyalı kısımlara zarar
+vermeyecek şekilde, altına metal kaplı tabla, mermer veya benzeri malzeme konularak kurulur.
+Taban beton ise, bu tedbirlerin alınması mecburi değildir.
+(7) Bağdadi duvardan boru geçirmek mecburiyeti hasıl olursa, duvarın yağlı boya veya
+ahşap gibi çabuk yanıcı kısmına künk veya büz yerleştirilir ve boru bu delikten geçirilir.
+(8) Odada baca yok ise soba borusu; sac konan pencereden çıkarılıp, saçaktan 25 cm
+açıkta ve 50 cm yüksekte ve ucunda şapka kullanılarak kurulur. Boruların birleştiği yerler çember
+ile kapatılıp, bu çemberden duvar ve tavana bağlanmak suretiyle, birbirinden ayrılması ve
+devrilmesi önlenir.
+(9) Kullanım sırasında soba kapakları açık bırakılmaz, altında ve yanlarında odun, çıra,
+kömür, kibrit, benzin, gaz ve benzeri yanıcı ve parlayıcı madde bulundurulmaz. İçindeki ateş,
+gerektiğinde kapaklı mangala alınır. Sobanın, kullanılmadığı mevsimde kaldırılması gerekir.
+Sobanın kaldırılmadığı yerlerde, kapaklar açılmayacak şekilde telle bağlanır.
+(10) Odun ve kömür gibi katı yakıtlar ile yüksek oranda is bırakan sıvı yakıtlar
+kullanıldığı takdirde, borular ayda bir, bacalar ise iki ayda bir temizlenir.
+(11) Baca temizliği, mahallin itfaiye teşkilatı tarafından yapılır. Ancak, bu konuda itfaiye
+teşkilatından aldığı izin ile ve belediye encümeninin belirlediği fiyat tarifesi üzerinden faaliyet
+gösteren özel firmalar var ise, temizlik onlara da yaptırılabilir.
+(12) (Ek: 10/8/2009-2009/15316 K.) Doğalgaz kullanılan kombi ve şofbenlerin bacaları
+ile cihazları bacaya bağlayan boruların paslanmaz çelik ve birleşme noktalarındaki kelepçelerin
+sızdırmaz olması gerekir. Bacaların yapımı, yıllık bakımı ve temizliği gaz dağıtım şirketlerinin
+belirleyeceği uzman ve eğitimli kişiler tarafından yaptırılır ve bu kişiler tarafından bacalar ve
+temiz hava girişleri kontrol edilir. Baca gazı sensörü olmayan cihazların kullanılmasına izin
+verilmez.
+BEŞİNCİ BÖLÜM
+Sığınaklar, Otoparklar ve Çatılar
+Sığınaklar
+MADDE 59- (Değişik: 10/8/2009-2009/15316 K.)
+(1) İlgili mevzuatına uygun olarak 100 m2’den büyük olan sığınaklarda, Altıncı Kısmın İkinci
+Bölümüne uygun duman tahliye sistemi kurulması ve Üçüncü Kısmın İkinci Bölümünde belirtilen
+esaslara uygun ve en az 2 çıkışın sağlanması mecburidir. Bu Yönetmeliğe göre algılama, uyarı ve
+söndürme sistemlerinin yapılması mecburi olan binaların sığınaklarında, belirtilen bu sistemlerin
+kurulması şarttır.
+Otoparklar
+MADDE 60- (1) (Değişik: 10/8/2009-2009/15316 K.) Motorlu ulaşım ve taşıma araçlarının
+park etmeleri için kullanılan otoparkların açık otopark olarak kabul edilebilmesi için, dışarıya olan
+toplam açık alanın, döşeme alanının % 5’inden fazla olması gerekir. Aksi takdirde bu otoparklar kapalı
+otopark kabul edilir. Açık otoparklarda, dışarıya olan açıklıklar iki cephede ise bunların karşılıklı iki
+cephede bulunması ve her bir açıklığın gerekli toplam açıklık alanının yarısından büyük olması gerekir.
+Açıklıkların kuranglez şeklinde bir boşluğa açılması hâlinde, söz konusu boşluğun genişliğinin en az
+otopark kat yüksekliği kadar olması ve kurangleze açılan ilâve her kat için en az kat yüksekliğinin yarısı
+kadar artırılması gerekir. Alanlarının toplamı 600 m2’den büyük olan kapalı otoparklarda otomatik
+yağmurlama sistemi, yangın dolap sistemi ve itfaiye su alma ağızları yapılması mecburidir.
+(2) (Değişik: 10/8/2009-2009/15316 K.) Toplam alanı 2000 m2’yi aşan kapalı otoparklar için
+mekanik duman tahliye sistemi yapılması şarttır. Duman tahliye sisteminin binanın diğer bölümlerine
+hizmet veren sistemlerden bağımsız olması ve saatte en az 10 hava değişimi sağlaması gerekir.
+(3) Araçların asansör ile alındığı kapalı otoparklarda doğal veya mekanik havalandırma sistemi
+yapılması şarttır.
+(4) LPG veya sıkıştırılmış doğalgaz (CNG)  yakıt sistemli araçlar kapalı otoparklara giremez ve
+alınmaz. (Ek cümle:4/11/2020-31294/3167 K.) Ancak 26/2/2016 tarihli ve 29636 sayılı Resmî
+Gazete’de yayımlanan Alışveriş Merkezleri Hakkında Yönetmelik kapsamındaki alışveriş
+merkezlerinde bulunan kapalı otoparklara; TS 9881 “Araç park yerleri için kurallar” standardında yer
+alan “Tip 1-Ticari faaliyet amaçlı park yerleri” için belirlenen kural ve şartları sağlamaları, buna ilişkin
+TSE’den hizmet yeterlik belgesi ile mahallin itfaiye teşkilatının uygun görüşünü almaları ve aşağıda
+belirtilen diğer şartların sağlanması kaydıyla, mevzuata uygun olan LPG kullanan araçların girmesine
+izin verilir:
+a) (Ek:4/11/2020-31294/3167 K.) İşyeri açma ve çalışma ruhsatı vermeye yetkili idareler, bu
+fıkra kapsamındaki otoparkların kayıtlarını tutarak yıllık denetimlerini yapmak ya da yaptırmakla
+yükümlüdür.
+b) (Ek:4/11/2020-31294/3167 K.) LPG’li araçların alınabileceği otoparkların araç giriş
+kısmına, TS 9881’e uygunluk işareti içeren en az 90x60 cm ebatlarında tabela araçların görebileceği
+şekilde asılır.
+c) (Ek:4/11/2020-31294/3167 K.) LPG’li araçların alınabileceği kapalı otopark alanları 1
+inci bodrum katlardan daha aşağıdaki katlarda konumlandırılamaz ve bu otoparklar ile bunların giriş ve
+çıkışları, diğer araçların alınacağı otoparklar ile bunların giriş ve çıkışlarından ayrı olarak düzenlenir.
+ç) (Ek:4/11/2020-31294/3167 K.) LPG’li araçların alınacağı otoparkların havalandırma ve
+elektrik tesisatı kıvılcım güvenlikli (ex-proof) olarak, havalandırma tesisatı yer seviyesinde biriken LPG
+gazını algılama cihazına bağlı otomatik çalışacak özellikte ve gazı süpürecek kapasitede düzenlenir.
+d) (Ek:4/11/2020-31294/3167 K.) LPG’li araçların alınacağı otoparkların zemininde, uygun
+eğimde dere oluşturularak su drenajı sağlanır. Bu bölümlerde ızgara sistemi kullanılmaz. Dere
+sisteminin tahliye noktalarında gaz geçişini engelleyecek sifonlu rögarlar kullanılır.
+e) (Ek:4/11/2020-31294/3167 K.) Bu otoparkları, tescil belgesinde LPG’li olduğu belirtilen
+ve geçerli muayenesi bulunan araçlar kullanabilir. Yetkilendirilmiş ve TS 9881 standardında
+belirlenmiş olan Tip 1 otoparklarda çalışanlar ile ilgili kurallar kapsamında verilen şartları sağlayan araç
+giriş-çıkış ve kayıt sorumlusu görevlilerce araçların belirtilen şartları sağlayıp sağlamadığı kontrol
+edilir, şartları sağlamayan LPG‘li araçlar söz konusu otoparklara alınmaz.
+Çatılar
+MADDE 61- (1) Çatı aralarında kolay alevlenici, parlayıcı ve patlayıcı madde bulundurulamaz.
+(2) Isıtma, soğutma, haberleşme ve iletişim alıcı ve verici elektrikli cihazlarının çatı arasına
+yerleştirilmesi gerektiği takdirde, elektrikli cihazlar için, yangına dayanıklı kablo kullanılması ve çelik boru
+içerisinden geçirilmesi gibi, yangına karşı ilave tedbirler alınarak yetkili kişiler eliyle ilgili yönetmeliklere
+uygun elektrik tesisatı çekilebilir.
+(3) Çatı giriş kapısı devamlı kapalı ve kilitli tutulur. Çatıya bina sahibi, yöneticisi veya bina
+yetkilisinin izni ile çıkılabilir. Çatı araları periyodik olarak temizlenir.
+(4) (Ek: 16/3/2015-2015/7401 K.) Çatı arası veya katında, tavanı ve tabanı betonarme ve duvarları
+tuğla ve benzeri yapı malzemesinden yapılan, yangına en az 120 dakika dayanıklı bölmeler ile ayrılmış olan,
+girişinde yangın güvenlik holü oluşturulması kaydıyla ve yakıtın çatı katı veya arasında depolanmaması,
+doğalgaz tesisatı ve projesi, malzeme seçimi ve montajı ilgili standartlara ve gaz kuruluşlarının teknik
+şartnamelerine uygun olmak şartıyla, içerisinde doğalgaz ile çalışan kaskad ve benzeri ısıtma sistemi yer alan
+ısı (teshin) merkezi odaları tesis edilebilir.
+ALTINCI BÖLÜM
+Asansörler
+Asansörlerin özellikleri
+MADDE 62- (1) (Değişik: 10/8/2009-2009/15316 K.) Asansör sistemleri, 31/1/2007 tarihli ve 26420
+sayılı Resmî Gazete’de yayımlanan Asansör Yönetmeliğine (95/16/AT) ve 18/11/2008 tarihli ve 27058 sayılı
+Resmî Gazete’de yayımlanan Asansör Bakım ve İşletme Yönetmeliğine uygun olarak imal ve tesis edilir.
+(2) Asansör kuyusu ve makina dairesi, yangına en az 60 dakika dayanıklı ve yanıcı olmayan
+malzemeden yapılır.
+(3) Aynı kuyu içinde 3’den fazla asansör kabini düzenlenemez. 4 asansör kabini düzenlendiği
+takdirde, ikişerli gruplar hâlinde araları yangına 60 dakika dayanıklı bir malzeme ile ayırılır.
+(4) Asansör kuyusunda en az 0.1 m2 olmak üzere kuyu alanının 0.025 katı kadar bir
+havalandırma ve dumandan arındırma bacası bulundurulur veya kuyular basınçlandırılır. Aynı
+anda bodrum katlara da hizmet veren asansörlere, bodrum katlarda korunmuş bir koridordan veya
+bir yangın güvenlik holünden ulaşılması gerekir. Asansörlerin kapıları, koridor, hol ve benzeri
+alanlar dışında doğrudan kullanım alanlarına açılamaz. (Ek cümle: 16/3/2015-2015/7401 K.)
+Otoparklara asansörlerin ve yürüyen merdivenlerin önüne lamine cam ile hol oluşturulması
+durumunda otopark bölümü ve cam, yağmurlama sistemi ile korunur.
+(5) Yüksek binalarda ve topluma açık yapılarda kullanılan asansörlerin aşağıda belirtilen
+esaslara uygun olması gerekir:
+a) Asansörlerin, yangın uyarısı aldıklarında kapılarını açmadan doğrultuları ne olursa
+olsun otomatik olarak acil çıkış katına dönecek ve kapıları açık bekleyecek özellikte olması
+gerekir. Ancak, asansörlerin gerektiğinde yetkililer tarafından kullanılabilecek elektrikli sisteme
+sahip olması da gerekir.
+b) Asansörlerin, yangın uyarısı alındığında, kat ve koridor çağrılarını kabul etmemesi
+gerekir.
+c) Birinci ve ikinci derece deprem bölgelerinde bulunan yüksek binalarda, deprem
+sensöründen uyarı alarak asansörlerin deprem sırasında durabileceği en yakın kata gidip,
+kapılarını açıp, hareket etmeyecek tertibat ve programa sahip olması gerekir.
+(6) Asansör kapısı, yangın merdiven yuvasına açılamaz.
+(7) (Değişik: 16/3/2015-2015/7401 K.) Asansör kat kapılarının TS EN 81-58
+standardında belirtilen özellikleri haiz ve Ek-3/B’de belirtilen yangın dayanım özelliklerine sahip
+olması gerekir.
+(8) (Ek: 16/3/2015-2015/7401 K.) Asansör kabini dışında asansör holünde, kolayca
+okunabilecek büyüklükte “YANGIN SIRASINDA KULLANILMAZ” levhasının olması
+zorunludur.
+Acil durum asansörü
+MADDE 63- (1) Acil durum asansörü; bir yapı içinde yangına müdahale ekiplerinin ve
+bunların kullandıkları ekipmanın üst ve alt katlara makul bir emniyet tedbiri dâhilinde hızlı bir
+şekilde taşınmasını sağlamak, gerekli kurtarma işlemlerini yapmak ve aynı zamanda engelli
+insanları tahliye edilebilmek üzere tesis edilir. Asansör, aynı zamanda normal şartlarda binada
+bulunanlar tarafından da kullanılabilir. Ancak, bir yangın veya acil durumda, asansörün kontrolü
+acil durum ekiplerine geçer.
+(2) Yapı yüksekliği 51.50 m'den daha fazla olan yapılarda, en az 1 asansörün acil hâllerde
+kullanılmak üzere acil durum asansörü olarak düzenlenmesi şarttır.
+(3) Acil durum asansörleri önünde, aynı zamanda kaçış merdivenine de geçiş sağlayacak
+şekilde, her katta 6 m2’den az, 10 m2’den çok ve herhangi bir boyutu 2 m’den az olmayacak
+yangın güvenlik holü oluşturulur.
+(4) (Değişik: 10/8/2009-2009/15316 K.) Acil durum asansörünün kabin alanının en az 1.8
+m², hızının zemin kattan en üst kata 1 dakikada erişecek hızda olması ve enerji kesilmesi hâlinde,
+otomatik olarak devreye girecek özellikte ve 60 dakika çalışır durumda kalmasını sağlayacak bir
+acil durum jeneratörüne bağlı bulunması gerekir.
+(5) Acil durum asansörlerinin elektrik tesisatının ve kablolarının yangına karşı en az 60
+dakika dayanıklı olması ve asansör boşluğu içindeki tesisatın sudan etkilenmemesi gerekir.
+(6) Acil durum asansörünün makina dairesi ayrı olur ve asansör kuyusu basınçlandırılır.
+Ek-5/A Kullanıcı Yükü Katsayısı Tablosu
+Konferans salonu, çok amaçlı salonlar, lokanta, kantin, bekleme salonları, konser salonları, sinema ve tiyatro salonları, düğün salonu: 1.5 m2/kişi.
+Dans salonları, bar, gece kulüpleri ve benzeri yerler: oturulan kısımları için 1.0 m2/kişi, ayakta durulan kısımları için 0.5 m2/kişi.
+Sergi alanları, stüdyolar: 1.5 m2/kişi.
+Terminallerin yolcu geliş gidiş bekleme salonları: 3 m2/kişi.
+Derslikler, bilgisayar odaları, seminer salonları: 1.5 m2/kişi.
+Resepsiyon alanları, bekleme alanları, atrium zemini: 3 m2/kişi.
+Çok amaçlı spor tesisleri: 3 m2/kişi.
+Süpermarketler, mağazalar, dükkânlar: 5 m2/kişi.
+Sanat galerileri, müzeler, atölyeler: 5 m2/kişi.
+Fitnes merkezleri, aerobik salonları, okuma salonları: 5 m2/kişi.
+Ofisler, dernek merkezleri, halk kütüphaneleri: 10 m2/kişi.
+Öğrenci yatak odaları: 10 m2/kişi.
+Paketleme yerleri, fabrika üretim alanları: 10 m2/kişi.
+Hastane yatak odaları, hemşire odaları: 20 m2/kişi.
+Mutfaklar, çamaşırhaneler: 10 m2/kişi.
+Otel yatak odaları: 20 m2/kişi.
+Hastane laboratuarları, eczaneler: 20 m2/kişi.
+Muayenehane, öğrenci laboratuarları: 5 m2/kişi.
+Depolar, ambarlar, makina daireleri: 30 m2/kişi.
+Otoparklar: 30 m2/kişi.
+Kullanıcı yükü; gerekli kaçış ve panik hesaplarında kullanılmak üzere 1, 2, 3 ve 4. satırlarda yer alan kullanım alanlarında net alana, diğer satırlarda yer alan kullanım alanları için brüt alana göre hesaplanır.
+Ek-5/B Çıkışlara Götüren En Uzun Kaçış Uzaklıkları ve Birim Genişlikleri
+Yüksek tehlikeli yerler: tek yönde en çok 10 m (yağmurlama sistemi varsa 20 m), iki yönde en çok 20 m (yağmurlama sistemi varsa 35 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 50, diğer kapılar 40, kaçış merdiveni 30, rampa ve koridor 50; çıkmaz koridor en çok 10 m (yağmurlama sistemi varsa 20 m).
+Endüstri amaçlı yapılar: tek yönde en çok 15 m (yağmurlama sistemi varsa 25 m), iki yönde en çok 30 m (yağmurlama sistemi varsa 60 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 100, diğer kapılar 80, kaçış merdiveni 60, rampa ve koridor 100; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Yurtlar, yatakhaneler: tek yönde en çok 15 m (yağmurlama sistemi varsa 30 m), iki yönde en çok 45 m (yağmurlama sistemi varsa 75 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 50, diğer kapılar 40, kaçış merdiveni 30, rampa ve koridor 50; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Mağazalar, dükkânlar, marketler: tek yönde en çok 15 m (yağmurlama sistemi varsa 25 m), iki yönde en çok 45 m (yağmurlama sistemi varsa 60 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 100, diğer kapılar 80, kaçış merdiveni 60, rampa ve koridor 100; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Büro binaları: tek yönde en çok 15 m (yağmurlama sistemi varsa 30 m), iki yönde en çok 45 m (yağmurlama sistemi varsa 75 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 100, diğer kapılar 80, kaçış merdiveni 60, rampa ve koridor 100; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Otoparklar ve depolar: tek yönde en çok 15 m (yağmurlama sistemi varsa 25 m), iki yönde en çok 45 m (yağmurlama sistemi varsa 60 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 100, diğer kapılar 80, kaçış merdiveni 60, rampa ve koridor 100; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Okul ve eğitim yapıları: tek yönde en çok 15 m (yağmurlama sistemi varsa 30 m), iki yönde en çok 45 m (yağmurlama sistemi varsa 75 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 100, diğer kapılar 80, kaçış merdiveni 60, rampa ve koridor 100; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Toplanma amaçlı binalar: tek yönde en çok 15 m (yağmurlama sistemi varsa 25 m), iki yönde en çok 45 m (yağmurlama sistemi varsa 60 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 100, diğer kapılar 80, kaçış merdiveni 60, rampa ve koridor 100; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Hastaneler, huzurevleri: tek yönde en çok 15 m (yağmurlama sistemi varsa 25 m), iki yönde en çok 30 m (yağmurlama sistemi varsa 45 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 30, diğer kapılar 30, kaçış merdiveni 30, rampa ve koridor 30; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Oteller, pansiyonlar: tek yönde en çok 15 m (yağmurlama sistemi varsa 20 m), iki yönde en çok 30 m (yağmurlama sistemi varsa 45 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 50, diğer kapılar 40, kaçış merdiveni 30, rampa ve koridor 50; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).
+Apartmanlar: tek yönde en çok 15 m (yağmurlama sistemi varsa 30 m), iki yönde en çok 30 m (yağmurlama sistemi varsa 75 m); birim genişlikten geçen kişi: dışarı çıkış kapısı 50, diğer kapılar 40, kaçış merdiveni 30, rampa ve koridor 50; çıkmaz koridor en çok 15 m (yağmurlama sistemi varsa 20 m).

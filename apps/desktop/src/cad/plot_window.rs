@@ -252,7 +252,7 @@ fn listed_scales() -> Vec<u32> {
 }
 
 /// The page's picture cut in tiles.
-fn tiled(image: &kentos_plot::preview::PageImage, plotted: ModelPlotted) -> Sheet {
+fn tiled(image: &model_plot::Picture, plotted: ModelPlotted) -> Sheet {
     const TILE: u32 = 512;
     let (width, height) = (image.width, image.height);
     let mut tiles = Vec::new();
@@ -297,15 +297,9 @@ impl Job {
             .find(|p| p.id.id() == landscape_side.plotted.paper)
             .map_or(297.0, |p| f64::from(p.width.max(p.height)) / 1000.0);
         let dpi = (PREVIEW_PX / (long_mm / 25.4)).floor().clamp(36.0, 300.0) as u16;
-        let (image, plotted) = model_plot::picture(
-            &self.doc,
-            &self.plot,
-            &kentos_plot::book::current_user(),
-            &kentos_plot::book::today(),
-            self.drawing.as_deref(),
-            dpi,
-        )
-        .map_err(|e| e.message)?;
+        let (image, plotted) =
+            model_plot::picture(&self.doc, &self.plot, self.drawing.as_deref(), dpi)
+                .map_err(|e| e.message)?;
         Ok(Arc::new(tiled(&image, plotted)))
     }
 

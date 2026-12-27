@@ -1,0 +1,134 @@
+{
+  "format": "kentos.ui.panel",
+  "schemaVersion": 1,
+  "title": "Kurum ayarları",
+  "body": [
+    {
+      "type": "text",
+      "text": "Raporların başında görünür.",
+      "tab": "Kurum"
+    },
+    {
+      "type": "textField",
+      "id": "kurum_adi",
+      "label": "Kurumun adı",
+      "placeholder": "Örnek Belediyesi",
+      "tab": "Kurum"
+    },
+    {
+      "type": "textField",
+      "id": "birim",
+      "label": "Birimi",
+      "placeholder": "İmar ve Şehircilik Müdürlüğü",
+      "tab": "Kurum"
+    },
+    {
+      "type": "filePicker",
+      "id": "amblem_dosyasi",
+      "label": "Amblemi",
+      "filters": [
+        {
+          "name": "Resim",
+          "extensions": [
+            "png",
+            "jpg",
+            "jpeg"
+          ]
+        }
+      ],
+      "tab": "Kurum"
+    },
+    {
+      "type": "checkbox",
+      "id": "kapi",
+      "label": "Tam denetimde imar aykırıysa sonraki aşamalara geçme",
+      "tab": "Kurum"
+    },
+    {
+      "type": "button",
+      "id": "kaydet",
+      "label": "Kaydet",
+      "command": "kurum-kaydet",
+      "primary": true,
+      "tab": "Kurum"
+    },
+    {
+      "type": "divider",
+      "tab": "Kurum"
+    },
+    {
+      "type": "text",
+      "text": "Yapay zekânın yorumladığı hükümler burada saklanır; benzer projede yeniden sorulmaz.",
+      "id": "ogrenilen_sozu",
+      "tab": "Kurum"
+    },
+    {
+      "type": "button",
+      "id": "unut",
+      "label": "Öğrenilenleri sil…",
+      "command": "ogrenilen-sil",
+      "tab": "Kurum"
+    },
+    {
+      "type": "image",
+      "id": "amblem",
+      "label": "Amblem",
+      "alt": "Amblem seçilmedi.",
+      "height": 100,
+      "tab": "Kurum"
+    },
+    {
+      "type": "text",
+      "text": "Belgeleriniz, kurallarınız, kurum bilgileri ve öğrenilenler tek dosyada kurumun öbür bilgisayarlarına taşınır. Denetlenen projeler pakete girmez.",
+      "tab": "Paket"
+    },
+    {
+      "type": "filePicker",
+      "id": "paket_yeri",
+      "label": "Yazılacak paket",
+      "filters": [
+        {
+          "name": "Kurum paketi",
+          "extensions": [
+            "zip"
+          ]
+        }
+      ],
+      "save": true,
+      "defaultName": "kurum-paketi.zip",
+      "tab": "Paket"
+    },
+    {
+      "type": "button",
+      "id": "yaz",
+      "label": "Paketi yaz",
+      "command": "paket-yaz",
+      "tab": "Paket"
+    },
+    {
+      "type": "divider",
+      "tab": "Paket"
+    },
+    {
+      "type": "filePicker",
+      "id": "paket_dosyasi",
+      "label": "Alınacak paket",
+      "filters": [
+        {
+          "name": "Kurum paketi",
+          "extensions": [
+            "zip"
+          ]
+        }
+      ],
+      "tab": "Paket"
+    },
+    {
+      "type": "button",
+      "id": "al",
+      "label": "Paketi al…",
+      "command": "paket-al",
+      "tab": "Paket"
+    }
+  ]
+}

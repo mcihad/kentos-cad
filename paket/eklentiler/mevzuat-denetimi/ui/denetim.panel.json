@@ -1,0 +1,532 @@
+{
+  "format": "kentos.ui.panel",
+  "schemaVersion": 1,
+  "title": "Mevzuat denetimi",
+  "body": [
+    {
+      "type": "select",
+      "id": "kapsam",
+      "label": "Ne denetlensin",
+      "options": [
+        {
+          "value": "tam",
+          "label": "Tam denetim"
+        },
+        {
+          "value": "imar",
+          "label": "1. İmar ve yaklaşma mesafeleri"
+        },
+        {
+          "value": "konu:bahçe",
+          "label": "– Yaklaşma mesafeleri"
+        },
+        {
+          "value": "konu:imar",
+          "label": "– TAKS, KAKS ve kat adedi"
+        },
+        {
+          "value": "kutle",
+          "label": "2. Yükseklik, çatı ve çıkmalar"
+        },
+        {
+          "value": "konu:kat yüksekliği",
+          "label": "– Kat ve bina yükseklikleri"
+        },
+        {
+          "value": "konu:çıkma",
+          "label": "– Çıkmalar"
+        },
+        {
+          "value": "konu:çatı",
+          "label": "– Çatı ve saçak"
+        },
+        {
+          "value": "ortak",
+          "label": "3. Giriş, merdiven ve asansör"
+        },
+        {
+          "value": "konu:giriş",
+          "label": "– Bina girişi ve rampalar"
+        },
+        {
+          "value": "konu:merdiven",
+          "label": "– Merdivenler"
+        },
+        {
+          "value": "konu:asansör",
+          "label": "– Asansör"
+        },
+        {
+          "value": "konu:ışıklık",
+          "label": "– Işıklık ve hava bacası"
+        },
+        {
+          "value": "daire",
+          "label": "4. Bağımsız bölümler"
+        },
+        {
+          "value": "konu:mahal",
+          "label": "– Mahal ölçüleri"
+        },
+        {
+          "value": "konu:kapı",
+          "label": "– Kapı ve pencereler"
+        },
+        {
+          "value": "yangin",
+          "label": "5. Yangın ve kaçış"
+        },
+        {
+          "value": "konu:kaçış",
+          "label": "– Yangın merdiveni ve kaçış yolu"
+        },
+        {
+          "value": "konu:yangın",
+          "label": "– Yangın bölmeleri"
+        },
+        {
+          "value": "erisim",
+          "label": "6. Erişilebilirlik"
+        },
+        {
+          "value": "otopark",
+          "label": "7. Otopark ve sığınak"
+        },
+        {
+          "value": "konu:sığınak",
+          "label": "– Sığınak"
+        },
+        {
+          "value": "konu:otopark",
+          "label": "– Otopark"
+        },
+        {
+          "value": "dijital",
+          "label": "8. Dijital proje (BIM)"
+        },
+        {
+          "value": "konu:katman",
+          "label": "– Katman ve blok adları"
+        },
+        {
+          "value": "konu:pafta",
+          "label": "– Mahal numarası, yazı ve çizgi tipleri"
+        },
+        {
+          "value": "konu:dosya",
+          "label": "– Dosya adı ve düzeni"
+        }
+      ],
+      "value": "tam",
+      "tab": "Denetim"
+    },
+    {
+      "type": "text",
+      "text": "Projeyi seçtiğiniz konuda mevzuata göre denetler; bulguları planın resminde işaretler, çizime dokunmaz.",
+      "id": "belge_sozu",
+      "tab": "Denetim"
+    },
+    {
+      "type": "button",
+      "id": "denetle",
+      "label": "Denetle",
+      "command": "denetle",
+      "primary": true,
+      "tab": "Denetim"
+    },
+    {
+      "type": "section",
+      "label": "Proje bilgileri",
+      "id": "bilgiler",
+      "collapsed": true,
+      "tab": "Denetim"
+    },
+    {
+      "type": "text",
+      "text": "Çizimde yazanlar denetlenirken okunur. Buraya yazdığınız, çizimde yazandan önce gelir.",
+      "id": "okunan",
+      "tab": "Denetim"
+    },
+    {
+      "type": "select",
+      "id": "kullanim",
+      "label": "Kullanım",
+      "options": [
+        {
+          "value": "yok",
+          "label": "Çizimde yazan"
+        },
+        {
+          "value": "Konut",
+          "label": "Konut"
+        },
+        {
+          "value": "Konut ve ticaret",
+          "label": "Konut ve ticaret"
+        },
+        {
+          "value": "Ticaret",
+          "label": "Ticaret"
+        },
+        {
+          "value": "Umumi bina",
+          "label": "Umumi bina"
+        }
+      ],
+      "value": "yok",
+      "tab": "Denetim"
+    },
+    {
+      "type": "select",
+      "id": "nizam",
+      "label": "Yapı nizamı",
+      "options": [
+        {
+          "value": "yok",
+          "label": "Çizimde yazan"
+        },
+        {
+          "value": "Ayrık",
+          "label": "Ayrık"
+        },
+        {
+          "value": "Bitişik",
+          "label": "Bitişik"
+        },
+        {
+          "value": "Blok",
+          "label": "Blok"
+        }
+      ],
+      "value": "yok",
+      "tab": "Denetim"
+    },
+    {
+      "type": "select",
+      "id": "yagmurlama",
+      "label": "Yağmurlama sistemi",
+      "options": [
+        {
+          "value": "yok",
+          "label": "Çizimde yazan"
+        },
+        {
+          "value": "Var",
+          "label": "Var"
+        },
+        {
+          "value": "Yok",
+          "label": "Yok"
+        }
+      ],
+      "value": "yok",
+      "tab": "Denetim"
+    },
+    {
+      "type": "numberField",
+      "id": "taks",
+      "label": "TAKS",
+      "min": 0,
+      "tab": "Denetim",
+      "row": "olcu0"
+    },
+    {
+      "type": "numberField",
+      "id": "kaks",
+      "label": "KAKS",
+      "min": 0,
+      "tab": "Denetim",
+      "row": "olcu0"
+    },
+    {
+      "type": "numberField",
+      "id": "kat_adedi",
+      "label": "Kat adedi",
+      "min": 0,
+      "tab": "Denetim",
+      "row": "olcu1"
+    },
+    {
+      "type": "numberField",
+      "id": "yencok",
+      "label": "Yençok",
+      "min": 0,
+      "unit": "m",
+      "tab": "Denetim",
+      "row": "olcu1"
+    },
+    {
+      "type": "numberField",
+      "id": "on_bahce",
+      "label": "Ön bahçe",
+      "min": 0,
+      "unit": "m",
+      "tab": "Denetim",
+      "row": "olcu2"
+    },
+    {
+      "type": "numberField",
+      "id": "yan_bahce",
+      "label": "Yan bahçe",
+      "min": 0,
+      "unit": "m",
+      "tab": "Denetim",
+      "row": "olcu2"
+    },
+    {
+      "type": "numberField",
+      "id": "arka_bahce",
+      "label": "Arka bahçe",
+      "min": 0,
+      "unit": "m",
+      "tab": "Denetim",
+      "row": "olcu3"
+    },
+    {
+      "type": "numberField",
+      "id": "parsel_alani",
+      "label": "Parsel alanı",
+      "min": 0,
+      "unit": "m²",
+      "tab": "Denetim",
+      "row": "olcu3"
+    },
+    {
+      "type": "button",
+      "id": "bilgi_kaydet",
+      "label": "Bilgileri kaydet",
+      "command": "bilgileri-kaydet",
+      "tab": "Denetim"
+    },
+    {
+      "type": "section",
+      "label": "Yöntem",
+      "id": "yontem_bolumu",
+      "collapsed": true,
+      "tab": "Denetim"
+    },
+    {
+      "type": "select",
+      "id": "yontem",
+      "label": "Denetleyen",
+      "options": [
+        {
+          "value": "once-kural",
+          "label": "Hazır kurallar, kalanını yapay zekâ"
+        },
+        {
+          "value": "ikisi",
+          "label": "İkisi birden, karşılaştırarak"
+        },
+        {
+          "value": "kural",
+          "label": "Yalnız hazır kurallar"
+        }
+      ],
+      "value": "once-kural",
+      "onChange": "ayar-kaydet",
+      "tab": "Denetim"
+    },
+    {
+      "type": "checkbox",
+      "id": "derin",
+      "label": "Hazır kuralı olmayan hükümleri de yapay zekâya sor",
+      "onChange": "ayar-kaydet",
+      "visibleWhen": "yontem != 'kural'",
+      "tab": "Denetim"
+    },
+    {
+      "type": "text",
+      "text": "Yapay zekâ, KentOS'un Yapay zekâ ayarlarında seçtiğiniz ajandır. Ajan yoksa hazır kurallar yine çalışır.",
+      "visibleWhen": "yontem != 'kural'",
+      "tab": "Denetim"
+    },
+    {
+      "type": "button",
+      "id": "dene",
+      "label": "Ajanı dene",
+      "command": "ajani-dene",
+      "visibleWhen": "yontem != 'kural'",
+      "tab": "Denetim"
+    },
+    {
+      "type": "select",
+      "id": "denetim_secimi",
+      "label": "Denetim",
+      "options": [
+        {
+          "value": "yok",
+          "label": "Henüz denetim yapılmadı"
+        }
+      ],
+      "value": "yok",
+      "onChange": "sonuc-ac",
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "select",
+      "id": "goster",
+      "label": "Göster",
+      "options": [
+        {
+          "value": "sorun",
+          "label": "Aykırı ve incelenecek"
+        },
+        {
+          "value": "eksik",
+          "label": "Çizimde bilgisi eksik"
+        },
+        {
+          "value": "uygun",
+          "label": "Uygun"
+        },
+        {
+          "value": "belge",
+          "label": "Belgesinden bakılacak"
+        },
+        {
+          "value": "hepsi",
+          "label": "Hepsi"
+        }
+      ],
+      "value": "sorun",
+      "onChange": "bulgu-suz",
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "text",
+      "text": "Denetlenince bulgular burada listelenir.",
+      "id": "sonuc_sozu",
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "button",
+      "id": "karar",
+      "label": "Karar ver…",
+      "command": "karar-ver",
+      "tab": "Sonuçlar",
+      "row": "is"
+    },
+    {
+      "type": "button",
+      "id": "rapora",
+      "label": "Rapor al…",
+      "command": "rapor-ac",
+      "tab": "Sonuçlar",
+      "row": "is"
+    },
+    {
+      "type": "tree",
+      "id": "bulgular",
+      "group": [
+        "Aşama"
+      ],
+      "label": "Bulgular",
+      "onSelect": "bulgu-ac",
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "image",
+      "id": "resim",
+      "label": "Plandaki yeri",
+      "alt": "Seçilen bulgunun yeri planın resminde kırmızıyla işaretlenir.",
+      "height": 300,
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "card",
+      "id": "hukum",
+      "label": "Hüküm",
+      "title": "hüküm",
+      "tag": "durum",
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "table",
+      "id": "yerler",
+      "label": "Yerler",
+      "onSelect": "yer-ac",
+      "tab": "Sonuçlar"
+    },
+    {
+      "type": "text",
+      "text": "Rapor, Sonuçlar'da seçili denetimindir.",
+      "id": "rapor_sozu",
+      "tab": "Rapor"
+    },
+    {
+      "type": "text",
+      "text": "Denetlenince sonucu burada özetlenir.",
+      "id": "rapor_ozeti",
+      "tab": "Rapor"
+    },
+    {
+      "type": "textField",
+      "id": "proje",
+      "label": "Proje",
+      "tab": "Rapor"
+    },
+    {
+      "type": "textField",
+      "id": "yer",
+      "label": "Yer",
+      "placeholder": "İl, ilçe, mahalle",
+      "tab": "Rapor"
+    },
+    {
+      "type": "textField",
+      "id": "parsel",
+      "label": "Ada / parsel",
+      "tab": "Rapor"
+    },
+    {
+      "type": "textField",
+      "id": "muellif",
+      "label": "Proje müellifi",
+      "tab": "Rapor"
+    },
+    {
+      "type": "textField",
+      "id": "denetleyen",
+      "label": "Denetleyen",
+      "tab": "Rapor"
+    },
+    {
+      "type": "textField",
+      "id": "aciklama",
+      "label": "Not",
+      "tab": "Rapor"
+    },
+    {
+      "type": "filePicker",
+      "id": "dosya",
+      "label": "PDF dosyası",
+      "filters": [
+        {
+          "name": "PDF",
+          "extensions": [
+            "pdf"
+          ]
+        }
+      ],
+      "save": true,
+      "defaultName": "mevzuat-denetimi.pdf",
+      "tab": "Rapor"
+    },
+    {
+      "type": "checkbox",
+      "id": "yazinca_ac",
+      "label": "Yazınca aç",
+      "value": true,
+      "tab": "Rapor"
+    },
+    {
+      "type": "button",
+      "id": "rapor",
+      "label": "PDF raporu yaz",
+      "command": "rapor-yaz",
+      "primary": true,
+      "tab": "Rapor"
+    }
+  ]
+}

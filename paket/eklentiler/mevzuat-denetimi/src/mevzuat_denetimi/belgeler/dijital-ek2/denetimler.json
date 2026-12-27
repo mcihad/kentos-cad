@@ -1,0 +1,13 @@
+{
+ "about": "Hazır denetimler. code: mevzuat_denetimi içindeki denetimin adı; with: birlikte gösterilen hükümler.",
+ "clauses": {
+  "2.1": {
+   "topic": "dosya",
+   "code": "dosya-adi",
+   "with": [
+    "2.1.1"
+   ],
+   "advice": "Dosyayı dokuz alanlı şablona göre adlandırın; proje kodunu idareden alın."
+  }
+ }
+}

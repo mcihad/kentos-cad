@@ -59,7 +59,9 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
 ## Panel (`ui/<id>.panel.json`)
 
 Panel bildirimseldir; kodu bir arayüz nesnesi almaz. Manifestte `entrypoints.panels` (`id`, `title`, `side`: right
-Katmanlar'ın yanında, left çizimin solunda, bottom altında; kullanıcının taşıdığı yer korunur, `definition`),
+Katmanlar'ın yanında, left çizimin solunda, bottom altında; kullanıcının taşıdığı yer korunur; `size`: isteğe bağlı,
+200–560, panel açıkken yanın eni ya da altın yüksekliği en az bu kadar olur, kullanıcı kenarı sürükleyince onun ölçüsü
+kalır; `definition`),
 şeritte `{"panel": "<id>"}`, yetenek `ui.panel`. Biçim `kentos.ui.panel` 1: `title`, `split: true` (çıktılar sürüklenen
 bir çizginin altında) ve `body`
 bileşenleri: `text` (`text`), `section` (`label`, `collapsed`: katlanır başlık; sonraki bileşenleri bir sonraki bölüme
@@ -91,7 +93,7 @@ Aç ve KentOS'un ekle düğmeleri), `button` (`id`,
 göre açılıp kapanan gruplara dizer, her grubun sayısını yazar; yaprağın adı satırın ilk diğer sütunu, `uid`'li yaprak
 tıklanınca nesneyi gösterir), `card` (`id`, `label`, `title`, `tag`:
 sütun adları; her satır bir kart: `title` sütunu başlığında (yoksa ilk sütun), `tag` sütunu yanında, diğer sütunlar
-altında adlarıyla; `uid`'li kart tıklanınca nesneyi gösterir;
+altında adlarıyla, uzun değer adının altında paragraf olarak; `uid`'li kart tıklanınca nesneyi gösterir;
 düğmenin `table`'ı bir kartı da gösterebilir), `stats` (`id`, `label`, `title`, `value`, `unit`, `note`: sütun adları;
 her satır bir gösterge kartı: `title` sütunu adı (yoksa ilk sütun), `value` sütunu sayısı (yoksa ikinci), `unit` birimi,
 `note` altındaki notu), `chart` (`id`, `label`, `kind`: bar (varsayılan),
@@ -157,7 +159,7 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 
   `yanit.value` sonucu_al'ın döndürdüğüdür (`None` ise nedeni `yanit.why`). Aracın işlevi `ext.TryAgain("ne yanlış, doğrusu
   ne")` atarsa model düzeltip yeniden çağırır. Küçük modelde az araç, düz alanlar, tek soruda tek iş: hesabı ve
-  karşılaştırmayı kod yapar, model yorumlar. `ctx.ai.each(işler, işlev)` birkaçını birlikte sorar, `ctx.ai.info()` ajanı,
+  karşılaştırmayı kod yapar, model yorumlar. Bir seçeneğin öbür adlarını `also={"en fazla": "en_cok"}` tanır. `ctx.ai.each(işler, işlev)` birkaçını birlikte sorar, `ctx.ai.info()` ajanı,
   `ctx.ai.check()` çalışıp çalışmadığını söyler; `ext.NoAgent` ve `ext.AgentFailed` iletisini kullanıcıya gösterin.
 - `ctx.doc.copy()`: çizimin o anki kopyası, eklentinin sürecinde; denenir, ölçülür, çizime dokunmaz.
   `ctx.doc.picture(bbox=…, side=…)` yazdırılacağı görünüşün PNG'si; `resim.pixel(x, y)` bir noktanın resimdeki yeridir.

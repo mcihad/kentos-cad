@@ -25,6 +25,8 @@ use crate::exchange::words;
 pub(super) const PAGE_ROWS: usize = 200;
 /// Cards a card component shows a page (each is a few rows tall), and figures a stats component shows.
 pub(super) const SHOWN_CARDS: usize = 100;
+/// The letters a card's value may have to stand beside its name; a longer one is a paragraph under it.
+const CARD_LINE: usize = 44;
 /// A tree's groups drawn and the leaves a group draws; the rest are counted. Its counts are all its rows': it grouped
 /// only the first 500 before, and a group past them was counted short.
 const TREE_GROUPS: usize = 300;
@@ -1057,11 +1059,12 @@ fn panel_tree<'a>(
         .into_iter()
         .filter(|c| !group.contains(c))
         .collect();
-    let mut cols = vec![Col::new(group[0].clone()).width(Fill)];
+    // What names a row takes twice another column's room: it stands inside its groups, and it is what is read first.
+    let mut cols = vec![Col::new(group[0].clone()).width(iced::FillPortion(2))];
     cols.extend(
         leaf.iter()
             .skip(1)
-            .map(|c| Col::new((*c).clone()).width(Fill)),
+            .map(|c| Col::new((*c).clone()).width(iced::FillPortion(1))),
     );
     cols.push(Col::new("Sayı").width(40).align_right());
     let all: Vec<Placed<'a>> = rows.iter().enumerate().collect();
@@ -1213,7 +1216,8 @@ fn panel_tree<'a>(
 
 /// A card component's rows, a card each, a page of [`SHOWN_CARDS`] (KentOS's info card, on the card surface):
 /// `title`'s column heads it (none: the first column), `tag`'s beside it, the other columns under it by name, a
-/// number in figures; a card is pressed as a table's row.
+/// number in figures, a value longer than [`CARD_LINE`] a paragraph of its own under its name; a card is pressed as a
+/// table's row.
 fn panel_cards<'a>(
     p: &'a OpenPanel,
     id: &str,
@@ -1224,8 +1228,7 @@ fn panel_cards<'a>(
     use iced::widget::button;
     use iced::widget::text::Wrapping;
     use kentos_ui::style;
-    use kentos_ui::theme::typography;
-    use kentos_ui::widget::{InfoCard, Pairs};
+    use kentos_ui::widget::InfoCard;
     let heading = label::caption(words.unwrap_or("Sonuçlar").to_owned());
     let Some((columns, rows)) = p.tables.get(id) else {
         return column![
@@ -1251,7 +1254,6 @@ fn panel_cards<'a>(
         .copied()
         .filter(|c| Some(*c) != head && Some(*c) != tag)
         .collect();
-    let size = typography::caption();
     let mut cards = column![].spacing(6);
     let (start, end, page) = page_range(
         rows.len(),
@@ -1269,28 +1271,7 @@ fn panel_cards<'a>(
                 card.tag(label::caption(cell_words(row.get(tag))).wrapping(Wrapping::WordOrGlyph));
         }
         if !lines.is_empty() {
-            card = card.body(
-                lines.iter().fold(
-                    Pairs::new()
-                        .spacing_x(12.0)
-                        .spacing_y(2.0)
-                        .align_values(iced::Right),
-                    |pairs, c| {
-                        let value = row.get(*c);
-                        let text = if value.is_some_and(Value::is_number) {
-                            label::mono(cell_words(value))
-                        } else {
-                            label::body(cell_words(value))
-                        };
-                        pairs.push(
-                            label::caption((*c).to_owned()).wrapping(Wrapping::None),
-                            text.size(size)
-                                .align_x(iced::Right)
-                                .wrapping(Wrapping::WordOrGlyph),
-                        )
-                    },
-                ),
-            );
+            card = card.body(card_lines(&lines, row));
         }
         let inside = container(card).padding([8, 10]).width(Fill);
         cards = cards.push(if p.pressable(id, row) {
@@ -1312,6 +1293,59 @@ fn panel_cards<'a>(
     .spacing(6);
     if rows.len() > SHOWN_CARDS {
         out = out.push(pager(id, page, start, end, rows.len()));
+    }
+    out.into()
+}
+
+/// A card's lines in their order: a short value beside its name, those together a table of two columns; a long one a
+/// paragraph under its name, from the left. A regulation's article set to the right in half a panel could not be read.
+fn card_lines<'a>(lines: &[&'a str], row: &'a Value) -> Element<'a, Message> {
+    use iced::widget::text::Wrapping;
+    use kentos_ui::theme::typography;
+    use kentos_ui::widget::Pairs;
+    let size = typography::caption();
+    let pairs = || {
+        Pairs::new()
+            .spacing_x(12.0)
+            .spacing_y(2.0)
+            .align_values(iced::Right)
+    };
+    let mut out = column![].spacing(4).width(Fill);
+    let mut short = pairs();
+    for name in lines {
+        let value = row.get(*name);
+        let words = cell_words(value);
+        let title = label::caption((*name).to_owned()).wrapping(Wrapping::None);
+        if words.chars().count() <= CARD_LINE && !words.contains('\n') {
+            let text = if value.is_some_and(Value::is_number) {
+                label::mono(words)
+            } else {
+                label::body(words)
+            };
+            short = short.push(
+                title,
+                text.size(size)
+                    .align_x(iced::Right)
+                    .wrapping(Wrapping::WordOrGlyph),
+            );
+            continue;
+        }
+        if !short.is_empty() {
+            out = out.push(std::mem::replace(&mut short, pairs()));
+        }
+        out = out.push(
+            column![
+                title,
+                label::body(words)
+                    .size(size)
+                    .width(Fill)
+                    .wrapping(Wrapping::WordOrGlyph)
+            ]
+            .spacing(1),
+        );
+    }
+    if !short.is_empty() {
+        out = out.push(short);
     }
     out.into()
 }

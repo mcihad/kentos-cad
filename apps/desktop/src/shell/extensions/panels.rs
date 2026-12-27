@@ -41,6 +41,8 @@ use crate::exchange::words;
 
 /// The least share of its side's open stacks the stack showing an opened panel has.
 const PANEL_SHARE: f32 = 0.6;
+/// The same for a panel that asks for a size of its own: it is worked in, the panels under it are only looked at.
+const ROOMY_PANEL_SHARE: f32 = 0.75;
 /// The panels' scroller: one, showing the panel shown.
 pub(super) const SCROLLER: &str = "extension-panel";
 /// A split panel's outputs' scroller, under its sash (docs/adr/8057 §69).
@@ -71,6 +73,8 @@ pub(crate) struct OpenPanel {
     pub(crate) definition: PanelDefinition,
     /// The side of the window its manifest asks for (`entrypoints.panels[].side`).
     pub(crate) side: PanelSide,
+    /// How wide it wants its side, until the user sizes the side by hand (`entrypoints.panels[].size`).
+    pub(crate) size: Option<u16>,
     /// What each text and number field holds, as typed.
     pub(crate) texts: BTreeMap<String, String>,
     pub(crate) checks: BTreeMap<String, bool>,
@@ -235,6 +239,7 @@ impl OpenPanel {
             local: local.to_owned(),
             definition,
             side: PanelSide::Right,
+            size: None,
             texts: BTreeMap::new(),
             checks: BTreeMap::new(),
             choices: BTreeMap::new(),
@@ -936,10 +941,12 @@ impl OpenPanel {
         if let Some(table) = &filled {
             self.put_rows(table, columns, rows.clone());
         }
-        // Words its code said as it ran stay when its answer says none of its own (panel_session.rs); a command that
-        // answers nothing has nothing said of it.
+        // Words its code said as it ran stay when its answer says none of its own (panel_session.rs) or the same ones
+        // again: a warning does not turn into a success. A command that answers nothing has nothing said of it.
         let nothing = result.get("kind").and_then(Value::as_str) == Some("none");
+        let again = |said: &str| self.spoke && self.said.as_ref().is_some_and(|(_, w)| w == said);
         match result.get("message").and_then(Value::as_str) {
+            Some(said) if again(said) => {}
             Some(said) => self.said = Some((words::Kind::Ok, said.to_owned())),
             None if nothing || self.spoke && self.said.is_some() => {}
             None => self.said = Some((words::Kind::Ok, format!("{} satır.", rows.len()))),
@@ -1133,6 +1140,7 @@ impl App {
         };
         let mut panel = OpenPanel::new(ext, local, definition);
         panel.side = entry.side;
+        panel.size = entry.size;
         self.extensions.panels.push(panel);
         self.extensions.active_panel = self.extensions.panels.len() - 1;
         Task::batch([scroll_back(0.0, 0.0), self.show_extension_panel()])
@@ -1182,6 +1190,8 @@ impl App {
         if at < x.active_panel || (x.active_panel >= x.panels.len() && x.active_panel > 0) {
             x.active_panel -= 1;
         }
+        self.panel_room_back();
+        let x = &mut self.extensions;
         match x.panels.get_mut(x.active_panel) {
             Some(panel) => {
                 panel.unseen = false;
@@ -1211,11 +1221,32 @@ impl App {
             x.panel_placed = None;
             self.docks.close(crate::app::Panel::Extension);
         }
+        self.panel_room_back();
+    }
+
+    /// How wide the open panels want `side` (the bottom: how high) while the Eklenti tab is docked there: the widest's,
+    /// so that going from one to another moves nothing. None once the user has sized the side by hand.
+    pub(crate) fn panels_want(&self, side: kentos_ui::widget::docking::Side) -> Option<f32> {
+        use kentos_ui::widget::docking::Slot;
+        let docks = self.hidden_docks.as_ref().unwrap_or(&self.docks);
+        match docks.slot(crate::app::Panel::Extension) {
+            Some(Slot::Docked(on, _)) if on == side => {}
+            _ => return None,
+        }
+        let sizes = self.extensions.panels.iter().filter_map(|p| p.size);
+        sizes.max().map(f32::from)
+    }
+
+    /// The user sized the side by hand: the open panels ask for nothing any more.
+    pub(crate) fn panels_want_no_more(&mut self) {
+        for panel in &mut self.extensions.panels {
+            panel.size = None;
+        }
     }
 
     /// The dock shows the Eklenti tab on the side the panel shown asks for in its manifest, the one opened last (right:
     /// beside Katmanlar, the side panels shown if F4 hid them; left: beside the map, Katmanlar staying in sight;
-    /// bottom: under the map), its stack at least [`PANEL_SHARE`] of the side. A tab KentOS docked moves when a panel
+    /// bottom: under the map), its stack at least [`PANEL_SHARE`] ([`ROOMY_PANEL_SHARE`]) of the side. A tab KentOS docked moves when a panel
     /// opened asks for another side; one the user moved stays where it is. Choosing among the open panels' tabs moves
     /// nothing.
     pub(crate) fn show_extension_panel(&mut self) -> Task<Message> {
@@ -1258,9 +1289,13 @@ impl App {
         }
         self.docks.update(Dock::Selected(Panel::Extension));
         // Room to work in: the stack showing the panel takes at least three fifths of its side (with a form and its
-        // cards it had a third under Öznitelikler and was used by scrolling, real window, 15 November 2026). Only more:
-        // a stack the user made taller keeps its share.
+        // cards it had a third under Öznitelikler and was used by scrolling, real window, 15 November 2026), three
+        // quarters for a panel that asks for its own size. Only more: a stack the user made taller keeps its share.
         if let Some(Slot::Docked(side, index)) = self.docks.slot(Panel::Extension) {
+            let share = match self.panels_want(side) {
+                Some(_) => ROOMY_PANEL_SHARE,
+                None => PANEL_SHARE,
+            };
             let stacks = self.docks.stacks(side);
             let others: f32 = stacks
                 .iter()
@@ -1268,11 +1303,17 @@ impl App {
                 .filter(|(i, s)| *i != index && !s.collapsed)
                 .map(|(_, s)| s.weight)
                 .sum();
-            let wanted = PANEL_SHARE / (1.0 - PANEL_SHARE) * others;
+            let wanted = share / (1.0 - share) * others;
             if others > 0.0 && stacks.get(index).is_some_and(|s| s.weight < wanted) {
                 let mut weights: Vec<f32> = stacks.iter().map(|s| s.weight).collect();
                 weights[index] = wanted;
                 self.docks.update(Dock::Shared(side, weights));
+            }
+            // As wide as it asks to be: the right side by the kept width's own rule (layout.rs).
+            match self.panels_want(side) {
+                Some(_) if side == Side::Right => self.apply_sizes(),
+                Some(size) if self.docks.size(side) < size => self.docks.set_size(side, size),
+                _ => {}
             }
         }
         Task::none()

@@ -1,0 +1,30 @@
+{
+ "about": "Hazır denetimler. code: mevzuat_denetimi içindeki denetimin adı; with: birlikte gösterilen hükümler.",
+ "clauses": {
+  "3.1": {
+   "topic": "pafta",
+   "code": "mahal-no",
+   "advice": "Her mahalle numarasını ve adını yazın (Mahal numarala)."
+  },
+  "3.2": {
+   "topic": "pafta",
+   "code": "mahal-no-duzen",
+   "with": [
+    "3.1.1",
+    "3.2.1",
+    "3.2.2"
+   ],
+   "advice": "Numarayı kat, bölüm ve sıra alanlarıyla yazın, örneğin K00_D01_001."
+  },
+  "3.2.3": {
+   "topic": "pafta",
+   "code": "mahal-sira",
+   "advice": "Her kat ve bölümde mahalleri 001’den başlayarak saat yönünde numaralayın."
+  },
+  "3.3": {
+   "topic": "pafta",
+   "code": "mahal-adi",
+   "advice": "Tablo 3.2’de bulunan adları tablodaki yazımıyla yazın."
+  }
+ }
+}

@@ -70,7 +70,8 @@ listesi 26 KB'dir, 5,5 KB'si `scene.draw`'ındır.
 - **§4 Küçük modelle çalışan araç çağrısı.** Araç, alanları düz ve az olan bir işlevdir; `Agent.ask` modelin yazdığını
   alan alan okur, eksiği ve yanlışı nasıl düzeltileceğini söyleyerek geri verir (`TryAgain`), aracı kendisi çağırmayan
   modelin yazıyla yazdığı çağrıyı da tanır. İş bir bitiş aracıyla biter; model ona varmadıysa sonuç yoktur, eklenti
-  tahmin etmez. `Agent.check` ajanın bu işi yapıp yapamadığını bir soruyla dener. (9521)
+  tahmin etmez. `Agent.check` ajanın bu işi yapıp yapamadığını bir soruyla dener. Seçenekli alan, modelin aynı şeye
+  verdiği öteki adları da tanır (`Field.also`): eş anlamlı söz geri çevrilmez, seçenek sayılır. (9521)
 - **§5 Eklentinin klasörü.** `ctx.data` eklentinin bu bilgisayardaki kendi klasörüdür (verilen belgeler, sonuçlar);
   güncellemede kalır, Sıfırla boşaltır, kaldırırken kalıp kalmayacağını kullanıcı seçer. `ctx.package` paketin yalnız
   okunan klasörüdür. (9521)

@@ -133,6 +133,19 @@ class AskTest(unittest.TestCase):
             reply, _ = self.ask(call("sonuc-bildir", given))
             self.assertEqual(reply.value, {"sonuc": "uygun", "gerekce": "tamam", "olcu": 3.5}, given)
 
+    def test_other_words_for_a_choice_are_read(self) -> None:
+        bound = ext.Field("choice", "Koşul", options=["en_az", "en_cok"], also={"en fazla": "en_cok", "azami": "en_cok", "≤": "en_cok"})
+        tool = ext.Tool("sinir", "Sınırı alır.", lambda kosul: kosul, kosul=bound)
+        for said, meant in {"en çok": "en_cok", "En Fazla": "en_cok", "AZAMİ": "en_cok", "≤": "en_cok", "en az": "en_az"}.items():
+            self.assertEqual(tool.read({"kosul": said}), {"kosul": meant}, said)
+        # A sign it was not told is none of them, and the model is offered the options alone.
+        for said in (">", "eşit"):
+            with self.assertRaisesRegex(ext.TryAgain, "en_az, en_cok"):
+                tool.read({"kosul": said})
+        self.assertEqual(tool.spec()["inputSchema"]["properties"]["kosul"]["enum"], ["en_az", "en_cok"])
+        with self.assertRaisesRegex(ValueError, "arasında"):
+            ext.Field("choice", "Koşul", options=["en_az"], also={"arası": "arasında"})
+
     def test_what_cannot_be_read_is_sent_back_with_the_right_form(self) -> None:
         reply, kentos = self.ask(
             call("sonuc_bildir", {"sonuc": "uygun"}),

@@ -1140,13 +1140,15 @@ impl App {
                     .begin_group(run.label.as_deref().unwrap_or(&run.title)),
             );
         }
-        kentos_headless::rpc::call_for_agent(
+        let mut answer = kentos_headless::rpc::call_for_agent(
             &mut doc.model,
             None,
             doc.path.as_deref(),
             method,
             params,
-        )
+        )?;
+        kentos_headless::rpc::with_file(method, &mut answer, doc.path.as_deref());
+        Ok(answer)
     }
 
     /// Ends a run's step on its own drawing, kept or taken back, whether that drawing is on screen or set aside in its

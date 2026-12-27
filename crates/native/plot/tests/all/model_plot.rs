@@ -88,6 +88,31 @@ fn the_drawing_prints_where_the_page_s_arithmetic_puts_it() {
 }
 
 #[test]
+fn a_picture_shows_the_drawing_at_any_fineness() {
+    // The line goes from corner to corner, so it passes the picture's middle.
+    let doc = drawing(&[0.0, 0.0, 10.0, 8.0]);
+    let plot: ModelPlot = serde_json::from_value(json!({ "margin": 5 })).expect("a plot");
+    for dpi in [43u16, 72, 96, 171] {
+        let (made, page) = model_plot::picture(&doc, &plot, None, dpi).expect("a picture");
+        assert!(page.landscape, "{dpi}");
+        let side = |mm: f64| (mm / 25.4 * f64::from(dpi)).ceil() as u32;
+        assert_eq!(
+            (made.width, made.height),
+            (side(297.0), side(210.0)),
+            "{dpi}"
+        );
+        let dark = |x: u32, y: u32| {
+            let at = ((y * made.width + x) * 4) as usize;
+            255 - u32::from(made.rgba[at])
+        };
+        let (x, y) = (made.width / 2, made.height / 2);
+        let ink: u32 = (y - 2..=y + 2).map(|y| dark(x, y)).sum();
+        assert!(ink > 60, "{dpi}: {ink}");
+        assert_eq!(dark(2, 2), 0, "{dpi}: the margin is white");
+    }
+}
+
+#[test]
 fn a_plot_that_cannot_be_made_says_why() {
     let doc = drawing(&[0.0, 0.0, 10.0, 8.0]);
     let empty = {

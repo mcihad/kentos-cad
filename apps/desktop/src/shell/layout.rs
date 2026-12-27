@@ -250,14 +250,10 @@ impl App {
         self.command_expanded = keeper.flag("bottomExpanded");
         self.bottom_tab = tab_of_key(keeper.text("bottomTab"));
         let in_front = panel_of_key(keeper.text("dockTab"));
-        let fraction = keeper.number("layersFraction");
         let visible = keeper.flag("rightVisible");
         let docks = self.hidden_docks.as_mut().unwrap_or(&mut self.docks);
         docks.update(DockEvent::Selected(in_front));
-        docks.update(DockEvent::Shared(
-            Side::Right,
-            vec![fraction as f32, (1.0 - fraction) as f32],
-        ));
+        self.apply_share();
         self.apply_sizes();
         self.layer_table_kept();
         if visible != self.right_panel_shown() {
@@ -268,12 +264,45 @@ impl App {
     /// The kept sizes as the window shows them now.
     pub(crate) fn apply_sizes(&mut self) {
         let window = self.window_size;
-        let width = plan::dock_width_on(self.layout.number("dockWidth"), f64::from(window.width));
+        // An extension's open panel asking for more room has it while it is open; the kept width stays the user's.
+        let asked = self
+            .panels_want(Side::Right)
+            .map_or(0.0, |size| f64::from(typography::scaled(size)));
+        let width = plan::dock_width_on(
+            self.layout.number("dockWidth").max(asked),
+            f64::from(window.width),
+        );
         let docks = self.hidden_docks.as_mut().unwrap_or(&mut self.docks);
         docks.set_size(Side::Right, typography::unscaled(width as f32));
         let panel =
             plan::bottom_height_on(self.layout.number("bottomHeight"), f64::from(window.height));
         self.bottom_log = Some((panel as f32 - Self::bottom_bar()).max(0.0));
+    }
+
+    /// The right side's two stacks at the user's kept share.
+    fn apply_share(&mut self) {
+        let fraction = self.layout.number("layersFraction");
+        let docks = self.hidden_docks.as_mut().unwrap_or(&mut self.docks);
+        if docks.stacks(Side::Right).len() == 2 {
+            docks.update(DockEvent::Shared(
+                Side::Right,
+                vec![fraction as f32, (1.0 - fraction) as f32],
+            ));
+        }
+    }
+
+    /// An extension's panel closed or went elsewhere: the right side has the width and the share the user keeps, less
+    /// what the panels still open there ask for.
+    pub(crate) fn panel_room_back(&mut self) {
+        self.apply_sizes();
+        let docks = self.hidden_docks.as_ref().unwrap_or(&self.docks);
+        let there = matches!(
+            docks.slot(Panel::Extension),
+            Some(kentos_ui::widget::docking::Slot::Docked(Side::Right, _))
+        );
+        if !there || self.extensions.panels.is_empty() {
+            self.apply_share();
+        }
     }
 
     /// The window changed size: the kept sizes are shown within it.
@@ -291,9 +320,17 @@ impl App {
                 let shown = f64::from(typography::scaled(*size));
                 let width = plan::dock_width_on(shown, f64::from(self.window_size.width));
                 self.layout.keep("dockWidth", plan::number(width), now);
+                self.panels_want_no_more();
                 self.apply_sizes();
             }
-            DockEvent::Reset(Side::Right) => self.dock_width_reset(now),
+            DockEvent::Reset(Side::Right) => {
+                self.panels_want_no_more();
+                self.dock_width_reset(now);
+            }
+            // An extension's panel asked for more room there: it goes with its tab.
+            DockEvent::Closed(Panel::Extension) | DockEvent::Moved(Panel::Extension, _) => {
+                self.panel_room_back();
+            }
             DockEvent::Shared(Side::Right, weights) if weights.len() == 2 => {
                 let total = f64::from(weights[0] + weights[1]);
                 if total > 0.0 {

@@ -11,6 +11,57 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Eksik ya da okunamayan girdi sonucu değiştirebiliyorsa sonuç "teyit gerekli"dir; tahmin yapılmaz. (8063)
 - Kural seti başvuru gününe göre seçilir; gün yoksa tahmin edilmez. Bulgunun bir durumu vardır. (8078)
 
+## Mevzuat denetimi eklentisi (9522, 27 Aralık 2026)
+
+Projenin imar planına ve yapı mevzuatına uygunluğunu bir Python eklentisi denetler
+([paket/eklentiler/mevzuat-denetimi](../../paket/eklentiler/mevzuat-denetimi/README.md)): kurum onu programdan bağımsız
+günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir (ajan, resim, olgular, panel; 9521, 8057 §127–128).
+
+- **§1 Aşamalar.** Sıra `stages.py`'dadır ve inceleme sırasıdır: imar ve yaklaşma mesafeleri, yükseklik ve çıkma, giriş ve
+  merdiven, bağımsız bölümler, yangın, erişilebilirlik, otopark ve sığınak, dijital proje. Her aşamanın ve her konunun
+  şeritte kendi düğmesi, kendi saklanan denetimi ve kendi raporu vardır; şerit, komutlar ve panel bu tablodan üretilir. (9522)
+- **§2 Model yorumlar, kod ölçer.** Dil modeline her seferinde tek hüküm ve çizimden ölçülenler verilir; hükmün bu projede
+  hangi ölçüye hangi sınırı koyduğunu söyler, karşılaştırmayı kod yapar. Hükümde yazmayan sınır, ters yönlü koşul, hükümde
+  geçmeyen alıntı ve ölçüyle çelişen sonuç geri çevrilir. Sonuca varmayan hüküm uzman incelemesidir, uygun sayılmaz. (9522)
+- **§3 Hazır kurallar.** Gelen belgelerin ölçülebilen hükümlerinin kuralı `denetimler.json`'dadır ve ajansız çalışır;
+  varsayılan yöntem önce onlardır. Yöntem “ikisi birden” seçilince modelle karşılaştırılır, ayrılık raporda yazar. (9522)
+- **§4 Belge veridir.** Yönetmelik, plan notu ve kurum kuralı aynı biçimdedir (`belge.json`, `metin.txt`,
+  `denetimler.json`). Belediyenin yönetmeliği kendi yerinde geçerlidir (`place`): kurumun adında o yer geçince kullanılır,
+  kişi yine açıp kapatır. İlk örnek Sivas'tır. Kurum paketi belgeleri, kuralları ve kurum bilgisini tek dosyada taşır. (9522)
+- **§5 Bir kez sorulur.** Yorum, hükmün metniyle ve projenin hükmü ayıran yanlarıyla (kullanım, nizam, ölçülerin
+  hükümdeki sayılara göre yeri) saklanır; benzer projede sorulmaz. Kişinin kararı bulguya yazılır ve aynı bulgu sürdükçe
+  kalır; “uygun” denmesi saklanan yorumu siler. (9522)
+- **§6 Resim.** Bulgu, planın resminde kırmızıyla işaretlenir; çizime yazılmaz. `Document.picture` resmi kendi
+  çözünürlüğünde, noktası noktasına çizer: önce baskının 300 dpi'sinde boyayıp küçültüyordu. Yazdır penceresinin
+  önizlemesi de böyledir. (9522)
+- **§7 Emin olunmayan söylenir.** Ölçü yalnız üst ya da alt sınırsa hüküm ona göre kesinleşir ya da incelemeye kalır;
+  çizimde olmayan bilgi “eksik”, rapor ve tesisat isteyen hüküm “belgesinden bakılacak”tır. Koridor, geçilen yerin en
+  dar ölçüsüdür; nişin ağzı ve duvardaki açıklık koridor değildir.
+  Bir parçası ölçülemeyen hüküm uygun değil “bilgi eksik”tir. (9522)
+- **§8 Bir hüküm bir kez söylenir.** Aynı ölçüde plan ve plan notu, kurumun yazdığı kural, belediyenin yönetmeliği, PAİY
+  sırasıyla uygulanır; alttakinin aynı ölçüsü “uygun” diye de yazılmaz, aynı belge isteği bir kez listelenir.
+  PAİY 69'un değiştirilemez saydığı maddeleri ile yangın ve dijital proje yönetmelikleri kimseye yer vermez. Yalnız modelin
+  okuduğu hüküm, hazır kuralın bulduğu aykırılığı silmez: inceleme olur. (9522)
+- **§9 Bahçenin kat sayısı yükseklikten bulunur** (3,00 m bir kat; 2,50 m'yi aşan artık bir kat: PAİY 23/1-d). Çıkma,
+  üzerinde durduğu bahçenin yaklaşma sınırından ölçülür. Merdivenin kata vardığı sahanlık ara sahanlıktan ayrı ölçüdür. (9522)
+- **§10 Rapor PDF'tir** (`reportlab`, BSD; resim `pillow`, HPND; okuma `pypdf`, BSD): eklentinin kendi ortamındadır,
+  programa bağımlılık katmaz. Madde metni, ölçülen, istenen, işaretli yer, kişinin kararı ve önceki denetime göre
+  değişen birlikte yazılır. (9522)
+
+Kanıt: örnek apartmanın (`samples/mevzuat_ornek.py`) bilinen 17 imar ve 7 dijital proje aykırılığının hepsi bulunur,
+başka aykırılık bulunmaz; 9 katlısı yangın yönetmeliğinin altı hükmüne daha takılır. Kurum Sivas olunca aynı apartmanın
+yan bahçesi yalnız belediyenin maddesiyle söylenir, arka bahçesi de kalır (6,60 m; istenen h/2 = 6,75 m). Tam denetim
+(27 resim ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5 sn'ye indi.
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Denetim aşamaları | yok: sonraki dilimde eklenti komutu çalıştırma ile | yok: aynı | yok: betik `cad.arch.audit`'i çağırır | var |
+| Eski kural denetimi (`cad.arch.audit`) | var | var | var | var |
+
+Kaynaklar: PAİY (RG 3.7.2017/30113, son değişiklik RG 24.12.2026/33470), BYKHY (RG 19.12.2007/26735, son değişiklik
+RG 1.7.2025/32943), Dijital Proje Yönetmeliği ve ekleri (RG 5.8.2026/33331), Sivas Belediyesi İmar Yönetmeliği
+(RG 10.11.2022/32009, değişiklik RG 16.5.2026/33255).
+
 ## Yapı yönetmeliği
 
 - Piyeslerin ölçüleri, eksik piyes, hol genişliği, kat yüksekliği ve kapılar denetlenir. (8033)

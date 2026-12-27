@@ -351,8 +351,17 @@ pub struct PanelEntry {
     pub id: String,
     pub title: String,
     pub side: PanelSide,
+    /// How wide the panel wants its side (how high the bottom), pixels at the standard text size, [`PanelEntry::SIZES`]:
+    /// a narrower side is widened while the panel is open, the user's own wider one kept (docs/adr/8057 §128).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u16>,
     /// `ui/<id>.panel.json`, a `kentos.ui` panel.
     pub definition: String,
+}
+
+impl PanelEntry {
+    /// The sizes a panel may ask for: less is a side's own width, more leaves the drawing no room.
+    pub const SIZES: std::ops::RangeInclusive<u16> = 200..=560;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

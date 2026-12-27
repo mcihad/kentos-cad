@@ -416,7 +416,18 @@ fn plain(
     }
 }
 
-/// The drawing as a whole, without its objects: what `summary` answers.
+/// `answer` to `method` with the drawing's file in it when it is a summary: where a drawing is kept is its host's to
+/// know, not the document's. Every host that has the drawing's file says it through here.
+pub fn with_file(method: &str, answer: &mut Value, file: Option<&std::path::Path>) {
+    if method == "summary"
+        && let Some(fields) = answer.as_object_mut()
+        && let Some(file) = file
+    {
+        fields.insert("path".into(), json!(file.display().to_string()));
+    }
+}
+
+/// The drawing as a whole, without its objects: what `summary` answers ([`with_file`]: its file too).
 pub fn summary(doc: &Document) -> Value {
     json!({
         "name": doc.name(),

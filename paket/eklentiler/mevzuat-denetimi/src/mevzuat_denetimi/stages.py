@@ -1,0 +1,143 @@
+"""The order an audit goes in: the stages a reviewer works through, zoning first, and the subjects each of them holds.
+A stage or a single subject can be audited, and reported, on its own."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .vocabulary import fold
+
+
+@dataclass(frozen=True)
+class Topic:
+    """A subject: what one button of the ribbon audits. ``words`` find it in a clause nobody has sorted yet."""
+
+    id: str
+    title: str
+    stage: str
+    words: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Stage:
+    id: str
+    title: str
+    about: str
+
+
+STAGES: tuple[Stage, ...] = (
+    Stage("imar", "İmar ve yaklaşma mesafeleri", "Yapının parseldeki yeri, bahçe mesafeleri, TAKS, KAKS ve kat adedi"),
+    Stage("kutle", "Yükseklik, çatı ve çıkmalar", "Kat ve bina yükseklikleri, çıkmalar, saçak ve mahya"),
+    Stage("ortak", "Giriş, merdiven ve asansör", "Bina girişi, ortak merdiven, asansör, ışıklık ve hava bacaları"),
+    Stage("daire", "Bağımsız bölümler", "Odaların ölçüleri, koridorlar, kapı ve pencereler"),
+    Stage("yangin", "Yangın ve kaçış", "Kaçış merdiveni, kaçış uzaklığı, çıkışlar ve yangın bölmeleri"),
+    Stage("erisim", "Erişilebilirlik", "Engelli erişimi: rampa, kapı, asansör ve dolaşım"),
+    Stage("otopark", "Otopark ve sığınak", "Otopark yerlerinin sayısı ve ölçüsü, sığınak"),
+    Stage("dijital", "Dijital proje (BIM)", "Katman, blok ve dosya adları, mahal numaraları, yazı, çizgi tipi ve taramalar"),
+    Stage("diger", "Öteki hükümler", "Eklenen belgelerin bir konuya girmeyen hükümleri"),
+)
+
+#: In the order they are audited and reported. The first whose word stands in a clause is its subject, so the narrower
+#: ones carry the more telling words.
+TOPICS: tuple[Topic, ...] = (
+    Topic("bahçe", "Yaklaşma mesafeleri", "imar", ("bahce mesafe", "cekme mesafe", "yaklasma mesafe", "yaklasma sinir", "komsu mesafe", "bina derinli")),
+    Topic("imar", "TAKS, KAKS ve kat adedi", "imar", ("taks", "kaks", "emsal", "taban alani", "kat adedi", "insaat alani", "yapi nizam", "parsel buyuk", "ifraz")),
+    Topic("kat yüksekliği", "Kat ve bina yükseklikleri", "kutle", ("kat yuksekli", "bina yuksekli", "ic yuksekli", "yapi yuksekli", "su basman", "subasman", "yencok", "sacak seviye")),
+    Topic("çıkma", "Çıkmalar", "kutle", ("cikma", "balkon", "teras")),
+    Topic("çatı", "Çatı ve saçak", "kutle", ("cati", "sacak", "mahya", "parapet")),
+    Topic("kaçış", "Yangın merdiveni ve kaçış yolu", "yangin", ("kacis", "yangin merdiven", "acil cikis", "yangin guvenlik hol", "cikis kapi")),
+    Topic("yangın", "Yangın bölmeleri", "yangin", ("yangin", "itfaiye", "duman", "yagmurlama")),
+    Topic("erişilebilirlik", "Erişilebilirlik", "erisim", ("engelli", "erisilebilir", "tekerlekli")),
+    Topic("sığınak", "Sığınak", "otopark", ("siginak",)),
+    Topic("otopark", "Otopark", "otopark", ("otopark", "park yeri", "garaj")),
+    Topic("giriş", "Bina girişi ve rampalar", "ortak", ("bina giris", "giris holu", "giris koridor", "rampa", "ruzgarlik")),
+    Topic("merdiven", "Merdivenler", "ortak", ("merdiven", "sahanlik", "basamak", "korkuluk", "kupeste")),
+    Topic("asansör", "Asansör", "ortak", ("asansor",)),
+    Topic("ışıklık", "Işıklık ve hava bacası", "ortak", ("isiklik", "aydinlik", "hava baca", "bacalari", "havalandirma")),
+    Topic("mahal", "Mahal ölçüleri", "daire", ("piyes", "yatak odasi", "oturma odasi", "mutfak", "banyo", "tuvalet", "hol ve koridor", "mahal alan", "net alan", "daire")),
+    Topic("kapı", "Kapı ve pencereler", "daire", ("kapi", "pencere")),
+    Topic("katman", "Katman ve blok adları", "dijital", ("katman", "blok ad", "layer")),
+    Topic("pafta", "Mahal numarası, yazı ve çizgi tipleri", "dijital", ("tarama", "mahal numara", "mahal ism", "yazi tip", "cizgi tip")),
+    Topic("dosya", "Dosya adı ve düzeni", "dijital", ("dosya ad", "dosya isim", "dijital dosya", "pafta", "antet")),
+    Topic("diğer", "Öteki hükümler", "diger"),
+)
+
+_TOPIC = {t.id: t for t in TOPICS}
+_ORDER = {t.id: n for n, t in enumerate(sorted(TOPICS, key=lambda t: [s.id for s in STAGES].index(t.stage)))}
+
+
+@dataclass(frozen=True)
+class Scope:
+    """What one audit covers: every stage, one stage, or one subject."""
+
+    id: str
+    title: str
+    topics: frozenset[str]
+
+
+WHOLE = Scope("tam", "Tam denetim", frozenset(_TOPIC))
+
+
+def scope(id: str) -> Scope:
+    """“tam”, a stage by its id, or a subject by its id."""
+    if id == WHOLE.id:
+        return WHOLE
+    stage = next((s for s in STAGES if s.id == id), None)
+    if stage:
+        # A stage may be named as one of its subjects (“imar”, “otopark”); its buttons say “konu:imar” for the subject.
+        return Scope(stage.id, stage.title, frozenset(t.id for t in TOPICS if t.stage == stage.id))
+    topic = _TOPIC[id.removeprefix("konu:")]
+    return Scope(f"konu:{topic.id}", topic.title, frozenset({topic.id}))
+
+
+def scopes() -> list[Scope]:
+    """Everything that can be audited on its own, the wider first."""
+    singles = [scope(f"konu:{t.id}") for t in sorted(TOPICS, key=lambda t: _ORDER[t.id]) if t.id != "diğer"]
+    return [WHOLE, *(scope(s.id) for s in STAGES if s.id != "diger"), *singles]
+
+
+def topic(id: str) -> Topic:
+    return _TOPIC.get(id, _TOPIC["diğer"])
+
+
+def stage_of(topic_id: str) -> Stage:
+    return next(s for s in STAGES if s.id == topic(topic_id).stage)
+
+
+def order(topic_id: str) -> int:
+    """Where a subject stands in the audit."""
+    return _ORDER.get(topic_id, len(_ORDER))
+
+
+#: What a sentence that binds says; a definition or a formality has none of them.
+_BINDS = re.compile(
+    r"en az|en cok|en fazla|asgari|azami|zorunlu|mecburi|sarttir|gerekir|gereklidir|olamaz|yapilamaz|edilemez|verilemez|acilamaz"
+    r"|asamaz|gecemez|bulunur|birakilir|yapilir|olmalidir|uygulanir|duzenlenir|yasaktir|\d\s*(?:m\b|m2|m²|cm|metre|kat\b|%)"
+)
+
+#: What any sentence that asks for something may end with: what is done, is not done, has to be or is going to be.
+_ASKS = re.compile(
+    r"\b\w+(?:il|ul|in|un|an|en)(?:ir|ur)\b|\b\w+(?:maz|mez)(?:lar|ler)?\b|\b\w+(?:malidir|melidir|acaktir|ecektir|acak|ecek|lidir|ludur)\b|\besastir\b|\buyulur\b"
+)
+
+
+def subject(title: str, text: str) -> str:
+    """The subject of a clause nobody has sorted, by its words: its article's name first, then its text."""
+    for said in (fold(title), fold(text)):
+        found = [(said.find(word), n, t.id) for n, t in enumerate(TOPICS) for word in t.words if word in said]
+        if found:
+            # In a title the narrower subject; in a text the one it speaks of first.
+            return min(found, key=lambda f: (f[1], f[0]) if said == fold(title) else (f[0], f[1]))[2]
+    return "diğer"
+
+
+def binds(text: str) -> bool:
+    """Whether a clause asks for something at all."""
+    return bool(_BINDS.search(fold(text)))
+
+
+def asks(text: str) -> bool:
+    """Whether a clause of a person's own document may ask for something. Wider than :func:`binds`, which chooses among
+    a regulation's hundreds: a plan note has few, and one left out would go unseen."""
+    return binds(text) or bool(_ASKS.search(fold(text)))

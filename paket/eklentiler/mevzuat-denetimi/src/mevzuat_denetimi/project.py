@@ -1,0 +1,213 @@
+"""The project as the audit sees it: the things measured in the drawing, each with a short name, its values and its
+shape on the plan. The rules and the language model both read this and nothing else."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .geometry import Box, Point
+
+#: What a value is when the drawing shows more than the rule asks about: a door's drawn opening is wider than its net
+#: width, a lift's shaft is wider than its cabin. Such a value can prove a breach, never that the rule is kept.
+AT_MOST = "en çok"
+#: And the other way round: the building may have more of it than the drawing shows. Such a value can prove that a rule
+#: is kept, never that it is broken.
+AT_LEAST = "en az"
+
+
+@dataclass
+class Value:
+    amount: float
+    bound: str = ""
+    note: str = ""
+    #: What it surely is at least, where the drawing shows more than the rule asks about.
+    least: float | None = None
+
+
+@dataclass
+class Shape:
+    """What is painted on the picture: an ``area``'s ring, a measured ``line``'s two ends, the ``edge`` it is measured
+    from, a ``path`` that is walked, or a ``spot``."""
+
+    kind: str
+    points: list[Point]
+    #: The measure it shows, where a thing has more than one; empty: it shows them all.
+    of: str = ""
+
+
+@dataclass
+class Item:
+    id: str
+    kind: str
+    label: str
+    #: What a rule asks for by name: a room's kind, a garden's side, where a door is.
+    role: str = ""
+    #: The garden a projection stands over, besides its role: “ön”, “yan”, “arka”.
+    side: str = ""
+    storey: str = ""
+    unit: str = ""
+    part: int = -1
+    values: dict[str, Value] = field(default_factory=dict)
+    shapes: list[Shape] = field(default_factory=list)
+    uids: list[str] = field(default_factory=list)
+    #: What is written of it: a room's number.
+    words: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def place(self) -> str:
+        """Where it is, in words: its storey and its flat."""
+        return ", ".join(p for p in (self.storey, self.unit) if p)
+
+
+@dataclass
+class Part:
+    """One drawing of the sheet: the site plan, a floor plan, a section."""
+
+    kind: str
+    title: str
+    box: Box
+    storeys: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Drawn:
+    """One object of a layer: which drawing of the sheet it lies in, where, what it is and how its line is drawn."""
+
+    part: int
+    box: Box
+    kind: str
+    uid: str
+    line: str
+
+
+@dataclass
+class Layer:
+    """A layer as the file has it: its name, what stands on it, how its lines are drawn."""
+
+    name: str
+    count: int = 0
+    hatches: int = 0
+    #: How many of each kind of object: “line” 40, “insert” 6.
+    kinds: dict[str, int] = field(default_factory=dict)
+    line: str = "continuous"
+    color: str = ""
+    things: list[Drawn] = field(default_factory=list)
+    #: The name it should have, where one was worked out.
+    better: str = ""
+
+
+@dataclass
+class File:
+    """What the digital project rules read of the file itself, before anything is recognised in it."""
+
+    name: str = ""
+    layers: list[Layer] = field(default_factory=list)
+    #: The blocks inserted: name, how many times, on which layers.
+    blocks: list[tuple[str, int, list[str]]] = field(default_factory=list)
+    #: The faces the dimensions write in, each with how many of them.
+    fonts: list[tuple[str, int]] = field(default_factory=list)
+    #: The hatch patterns with the scales each is used at, and how often.
+    patterns: dict[str, dict[float, int]] = field(default_factory=dict)
+    #: The layers KentOS's own grids stand on.
+    axes: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Measure:
+    name: str
+    title: str
+    unit: str
+    kind: str
+    about: str
+
+
+MEASURES: dict[str, Measure] = {
+    m.name: m
+    for m in (
+        Measure("cekme_mesafesi", "Bahçe (çekme) mesafesi", "m", "bahçe", "yapı ile parsel sınırı arasındaki en kısa uzaklık; tür: ön, yan, arka"),
+        Measure("mahal_alani", "Mahal net alanı", "m²", "mahal", "mahallin duvarlar arası net alanı; tür: mahallin cinsi"),
+        Measure("mahal_dar_kenar", "Mahal dar kenarı", "m", "mahal", "mahallin net dar kenarı; hol ve koridorda genişliği"),
+        Measure("mahal_penceresi", "Mahallin pencere genişliği", "m", "mahal", "dış cepheye bakan pencerelerin toplam genişliği; yoksa 0"),
+        Measure("kapi_genisligi", "Kapı genişliği", "m", "kapı", "çizilen kapı açıklığı; tür: bina girişi, daire girişi, iç kapı, tuvalet kapısı, balkon kapısı, ortak alan kapısı"),
+        Measure("kat_yuksekligi", "Kat yüksekliği", "m", "kat", "döşeme üst kotundan döşeme üst kotuna"),
+        Measure("ic_yukseklik", "İç yükseklik", "m", "kat", "döşeme üstünden üst döşemenin altına"),
+        Measure("merdiven_kol_genisligi", "Merdiven kolu genişliği", "m", "merdiven", "bir kolun genişliği; tür: ortak merdiven, iç merdiven"),
+        Measure("sahanlik_genisligi", "Sahanlık genişliği", "m", "merdiven", "merdiven yuvasında kolların bitimindeki sahanlığın (ara sahanlık) derinliği"),
+        Measure("kat_sahanligi_genisligi", "Kat sahanlığı genişliği", "m", "merdiven", "kata varılan yerde, kolun ucundan karşı duvara derinlik"),
+        Measure("basamak_genisligi", "Basamak genişliği (b)", "m", "merdiven", "basılan yüzeyin derinliği"),
+        Measure("basamak_yuksekligi", "Basamak yüksekliği (a)", "m", "merdiven", "rıht yüksekliği"),
+        Measure("basamak_formulu", "2a+b", "cm", "merdiven", "iki basamak yüksekliği ile bir basamak genişliğinin toplamı"),
+        Measure("kol_basamak_sayisi", "Koldaki basamak sayısı", "adet", "merdiven", "iki sahanlık arasındaki basamakların sayısı"),
+        Measure("merdiven_cikis_uzakligi", "Merdivenden bina kapısına uzaklık", "m", "merdiven", "zemin katta merdivenin indiği yerden bina kapısına yürünen yol"),
+        Measure("merdivene_acilan_asansor", "Merdivene açılan asansör", "adet", "merdiven", "kapısı doğrudan merdiven yuvasına açılan asansörlerin sayısı"),
+        Measure("kapiya_uzaklik", "Daire içinde kaçış uzaklığı", "m", "daire", "dairenin en uzak köşesinden dairenin kapısına yürünen yol"),
+        Measure("cikisa_uzaklik", "Kapıdan kat çıkışına uzaklık", "m", "daire", "dairenin kapısından merdivene ya da bina dışına yürünen yol; tür: konut, dükkân"),
+        Measure("cikisa_tek_yon", "Kapıdan tek yönde kaçış uzaklığı", "m", "daire", "bu yolun başka bir çıkışa sapılamayan bölümü"),
+        Measure("ulasilan_merdiven_sayisi", "Ulaşılan merdiven sayısı", "adet", "daire", "üst katta dairenin kapısından ulaşılan ortak merdivenlerin sayısı"),
+        Measure("kullanici_sayisi", "Kullanıcı sayısı", "adet", "dükkân", "net alanın kişi başına düşen alana bölümü"),
+        Measure("dis_kapi_sayisi", "Dışarı açılan kapı sayısı", "adet", "dükkân", "dükkânın bina dışına açılan kapılarının sayısı"),
+        Measure("dis_kapiya_uzaklik", "Dükkânda kaçış uzaklığı", "m", "dükkân", "dükkânın en uzak köşesinden dışarı açılan kapıya yürünen yol"),
+        Measure("merdiven_sayisi", "Kattaki ortak merdiven sayısı", "adet", "kat çıkışı", "kattan inilen ortak merdivenlerin sayısı; tür: bodrum kat, zemin kat, normal kat"),
+        Measure("kapali_merdiven_sayisi", "Kapalı merdiven yuvası sayısı", "adet", "kat çıkışı", "duvar ve kapıyla çevrili merdiven yuvalarının sayısı"),
+        Measure("guvenlik_holu_sayisi", "Yangın güvenlik holü sayısı", "adet", "kat çıkışı", "kattaki yangın güvenlik hollerinin sayısı"),
+        Measure("disari_acilan_merdiven_sayisi", "Doğrudan dışarı açılan merdiven sayısı", "adet", "kat çıkışı", "zemin katta kapısı bina dışına açılan merdivenlerin sayısı"),
+        Measure("kacis_yonu_boyu", "Kaçış yönündeki boy", "m", "mahal", "yangın güvenlik holünün merdiven kapısına dik ölçüsü"),
+        Measure("asansor_dar_kenar", "Asansör dar kenarı", "m", "asansör", "çizilen kabinin, çizilmediyse kuyunun dar kenarı"),
+        Measure("asansor_alani", "Asansör alanı", "m²", "asansör", "çizilen kabinin, çizilmediyse kuyunun alanı"),
+        Measure("isiklik_dar_kenar", "Işıklık dar kenarı", "m", "ışıklık", "ışıklığın net dar kenarı"),
+        Measure("isiklik_alani", "Işıklık alanı", "m²", "ışıklık", "ışıklığın net alanı"),
+        Measure("hava_bacasi_dar_kenar", "Hava bacası dar kenarı", "m", "hava bacası", "hava bacasının net dar kenarı"),
+        Measure("hava_bacasi_alani", "Hava bacası alanı", "m²", "hava bacası", "hava bacasının net alanı"),
+        Measure("cikma_derinligi", "Çıkma derinliği", "m", "çıkma", "çıkmanın bina cephesinden taştığı uzaklık; tür: açık, kapalı"),
+        Measure("cikma_cephe_mesafesi", "Çıkmanın çıktığı cephenin parsel sınırına uzaklığı", "m", "çıkma", "yapının yaklaşma sınırından ne kadar içeride durduğunu gösterir"),
+        Measure("cikma_sinir_mesafesi", "Çıkmanın parsel sınırına uzaklığı", "m", "çıkma", "çıkmanın üstünde durduğu bahçenin parsel sınırına en yakın yeri; tür: açık, kapalı, ön, yan, arka"),
+        Measure("otopark_genisligi", "Otopark yeri genişliği", "m", "otopark", "bir otopark yerinin dar kenarı"),
+        Measure("otopark_uzunlugu", "Otopark yeri uzunluğu", "m", "otopark", "bir otopark yerinin uzun kenarı"),
+        Measure("kat_adedi", "Kat adedi", "adet", "proje", "bodrum dışındaki katların sayısı"),
+        Measure("toplam_kat", "Bodrumlar dâhil kat adedi", "adet", "proje", "bodrum katlar dâhil bütün katların sayısı"),
+        Measure("bahce_kat_adedi", "Bahçe hesabındaki kat adedi", "adet", "proje", "bodrum dışındaki katların toplam yüksekliği ÷ 3; 2,50 m'yi aşan artık bir kat sayılır"),
+        Measure("bina_yuksekligi", "Bina yüksekliği", "m", "proje", "tabii zeminden son katın tavan döşemesinin üstüne"),
+        Measure("yapi_yuksekligi", "Yapı yüksekliği", "m", "proje", "bodrum ve asma katlar dâhil bütün katların toplam yüksekliği"),
+        Measure("mahya_yuksekligi", "Mahya yüksekliği", "m", "proje", "çatının son kat döşemesi üstünden yüksekliği"),
+        Measure("parsel_alani", "Parsel alanı", "m²", "proje", "çizilen parselin alanı"),
+        Measure("insaat_alani", "Toplam inşaat alanı", "m²", "proje", "bütün katların alanı; çizimde yazılıysa yazılan"),
+        Measure("taban_alani", "Taban alanı", "m²", "proje", "vaziyet planındaki yapı oturumunun alanı"),
+        Measure("taks", "TAKS", "", "proje", "taban alanının parsel alanına oranı"),
+        Measure("emsal", "KAKS (emsal)", "", "proje", "katlar alanının parsel alanına oranı; emsal dışı alanlar düşülmeden"),
+        Measure("bagimsiz_bolum_sayisi", "Bağımsız bölüm sayısı", "adet", "proje", "projedeki dairelerin ve dükkânların sayısı"),
+        Measure("ust_kat_konut_sayisi", "Zemin kat üstündeki konut sayısı", "adet", "proje", "zemin katın üstündeki katlarda bulunan dairelerin sayısı"),
+        Measure("otopark_sayisi", "Otopark yeri sayısı", "adet", "proje", "çizilen otopark yerlerinin sayısı"),
+        Measure("asansor_sayisi", "Asansör sayısı", "adet", "proje", "bir kattaki asansörlerin sayısı"),
+    )
+}
+
+
+#: The note of a value nobody measured: it was read from the sheet's table or typed by the person.
+TYPED = "yazılan değer"
+
+
+@dataclass
+class Project:
+    parts: list[Part] = field(default_factory=list)
+    items: list[Item] = field(default_factory=list)
+    #: What the drawing writes or the person has typed: “TAKS” → “0.40”, “Kullanım” → “KONUT”.
+    facts: dict[str, str] = field(default_factory=dict)
+    texts: list[tuple[str, Point, int]] = field(default_factory=list)
+    #: What could not be read, and what the person can do about it.
+    notes: list[str] = field(default_factory=list)
+    #: The file itself; None when no rule of this audit asks about it.
+    file: File | None = None
+
+    def of(self, kind: str) -> list[Item]:
+        return [i for i in self.items if i.kind == kind]
+
+    def item(self, id: str) -> Item | None:
+        return next((i for i in self.items if i.id == id), None)
+
+    def having(self, measure: str) -> list[Item]:
+        return [i for i in self.items if measure in i.values]
+
+    def measures(self) -> list[Measure]:
+        """The measures this drawing has at least one value of."""
+        have = {name for i in self.items for name in i.values}
+        return [m for m in MEASURES.values() if m.name in have]

@@ -2,11 +2,12 @@
 //! and the shelter regulations, beside what the drawing gives.
 //!
 //! - **Otopark (Otopark Yönetmeliği 8, Ek-1):** a dwelling by its gross area (BB brüt, 8/3): under 80 m² one place for
-//!   three, 80–120 m² one for two, 120–180 m² one, over 180 m² two (Ek-1 as amended RG 25.3.2021/31434, its annex
-//!   read through the ministry's notice of 15.3.2021); a shop, a store or a bank one for each 50 m², at least one each
-//!   (RG 16.6.2022/31868); an office one for each 50 m². A unit of another nature is listed as not read. The sum is
-//!   rounded up (8/4). The drawing's places: the rooms named Otopark or Garaj, their net area over a car's 20 m², its
-//!   manoeuvre in (4/1-ç). With twenty places or more, 5 % of them (one at least) for electric cars (5/1-j).
+//!   three, from 80 m² one for two, from 120 m² one, from 180 m² two (Ek-1 as amended RG 25.3.2021/31434: “120 m2
+//!   hariç”, “180 m2 ve üzeri”); a shop, a store or a bank one for each 50 m², at least one each (RG 16.6.2022/31868);
+//!   a market one for each 40 m²; an office one for each 50 m², at least one each. A unit of another nature is listed
+//!   as not read. The sum is rounded up (8/4). The drawing's places: the rooms named Otopark or Garaj, their net area
+//!   over a car's 20 m², its manoeuvre in (4/1-ç). With twenty places or more, 5 % of them (one at least) for electric
+//!   cars (5/1-j).
 //! - **Otopark yerleri (docs/adr/8045 §6):** where the library's Otopark yeri blocks are drawn, they are the drawing's
 //!   places (4/1-ç: "Park yerleri … vaziyet ya da kat planında gösterilir"), each of its Tür: Binek, Engelli, Şarjlı,
 //!   Kamyonet. In a public building (PAİY 4/jjjj: büro, iş hanı, çarşı …; read as units of an office's or a shop's use
@@ -121,6 +122,7 @@ pub fn is_stall(def: &kentos_contracts::BlockDefinition) -> bool {
 pub enum ParkingUse {
     Dwelling,
     Shop,
+    Market,
     Office,
 }
 
@@ -210,17 +212,16 @@ impl ShelterReport {
     }
 }
 
-/// A unit's Ek-1 row by its nature: a dwelling (or no nature given), a shop (dükkân, mağaza, banka, market), an office
-/// (büro, ofis); none for another.
+/// A unit's Ek-1 row by its nature: a dwelling (or no nature given), a market (market, süpermarket), a shop (dükkân,
+/// mağaza, banka), an office (büro, ofis); none for another.
 pub fn parking_use(nature: Option<&str>) -> Option<ParkingUse> {
     if dwelling_nature(nature) {
         return Some(ParkingUse::Dwelling);
     }
     let w = words(nature, None);
-    if ["DUKKAN", "MAGAZA", "BANKA", "MARKET"]
-        .iter()
-        .any(|p| has(&w, p))
-    {
+    if ["MARKET", "SUPERMARKET"].iter().any(|p| has(&w, p)) {
+        Some(ParkingUse::Market)
+    } else if ["DUKKAN", "MAGAZA", "BANKA"].iter().any(|p| has(&w, p)) {
         Some(ParkingUse::Shop)
     } else if ["BURO", "OFIS"].iter().any(|p| has(&w, p)) {
         Some(ParkingUse::Office)
@@ -229,16 +230,18 @@ pub fn parking_use(nature: Option<&str>) -> Option<ParkingUse> {
     }
 }
 
-/// Ek-1 (RG 25.3.2021/31434): a dwelling's places by its gross area.
+/// Ek-1 (RG 25.3.2021/31434): a dwelling's places by its gross area. A row begins at its own lower figure (“120 m2
+/// hariç”, “180 m2 ve üzeri”); a flat drawn at the figure has reached it whatever its sum's last digits are.
 pub fn dwelling_parking(gross: f64) -> (f64, &'static str) {
-    if gross < 80.0 {
+    let under = |figure: f64| gross + 1e-6 < figure;
+    if under(80.0) {
         (1.0 / 3.0, "80 m²'den küçük: 3 daireye 1")
-    } else if gross <= 120.0 {
+    } else if under(120.0) {
         (0.5, "80–120 m²: 2 daireye 1")
-    } else if gross <= 180.0 {
+    } else if under(180.0) {
         (1.0, "120–180 m²: daireye 1")
     } else {
-        (2.0, "180 m²'den büyük: daireye 2")
+        (2.0, "180 m² ve üstü: daireye 2")
     }
 }
 
@@ -388,7 +391,10 @@ impl Document {
                 Some(ParkingUse::Shop) => {
                     ((base / 50.0).max(1.0), "50 m²'ye 1, bölüm başına en az 1")
                 }
-                Some(ParkingUse::Office) => (base / 50.0, "50 m²'ye 1"),
+                Some(ParkingUse::Market) => (base / 40.0, "40 m²'ye 1"),
+                Some(ParkingUse::Office) => {
+                    ((base / 50.0).max(1.0), "50 m²'ye 1, bölüm başına en az 1")
+                }
                 None => (0.0, "Ek-1'in bu satırı okunmuyor"),
             };
             rows.push(ParkingRow {
@@ -420,9 +426,7 @@ impl Document {
         };
         let public = !rows.is_empty()
             && rows.iter().all(|r| r.use_ != Some(ParkingUse::Dwelling))
-            && rows
-                .iter()
-                .any(|r| matches!(r.use_, Some(ParkingUse::Shop | ParkingUse::Office)));
+            && rows.iter().any(|r| r.use_.is_some());
         let disabled = if public && !stalls.is_empty() {
             stalls.len().div_ceil(20).max(1) as u32
         } else {
@@ -779,13 +783,19 @@ mod tests {
     #[test]
     fn ek_1_and_the_shelter_people_by_their_numbers() {
         assert_eq!(dwelling_parking(75.0).0, 1.0 / 3.0);
+        assert_eq!(dwelling_parking(79.99).0, 1.0 / 3.0);
         assert_eq!(dwelling_parking(80.0).0, 0.5);
-        assert_eq!(dwelling_parking(120.0).0, 0.5);
-        assert_eq!(dwelling_parking(150.0).0, 1.0);
-        assert_eq!(dwelling_parking(181.0).0, 2.0);
+        assert_eq!(dwelling_parking(119.99).0, 0.5);
+        assert_eq!(dwelling_parking(120.0).0, 1.0);
+        // 120 m² by a sum that ends a hair under it.
+        assert_eq!(dwelling_parking(120.0 - 1e-12).0, 1.0);
+        assert_eq!(dwelling_parking(179.99).0, 1.0);
+        assert_eq!(dwelling_parking(180.0).0, 2.0);
         assert_eq!(parking_use(Some("Daire")), Some(ParkingUse::Dwelling));
         assert_eq!(parking_use(Some("Dükkân")), Some(ParkingUse::Shop));
         assert_eq!(parking_use(Some("Banka şubesi")), Some(ParkingUse::Shop));
+        assert_eq!(parking_use(Some("Market")), Some(ParkingUse::Market));
+        assert_eq!(parking_use(Some("Süpermarket")), Some(ParkingUse::Market));
         assert_eq!(parking_use(Some("Büro")), Some(ParkingUse::Office));
         assert_eq!(parking_use(Some("Otel")), None);
         assert_eq!(dwelling_persons(1), 2);

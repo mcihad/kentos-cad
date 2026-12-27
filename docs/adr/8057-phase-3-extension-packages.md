@@ -451,3 +451,19 @@ Yayımcısı değişen güncelleme en üstte uyarılır ve ancak kişinin sözü
 |---|---|---|---|---|
 | Satıra basınca yer gösterme | yok: ajan `scene.picture` ile bakar | yok: aynı | yok: panel eklentinindir | var, `bbox` |
 | Belge açtırma | yok: dosya kullanıcının bilgisayarındadır | yok: aynı | yok: betik kendi açar | var, `ctx.open_file` |
+
+## §128. Panelin eni ve uzun değerleri: tablo kesilmez, madde metni paragraf olur
+
+- Panel istediği eni manifestte söyler (`entrypoints.panels[].size`, 200–560 piksel). Panel önde ve yan rıhtımdayken
+  rıhtım en az o kadar açılır (rıhtımın 240–560 piksel ve pencerenin yarısı sınırı içinde); kapanınca ya da başka yere
+  taşınınca kullanıcının eni geri gelir. Kullanıcı kenarı çekince o en kullanıcınındır. (9522)
+- Eni isteyen panel öndeyken yan rıhtımın dörtte üçünü alır, altındaki paneller kalanı; panel kapanınca ya da taşınınca
+  kullanıcının payı geri gelir. Komutun sonunda panele yazdığı sözün tonu (başarı, uyarı) korunur. (9522)
+- Eklenti çizimin dosyasını (`doc.path`) Python konsolunun ve ajanların gördüğü gibi görür: dosya adını denetleyen
+  eklenti onu sormaz. (9522)
+- Kartın 44 harften uzun ya da çok satırlı değeri adının altında paragraf olur; kısa değerler iki sütunlu kalır. Ağacın
+  ilk sütunu öbürlerinin iki katıdır: adlar oradadır. (9522)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Panelin eni | yok: panel eklentinindir | yok: aynı | yok: aynı | var, `size` |

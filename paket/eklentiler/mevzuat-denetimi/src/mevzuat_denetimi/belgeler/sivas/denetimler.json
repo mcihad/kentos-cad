@@ -1,0 +1,980 @@
+{
+ "about": "Sivas Belediyesi İmar Yönetmeliği'nin çizimden ölçülebilen hükümleri: konusu, ilgili ölçüleri ve metinden okunup elle doğrulanmış koşulları.",
+ "clauses": {
+  "23-1-a": {
+   "topic": "bahçe",
+   "measures": [
+    "cekme_mesafesi"
+   ],
+   "conditions": [
+    {
+     "title": "Ön bahçe mesafesi",
+     "measure": "cekme_mesafesi",
+     "roles": [
+      "ön"
+     ],
+     "op": "en az",
+     "limit": 5.0,
+     "plan": "Ön bahçe",
+     "advice": "Yapıyı yol tarafındaki parsel sınırından geri çekin.",
+     "quote": "hariç en az 5.00 metredir"
+    }
+   ]
+  },
+  "23-1-b": {
+   "topic": "bahçe",
+   "measures": [
+    "cekme_mesafesi"
+   ],
+   "conditions": [
+    {
+     "title": "Yan bahçe mesafesi",
+     "measure": "cekme_mesafesi",
+     "roles": [
+      "yan"
+     ],
+     "op": "en az",
+     "limit": 3.0,
+     "plan": "Yan bahçe",
+     "advice": "Yapıyı yan parsel sınırından geri çekin ya da daraltın.",
+     "quote": "Yan bahçe mesafesi en az 3.00 metredir"
+    }
+   ]
+  },
+  "23-1-c": {
+   "topic": "bahçe",
+   "measures": [
+    "cekme_mesafesi",
+    "bina_yuksekligi"
+   ],
+   "conditions": [
+    {
+     "title": "Arka bahçe mesafesi",
+     "measure": "cekme_mesafesi",
+     "roles": [
+      "arka"
+     ],
+     "op": "en az",
+     "limit": 3.0,
+     "when": "known(bina_yuksekligi, 0) <= 6",
+     "plan": "Arka bahçe",
+     "advice": "Yapıyı arka parsel sınırından geri çekin.",
+     "quote": "Arka bahçe mesafesi h/2 uygulanacak olup en az 3.00 metredir"
+    },
+    {
+     "title": "Arka bahçe mesafesi",
+     "measure": "cekme_mesafesi",
+     "roles": [
+      "arka"
+     ],
+     "op": "en az",
+     "limit": "bina_yuksekligi / 2",
+     "when": "known(bina_yuksekligi, 0 if known(plan_arka_bahce, 0) > 0 else bina_yuksekligi) > 6",
+     "plan": "Arka bahçe",
+     "advice": "Yapıyı arka parsel sınırından yüksekliğinin yarısı kadar çekin.",
+     "quote": "Arka bahçe mesafesi h/2 uygulanacak olup en az 3.00 metredir"
+    }
+   ]
+  },
+  "23-1-ç": {
+   "topic": "bahçe",
+   "measures": [
+    "cekme_mesafesi",
+    "bahce_kat_adedi"
+   ],
+   "conditions": [
+    {
+     "title": "Dört kattan fazla yapıda yan bahçe",
+     "measure": "cekme_mesafesi",
+     "roles": [
+      "yan"
+     ],
+     "op": "en az",
+     "limit": "3.00 + 0.50 * (known(bahce_kat_adedi, kat_adedi) - 4)",
+     "when": "known(bahce_kat_adedi, kat_adedi) > 4 and known(plan_yan_bahce, 0) == 0",
+     "advice": "Dördün üstündeki her kat için 0,50 m daha çekin; bu artış her katta ayrı da uygulanabilir (madde 23/1-f).",
+     "quote": "4 katın üzerindeki her kat için 0.50 metre artırılır"
+    }
+   ]
+  },
+  "23-1-g": {
+   "topic": "bahçe",
+   "measures": [
+    "cekme_mesafesi",
+    "bina_yuksekligi"
+   ],
+   "conditions": [
+    {
+     "title": "60,50 m ve üstü yapıda bahçe mesafeleri",
+     "measure": "cekme_mesafesi",
+     "op": "en az",
+     "limit": "known(15.00 + 0.50 * floor((bina_yuksekligi - 60.50) / (yapi_yuksekligi / kat_adedi)), 15.00)",
+     "when": "bina_yuksekligi >= 60.50",
+     "advice": "Yapıyı bütün sınırlardan bu kadar çekin ya da üst katları kademelendirin.",
+     "quote": "ön, yan ve arka parsel sınırından en az 15.00 metre çekilmek durumundadır"
+    }
+   ]
+  },
+  "25-1": {
+   "topic": "imar",
+   "measures": [
+    "kat_adedi"
+   ],
+   "conditions": [
+    {
+     "title": "Plandaki kat adedinden az kat",
+     "measure": "kat_adedi",
+     "op": "en az",
+     "limit": "plan_kat_adedi",
+     "when": "known(plan_kat_adedi, 0) > 0",
+     "advice": "Plandaki kat adedini projede gösterin; planda eksik kata izin veren hüküm varsa plan notunu ekleyin.",
+     "quote": "planda belirlenen kat adedinden daha az katlı yapı yapılamaz"
+    }
+   ]
+  },
+  "28-1": {
+   "topic": "kat yüksekliği",
+   "measures": [
+    "kat_yuksekligi",
+    "kat_adedi"
+   ],
+   "conditions": [
+    {
+     "title": "Konutta kat yüksekliği",
+     "measure": "kat_yuksekligi",
+     "roles": [
+      "zemin kat",
+      "normal kat"
+     ],
+     "op": "en çok",
+     "limit": "4.00 if kat_adedi <= 3 else 3.60",
+     "when": "konut and not ticaret",
+     "advice": "Kat yüksekliğini düşürün; planda daha fazlası yazıyorsa plan notunu ekleyin.",
+     "quote": "Konut bölgelerinde zemin ve normal katlarda 3.60 metre, bodrum hariç 3 katı geçmeyen binalarda ise 4.00 metre"
+    },
+    {
+     "title": "Ticaretli yapıda zemin kat yüksekliği",
+     "measure": "kat_yuksekligi",
+     "roles": [
+      "zemin kat"
+     ],
+     "op": "en çok",
+     "limit": "4.50 if konut else 5.00",
+     "when": "ticaret",
+     "advice": "Zemin kat yüksekliğini düşürün; asma katlı zeminde 6,50 m'ye kadar olabilir.",
+     "quote": "zemin kat yüksekliğinin 4.50 metre, konut kullanımı olmayan binaların 5.00 metre, asma katlı zemin katlarda 6.50 metre"
+    },
+    {
+     "title": "Ticaretli yapıda öteki katların yüksekliği",
+     "measure": "kat_yuksekligi",
+     "roles": [
+      "normal kat"
+     ],
+     "op": "en çok",
+     "limit": "3.60 if konut else 4.00",
+     "when": "ticaret",
+     "advice": "Kat yüksekliğini düşürün.",
+     "quote": "diğer katlar konut ise 3.60 metre, konut harici ise 4.00 metre"
+    }
+   ]
+  },
+  "28-4": {
+   "topic": "kat yüksekliği",
+   "measures": [
+    "ic_yukseklik"
+   ],
+   "conditions": [
+    {
+     "title": "İskân edilen katta iç yükseklik",
+     "measure": "ic_yukseklik",
+     "roles": [
+      "zemin kat",
+      "normal kat"
+     ],
+     "op": "en az",
+     "limit": 2.6,
+     "advice": "Kat yüksekliğini artırın ya da döşeme ve tavan kaplamasını inceltin.",
+     "quote": "asma katlar hariç 2.60 metreden az olamaz"
+    }
+   ]
+  },
+  "29-1": {
+   "topic": "mahal",
+   "measures": [
+    "mahal_alani",
+    "mahal_dar_kenar"
+   ],
+   "conditions": [
+    {
+     "title": "Oturma odası",
+     "roles": [
+      "oturma odası"
+     ],
+     "scope": "daire",
+     "tests": [
+      {
+       "measure": "mahal_alani",
+       "op": "en az",
+       "limit": 12.0
+      },
+      {
+       "measure": "mahal_dar_kenar",
+       "op": "en az",
+       "limit": 3.0
+      }
+     ],
+     "advice": "Oturma odasını büyütün.",
+     "quote": "1 oturma odası 3.00 metre 12.00 m²"
+    },
+    {
+     "title": "Yatak odası",
+     "roles": [
+      "yatak odası"
+     ],
+     "scope": "daire",
+     "tests": [
+      {
+       "measure": "mahal_alani",
+       "op": "en az",
+       "limit": 9.0
+      },
+      {
+       "measure": "mahal_dar_kenar",
+       "op": "en az",
+       "limit": 2.5
+      }
+     ],
+     "advice": "Yatak odalarından en az birini bu ölçüye getirin.",
+     "quote": "1 yatak odası 2.50 metre 9.00 m²"
+    },
+    {
+     "title": "Mutfak",
+     "roles": [
+      "mutfak"
+     ],
+     "scope": "daire",
+     "tests": [
+      {
+       "measure": "mahal_alani",
+       "op": "en az",
+       "limit": 3.3
+      },
+      {
+       "measure": "mahal_dar_kenar",
+       "op": "en az",
+       "limit": 1.5
+      }
+     ],
+     "advice": "Mutfağı büyütün.",
+     "quote": "1 mutfak veya yemek pişirme yeri 1.50 metre 3.30 m²"
+    },
+    {
+     "title": "Banyo",
+     "roles": [
+      "banyo"
+     ],
+     "scope": "daire",
+     "tests": [
+      {
+       "measure": "mahal_alani",
+       "op": "en az",
+       "limit": 3.0
+      },
+      {
+       "measure": "mahal_dar_kenar",
+       "op": "en az",
+       "limit": 1.5
+      }
+     ],
+     "advice": "Banyoyu büyütün.",
+     "quote": "1 banyo veya yıkanma yeri 1.50 metre 3.00 m²"
+    },
+    {
+     "title": "Tuvalet",
+     "roles": [
+      "tuvalet"
+     ],
+     "scope": "daire",
+     "tests": [
+      {
+       "measure": "mahal_alani",
+       "op": "en az",
+       "limit": 1.2
+      },
+      {
+       "measure": "mahal_dar_kenar",
+       "op": "en az",
+       "limit": 1.0
+      }
+     ],
+     "advice": "Tuvaleti genişletin; banyo ile aynı yerdeyse alanı en az 4,20 m² olmalı.",
+     "quote": "1 tuvalet 1.00 metre 1.20 m²",
+     "spare": "1 > 0"
+    }
+   ]
+  },
+  "29-3": {
+   "topic": "mahal",
+   "measures": [
+    "mahal_dar_kenar"
+   ],
+   "conditions": [
+    {
+     "title": "Hol ve koridor genişliği",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "hol",
+      "kat holü"
+     ],
+     "op": "en az",
+     "limit": 1.2,
+     "advice": "Holü en dar yerinde en az 1,20 m genişletin.",
+     "quote": "Hol ve koridor genişlikleri 1.20 metreden az olamaz"
+    }
+   ]
+  },
+  "29-9": {
+   "topic": "mahal",
+   "measures": [
+    "mahal_alani",
+    "mahal_dar_kenar"
+   ],
+   "conditions": [
+    {
+     "title": "Dükkân ve büronun dar kenarı",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "dükkân"
+     ],
+     "op": "en az",
+     "limit": 2.0,
+     "absent": "Yapıda dükkân ya da büro yok",
+     "advice": "Dükkânı genişletin.",
+     "quote": "Dükkan ve büroların dar kenarı 2.00 metreden az olmamak üzere alanı 8.00 metrekareden az olamaz"
+    },
+    {
+     "title": "Dükkân ve büronun alanı",
+     "measure": "mahal_alani",
+     "roles": [
+      "dükkân"
+     ],
+     "op": "en az",
+     "limit": 8.0,
+     "absent": "Yapıda dükkân ya da büro yok",
+     "advice": "Dükkânı büyütün.",
+     "quote": "Dükkan ve büroların dar kenarı 2.00 metreden az olmamak üzere alanı 8.00 metrekareden az olamaz"
+    }
+   ]
+  },
+  "30-1": {
+   "topic": "giriş",
+   "measures": [
+    "mahal_dar_kenar",
+    "kapi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Bina giriş koridoru genişliği",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "bina girişi"
+     ],
+     "op": "en az",
+     "limit": "2.20 if umumi else 1.50",
+     "absent": "Tek bağımsız bölümlü yapıda ortak giriş koridoru yok",
+     "needed": "bagimsiz_bolum_sayisi > 1",
+     "advice": "Girişten merdivene ve asansöre kadar koridoru genişletin.",
+     "quote": "umumi binalarda en az 2.20 metre, diğer binalarda ise en az 1.50 metredir"
+    }
+   ]
+  },
+  "31-1": {
+   "topic": "merdiven",
+   "measures": [
+    "merdiven_kol_genisligi",
+    "sahanlik_genisligi",
+    "kat_sahanligi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Ortak merdiven kolu genişliği",
+     "measure": "merdiven_kol_genisligi",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en az",
+     "limit": "1.30 if konut and not ticaret else 1.50",
+     "advice": "Merdiven kollarını genişletin.",
+     "quote": "1.30 metreden, diğer yapılarda 1.50 metreden",
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1"
+    },
+    {
+     "title": "Ara sahanlık",
+     "measure": "sahanlik_genisligi",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en az",
+     "limit": "1.30 if konut and not ticaret else 1.50",
+     "advice": "Ara sahanlığı derinleştirin.",
+     "quote": "Konutlarda ara sahanlık 1,30 metreden, kat sahanlığı 1,50 metreden az olamaz",
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1"
+    },
+    {
+     "title": "Kat sahanlığı",
+     "measure": "kat_sahanligi_genisligi",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en az",
+     "limit": 1.5,
+     "advice": "Merdivenin kata vardığı yerde bu derinliği boş bırakın.",
+     "quote": "Konutlarda ara sahanlık 1,30 metreden, kat sahanlığı 1,50 metreden az olamaz",
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1"
+    },
+    {
+     "title": "Konut içi merdiven kolu genişliği",
+     "measure": "merdiven_kol_genisligi",
+     "roles": [
+      "iç merdiven"
+     ],
+     "op": "en az",
+     "limit": 1.0,
+     "when": "konut",
+     "absent": "Bağımsız bölümlerde iç merdiven yok",
+     "advice": "Merdiven kollarını genişletin.",
+     "quote": "konutlarda bağımsız bölüm içindeki merdivenler ise 1.00 metreden az olamaz"
+    }
+   ]
+  },
+  "31-2": {
+   "topic": "merdiven",
+   "measures": [
+    "basamak_yuksekligi",
+    "basamak_genisligi",
+    "basamak_formulu",
+    "asansor_sayisi"
+   ],
+   "conditions": [
+    {
+     "title": "Basamak yüksekliği",
+     "measure": "basamak_yuksekligi",
+     "roles": [
+      "ortak merdiven",
+      "iç merdiven"
+     ],
+     "op": "en çok",
+     "limit": "0.18 if asansorlu else 0.16",
+     "advice": "Basamak sayısını artırarak rıhtı düşürün.",
+     "quote": "Asansörü olmayan binalarda basamak yüksekliği 0.16 metreden, asansörlü binalarda 0.18 metreden fazla olamaz",
+     "absent": "Yapıda merdiven yok",
+     "needed": "toplam_kat > 1"
+    },
+    {
+     "title": "Basamak genişliği",
+     "measure": "basamak_genisligi",
+     "roles": [
+      "ortak merdiven",
+      "iç merdiven"
+     ],
+     "op": "en az",
+     "limit": 0.27,
+     "advice": "Basamakları en az 27 cm yapın; merdiven evi buna göre uzar.",
+     "quote": "bu genişlik 0.27 metreden az olamaz",
+     "absent": "Yapıda merdiven yok",
+     "needed": "toplam_kat > 1"
+    },
+    {
+     "title": "2a+b",
+     "measure": "basamak_formulu",
+     "roles": [
+      "ortak merdiven",
+      "iç merdiven"
+     ],
+     "op": "arasında",
+     "limit": 60,
+     "high": 64,
+     "advice": "Rıht ile basamak genişliğini 2a+b = 60–64 cm olacak biçimde seçin.",
+     "quote": "Basamak genişliği 2a+b= 60 ila 64 formülüne göre hesaplanır",
+     "absent": "Yapıda merdiven yok",
+     "needed": "toplam_kat > 1"
+    }
+   ]
+  },
+  "32-1": {
+   "topic": "ışıklık",
+   "measures": [
+    "mahal_penceresi"
+   ],
+   "conditions": [
+    {
+     "title": "Oturma odasının penceresi",
+     "measure": "mahal_penceresi",
+     "roles": [
+      "oturma odası"
+     ],
+     "op": "var",
+     "advice": "Oturma odasına dış cepheye bakan pencere açın.",
+     "quote": "en az 1 oturma odası ile yatak odalarının doğrudan doğruya cepheden ışık ve hava almaları gereklidir"
+    },
+    {
+     "title": "Yatak odasının penceresi",
+     "measure": "mahal_penceresi",
+     "roles": [
+      "yatak odası"
+     ],
+     "op": "var",
+     "advice": "Yatak odasına dış cepheye bakan pencere açın.",
+     "quote": "en az 1 oturma odası ile yatak odalarının doğrudan doğruya cepheden ışık ve hava almaları gereklidir"
+    }
+   ]
+  },
+  "32-2": {
+   "topic": "ışıklık",
+   "measures": [
+    "isiklik_dar_kenar",
+    "isiklik_alani",
+    "kat_adedi"
+   ],
+   "conditions": [
+    {
+     "title": "Işıklık dar kenarı",
+     "measure": "isiklik_dar_kenar",
+     "op": "en az",
+     "limit": "1.50 if kat_adedi <= 6 else 2.00",
+     "absent": "Çizimde ışıklık yok",
+     "advice": "Işıklığı hükümdeki dar kenara ve alana büyütün.",
+     "quote": "yararlanan kat sayısına göre gereken ışıklık en az ölçüleri aşağıdaki gibi olacaktır"
+    },
+    {
+     "title": "Işıklık alanı",
+     "measure": "isiklik_alani",
+     "op": "en az",
+     "limit": "4.50 if kat_adedi <= 6 else 9.00",
+     "absent": "Çizimde ışıklık yok",
+     "advice": "Işıklığı hükümdeki dar kenara ve alana büyütün.",
+     "quote": "yararlanan kat sayısına göre gereken ışıklık en az ölçüleri aşağıdaki gibi olacaktır"
+    }
+   ]
+  },
+  "32-3": {
+   "topic": "ışıklık",
+   "measures": [
+    "hava_bacasi_dar_kenar",
+    "hava_bacasi_alani"
+   ],
+   "conditions": [
+    {
+     "title": "Hava bacasının dar kenarı",
+     "measure": "hava_bacasi_dar_kenar",
+     "op": "en az",
+     "limit": 0.3,
+     "absent": "Çizimde hava bacası yok",
+     "advice": "Bacayı genişletin.",
+     "quote": "dar kenarı min. 0,30 metre olmak kaydıyla alanı 0,36 m² olup"
+    },
+    {
+     "title": "Hava bacasının alanı",
+     "measure": "hava_bacasi_alani",
+     "op": "en az",
+     "limit": 0.36,
+     "absent": "Çizimde hava bacası yok",
+     "advice": "Bacayı genişletin.",
+     "quote": "dar kenarı min. 0,30 metre olmak kaydıyla alanı 0,36 m² olup"
+    }
+   ]
+  },
+  "32-9": {
+   "topic": "ışıklık",
+   "measures": [
+    "mahal_penceresi"
+   ],
+   "conditions": [
+    {
+     "title": "Banyo ve tuvaletin penceresi",
+     "measure": "mahal_penceresi",
+     "roles": [
+      "tuvalet",
+      "banyo"
+     ],
+     "op": "var",
+     "doubt": "pencere yok; havalandırma bacası ya da mekanik havalandırma projede gösterilmelidir",
+     "advice": "Havalandırma bacasını plana işleyin ya da mekanik havalandırmayı projede gösterin.",
+     "quote": "havalandırma bacası ile veya mekanik havalandırma ile havalandırılması zorunludur"
+    }
+   ]
+  },
+  "34-1": {
+   "topic": "asansör",
+   "measures": [
+    "asansor_sayisi",
+    "kat_adedi",
+    "bagimsiz_bolum_sayisi"
+   ],
+   "conditions": [
+    {
+     "title": "Asansör zorunluluğu",
+     "measure": "asansor_sayisi",
+     "op": "var",
+     "when": "kat_adedi >= 3 and not (konut and bagimsiz_bolum_sayisi == 1 and kat_adedi == 3)",
+     "advice": "Asansörü yapın; Sivas'ta 3 kattan başlar.",
+     "quote": "kat adedi 3 ve daha fazla olan binalarda ise asansör tesisi zorunludur"
+    }
+   ]
+  },
+  "34-2": {
+   "topic": "asansör",
+   "measures": [
+    "asansor_dar_kenar",
+    "asansor_alani"
+   ],
+   "conditions": [
+    {
+     "title": "Asansör kabininin dar kenarı",
+     "measure": "asansor_dar_kenar",
+     "op": "en az",
+     "limit": 1.2,
+     "when": "asansor_sayisi == 1",
+     "advice": "Kuyuyu, kabinin dar kenarı 1,20 m ve alanı 1,80 m² olacak biçimde büyütün.",
+     "quote": "asansör kabininin dar kenarı 1.20 metre ve alanı 1.80 m²’den"
+    },
+    {
+     "title": "Asansör kabininin alanı",
+     "measure": "asansor_alani",
+     "op": "en az",
+     "limit": 1.8,
+     "when": "asansor_sayisi == 1",
+     "advice": "Kuyuyu, kabinin dar kenarı 1,20 m ve alanı 1,80 m² olacak biçimde büyütün.",
+     "quote": "asansör kabininin dar kenarı 1.20 metre ve alanı 1.80 m²’den"
+    }
+   ]
+  },
+  "34-4": {
+   "topic": "asansör",
+   "measures": [
+    "asansor_sayisi"
+   ],
+   "conditions": [
+    {
+     "title": "Umumi binada asansör",
+     "measure": "asansor_sayisi",
+     "op": "en az",
+     "limit": "2 if kat_adedi > 3 and taban_alani > 800 else 1",
+     "when": "umumi and kat_adedi > 1",
+     "advice": "Asansör ekleyin.",
+     "quote": "kat adedi birden fazla olan umumi binalarda en az bir adet asansör yapılması zorunludur"
+    },
+    {
+     "title": "Asansör sayısı",
+     "measure": "asansor_sayisi",
+     "op": "en az",
+     "limit": 2,
+     "when": "kat_adedi >= 10 or konut and ust_kat_konut_sayisi > 20",
+     "advice": "İkinci asansörü ekleyin.",
+     "quote": "ikinci fıkrada belirtilen asgari ölçülere uygun ve en az 2 adet olmak üzere"
+    }
+   ]
+  },
+  "34-5": {
+   "topic": "asansör",
+   "measures": [
+    "asansor_dar_kenar",
+    "asansor_alani"
+   ],
+   "conditions": [
+    {
+     "title": "Sedye asansörü",
+     "tests": [
+      {
+       "measure": "asansor_dar_kenar",
+       "op": "en az",
+       "limit": 1.2
+      },
+      {
+       "measure": "asansor_alani",
+       "op": "en az",
+       "limit": 2.52
+      }
+     ],
+     "scope": "bina",
+     "when": "kat_adedi >= 10",
+     "advice": "Asansörlerden birinin kabinini en az 1,20 m dar kenarlı ve 2,52 m² yapın.",
+     "quote": "dar kenarı 1.20 metre ve alanı 2.52 m²"
+    }
+   ]
+  },
+  "39-1": {
+   "topic": "kapı",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Bina giriş kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "bina girişi"
+     ],
+     "op": "en az",
+     "limit": 1.5,
+     "advice": "Bina giriş kapısını net 1,50 m yapın; çift kanatlıysa bir kanat en az 1,00 m olmalı.",
+     "quote": "bina giriş kapılarında 1.50 metreden, kapıların çift kanatlı olması halinde bir kanat 1.00 metreden"
+    },
+    {
+     "title": "Bağımsız bölüm giriş kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "daire girişi"
+     ],
+     "op": "en az",
+     "limit": 1.0,
+     "absent": "Tek konutta ayrı bir bağımsız bölüm kapısı yok",
+     "needed": "bagimsiz_bolum_sayisi > 1",
+     "advice": "Daire giriş kapılarını net 1,00 m yapın.",
+     "quote": "Bağımsız bölüm giriş kapılarında 1.00 metreden, diğer mahallerin kapılarında 0.90 metreden"
+    },
+    {
+     "title": "Mahal kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "iç kapı",
+      "ortak alan kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "advice": "Mahal kapılarını net 0,90 m yapın.",
+     "quote": "diğer mahallerin kapılarında 0.90 metreden"
+    },
+    {
+     "title": "Balkon ve tuvalet kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "balkon kapısı",
+      "tuvalet kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.8,
+     "absent": "Çizimde balkon ya da tuvalet kapısı yok",
+     "advice": "Bu kapıları net 0,80 m yapın.",
+     "quote": "Balkon ve tuvalet kapıları 0.80 metreye düşürülebilir"
+    }
+   ]
+  },
+  "39-5": {
+   "topic": "kapı",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Balkon kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "balkon kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "scope": "daire",
+     "spare": "1 > 0",
+     "when": "kat_adedi > 3 and kat_adedi < 10",
+     "advice": "Her dairede bir balkon kapısını net 0,90 m yapın.",
+     "quote": "her bir bağımsız bölümün en az bir balkonunun kapısının eni net 0.90 metreden düşük olamaz"
+    }
+   ]
+  },
+  "40-4": {
+   "topic": "çatı",
+   "measures": [
+    "mahya_yuksekligi"
+   ],
+   "conditions": [
+    {
+     "title": "Mahya yüksekliği",
+     "measure": "mahya_yuksekligi",
+     "op": "en çok",
+     "limit": 4.0,
+     "advice": "Çatı eğimini ya da genişliğini azaltın.",
+     "quote": "Mahya yüksekliği 4.00 metreyi geçmemek kaydıyla"
+    }
+   ]
+  },
+  "41-1": {
+   "topic": "çıkma",
+   "measures": [
+    "cikma_derinligi",
+    "cikma_sinir_mesafesi",
+    "cikma_cephe_mesafesi"
+   ],
+   "conditions": [
+    {
+     "title": "Çıkmanın yol cephesinde taşması",
+     "measure": "cikma_derinligi",
+     "roles": [
+      "ön"
+     ],
+     "op": "en çok",
+     "limit": "min(2.00, 1.50 + cikma_cephe_mesafesi - known(plan_on_bahce, 5.00))",
+     "absent": "Çizimde çıkma yok",
+     "advice": "Çıkmayı bu ölçüye indirin ya da yapıyı yaklaşma sınırından geri çekin.",
+     "quote": "yapı yaklaşma sınırından itibaren en fazla 1.50 metre taşacak şekilde yapılabilir"
+    },
+    {
+     "title": "Açık çıkmanın yan bahçeye taşması",
+     "measure": "cikma_derinligi",
+     "roles": [
+      "açık yan"
+     ],
+     "op": "en çok",
+     "limit": "min(2.00, 1.50 + cikma_cephe_mesafesi - known(plan_yan_bahce, 3.00 + 0.50 * max(0, known(bahce_kat_adedi, kat_adedi) - 4), 3.00))",
+     "absent": "Çizimde çıkma yok",
+     "advice": "Çıkmayı bu ölçüye indirin ya da yapıyı yaklaşma sınırından geri çekin.",
+     "quote": "parsel sınırlarına 3.00 metreden fazla yaklaşmamak kaydı ile 1.50 metre taşabilir"
+    },
+    {
+     "title": "Çıkmanın arka bahçeye taşması",
+     "measure": "cikma_derinligi",
+     "roles": [
+      "arka"
+     ],
+     "op": "en çok",
+     "limit": "min(2.00, 1.50 + cikma_cephe_mesafesi - known(plan_arka_bahce, max(3.00, bina_yuksekligi / 2), 3.00))",
+     "absent": "Çizimde çıkma yok",
+     "advice": "Çıkmayı bu ölçüye indirin ya da yapıyı yaklaşma sınırından geri çekin.",
+     "quote": "parsel sınırlarına 3.00 metreden fazla yaklaşmamak kaydı ile 1.50 metre taşabilir"
+    },
+    {
+     "title": "Kapalı çıkmanın yan bahçeye taşması",
+     "measure": "cikma_derinligi",
+     "roles": [
+      "kapalı yan"
+     ],
+     "op": "en çok",
+     "limit": "max(0, min(2.00, cikma_cephe_mesafesi - known(plan_yan_bahce, 3.00 + 0.50 * max(0, known(bahce_kat_adedi, kat_adedi) - 4), 3.00)))",
+     "absent": "Çizimde çıkma yok",
+     "advice": "Kapalı çıkmayı yan bahçeden çekin; açık çıkma olabilir.",
+     "quote": "Yan bahçe mesafesi içerisine kapalı çıkma yapılamaz"
+    },
+    {
+     "title": "Çıkmanın yol tarafındaki sınıra uzaklığı",
+     "measure": "cikma_sinir_mesafesi",
+     "roles": [
+      "ön"
+     ],
+     "op": "en az",
+     "limit": 3.5,
+     "absent": "Çizimde çıkma yok",
+     "advice": "Çıkmayı parsel sınırından 3,50 m uzakta bitirin.",
+     "quote": "parsel sınırları içerisinde kalmak koşuluyla 3.50 metreden fazla yaklaşmamak kaydıyla"
+    },
+    {
+     "title": "Çıkmanın yan ve arka sınıra uzaklığı",
+     "measure": "cikma_sinir_mesafesi",
+     "roles": [
+      "yan",
+      "arka"
+     ],
+     "op": "en az",
+     "limit": 3.0,
+     "absent": "Çizimde çıkma yok",
+     "advice": "Çıkmayı parsel sınırından 3,00 m uzakta bitirin.",
+     "quote": "parsel sınırlarına 3.00 metreden fazla yaklaşmamak kaydı ile 1.50 metre taşabilir"
+    },
+    {
+     "title": "Çıkmanın taşması",
+     "measure": "cikma_derinligi",
+     "op": "en çok",
+     "limit": 1.5,
+     "when": "known(cikma_cephe_mesafesi, 0) == 0",
+     "absent": "Çizimde çıkma yok",
+     "doubt": "yapının yaklaşma sınırından ne kadar içeride durduğu vaziyet planından okunamadı",
+     "advice": "Çıkmayı bu ölçüye indirin ya da yapıyı yaklaşma sınırından geri çekin.",
+     "quote": "yapı yaklaşma sınırından itibaren en fazla 1.50 metre taşacak şekilde yapılabilir"
+    }
+   ]
+  },
+  "28-5": {
+   "topic": "kat yüksekliği",
+   "how": "belge",
+   "why": "banyo, kiler, geçit gibi yerlerin iç yüksekliği kesitte ve mahal listesinde yazılır"
+  },
+  "30-12": {
+   "topic": "giriş",
+   "how": "belge",
+   "why": "rampaların eğimi ve kotları giriş detayında ve kesitte yazılır"
+  },
+  "33-1": {
+   "topic": "ışıklık",
+   "how": "belge",
+   "why": "baca, binanın ısıtma biçimine bağlıdır; mekanik projeden bakılır"
+  },
+  "34-8": {
+   "topic": "asansör",
+   "how": "belge",
+   "why": "asansörün durduğu katlar kesitte görülür",
+   "when": "toplam_kat > kat_adedi"
+  },
+  "36-1": {
+   "topic": "diğer",
+   "how": "belge",
+   "why": "su deposunun hacmi mekanik projede yazılır"
+  },
+  "38-1": {
+   "topic": "merdiven",
+   "how": "belge",
+   "why": "korkulukların yüksekliği kesitte ve görünüşte yazılır"
+  },
+  "39-6": {
+   "topic": "kapı",
+   "how": "belge",
+   "why": "havalandırma penceresinin ölçüsü kapı ve pencere listesinde yazılır"
+  },
+  "40-5-g": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "çatının eğimi çatı planında ve kesitte yazılır"
+  },
+  "40-5-ğ": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "çatının akış yönleri çatı planında görülür"
+  },
+  "40-6": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "çatıyı aşan bölümler kesitte ve görünüşte görülür"
+  },
+  "41-2": {
+   "topic": "çıkma",
+   "how": "belge",
+   "why": "çıkma altının zeminden yüksekliği kesitte ve görünüşte yazılır"
+  },
+  "42-1": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "saçağın genişliği çatı planında ve kesitte yazılır"
+  },
+  "42-3": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "çıkmanın önündeki saçağın genişliği çatı planında ve kesitte yazılır"
+  },
+  "42-5": {
+   "topic": "çatı",
+   "how": "belge",
+   "why": "kar siperliği saçak detayında ve görünüşte gösterilir"
+  },
+  "43-1": {
+   "topic": "bahçe",
+   "how": "belge",
+   "why": "bahçe duvarının yüksekliği vaziyet planında ve görünüşte yazılır"
+  },
+  "43-4": {
+   "topic": "bahçe",
+   "how": "belge",
+   "why": "itfaiye için bahçe kapısı vaziyet planında gösterilir"
+  }
+ }
+}

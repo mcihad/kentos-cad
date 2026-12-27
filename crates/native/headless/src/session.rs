@@ -366,13 +366,11 @@ impl Session {
     /// ([`crate::rpc::summary`]), with the file it came from.
     pub fn summary(&self) -> Value {
         let mut summary = crate::rpc::summary(&self.doc);
-        if let Some(fields) = summary.as_object_mut() {
-            if let Some(path) = &self.path {
-                fields.insert("path".into(), json!(path.display().to_string()));
-            }
-            if let Some(source) = &self.opened_cad {
-                fields.insert("openedCad".into(), source.clone());
-            }
+        crate::rpc::with_file("summary", &mut summary, self.path.as_deref());
+        if let Some(fields) = summary.as_object_mut()
+            && let Some(source) = &self.opened_cad
+        {
+            fields.insert("openedCad".into(), source.clone());
         }
         summary
     }

@@ -425,6 +425,17 @@ impl Manifest {
                 &entry.definition,
                 Some(".panel.json"),
             );
+            if let Some(size) = entry.size.filter(|s| !PanelEntry::SIZES.contains(s)) {
+                c.add(
+                    "manifest_panel_size",
+                    format!("{at}/size"),
+                    format!(
+                        "Panelin boyu {size}; {}–{} arasında olur (piksel; yanlarda eni, altta yüksekliği).",
+                        PanelEntry::SIZES.start(),
+                        PanelEntry::SIZES.end()
+                    ),
+                );
+            }
         }
         ids
     }

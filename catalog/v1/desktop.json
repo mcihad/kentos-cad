@@ -7245,7 +7245,7 @@
    "title": "Otopark hesabı",
    "short": "Otopark hesabı",
    "icon": "parkingTable",
-   "description": "Bağımsız bölümlerin otopark ihtiyacını Otopark Yönetmeliği'ne göre hesaplayan canlı tabloyu imleçten yerleştirir: konutta bölümün brüt alanına göre 80 m²'den küçükse 3 daireye 1, 80–120 m² 2 daireye 1, 120–180 m² daireye 1, 180 m²'den büyükse daireye 2 (Ek-1, RG 25.3.2021); dükkân, mağaza ve bankada 50 m²'ye 1, bölüm başına en az 1 (RG 16.6.2022); büroda 50 m²'ye 1. Toplam bir üste yuvarlanır (8/4). Adı Otopark ya da Garaj olan mahallerin net alanı 20 m²'ye bölünerek çizimdeki yer sayısı bulunur (4/1-ç); az ise kırmızı yazılır. 20 ve daha fazla yerde %5 (en az 1) elektrikli araç şarj yeri (5/1-j). Program, mahal ya da ayar değişince yeniden yazılır.",
+   "description": "Bağımsız bölümlerin otopark ihtiyacını Otopark Yönetmeliği'ne göre hesaplayan canlı tabloyu imleçten yerleştirir: konutta bölümün brüt alanına göre 80 m²'den küçükse 3 daireye 1, 80–120 m² 2 daireye 1, 120–180 m² daireye 1, 180 m² ve üstü daireye 2 (Ek-1, RG 25.3.2021); dükkân, mağaza, banka ve büroda 50 m²'ye 1, bölüm başına en az 1 (RG 16.6.2022); markette 40 m²'ye 1. Toplam bir üste yuvarlanır (8/4). Adı Otopark ya da Garaj olan mahallerin net alanı 20 m²'ye bölünerek çizimdeki yer sayısı bulunur (4/1-ç); az ise kırmızı yazılır. 20 ve daha fazla yerde %5 (en az 1) elektrikli araç şarj yeri (5/1-j). Program, mahal ya da ayar değişince yeniden yazılır.",
    "aliases": [
     "OTOPARK",
     "OTOPARKHESABI",

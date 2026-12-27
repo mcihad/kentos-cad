@@ -1,0 +1,68 @@
+{
+ "about": "Hazır denetimler. code: mevzuat_denetimi içindeki denetimin adı; with: birlikte gösterilen hükümler.",
+ "clauses": {
+  "4.11": {
+   "topic": "katman",
+   "code": "katman-adi",
+   "with": [
+    "4.10",
+    "4.14.1"
+   ],
+   "advice": "Katmanları tablodaki adlarla değiştirin; adı belirlenemeyen katmanda ne olduğunu mimar yazmalı."
+  },
+  "4.12.1": {
+   "topic": "katman",
+   "code": "katman-sifir",
+   "advice": "Nesneleri ait oldukları ögenin katmanına taşıyın."
+  },
+  "4.12.2": {
+   "topic": "katman",
+   "code": "emsal-katmani",
+   "with": [
+    "4.14.2"
+   ],
+   "advice": "Emsale dahil ve emsal dışı alanları MM-EMSL-DAHIL ve MM-EMSL-HARIC katmanlarında ayrı renklerle tarayın."
+  },
+  "4.14.5": {
+   "topic": "katman",
+   "code": "tarama-katmani",
+   "advice": "Taramaları ögenin katman adına “-T” eklenmiş ayrı bir katmana taşıyın."
+  },
+  "4.18": {
+   "topic": "katman",
+   "code": "blok-adi",
+   "with": [
+    "4.18.1"
+   ],
+   "advice": "Blokları disiplin, öge, isteğe bağlı malzeme ve ebat alanlarıyla adlandırın."
+  },
+  "4.18.2": {
+   "topic": "katman",
+   "code": "blok-cizim",
+   "with": [
+    "4.17.4"
+   ],
+   "advice": "Kapı, pencere ve tefriş elemanlarını blok yapıp yerleştirin."
+  },
+  "4.21.2": {
+   "topic": "pafta",
+   "code": "olcu-yazisi",
+   "advice": "Ölçü stilinin yazı tipini Arial yapın."
+  },
+  "4.23.1": {
+   "topic": "pafta",
+   "code": "tarama-olcegi",
+   "advice": "Aynı deseni tek ölçekte kullanın; başka malzemeye başka desen seçin."
+  },
+  "4.28": {
+   "topic": "pafta",
+   "code": "kesit-cizgisi",
+   "advice": "Kesit hattının çizgi tipini noktalı kesikli yapın."
+  },
+  "4.29": {
+   "topic": "pafta",
+   "code": "aks-cizgisi",
+   "advice": "Aks çizgilerinin çizgi tipini noktalı kesikli yapın."
+  }
+ }
+}

@@ -297,15 +297,15 @@ class _ArchAudit(LocalCommand[ArchAudit, ArchAudited, ArchAudited]):
     kaçış merdiveni bykhy_stair_count_below (48/5). settings.arch.sprinklers
     yağmurlamalı sınırları okutur. Korunumluluk, yangın dayanımı ve güvenlik holü
     çizimden okunmaz; bulguda yazılır. Otopark ve Sığınak Yönetmelikleri — bölümlerin
-    Ek-1 ihtiyacından (konutta BB brüt alanına göre 3/2/1 daireye 1, 180 m² üstü daireye
-    2; dükkân, mağaza, banka 50 m²'ye 1, bölüm başına en az 1; büro 50 m²'ye 1; toplam
-    bir üste) Otopark ya da Garaj adlı mahallerin net alanı ÷ 20 m² (otopark yeri
-    blokları çizildiyse onların sayısı) az ise parking_short; konutta oda sayısından (1
-    oda 2, 2 oda 3, 3 ve daha fazla 4 kişi), öbür bölümlerde brüt alan ÷ 20'den kişi
-    başına 1 m² net, Sığınak adlı mahallerin alanı az ise shelter_short (7/a–c
-    muafiyetlerinde aranmaz), 100 m²'yi aşan sığınakta 2 çıkış shelter_exit_count (8/c),
-    iç yükseklik 2,40 m shelter_height_low (8/a). regulation, doors ve fixtures gibi
-    yalnız adıyla istenince çalışır. Bulgu yokluğu ruhsat ya da standart uygunluğu
+    Ek-1 ihtiyacından (konutta BB brüt alanına göre 3/2/1 daireye 1, 180 m² ve üstü
+    daireye 2; dükkân, mağaza, banka ve büro 50 m²'ye 1, bölüm başına en az 1; market 40
+    m²'ye 1; toplam bir üste) Otopark ya da Garaj adlı mahallerin net alanı ÷ 20 m²
+    (otopark yeri blokları çizildiyse onların sayısı) az ise parking_short; konutta oda
+    sayısından (1 oda 2, 2 oda 3, 3 ve daha fazla 4 kişi), öbür bölümlerde brüt alan ÷
+    20'den kişi başına 1 m² net, Sığınak adlı mahallerin alanı az ise shelter_short
+    (7/a–c muafiyetlerinde aranmaz), 100 m²'yi aşan sığınakta 2 çıkış shelter_exit_count
+    (8/c), iç yükseklik 2,40 m shelter_height_low (8/a). regulation, doors ve fixtures
+    gibi yalnız adıyla istenince çalışır. Bulgu yokluğu ruhsat ya da standart uygunluğu
     değildir.
     """
     __slots__ = ()
@@ -576,15 +576,15 @@ class _ArchAudit(LocalCommand[ArchAudit, ArchAudited, ArchAudited]):
         kaçış merdiveni bykhy_stair_count_below (48/5). settings.arch.sprinklers
         yağmurlamalı sınırları okutur. Korunumluluk, yangın dayanımı ve güvenlik holü
         çizimden okunmaz; bulguda yazılır. Otopark ve Sığınak Yönetmelikleri — bölümlerin
-        Ek-1 ihtiyacından (konutta BB brüt alanına göre 3/2/1 daireye 1, 180 m² üstü daireye
-        2; dükkân, mağaza, banka 50 m²'ye 1, bölüm başına en az 1; büro 50 m²'ye 1; toplam
-        bir üste) Otopark ya da Garaj adlı mahallerin net alanı ÷ 20 m² (otopark yeri
-        blokları çizildiyse onların sayısı) az ise parking_short; konutta oda sayısından (1
-        oda 2, 2 oda 3, 3 ve daha fazla 4 kişi), öbür bölümlerde brüt alan ÷ 20'den kişi
-        başına 1 m² net, Sığınak adlı mahallerin alanı az ise shelter_short (7/a–c
-        muafiyetlerinde aranmaz), 100 m²'yi aşan sığınakta 2 çıkış shelter_exit_count (8/c),
-        iç yükseklik 2,40 m shelter_height_low (8/a). regulation, doors ve fixtures gibi
-        yalnız adıyla istenince çalışır. Bulgu yokluğu ruhsat ya da standart uygunluğu
+        Ek-1 ihtiyacından (konutta BB brüt alanına göre 3/2/1 daireye 1, 180 m² ve üstü
+        daireye 2; dükkân, mağaza, banka ve büro 50 m²'ye 1, bölüm başına en az 1; market 40
+        m²'ye 1; toplam bir üste) Otopark ya da Garaj adlı mahallerin net alanı ÷ 20 m²
+        (otopark yeri blokları çizildiyse onların sayısı) az ise parking_short; konutta oda
+        sayısından (1 oda 2, 2 oda 3, 3 ve daha fazla 4 kişi), öbür bölümlerde brüt alan ÷
+        20'den kişi başına 1 m² net, Sığınak adlı mahallerin alanı az ise shelter_short
+        (7/a–c muafiyetlerinde aranmaz), 100 m²'yi aşan sığınakta 2 çıkış shelter_exit_count
+        (8/c), iç yükseklik 2,40 m shelter_height_low (8/a). regulation, doors ve fixtures
+        gibi yalnız adıyla istenince çalışır. Bulgu yokluğu ruhsat ya da standart uygunluğu
         değildir.
 
         Args:

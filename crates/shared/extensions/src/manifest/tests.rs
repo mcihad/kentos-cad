@@ -481,6 +481,13 @@ fn contributions_point_at_what_exists() {
         "manifest_item_label",
         item,
     );
+    let size = "/entrypoints/panels/0/size";
+    refused(
+        &with(mahal(), size, json!(900)),
+        "manifest_panel_size",
+        size,
+    );
+    assert_eq!(found(&with(mahal(), size, json!(440))), []);
     assert_eq!(
         found(&with(
             mahal(),

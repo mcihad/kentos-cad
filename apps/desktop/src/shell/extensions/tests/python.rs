@@ -920,7 +920,14 @@ fn an_extensions_command_runs_in_its_own_process_through_the_broker() {
     assert!(app.extensions.runners[IMAR].ready);
     // The broker: reads answered on the open drawing; a write not granted, and the user's undo, refused.
     let summary = app.ext_answer_for_test(IMAR, "summary", &json!({}));
-    assert!(summary.is_ok(), "{summary:?}");
+    assert!(
+        summary.is_ok_and(|s| s["path"].is_null()),
+        "not saved: no file"
+    );
+    // The drawing's file is the extension's to know, as it is the console's and an agent's.
+    app.document.as_mut().expect("a drawing").path = Some("/projeler/lale.dwg".into());
+    let summary = app.ext_answer_for_test(IMAR, "summary", &json!({}));
+    assert_eq!(summary.expect("a summary")["path"], "/projeler/lale.dwg");
     let layers = app.ext_answer_for_test(IMAR, "layers", &json!({}));
     assert!(layers.is_ok(), "{layers:?}");
     let write = app

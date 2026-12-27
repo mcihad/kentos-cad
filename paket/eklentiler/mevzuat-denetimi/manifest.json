@@ -1,0 +1,596 @@
+{
+  "format": "kentos.extension",
+  "schemaVersion": 1,
+  "id": "tr.kentos.mevzuat-denetimi",
+  "version": "1.0.0",
+  "name": "Mevzuat Denetimi",
+  "icon": "assets/mevzuat.svg",
+  "summary": "Mimari projeyi imar ve yapı mevzuatına göre aşama aşama denetler, aykırı yerleri planın resminde işaretler, PDF raporu yazar.",
+  "description": "Projeyi imar durumundan başlayarak aşama aşama denetler: yaklaşma mesafeleri, yükseklik ve çıkmalar, ortak alanlar, bağımsız bölümler, yangın ve kaçış, erişilebilirlik, otopark ve sığınak, dijital proje (BIM) kuralları. Her konu şeritten ayrı denetlenir ve ayrı raporlanır. Kurum kendi yönetmeliğini, plan notunu ve kurallarını ekler; belgelerdeki hükümleri KentOS'ta seçili yapay zekâ ajanı yorumlar, ölçen ve karar veren koddur. Çizime dokunmaz: aykırı yerler planın resminde kırmızıyla gösterilir. Rapor bir ön denetimdir, idarenin kararının yerine geçmez.",
+  "authors": [
+    "KentOS"
+  ],
+  "publisherId": "kentos",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "changelogFile": "CHANGELOG.md",
+  "keywords": [
+    "mevzuat",
+    "imar",
+    "denetim",
+    "yönetmelik",
+    "yangın",
+    "BIM",
+    "rapor"
+  ],
+  "kind": "vertical",
+  "modules": [
+    "mimari"
+  ],
+  "runtimes": [
+    "desktop"
+  ],
+  "compatibility": {
+    "sdkProtocol": {
+      "min": 1,
+      "max": 1
+    },
+    "kentos": {
+      "min": "0.1.0"
+    },
+    "operatingSystems": [
+      "windows",
+      "macos",
+      "linux"
+    ]
+  },
+  "python": {
+    "projectFile": "pyproject.toml",
+    "lockFile": "uv.lock"
+  },
+  "entrypoints": {
+    "commands": [
+      {
+        "id": "denetle-tam",
+        "title": "Tam denetim",
+        "handler": "mevzuat_denetimi.buttons:denetle_tam"
+      },
+      {
+        "id": "denetle-imar",
+        "title": "İmar ve yaklaşma mesafeleri denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_imar"
+      },
+      {
+        "id": "denetle-konu-bahce",
+        "title": "Yaklaşma mesafeleri denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_bahce"
+      },
+      {
+        "id": "denetle-konu-imar",
+        "title": "TAKS, KAKS ve kat adedi denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_imar"
+      },
+      {
+        "id": "denetle-kutle",
+        "title": "Yükseklik, çatı ve çıkmalar denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_kutle"
+      },
+      {
+        "id": "denetle-konu-kat-yuksekligi",
+        "title": "Kat ve bina yükseklikleri denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_kat_yuksekligi"
+      },
+      {
+        "id": "denetle-konu-cikma",
+        "title": "Çıkmalar denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_cikma"
+      },
+      {
+        "id": "denetle-konu-cati",
+        "title": "Çatı ve saçak denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_cati"
+      },
+      {
+        "id": "denetle-ortak",
+        "title": "Giriş, merdiven ve asansör denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_ortak"
+      },
+      {
+        "id": "denetle-konu-giris",
+        "title": "Bina girişi ve rampalar denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_giris"
+      },
+      {
+        "id": "denetle-konu-merdiven",
+        "title": "Merdivenler denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_merdiven"
+      },
+      {
+        "id": "denetle-konu-asansor",
+        "title": "Asansör denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_asansor"
+      },
+      {
+        "id": "denetle-konu-isiklik",
+        "title": "Işıklık ve hava bacası denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_isiklik"
+      },
+      {
+        "id": "denetle-daire",
+        "title": "Bağımsız bölümler denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_daire"
+      },
+      {
+        "id": "denetle-konu-mahal",
+        "title": "Mahal ölçüleri denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_mahal"
+      },
+      {
+        "id": "denetle-konu-kapi",
+        "title": "Kapı ve pencereler denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_kapi"
+      },
+      {
+        "id": "denetle-yangin",
+        "title": "Yangın ve kaçış denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_yangin"
+      },
+      {
+        "id": "denetle-konu-kacis",
+        "title": "Yangın merdiveni ve kaçış yolu denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_kacis"
+      },
+      {
+        "id": "denetle-konu-yangin",
+        "title": "Yangın bölmeleri denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_yangin"
+      },
+      {
+        "id": "denetle-erisim",
+        "title": "Erişilebilirlik denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_erisim"
+      },
+      {
+        "id": "denetle-otopark",
+        "title": "Otopark ve sığınak denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_otopark"
+      },
+      {
+        "id": "denetle-konu-siginak",
+        "title": "Sığınak denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_siginak"
+      },
+      {
+        "id": "denetle-konu-otopark",
+        "title": "Otopark denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_otopark"
+      },
+      {
+        "id": "denetle-dijital",
+        "title": "Dijital proje (BIM) denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_dijital"
+      },
+      {
+        "id": "denetle-konu-katman",
+        "title": "Katman ve blok adları denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_katman"
+      },
+      {
+        "id": "denetle-konu-pafta",
+        "title": "Mahal numarası, yazı ve çizgi tipleri denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_pafta"
+      },
+      {
+        "id": "denetle-konu-dosya",
+        "title": "Dosya adı ve düzeni denetimi",
+        "handler": "mevzuat_denetimi.buttons:denetle_konu_dosya"
+      },
+      {
+        "id": "panel-ac",
+        "title": "Denetim paneli",
+        "handler": "mevzuat_denetimi.commands:open_audit_panel"
+      },
+      {
+        "id": "denetle",
+        "title": "Denetle",
+        "handler": "mevzuat_denetimi.commands:run_audit"
+      },
+      {
+        "id": "bilgileri-kaydet",
+        "title": "Proje bilgilerini kaydet",
+        "handler": "mevzuat_denetimi.commands:save_facts"
+      },
+      {
+        "id": "ayar-kaydet",
+        "title": "Denetim yöntemini kaydet",
+        "handler": "mevzuat_denetimi.commands:save_method"
+      },
+      {
+        "id": "ajani-dene",
+        "title": "Yapay zekâ ajanını dene",
+        "handler": "mevzuat_denetimi.commands:try_agent"
+      },
+      {
+        "id": "sonuc-ac",
+        "title": "Denetimi göster",
+        "handler": "mevzuat_denetimi.commands:open_result"
+      },
+      {
+        "id": "bulgu-suz",
+        "title": "Bulguları süz",
+        "handler": "mevzuat_denetimi.commands:filter_findings"
+      },
+      {
+        "id": "bulgu-ac",
+        "title": "Bulguyu göster",
+        "handler": "mevzuat_denetimi.commands:open_finding"
+      },
+      {
+        "id": "yer-ac",
+        "title": "Yerin resmini göster",
+        "handler": "mevzuat_denetimi.commands:open_place"
+      },
+      {
+        "id": "karar-ver",
+        "title": "Bulguya karar ver",
+        "handler": "mevzuat_denetimi.commands:decide"
+      },
+      {
+        "id": "rapor-ac",
+        "title": "Rapor al",
+        "handler": "mevzuat_denetimi.commands:open_report_page"
+      },
+      {
+        "id": "rapor-yaz",
+        "title": "PDF raporu yaz",
+        "handler": "mevzuat_denetimi.commands:write_report"
+      },
+      {
+        "id": "belgeler-ac",
+        "title": "Denetim belgeleri",
+        "handler": "mevzuat_denetimi.commands:open_documents"
+      },
+      {
+        "id": "belge-sec",
+        "title": "Belgeyi göster",
+        "handler": "mevzuat_denetimi.commands:open_document"
+      },
+      {
+        "id": "belge-kullan",
+        "title": "Belgeyi kullan ya da kapat",
+        "handler": "mevzuat_denetimi.commands:switch_document"
+      },
+      {
+        "id": "belge-ekle",
+        "title": "Belge ekle",
+        "handler": "mevzuat_denetimi.commands:add_document"
+      },
+      {
+        "id": "belge-ayir",
+        "title": "Belgeyi sınıflandır",
+        "handler": "mevzuat_denetimi.commands:sort_document"
+      },
+      {
+        "id": "belge-sil",
+        "title": "Belgeyi sil",
+        "handler": "mevzuat_denetimi.commands:remove_document"
+      },
+      {
+        "id": "kural-olcusu",
+        "title": "Kuralın ölçüsünü seç",
+        "handler": "mevzuat_denetimi.commands:choose_measure"
+      },
+      {
+        "id": "kural-ekle",
+        "title": "Kural ekle",
+        "handler": "mevzuat_denetimi.commands:add_own_rule"
+      },
+      {
+        "id": "kural-sil",
+        "title": "Kuralı sil",
+        "handler": "mevzuat_denetimi.commands:remove_own_rule"
+      },
+      {
+        "id": "kurum-ac",
+        "title": "Kurum ayarları",
+        "handler": "mevzuat_denetimi.commands:open_institution"
+      },
+      {
+        "id": "kurum-kaydet",
+        "title": "Kurum ayarlarını kaydet",
+        "handler": "mevzuat_denetimi.commands:save_office"
+      },
+      {
+        "id": "paket-yaz",
+        "title": "Kurum paketini yaz",
+        "handler": "mevzuat_denetimi.commands:write_setup"
+      },
+      {
+        "id": "paket-al",
+        "title": "Kurum paketini al",
+        "handler": "mevzuat_denetimi.commands:read_setup"
+      },
+      {
+        "id": "ogrenilen-sil",
+        "title": "Öğrenilenleri sil",
+        "handler": "mevzuat_denetimi.commands:forget_learned"
+      }
+    ],
+    "panels": [
+      {
+        "id": "denetim",
+        "title": "Mevzuat denetimi",
+        "side": "right",
+        "size": 440,
+        "definition": "ui/denetim.panel.json"
+      },
+      {
+        "id": "belgeler",
+        "title": "Denetim belgeleri",
+        "side": "right",
+        "size": 400,
+        "definition": "ui/belgeler.panel.json"
+      },
+      {
+        "id": "kurum",
+        "title": "Kurum ayarları",
+        "side": "right",
+        "definition": "ui/kurum.panel.json"
+      }
+    ]
+  },
+  "contributions": {
+    "ribbonTabs": [
+      {
+        "id": "mevzuat",
+        "label": "Mevzuat",
+        "module": "mimari",
+        "panels": [
+          {
+            "label": "Denetim",
+            "items": [
+              {
+                "command": "denetle-tam",
+                "size": "large",
+                "icon": "audit",
+                "label": "Tam denetim"
+              },
+              {
+                "command": "denetle-imar",
+                "size": "large",
+                "icon": "site-parcel",
+                "label": "İmar denetimi"
+              },
+              {
+                "command": "denetle-konu-kacis",
+                "size": "large",
+                "icon": "assets/yangin-merdiveni.svg",
+                "label": "Yangın merdiveni"
+              },
+              {
+                "command": "panel-ac",
+                "size": "large",
+                "icon": "panel-right",
+                "label": "Denetim paneli"
+              }
+            ]
+          },
+          {
+            "label": "Aşamalar",
+            "items": [
+              {
+                "command": "denetle-kutle",
+                "size": "small",
+                "icon": "level-up",
+                "label": "Yükseklik ve çıkma"
+              },
+              {
+                "command": "denetle-ortak",
+                "size": "small",
+                "icon": "door-double",
+                "label": "Ortak alanlar"
+              },
+              {
+                "command": "denetle-daire",
+                "size": "small",
+                "icon": "room",
+                "label": "Bağımsız bölümler"
+              },
+              {
+                "command": "denetle-yangin",
+                "size": "small",
+                "icon": "escape-routes",
+                "label": "Yangın ve kaçış"
+              },
+              {
+                "command": "denetle-erisim",
+                "size": "small",
+                "icon": "ramp",
+                "label": "Erişilebilirlik"
+              },
+              {
+                "command": "denetle-otopark",
+                "size": "small",
+                "icon": "parking-table",
+                "label": "Otopark ve sığınak"
+              },
+              {
+                "command": "denetle-dijital",
+                "size": "small",
+                "icon": "digital-rules",
+                "label": "Dijital proje (BIM)"
+              }
+            ]
+          },
+          {
+            "label": "Tek konu",
+            "items": [
+              {
+                "command": "denetle-konu-bahce",
+                "size": "small",
+                "icon": "parcel",
+                "label": "Yaklaşma mesafeleri"
+              },
+              {
+                "command": "denetle-konu-imar",
+                "size": "small",
+                "icon": "zoning-table",
+                "label": "TAKS, KAKS, kat adedi"
+              },
+              {
+                "command": "denetle-konu-kat-yuksekligi",
+                "size": "small",
+                "icon": "room-elevation",
+                "label": "Kat yükseklikleri"
+              },
+              {
+                "command": "denetle-konu-cikma",
+                "size": "small",
+                "icon": "slab-railing",
+                "label": "Çıkmalar"
+              },
+              {
+                "command": "denetle-konu-merdiven",
+                "size": "small",
+                "icon": "stair",
+                "label": "Merdivenler"
+              },
+              {
+                "command": "denetle-konu-asansor",
+                "size": "small",
+                "icon": "assets/asansor.svg",
+                "label": "Asansör"
+              },
+              {
+                "command": "denetle-konu-mahal",
+                "size": "small",
+                "icon": "room-modules",
+                "label": "Mahal ölçüleri"
+              },
+              {
+                "command": "denetle-konu-kapi",
+                "size": "small",
+                "icon": "opening-side-auto",
+                "label": "Kapı ve pencere"
+              },
+              {
+                "command": "denetle-konu-katman",
+                "size": "small",
+                "icon": "layers",
+                "label": "Katman adları"
+              },
+              {
+                "command": "denetle-konu-cati",
+                "size": "small",
+                "icon": "roof",
+                "label": "Çatı ve saçak"
+              },
+              {
+                "command": "denetle-konu-giris",
+                "size": "small",
+                "icon": "door",
+                "label": "Bina girişi"
+              },
+              {
+                "command": "denetle-konu-isiklik",
+                "size": "small",
+                "icon": "wall-flue",
+                "label": "Işıklık ve baca"
+              },
+              {
+                "command": "denetle-konu-yangin",
+                "size": "small",
+                "icon": "wall-partition",
+                "label": "Yangın bölmeleri"
+              },
+              {
+                "command": "denetle-konu-otopark",
+                "size": "small",
+                "icon": "parking-table",
+                "label": "Otopark"
+              },
+              {
+                "command": "denetle-konu-siginak",
+                "size": "small",
+                "icon": "shelter-table",
+                "label": "Sığınak"
+              },
+              {
+                "command": "denetle-konu-pafta",
+                "size": "small",
+                "icon": "tags-check",
+                "label": "Mahal no ve yazılar"
+              },
+              {
+                "command": "denetle-konu-dosya",
+                "size": "small",
+                "icon": "document",
+                "label": "Dosya adı"
+              }
+            ]
+          },
+          {
+            "label": "Rapor",
+            "items": [
+              {
+                "command": "rapor-ac",
+                "size": "large",
+                "icon": "export-pdf",
+                "label": "Rapor al"
+              }
+            ]
+          },
+          {
+            "label": "Kurum",
+            "items": [
+              {
+                "command": "belgeler-ac",
+                "size": "large",
+                "icon": "regulation",
+                "label": "Belgeler"
+              },
+              {
+                "command": "kurum-ac",
+                "size": "large",
+                "icon": "settings",
+                "label": "Kurum ayarları"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "requestedCapabilities": [
+    {
+      "id": "document.read",
+      "scope": "current-project",
+      "reason": "Çizimi okumak, bir kopyasında ölçmek ve resmini almak için. Çizim değiştirilmez."
+    },
+    {
+      "id": "ai.agent",
+      "scope": "plugin-owned",
+      "reason": "Belgelerdeki hükümleri KentOS'ta seçtiğiniz yapay zekâ ajanına yorumlatmak için. Ajan yoksa hazır kurallar çalışır."
+    },
+    {
+      "id": "ui.panel",
+      "scope": "plugin-owned",
+      "reason": "Denetim, belgeler ve kurum panelleri için."
+    },
+    {
+      "id": "ui.ribbonTab",
+      "scope": "plugin-owned",
+      "reason": "Şeritteki Mevzuat sekmesi için."
+    },
+    {
+      "id": "files.userSelected",
+      "scope": "user-selected",
+      "reason": "Eklediğiniz yönetmelik, plan notu ve amblemi okumak için."
+    },
+    {
+      "id": "files.userSelectedWrite",
+      "scope": "user-selected",
+      "reason": "PDF raporunu ve kurum paketini seçtiğiniz yere yazmak için."
+    }
+  ]
+}

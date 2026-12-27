@@ -503,6 +503,16 @@
         "side": {
           "$ref": "#/$defs/PanelSide"
         },
+        "size": {
+          "description": "How wide the panel wants its side (how high the bottom), pixels at the standard text size, [`PanelEntry::SIZES`]:\na narrower side is widened while the panel is open, the user's own wider one kept (docs/adr/8057 §128).",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "title": {
           "type": "string"
         }
