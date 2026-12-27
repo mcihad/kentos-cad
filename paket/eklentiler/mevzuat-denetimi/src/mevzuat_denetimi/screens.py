@@ -8,7 +8,7 @@ from typing import Any
 
 from .approving import waits
 from .coded import MARK
-from .documents import KINDS, RULES, Document
+from .documents import RULES, Document
 from .forms import CHOSEN, NONE, REPORT, SHOWN, TYPED
 from .institution import institution
 from .project import MEASURES
@@ -270,7 +270,7 @@ def show_document(panel: Any, store: Store, document: Document | None) -> None:
     row = {
         "ad": document.name,
         "kullanım": "Kullanılıyor" if store.uses(document) else "Kapalı",
-        "Tür": KINDS[document.kind],
+        "Tür": document.sort,
         "Kaynak": document.source,
         "Yürürlük": f"{document.since} gününde başlar" if document.since else "",
         "Hüküm": f"{len(document.clauses)} hüküm, {ready} tanesinin {'onaylı' if document.own else 'hazır'} kuralı var" if ready else f"{len(document.clauses)} hüküm",

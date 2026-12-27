@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 from .building import Site, frame, garden_at, merge
 from .floors import Floor, Room
-from .geometry import Point, area, centre, distance, grown, inside, middle, narrowest
+from .geometry import Point, area, centre, distance, edges, grown, inside, middle, narrowest
 from .project import AT_LEAST, Item, Project, Shape, Value
 from .sheets import Thing
 from .vocabulary import fold, layer_role, percent
@@ -19,6 +19,8 @@ _PEOPLE = re.compile(r"engelli|ozurlu|tekerlekli|giris|yaya")
 _LIFT = re.compile(r"(engelli|ozurlu) (asansor|lift|platform)|kaldirma (iletme )?platform|(mekanik|iletme|engelli) platform")
 #: A ramp a car can take is wider than this, one a wheelchair can take is never as steep (zoning regulation 30/12).
 CAR_WIDE, CAR_STEEP = 2.2, 10.0
+#: A ramp longer than this has a landing in it (accessibility form 4.3): its slope alone does not tell how high it goes.
+UNBROKEN = 9.0
 #: A note about ramps, or the name of a drawing of one: none is drawn there.
 _NOTE = re.compile(r"detay|kesit|olacak|gecme|en fazla|en az|yapil|uygun|yonetmelik|\bts\b")
 
@@ -36,6 +38,14 @@ class Ramp:
     def slope(self) -> float | None:
         """The steepest its words tell."""
         return max((p for w in self.words if (p := percent(w)) is not None), default=None)
+
+    @property
+    def long(self) -> float | None:
+        """How long a straight one is; of one that turns or is only written nobody knows."""
+        sides = sorted(distance(a, b) for a, b in edges(self.rings[0]))
+        if len(self.rings) != 1 or len(sides) != 4 or self.wide is None or abs(sides[-1] * self.wide - area(self.rings[0])) > 0.05 * sides[-1]:
+            return None
+        return max(sides[-1], self.wide)
 
     @property
     def role(self) -> str:
@@ -68,6 +78,10 @@ def read_ramps(project: Project, sites: list[Site], floors: list[Floor], serial:
                 values["rampa_genisligi"] = Value(round(ramp.wide, 3))
                 if ramp.across:
                     shapes.append(Shape("line", list(ramp.across), of=("rampa_genisligi",)))
+            if (long := ramp.long) is not None:
+                values["rampa_uzunlugu"] = Value(round(long, 3))
+                if slope and long <= UNBROKEN:
+                    values["rampa_yuksekligi"] = Value(round(long * slope, 1), note="uzunluğu × yazılan eğimi")
             role = ramp.role
             numbers[role] += 1
             label = f"{'Otopark' if role == CARS else 'Giriş'} rampası{f' {numbers[role]}' if many[role] > 1 else ''}"

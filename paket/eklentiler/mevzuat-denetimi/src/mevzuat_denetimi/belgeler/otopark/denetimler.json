@@ -258,7 +258,7 @@
       "otopark rampası"
      ],
      "op": "en çok",
-     "limit": "15 if known(umumi, 0) else 20",
+     "limit": "15 if known(genel_otopark, 0) else 20",
      "absent": "Çizimde otopark rampası yok",
      "advice": "Rampayı uzatarak eğimini düşürün.",
      "quote": "binalarda otopark rampası eğimi % 20’den fazla olamaz"
@@ -300,7 +300,7 @@
      "measure": "otopark_yolu_genisligi",
      "op": "en az",
      "limit": 4.9,
-     "when": "known(otopark_sayisi, 0) < 15 and not known(umumi, 0)",
+     "when": "known(otopark_sayisi, 0) < 15 and not known(genel_otopark, 0)",
      "absent": "Çizimde yan yana dizilen otopark yeri yok",
      "advice": "Yerlerin önünü açın ya da yerleri yapıdan uzaklaştırın.",
      "quote": "15 adetten az otoparkı bulunan binalarda tek yönlü olarak düzenlenmesi halinde, dönüşlerde yeterli genişlik sağlanmak kaydı ile 4,90 metreden az olmayacak şekilde belirlenebilir"
@@ -310,7 +310,7 @@
      "measure": "otopark_yolu_genisligi",
      "op": "en az",
      "limit": 6.0,
-     "when": "known(otopark_sayisi, 0) < 15 and not known(umumi, 0) and otopark_yolu_genisligi >= 4.899",
+     "when": "known(otopark_sayisi, 0) < 15 and not known(genel_otopark, 0) and otopark_yolu_genisligi >= 4.899",
      "absent": "Çizimde yan yana dizilen otopark yeri yok",
      "doubt": "yol tek yönlü düzenlenmişse 4,90 m yeter",
      "advice": "Yerlerin önünü açın ya da yerleri yapıdan uzaklaştırın.",
@@ -320,8 +320,8 @@
      "title": "Otopark yerlerinin önündeki yol",
      "measure": "otopark_yolu_genisligi",
      "op": "en az",
-     "limit": "6.50 if known(umumi, 0) else 6.00",
-     "when": "known(otopark_sayisi, 0) >= 15 or known(umumi, 0)",
+     "limit": "6.50 if known(genel_otopark, 0) else 6.00",
+     "when": "known(otopark_sayisi, 0) >= 15 or known(genel_otopark, 0)",
      "absent": "Çizimde yan yana dizilen otopark yeri yok",
      "advice": "Yerlerin önünü açın ya da yerleri yapıdan uzaklaştırın.",
      "quote": "gidiş ve dönüş yolu genişlikleri toplamı 6,50 metreden az olamaz. Umumi otoparklar haricinde bu ölçü 6,00 metreden az olamaz."

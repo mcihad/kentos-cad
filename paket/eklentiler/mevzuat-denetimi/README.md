@@ -26,7 +26,7 @@ resmi üzerinde kırmızıyla gösterir ve maddesiyle birlikte **PDF rapor** yaz
 | 3 | Giriş, merdiven ve asansör | Bina girişi, ortak merdiven, asansör, ışıklık ve hava bacaları |
 | 4 | Bağımsız bölümler | Mahal ölçüleri, koridorlar, kapı ve pencereler; kapıcı dairesi, bekçi odası, kontrol kulübesi, dükkân ve pasaj |
 | 5 | Yangın ve kaçış | Kaçış merdiveni, kaçış uzaklığı, çıkışlar, yangın bölmeleri |
-| 6 | Erişilebilirlik | Bina girişine engelli erişimi, giriş rampasının eğimi |
+| 6 | Erişilebilirlik | Erişilebilirlik Kontrol Formu'nun soruları: giriş, giriş rampası, hol ve kapılar, merdiven, asansörün kapısı, önü ve yolu, engelli tuvaleti ve otopark yeri |
 | 7 | Otopark ve sığınak | Otopark yerlerinin sayısı, ölçüsü ve önündeki yol; otopark kapısı ve rampası; sığınağın gerekip gerekmediği, alanı, yüksekliği |
 | 8 | Dijital proje (BIM) | Katman, blok ve dosya adları, mahal numaraları, yazı, çizgi tipi, taramalar |
 
@@ -45,13 +45,16 @@ harf ve Türkçe işaretler fark etmez.
 | Çıkma, otopark yeri, kesit, kot | katmanının adından: ÇIKMA ya da BALKON; OTOPARK; KESİT; KOT |
 | Mahal | içindeki addan: SALON, YATAK ODASI, MUTFAK, WC, KAT HOLÜ, IŞIKLIK, DÜKKÂN, PASAJ, SIĞINAK … |
 | Kapıcı dairesi, bekçi odası, kontrol kulübesi | içine yazılan addan |
+| Engelli tuvaleti, engelli otopark yeri | içindeki yazıdan: ENGELLİ WC, ERİŞİLEBİLİR TUVALET; otopark yerinde ENGELLİ |
+| Giriş rampası | RAMPA yazısından ya da katmanından; eğimi yazısından okunur (%8), yüksekliği boyundan bulunur |
+| Asansörün kapısı | kuyu duvarındaki boşluktan: panelleri çizilmişse sürgülü, kanadı çizilmişse dışa açılan kapıdır; ikisi de yoksa sürgülü sayılır |
 | İmar durumu | çizimdeki tablodan (YAPI NİZAMI, KULLANIM, KAT ADEDİ, TAKS, KAKS …); yoksa panele yazarsınız |
 
 ## Belgeler: kendi yönetmeliğiniz ve plan notunuz
 
 Eklenti şu belgelerle gelir: Planlı Alanlar İmar Yönetmeliği, Binaların Yangından Korunması Hakkında Yönetmelik, Otopark
-Yönetmeliği ile Ek-1 tablosu, Sığınak Yönetmeliği, Dijital Proje (BIM) Yönetmeliği ile EK-2, EK-3 ve EK-4, Sivas
-Belediyesi İmar Yönetmeliği. Belediyenin yönetmeliği kendi yerinde geçerlidir: **Kurum ayarları**nda kurumun adı
+Yönetmeliği ile Ek-1 tablosu, Sığınak Yönetmeliği, Erişilebilirlik Kontrol Formu (Yapı Denetimi Uygulama Yönetmeliği
+Ek-3 Form-1), Dijital Proje (BIM) Yönetmeliği ile EK-2, EK-3 ve EK-4, Sivas Belediyesi İmar Yönetmeliği. Belediyenin yönetmeliği kendi yerinde geçerlidir: **Kurum ayarları**nda kurumun adı
 “Sivas …” olunca denetime girer, başka kurumda kapalıdır. Her kurum kendi belgesini **Belgeler** panelinden ekler:
 
 - **Belge ekle:** PDF, Word (docx) ya da düz metin. Yönetmelik maddelerine ve fıkralarına, plan notu numaralarına ayrılır.
@@ -69,7 +72,9 @@ Belediyesi İmar Yönetmeliği. Belediyenin yönetmeliği kendi yerinde geçerli
 Aynı ölçüye birden çok belge sınır koyarsa önce plan ve plan notu, sonra kurumun kendi kuralı, belediyenin yönetmeliği ve
 Planlı Alanlar İmar Yönetmeliği uygulanır (o yönetmeliğin 69. maddesi). Hüküm bir kez, bağlayan maddesiyle yazılır.
 Yangın, otopark, sığınak ve dijital proje yönetmelikleri yerel hükümle yumuşamaz; belediyenin ya da planın daha çok
-istediği (ör. daireye 1 otopark yeri) onlarla birlikte denetlenir. Yalnız yapay zekânın okuduğu bir hüküm, hazır kuralın
+istediği (ör. daireye 1 otopark yeri) onlarla birlikte denetlenir. Erişilebilirlik Kontrol Formu bu yönetmeliklerin ve
+TS 9111'in ölçülerini yeniden sorar: aynı ölçüyü isteyen madde varsa bulgu o maddeyle yazılır, form daha çoğunu istiyorsa
+formun sorusuyla. Yalnız yapay zekânın okuduğu bir hüküm, hazır kuralın
 bulduğu aykırılığı silmez: bulgu incelemeye kalır.
 
 **Kurum ayarları**nda kurumun adı, birimi, amblemi ve denetleyen kişi yazılır; raporun başında görünür. **Kurum paketi**
@@ -104,15 +109,17 @@ belgeler, `denetimler/` son 40 denetim ve resimleri, `projeler/` çizim başına
 - Çatı planı okunmaz: saçağın parsel sınırına, çatıyı aşan bacalara ve çatı teraslarına elle bakılır.
 - Gereken otopark ve sığınak konut ve dükkân için hesaplanır; başka kullanımda (okul, otel, hastane …) gereken sayı
   yönetmeliğin o kullanıma ayırdığı satırdan elle bulunur.
-- TS 9111 gibi standartların metni eklentiyle gelmez (dağıtımı serbest değildir). Erişilebilirlik, gelen belgelerin
-  hükümleriyle ve kurumun ekleyeceği belgelerle denetlenir.
+- TS 9111 gibi standartların metni eklentiyle gelmez (dağıtımı serbest değildir). Erişilebilirlik, kontrol formunun
+  yazdığı ölçülerle denetlenir; formun çizimden ölçülemeyen soruları (korkuluk, kaplama, işaret, kabinin içi …) nereye
+  bakılacağıyla birlikte listelenir.
 - Dijital Proje Yönetmeliği 1.9.2027'de yürürlüğe girer; o güne kadar bulguları hazırlık içindir.
 
 ## Geliştirme
 
 - `src/mevzuat_denetimi/belgeler/<belge>/`: `belge.json` (adı, türü, kaynağı), `metin.txt` (hükümler), `denetimler.json`
   (hangi hüküm hangi konuda, hazır kuralı). Yeni bir belge bu üç dosyadır; kod değişmez. `belge.json`'daki `place`
-  belediye yönetmeliğinin yeridir.
+  belediye yönetmeliğinin yeridir; `when` belgenin hangi projede arandığını, `unless` aranmadığında yazılacak sözü,
+  `repeats` başka yönetmelikleri yineleyen bir kontrol formu olduğunu söyler.
 - `manifest.json`, `ui/`, `buttons.py`, EK-2, EK-3, EK-4 metinleri ve `veri/ek-kodlari.json` üretilir, elle değiştirilmez:
   `python3 scripts/mevzuat/denetim_eklentisi.py` (`--check` denetler).
 - `kentos kek test paket/eklentiler/mevzuat-denetimi` eklentinin kendi sınamalarını, `python/tests/test_mevzuat_denetimi.py`

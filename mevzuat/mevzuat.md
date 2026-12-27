@@ -324,7 +324,7 @@ Kademeler: PDF/A 1.9.2027 (il nüfusu 2 milyonu, belediye nüfusu 600 bini aşan
 | Kimlik | Ad (bağlantı resmî metne) | Tür ve no | İlk RG | Son değişiklik | Aşama / disiplin | Ölçülebilir maddeler | Denetlenebilirlik | KentOS | Doğrulama |
 |---|---|---|---|---|---|---|---|---|---|
 | DENETIM-01 | [Yapı Denetimi Hakkında Kanun](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4708&MevzuatTur=1&MevzuatTertip=5) | Kanun 4708 | 13.7.2001/24461 | 7579 s. K. (22.5.2026/33261) | ruhsat, uygulama, iskân / hepsi | 1 kapsam, 2 denetim kuruluşu, 3 sorumluluk, 5 bedel (500 m² eşiği), 8, 12 | ölçüyle, beyan/belge | yok | madde |
-| DENETIM-02 | [Yapı Denetimi Uygulama Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11951&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 11951) | 5.2.2008/26778 | 12.6.2025/32924 | ruhsat, uygulama, iskân / hepsi | 31 ve proje denetimi hükümleri | beyan/belge | yok | madde |
+| DENETIM-02 | [Yapı Denetimi Uygulama Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11951&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 11951) | 5.2.2008/26778 | 12.6.2025/32924 | ruhsat, uygulama, iskân / hepsi | 31 ve proje denetimi hükümleri; Ek-3 Form-1 Erişilebilirlik Kontrol Formu (128 soru) | ölçüyle, beyan/belge | kısmen: denetim eklentisi `belgeler/erisilebilirlik` | madde |
 | DENETIM-03 | [Yapı Sahipleri ile Yapı Denetimi Hizmet Sözleşmesi İmzalayacak Yapı Denetim Kuruluşlarının Elektronik Ortamda Belirlenmesine İlişkin Usul ve Esaslara Dair Tebliğ](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=31091&MevzuatTur=9&MevzuatTertip=5) | Tebliğ (no 31091) | 29.12.2018/30640 | 30.10.2026/33415 | ruhsat | denetim kuruluşunun elektronik seçimi | beyan/belge | yok | kimlik |
 | DENETIM-04 | [Yapı Denetimi İzin Belgesi Almak İçin Yapılan Müracaatların Değerlendirilmesi ve Sıralamaya Alınmasına Dair Tebliğ](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=32692&MevzuatTur=9&MevzuatTertip=5) | Tebliğ (no 32692) | 30.7.2019/30847 | 30.7.2022/31908 | uygulama | izin belgesi | beyan/belge | yok | kimlik |
 | DENETIM-05 | [Yapı Denetim Kuruluşlarının Faaliyetlerinin Denetlenmesi, İdari Müeyyide Uygulanması ve İdari Para Cezalarının Tahsil Edilmesinin Usûl ve Esaslarına Dair Tebliğ](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=40109&MevzuatTur=9&MevzuatTertip=5) | Tebliğ (no 40109) | 14.3.2023/32132 | 12.6.2025/32924 | uygulama | müeyyide | beyan/belge | yok | kimlik |
@@ -541,7 +541,7 @@ Ek-6 kaçış uzaklığı (m; yağmurlamasız / yağmurlamalı):
 | Kimlik | Ad (bağlantı resmî metne) | Tür ve no | İlk RG | Son değişiklik | Aşama / disiplin | Ölçülebilir maddeler | Denetlenebilirlik | KentOS | Doğrulama |
 |---|---|---|---|---|---|---|---|---|---|
 | ERISIM-01 | [Engelliler Hakkında Kanun](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5378&MevzuatTur=1&MevzuatTertip=5) | Kanun 5378 | 7.7.2005/25868 | 6567 s. K. (kabul 18.11.2014) | ruhsat, iskân, işletme / Mim | 7 yapılı çevrede erişilebilirlik; Geç. 2, 3 | beyan/belge | yok | madde |
-| ERISIM-02 | [Erişilebilirlik İzleme ve Denetleme Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=18614&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 18614) | 20.7.2013/28713 | 21.9.2016/29834 | iskân, işletme / Mim | izleme formları; bina, açık alan, toplu taşıma | ölçüyle, modelden bilgi ister, beyan/belge | yok | madde |
+| ERISIM-02 | [Erişilebilirlik İzleme ve Denetleme Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=18614&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 18614) | 20.7.2013/28713 | 21.9.2016/29834 | iskân, işletme / Mim | izleme formları (yalnız var olan umumi yapı); bina, açık alan, toplu taşıma. Ruhsat projesinin formu DENETIM-02'dedir | ölçüyle, modelden bilgi ister, beyan/belge | yok | madde |
 | ERISIM-03 | [Şehir İçi Yollar - Kaldırım ve Yaya Geçitlerinde Ulaşılabilirlik İçin Yapısal Önlemler ve İşaretlemelerin Tasarım Kuralları ile İlgili Tebliğ](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=16602&MevzuatTur=9&MevzuatTertip=5) | Tebliğ (no 16602) | 14.9.2012/28411 | görülmedi | uygulama / Pey, Mim | TS 12576 zorunlu uygulanır | ölçüyle, modelden bilgi ister | yok | madde |
 | ERISIM-04 | [Şehir İçi Yollar - Yaya Yolu ve Yaya Bölgeleri Tasarım Kuralları ile İlgili Tebliğ](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=16603&MevzuatTur=9&MevzuatTertip=5) | Tebliğ (no 16603) | 14.9.2012/28411 | görülmedi | uygulama / Pey, Mim | TS 12174 zorunlu uygulanır | ölçüyle, modelden bilgi ister | yok | madde |
 | ERISIM-05 | [Şehir İçi Yollar - Yaya Kaldırımlarındaki Koruyucu Engeller İçin Tasarım Kuralları ile İlgili Tebliğ](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=16604&MevzuatTur=9&MevzuatTertip=5) | Tebliğ (no 16604) | 14.9.2012/28411 | görülmedi | uygulama / Pey, Mim | TS 12716 zorunlu uygulanır | ölçüyle, modelden bilgi ister | yok | madde |
@@ -561,7 +561,8 @@ Ek-6 kaçış uzaklığı (m; yağmurlamasız / yağmurlamalı):
 ### Madde listesi: erişilebilirlik
 
 TS 9111'in metni ücretlidir ve okunmadı. Aşağıdaki başlıklar Erişilebilirlik Kılavuzu'ndandır (2021); kural yazılırken
-değerler standardın kendisinden alınmalıdır. KentOS'ta hiçbiri ayrı bir erişilebilirlik denetimi değildir.
+değerler standardın kendisinden alınmalıdır. KentOS'un erişilebilirlik denetimi ölçülerini standarttan değil, onları
+açıkça yazan kontrol formundan alır (DENETIM-02, Ek-3 Form-1).
 
 | Kılavuz | Konu | Ne denetlenir |
 |---|---|---|

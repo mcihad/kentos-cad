@@ -149,14 +149,19 @@ def _middle(item: Item) -> Point:
     return centre(box) if box else (math.inf, math.inf)
 
 
-def _foot(room: Room, item: Item, walks: list[dict | None]) -> None:
-    """From where the stair lets out to the building's door: the walk's part beyond the stair's own room."""
+def way_beyond(room: Room, walks: list[dict | None]) -> list[Point]:
+    """The longest walk out of a room from where it leaves the room itself; empty where there is none."""
     walk = max((w for w in walks if w), key=lambda w: w["length"], default=None)
-    if walk is None:
-        return
     path = _path(walk)
     last = max((i for i, p in enumerate(path) if room.has(p)), default=-1)
-    rest = path[last + 1 :]
+    return path[last + 1 :]
+
+
+def _foot(room: Room, item: Item, walks: list[dict | None]) -> None:
+    """From where the stair lets out to the building's door."""
+    if not any(walks):
+        return
+    rest = way_beyond(room, walks)
     item.values["merdiven_cikis_uzakligi"] = Value(round(_long(rest), 2))
     if len(rest) > 1:
         item.shapes.append(Shape("path", rest, of=("merdiven_cikis_uzakligi",)))

@@ -14,7 +14,9 @@ window's lines, a column's outline — and says what `cad.arch.recognize` makes 
   short of another by a door's gap (its swing there) runs on to the other's line, the door in what it crossed;
 - a gap in it: a face running on is a joint; an arc about a jamb as wide as the gap a door (Kapı 80 under 0.85 m, else
   Kapı 90; two arcs about both jambs İki kanatlı kapı 140), hinged at that jamb, opening to the arc's side, its swing
-  the arc's when not 90°; a window's lines along it a window (Pencere 120); nothing in it a bare opening (Boşluk 100)
+  the arc's when not 90°; a door layer's lines along it over at least half of it a sliding door of as many leaves as
+  panels (Sürme kapı 160), an open leaf at a jamb without its arc a swinging one; a window's lines along it a window
+  (Pencere 120); nothing in it a bare opening (Boşluk 100)
   when at least 0.3 m and at most `maxOpening`; each as wide as the gap, its middle the gap's; where the faces run on
   (a block's wipeout masked them), two overlapping window lines between them are a window as long as they are, a door's
   swing about a point of the wall a door from its frame to its frame;
@@ -151,6 +153,7 @@ TYPES = {
     "kentos-kapi-90": {"form": "door", "frame": 0.05, "head": 2.1},
     "kentos-kapi-80": {"form": "door", "frame": 0.05, "head": 2.1},
     "kentos-iki-kanatli-kapi-140": {"form": "door", "leaves": 2, "frame": 0.05, "head": 2.1},
+    "kentos-surme-kapi-160": {"form": "door", "leaves": 2, "operation": "slide", "frame": 0.05, "head": 2.1},
     "kentos-pencere-120": {"form": "window", "leaves": 2, "frame": 0.06, "sill": 0.9, "head": 2.2},
     "kentos-bosluk-100": {"form": "opening", "operation": "fixed", "head": 2.1},
 }
@@ -356,6 +359,23 @@ def cases():
     walls = [wall(first + k, ends) for k, ends in enumerate(ROOM)]
     door = opening(first + 4, first, SOUTH, 1.0, 1.8, "kentos-kapi-80")
     out.append(case("dar kapı: 0,80 m'lik kapı Kapı 80 olur", p, [done(p, walls + [door], all_of(p))]))
+
+    # Without an arc: two panels sliding by each other, and a leaf standing open.
+    p = door_room((1.0, 1.9), leaf=False)
+    p.line((1.0, -0.02), (1.5, -0.02), "kapi")
+    p.line((1.4, 0.02), (1.9, 0.02), "kapi")
+    first = len(p.ents) + 1
+    walls = [wall(first + k, ends) for k, ends in enumerate(ROOM)]
+    door = opening(first + 4, first, SOUTH, 1.0, 1.9, "kentos-surme-kapi-160")
+    out.append(case("sürme kapı: boşlukta duvar boyunca uzanan iki panel iki kanatlı Sürme kapı 160 olur; panelleri "
+                    "silinir", p, [done(p, walls + [door], all_of(p))]))
+
+    p = door_room((1.0, 1.9))
+    first = len(p.ents) + 1
+    walls = [wall(first + k, ends) for k, ends in enumerate(ROOM)]
+    door = opening(first + 4, first, SOUTH, 1.0, 1.9, "kentos-kapi-90")
+    out.append(case("yayı çizilmemiş kapı: pervazda açık duran kanat Kapı 90 olur, açılır kapıdır", p,
+                    [done(p, walls + [door], all_of(p))]))
 
     # Blocks: a door's as drawn, a window's turned a half turn and mirrored (its sill outside the north wall), a column's.
     p = Plan()

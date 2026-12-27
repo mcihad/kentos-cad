@@ -83,6 +83,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
   bulunur; sonuç duvar ve açıklık nesneleridir. (8048)
 - Kapının yayı boşluğu kapatmalıdır; yaysız kanat yalnız boşluğun üstünde duruyorsa o boşluğundur: söveye bitişik duran
   kanat yandaki kapınındır. (8048, 9521)
+- Yayı ve açık kanadı çizilmemiş, panelleri duvar boyunca uzanan kapı sürme kapıdır; kanat sayısı panellerinden sayılır,
+  net geçişi buna göre çıkar. Panelleri eğik duran katlanır kapı eskisi gibi okunur. (8048, 9522 §28)
 
 ## Çizgiden duvar ve evre
 

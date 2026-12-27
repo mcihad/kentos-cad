@@ -422,6 +422,10 @@
           "label": "Koldaki basamak sayısı"
         },
         {
+          "value": "basamak_farki",
+          "label": "Basamak genişliklerinin farkı"
+        },
+        {
           "value": "merdiven_cikis_uzakligi",
           "label": "Merdivenden bina kapısına uzaklık"
         },
@@ -510,6 +514,30 @@
           "label": "Asansör alanı"
         },
         {
+          "value": "asansor_uzun_kenar",
+          "label": "Asansör uzun kenarı"
+        },
+        {
+          "value": "asansor_kapisi",
+          "label": "Asansör kapısı genişliği"
+        },
+        {
+          "value": "asansor_kapi_kanadi",
+          "label": "Dışa açılan asansör kapısı"
+        },
+        {
+          "value": "asansor_onu_genisligi",
+          "label": "Asansör önündeki sahanlık"
+        },
+        {
+          "value": "asansor_girise_uzaklik",
+          "label": "Asansörün bina girişine uzaklığı"
+        },
+        {
+          "value": "asansor_yolunda_basamak",
+          "label": "Asansöre giden yoldaki basamak"
+        },
+        {
           "value": "isiklik_dar_kenar",
           "label": "Işıklık dar kenarı"
         },
@@ -574,12 +602,24 @@
           "label": "Otopark yerinin yanında kalan bahçe"
         },
         {
+          "value": "transfer_genisligi",
+          "label": "Engelli yerlerinin arasındaki transfer alanı"
+        },
+        {
           "value": "rampa_egimi",
           "label": "Rampa eğimi"
         },
         {
           "value": "rampa_genisligi",
           "label": "Rampa genişliği"
+        },
+        {
+          "value": "rampa_uzunlugu",
+          "label": "Rampa uzunluğu"
+        },
+        {
+          "value": "rampa_yuksekligi",
+          "label": "Rampanın aştığı yükseklik"
         },
         {
           "value": "kat_adedi",
@@ -744,6 +784,18 @@
         {
           "value": "asansor_sayisi",
           "label": "Asansör sayısı"
+        },
+        {
+          "value": "asansorsuz_kat_sayisi",
+          "label": "Asansörün durmadığı kat sayısı"
+        },
+        {
+          "value": "asansorsuz_bodrum_sayisi",
+          "label": "Asansörün inmediği bodrum sayısı"
+        },
+        {
+          "value": "engelli_tuvaleti_sayisi",
+          "label": "Engelli tuvaleti sayısı"
         }
       ],
       "value": "cekme_mesafesi",

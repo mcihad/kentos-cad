@@ -44,6 +44,8 @@ class Clause:
     item: str = ""
     title: str = ""
     text: str = ""
+    #: What its document calls it: “madde”, a control form's “soru”.
+    word: str = "madde"
 
     @property
     def id(self) -> str:
@@ -51,8 +53,9 @@ class Clause:
 
     @property
     def ref(self) -> str:
-        """“madde 29 (1)”, “madde 41 (1) a”."""
-        name = f"madde {self.article}" if self.article[:1].isdigit() else self.article
+        """“madde 29 (1)”, “madde 41 (1) a”; of a form “soru 4.2”, and “bölüm 4” for the words a part of it begins with."""
+        word = "bölüm" if self.word == "soru" and "." not in self.article else self.word
+        name = f"{word} {self.article}" if self.article[:1].isdigit() else self.article
         return name + (f" ({self.paragraph})" if self.paragraph else "") + (f" {self.item}" if self.item else "")
 
     @property
@@ -68,8 +71,8 @@ class Clause:
 
     @property
     def opening(self) -> str:
-        """Its first words, for a list: “Kapalı çıkmalar 1.20 metreyi geçemez”."""
-        first = re.split(r"[.;:](?=\s|$)", self.plain, maxsplit=1)[0]
+        """Its first words, for a list: “Kapalı çıkmalar 1.20 metreyi geçemez”. A form's question goes on to its mark."""
+        first = " ".join(self.plain.split()) if self.word == "soru" else re.split(r"(?<!\bvb)[.;:](?=\s|$)", self.plain, maxsplit=1)[0]
         return first if len(first) <= 64 else first[:64].rsplit(" ", 1)[0] + "…"
 
 
@@ -87,6 +90,11 @@ class Document:
     note: str = ""
     #: The one place it binds (“Sivas”); it is used there, and elsewhere where a person switches it on.
     place: str = ""
+    #: The projects the whole of it is asked of, as an expression, and in words the ones it is not.
+    when: str = ""
+    unless: str = ""
+    #: A control form: it asks again what the regulations set, and a measure one of them limits as tightly is told there.
+    repeats: bool = False
     clauses: list[Clause] = field(default_factory=list)
     #: What is known of its clauses: subject, measures and ready conditions, by the clause's id.
     checks: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -104,9 +112,16 @@ class Document:
     def label(self) -> str:
         return self.short or self.name
 
+    @property
+    def sort(self) -> str:
+        """What kind of document it is, in words."""
+        return "Kontrol formu" if self.repeats else KINDS.get(self.kind, KINDS["diger"])
+
     def called(self, clause: Clause) -> str:
         """The clause in a list: a regulation's by its article's name; a plan note's, whose headings stand over many, by
-        its first words."""
+        its first words; a form's by the part it is in."""
+        if self.repeats:
+            return sentence(clause.title).removesuffix(" kontrol formu")
         return clause.title if clause.title and self.kind in ("yonetmelik", "yerel") else clause.opening
 
     def text(self, clause: Clause) -> str:
@@ -347,10 +362,14 @@ def load(folder: Path) -> Document:
         since=about.get("since", ""),
         note=about.get("note", ""),
         place=about.get("place", ""),
+        when=about.get("when", ""),
+        unless=about.get("unless", ""),
+        repeats=about.get("repeats", False),
         checks=json.loads(checks.read_text(encoding="utf-8"))["clauses"] if checks.exists() else {},
         folder=folder,
     )
-    out.clauses = parse((folder / "metin.txt").read_text(encoding="utf-8"), out.id)
+    word = about.get("unit", Clause.word)
+    out.clauses = [replace(c, word=word) for c in parse((folder / "metin.txt").read_text(encoding="utf-8"), out.id)]
     return out
 
 
@@ -364,7 +383,7 @@ def load_all(*folders: Path) -> list[Document]:
         except (OSError, ValueError, KeyError):
             continue
     order = list(KINDS)
-    return sorted(found, key=lambda d: (order.index(d.kind), fold(d.name)))
+    return sorted(found, key=lambda d: (order.index(d.kind), d.repeats, fold(d.name)))
 
 
 def add(folder: Path, path: Path, name: str, kind: str, *, short: str = "", date: str = "") -> Document:

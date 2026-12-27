@@ -40,6 +40,7 @@ INSIDE = [
     ("PAİY 32/2-a", "ışıklık alanı", 4.40, 4.50),
     ("PAİY 34/2", "asansör kabini dar kenarı", 1.10, 1.20),
     ("PAİY 34/2", "asansör kabini alanı", 1.65, 1.80),
+    ("PAİY 34/2", "asansör kapısı", 0.80, 0.90),
     ("PAİY 39/1-b", "bina giriş kapısı", 1.20, 1.50),
     ("PAİY 39/1-c", "daire giriş kapısı", 0.90, 1.00),
     ("PAİY 39/1-c", "banyo ve WC kapısı", 0.80, 0.90),
@@ -68,7 +69,7 @@ TALL = [
 #: be built as the shelter (Sığınak 14), that is left to be looked at.
 CELLAR = [
     ("PAİY 29/3", "bodrum holünün genişliği", 1.10, 1.20),
-    ("PAİY 30/12", "giriş rampasının eğimi", 10, 8.3),
+    ("PAİY 30/12", "giriş rampasının eğimi", 10, 6.25),
     ("Otopark 5/1-h-2", "otopark kapısı", 2.60, 2.75),
     ("Otopark 5/1-h-5", "otopark rampasının eğimi", 22, 20),
     ("BYKHY 48/5-b", "merdiven sayısı", 1, 2),
@@ -94,6 +95,7 @@ PARCEL = (22.00, 24.00)
 SITE = (3.00, 5.00)  # the building's south-west corner on the parcel
 WIDE_PARCEL, WIDE_SITE = (25.40, 32.40), (4.50, 5.00)  # the same of the one with a basement
 MID = W / 2
+LIFT_DOOR = (7.20, 4.25, 8.00, 4.35)  # its two panels slide along the wall
 
 
 def mirrored(box):
@@ -323,7 +325,7 @@ def flats(west: bool, storeys: int) -> str:
 
 
 def cellar_plan(p: Office) -> None:
-    drawn(p, *basement())
+    drawn(p, *basement(), sliding=[LIFT_DOOR])
     steps(p, 18, 3.00)
     for i in range(2):
         x0 = 11.15 + 2.5 * i
@@ -335,9 +337,9 @@ def cellar_plan(p: Office) -> None:
     p.title(W / 2, -4.2, "BODRUM KAT PLANI", "1/50")
 
 
-def drawn(p: Office, walls, doors, windows, rooms) -> None:
+def drawn(p: Office, walls, doors, windows, rooms, sliding=()) -> None:
     """The walls with their openings, and each room's name over its area."""
-    openings = [d[0] for d in doors] + windows
+    openings = [d[0] for d in doors] + windows + list(sliding)
     for ring, holes in shapes(walls, openings):
         p.poly("duvar", ring, holes=())
         for hole in holes:
@@ -346,6 +348,10 @@ def drawn(p: Office, walls, doors, windows, rooms) -> None:
         window(p, box)
     for box, hinge, swing in doors:
         door(p, box, hinge, swing)
+    for x0, y0, x1, y1 in sliding:
+        half, y = (x0 + x1) / 2, (y0 + y1) / 2
+        p.poly("kapi", rect(x0, y - 0.03, half + 0.03, y))
+        p.poly("kapi", rect(half - 0.03, y, x1, y + 0.03))
     for name, rects, (x, y) in rooms:
         area = sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in rects)
         p.text("mahal", (x, y + 0.05), name, 0.18, "bottomCenter")
@@ -365,7 +371,7 @@ def steps(p: Office, risers: int, height: float) -> None:
 
 
 def floor_plan(p: Office, ground: bool, storeys: int) -> None:
-    drawn(p, *storey(ground))
+    drawn(p, *storey(ground), sliding=[LIFT_DOOR])
     steps(p, *((22, 3.90) if ground else (18, 3.00)))
     p.text("mahal", (5.70, 5.27), "DAİRE 1" if ground else f"DAİRE {flats(True, storeys)}", 0.16)
     p.text("mahal", (W - 5.70, 5.27), "DAİRE 2" if ground else f"DAİRE {flats(False, storeys)}", 0.16)

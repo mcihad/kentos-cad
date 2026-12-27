@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Mapping
 from typing import Any
 
+from .access import count_access, read_ways
 from .building import add_totals, read_facts, read_site, written
 from .digital import read_file
 from .escape import read_escape
@@ -31,7 +32,7 @@ _WALLS = ("duvar", "wall", "perde", "bolme")
 #: The subjects read from the file itself, and the ones among them no wall has to be found for.
 _OF_FILE, _FILE_ONLY = {"katman", "pafta", "dosya"}, {"katman", "dosya"}
 #: The subjects that ask about a flat as a whole: its area, its rooms, the way out of it.
-_OF_HOMES = {"kaçış", "otopark", "sığınak", "mahal", "diğer"}
+_OF_HOMES = {"kaçış", "erişilebilirlik", "otopark", "sığınak", "mahal", "diğer"}
 
 
 def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = WHOLE.topics, facts: Mapping[str, str] | None = None) -> Project:
@@ -100,11 +101,14 @@ def read_project(doc: Any, say: Say = lambda _: None, topics: Collection[str] = 
         over = {f.index for f in plans if f.raised}
         project.flags["cikmali"] = any(i.part in over for i in project.of("çıkma"))
     count_homes(project, plans)
+    count_access(project, plans)
     if plans and _OF_HOMES & set(topics):
         say("Daireler ve kaçış yolları ölçülüyor")
         walks = read_homes(copy, project, plans)
         if walks and "kaçış" in topics:
             read_escape(project, plans, walks)
+        if walks and "erişilebilirlik" in topics:
+            read_ways(project, plans, walks)
     drawn = [(i, p, g) for i, (p, g) in enumerate(parts) if p.kind == SITE] or [(i, p, g) for i, p, g, _ in floors[:1]]
     sites = [s for i, p, g in drawn if (s := read_site(project, p, i, g, outlines.get(i)))]
     _projections_to_parcel(project, outlines)

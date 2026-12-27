@@ -19,7 +19,7 @@ from .documents import KINDS, RULES, Clause, Document
 from .expression import Unknown, names_read, reckoned, work_out
 from .learned import Learned, signature
 from .project import MEASURES, Project
-from .rules import AT_LEAST_OP, AT_MOST_OP, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, Outcome, check, kinds_of, measured, metres, settle, told_as, wanted
+from .rules import AT_LEAST_OP, AT_MOST_OP, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, SLACK, Condition, Outcome, check, kinds_of, measured, metres, settle, told_as, wanted
 from .stages import Scope, asks, binds, order, subject
 from .vocabulary import fold, listed, number, within
 
@@ -200,7 +200,7 @@ _WORDS = {"tanimlar", "kisaltmalar", "tanimlar ve kisaltmalar"}
 
 
 def _applies(when: str, names: dict[str, Any]) -> bool:
-    """Whether a paper is asked for in this project; where that is not known it is."""
+    """Whether a paper, or a whole document, is asked for in this project; where that is not known it is."""
     try:
         return not when or bool(work_out(when, names))
     except Unknown:
@@ -215,6 +215,8 @@ def jobs_of(project: Project, documents: list[Document], scope: Scope, method: s
     papers: list[Paper] = []
     names = kinds_of(project)
     for document in documents:
+        if not _applies(document.when, names):
+            continue
         for clause in document.clauses:
             known = document.checks.get(clause.id)
             asked = binds(clause.plain) if document.checks else asks(clause.plain)
@@ -241,6 +243,12 @@ def jobs_of(project: Project, documents: list[Document], scope: Scope, method: s
     jobs.sort(key=lambda j: (order(j.topic), place[id(j.document)]))
     papers.sort(key=lambda p: (order(p.topic), place[id(p.document)]))
     return jobs, [p for p in papers if not _asked_before(papers, p)]
+
+
+def left_out(project: Project, documents: list[Document], scope: Scope) -> list[str]:
+    """What is said of the documents that speak of the subject and are not asked of such a project at all."""
+    names = kinds_of(project)
+    return [f"{d.label} aranmadı: {d.unless}." for d in documents if not _applies(d.when, names) and any(known.get("topic") in scope.topics for known in d.checks.values())]
 
 
 def waiting(jobs: list[Job], papers: list[Paper], method: str) -> list[str]:
@@ -320,9 +328,9 @@ def run(
         left = job.ready or Verdict(job.document, job.clause, REVIEW, by="yok")
         left.note = "Dil modeline sorulamadı."
         take(left)
-    precede(project, count.verdicts)
     order = {(j.document.id, j.clause.id): n for n, j in enumerate(jobs)}
     count.verdicts.sort(key=lambda v: order.get((v.document.id, v.clause.id), 0))
+    precede(project, count.verdicts)
     count.seconds = time.monotonic() - began
     return count
 
@@ -392,7 +400,9 @@ def _settled(ready: Verdict | None, asked: Verdict) -> Verdict:
 def _goes_first(high: Document, low: Document, clause: Clause) -> bool:
     """PAİY 69: a plan goes before a municipality's own regulation, and that before PAİY, but for the articles of PAİY
     neither may change; a rule the institution wrote itself goes before the regulation it is about. No other regulation
-    gives way to them."""
+    gives way to them. A control form gives way to all of them."""
+    if low.repeats:
+        return not high.repeats
     if low.id == "paiy":
         return high.kind in ("plan", "yerel") and clause.article not in FIXED
     return low.kind == "yerel" and (high.kind == "plan" or high.id == RULES != low.id)
@@ -410,22 +420,33 @@ def _same(verdict: Verdict, o: Outcome) -> Outcome | None:
     return next((h for h in asked if h.item and (h.item.id, h.item.label, h.item.storey, h.item.part) == key), None)
 
 
+def _answers(high: Outcome, low: Outcome) -> bool:
+    """Whether a regulation's judgement tells all a control form's would: it asks for as much, and doubts no more."""
+    if high.test is None or high.limit is None or low.limit is None:
+        return False
+    more = high.limit - low.limit if high.test.op == AT_LEAST_OP else low.limit - high.limit if high.test.op == AT_MOST_OP else -abs(high.limit - low.limit)
+    return more >= -SLACK and (low.state != BROKEN or high.state == BROKEN)
+
+
 def precede(project: Project, verdicts: list[Verdict]) -> None:
     """Where two documents limit the same thing, the one that goes first judges it alone: a fault is told once, by the
     limit that binds, and the other's limit is not told as kept beside it. What a language model alone read in that
-    document clears no breach; a person confirms it."""
+    document clears no breach; a person confirms it. A control form keeps what it asks for more tightly than they do, and
+    what two of its questions ask is judged by the first."""
 
     def ready(found: tuple[Verdict, Outcome]) -> bool:
         return found[0].by.startswith("kural") and not found[1].read
 
     rank = list(KINDS)
-    for low in verdicts:
+    for n, low in enumerate(verdicts):
         first = sorted((v for v in verdicts if _goes_first(v.document, low.document, low.clause)), key=lambda v: (rank.index(v.document.kind), v.document.id != RULES))
+        if low.document.repeats:
+            first += [v for v in verdicts[:n] if v.document is low.document]
         left: list[Outcome] = []
         over = ""
         doubted = False
         for o in low.outcomes:
-            found = [(v, h) for v in first if (h := _same(v, o))]
+            found = [(v, h) for v in first if (h := _same(v, o)) and (not low.document.repeats or _answers(h, o))]
             fault = o.state in (BROKEN, REVIEW)
             # The plan's own value, which this clause leaves the word to, stands above them all.
             if not found or fault and o.by_plan and any(h.state == KEPT for _, h in found):
@@ -444,6 +465,6 @@ def precede(project: Project, verdicts: list[Verdict]) -> None:
         low.outcomes = left
         _tell(project, low)
         if over:
-            low.note = f"Aynı ölçüyü {over} belirliyor; önce o uygulanır (PAİY madde 69)."
+            low.note = f"Aynı ölçüyü {over} istiyor; orada denetlendi." if low.document.repeats else f"Aynı ölçüyü {over} belirliyor; önce o uygulanır (PAİY madde 69)."
         if not left:
             low.reason, low.note = low.note, ""

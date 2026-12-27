@@ -70,7 +70,7 @@ def join_storeys(project: Project, floors: list[Floor]) -> None:
 
 def _other_storey(floor: Floor, home: Home, floors: list[Floor]) -> tuple[Floor, Home] | None:
     low, high = _levels(floor)
-    here = _place(floor, home)
+    here = place_on(floor, [ring for r in home.rooms for ring in r.rings])
     own = _own_door(floor, home)
     near = []
     for other in floors:
@@ -80,7 +80,7 @@ def _other_storey(floor: Floor, home: Home, floors: list[Floor]) -> tuple[Floor,
             continue
         for h in other.homes:
             if h.kind == "daire" and (h.of or h.has("mutfak")) and not (own and _own_door(other, h.whole if h.whole in other.homes else h)):
-                near.append((step, distance(here, _place(other, h)), len(near), other, h.whole))
+                near.append((step, distance(here, place_on(other, [ring for r in h.rooms for ring in r.rings])), len(near), other, h.whole))
     return min(near, key=lambda n: n[:3])[3:] if near else None
 
 
@@ -96,9 +96,9 @@ def _own_door(floor: Floor, home: Home) -> bool:
     return False
 
 
-def _place(floor: Floor, home: Home) -> Point:
-    """Where a home lies on its storey, by the storey's own corner: the plans of a sheet stand apart."""
-    box, own = box_of(floor.outline), box_of(p for r in home.rooms for ring in r.rings for p in ring)
+def place_on(floor: Floor, rings: list[list[Point]]) -> Point:
+    """Where a home or a room lies on its storey, by the storey's own corner: the plans of a sheet stand apart."""
+    box, own = box_of(floor.outline), box_of(p for ring in rings for p in ring)
     if box is None or own is None:
         return (0.0, 0.0)
     at = centre(own)

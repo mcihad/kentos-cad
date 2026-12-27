@@ -1,0 +1,12 @@
+{
+  "name": "Yapı Denetimi Uygulama Yönetmeliği, Ek-3 Form-1: Erişilebilirlik Kontrol Formu",
+  "short": "Erişilebilirlik Formu",
+  "kind": "yonetmelik",
+  "source": "RG 5.2.2008/26778; mevzuat.gov.tr derlenmiş metni, son değişiklik RG 12.6.2025/32924; Ek-3 Form-1 (RG 30.5.2019/30789)",
+  "date": "2025-06-12",
+  "unit": "soru",
+  "repeats": true,
+  "when": "known(kat_adedi, 3) > 2 or known(insaat_alani, taban_alani * kat_adedi, 201) > 200",
+  "unless": "bodrumu dışında en çok iki katlı ve yapı inşaat alanı 200 m²’yi geçmeyen müstakil yapı, yapı denetiminin kapsamında değildir (4708 sayılı Kanun madde 1)",
+  "note": "Erişilebilirlik Formu, yapı denetimine bağlı yapıların projesinde doldurulan kontrol formudur (Yapı Denetimi Uygulama Yönetmeliği madde 5 ve 6). Soru numaraları formdaki sıradır."
+}

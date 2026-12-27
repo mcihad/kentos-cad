@@ -122,6 +122,24 @@ def to_first(p: Point, way: Point, rings: Iterable[Sequence[Point]]) -> float:
     return min((t for t in met if t is not None and t > 1e-6), default=math.inf)
 
 
+def crossed(path: Sequence[Point], lines: Iterable[tuple[Point, Point]]) -> list[tuple[float, Point]]:
+    """Where a path crosses each line: how far along it, and the place."""
+    out = []
+    kept = list(lines)
+    gone = 0.0
+    for a, b in zip(path, path[1:], strict=False):
+        long = distance(a, b)
+        if long < 1e-9:
+            continue
+        way = ((b[0] - a[0]) / long, (b[1] - a[1]) / long)
+        for line in kept:
+            t = _crossing(a, way, *line)
+            if t is not None and 0 <= t <= long:
+                out.append((gone + t, (a[0] + way[0] * t, a[1] + way[1] * t)))
+        gone += long
+    return sorted(out)
+
+
 def along(p: Point, way: Point) -> float:
     """How far a point lies in a direction."""
     return p[0] * way[0] + p[1] * way[1]

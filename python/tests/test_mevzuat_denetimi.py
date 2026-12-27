@@ -35,6 +35,7 @@ from mevzuat_denetimi import layer_names  # noqa: E402
 from mevzuat_denetimi import answer as answering  # noqa: E402
 from mevzuat_denetimi.answer import WRITES_REPORT  # noqa: E402
 from mevzuat_denetimi.forms import NONE  # noqa: E402
+from mevzuat_denetimi.reader import read_project  # noqa: E402
 from mevzuat_denetimi.result import Result  # noqa: E402
 from mevzuat_denetimi.rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW  # noqa: E402
 from mevzuat_denetimi.store import About, Store  # noqa: E402
@@ -78,7 +79,9 @@ def sample() -> Any:
 
 def article(text: str) -> tuple[str, str]:
     """“PAİY 23/1-b” and “PAİY madde 23 (1) b” alike: the document's short name, the article with its paragraph where
-    it has any (“Sığınak 8/a” has none)."""
+    it has any (“Sığınak 8/a” has none); a form's by the question's number (“Erişilebilirlik Formu soru 7.3”)."""
+    if asked := re.search(r"soru (\d+(?:\.\d+)+)", text):
+        return text.split()[0], asked[1]
     found = re.search(r"(\d+)(?:\s*[/(]\s*(\d+))?", text)
     assert found, text
     return text.split()[0], f"{found[1]}/{found[2] or ''}"
@@ -199,6 +202,65 @@ class TheSample(Case):
         told = {title: value for title, value, _ in result.measures}
         self.assertEqual((told["Otopark yeri sayısı"], told["Kapalı otopark yeri"], told["Bodrumlar dâhil kat adedi"]), ("6", "2", "7"))
         self.assertFalse([n for n in result.notes if "tutmuyor" in n], "what the sheet writes agrees with what it shows")
+        # Among everything else the accessibility form's papers are told by its parts, not question by question.
+        parts = [p for p in result.papers if p.article.startswith("Erişilebilirlik")]
+        self.assertTrue(any(re.search(r"soru \d+\.\d+(?:, |–)\d+\.\d+", p.article) for p in parts), [p.article for p in parts])
+
+    def test_the_accessibility_stage_answers_the_control_form(self) -> None:
+        host = self.host("mevzuat-ornek-bodrumlu.dwg")
+        host.run("denetle-erisim")
+        result = self.result(host, "erisim")
+
+        def asked(state: str) -> set[str]:
+            return {" ".join(article(f.article)) for f in result.of(state)}
+
+        self.assertEqual(asked(BROKEN), {"PAİY 30/12", *(f"Erişilebilirlik {q}" for q in ("2.3", "2.15", "2.16", "3.4", "3.5", "6.2", "7.3", "7.4"))})
+        self.assertEqual(asked(KEPT), {"PAİY 30/11", "PAİY 34/9", *(f"Erişilebilirlik {q}" for q in ("2.8", "4.2", "4.3", "6.3", "6.5", "6.8", "7.2", "7.5"))})
+        # What a regulation asks as well is told there, and what two questions ask by the first of them.
+        why = {f.clause[1]: f.reason for f in result.of(OUTSIDE) if f.clause[0] == "erisilebilirlik"}
+        self.assertEqual((why["4.4"], why["7.1"]), ("Aynı ölçüyü PAİY, madde 30 (12) istiyor; orada denetlendi.", "Aynı ölçüyü Erişilebilirlik Formu, soru 2.8 istiyor; orada denetlendi."))
+        # What no drawing decides is listed question by question, each with where one looks.
+        papers = [p for p in result.papers if p.article.startswith("Erişilebilirlik")]
+        self.assertTrue(papers and all(p.why and re.fullmatch(r"Erişilebilirlik Formu soru \d+(\.\d+)+", p.article) for p in papers))
+        told = {title: value for title, value, _ in result.measures}
+        self.assertEqual((told["Girişe engelli erişimi"], told["Asansörün durmadığı kat sayısı"]), ("1", "yok"))
+
+
+class ALiftsDoor(Case):
+    """What stands in the gap of a lift's shaft: panels that slide, a leaf that opens outwards, or nothing."""
+
+    def lift(self, draw: Callable[[Any, Any], None]) -> dict[str, Any]:
+        m = sample()
+        pen, cut, plain = m.Office(), m.shapes, m.drawn
+        m.shapes = lambda walls, openings: cut(walls, [*openings, m.LIFT_DOOR])
+        m.drawn = lambda p, *things, sliding=(): plain(p, *things)
+        m.floor_plan(pen, True, 4)
+        draw(m, pen)
+        pen.flush()
+        (lift,) = read_project(pen.doc).of("asansör")
+        return {name.removeprefix("asansor_"): value for name, value in lift.values.items()}
+
+    def test_a_door_that_slides_needs_less_before_it(self) -> None:
+        x0, y0, x1, y1 = sample().LIFT_DOOR
+        half = (x0 + x1) / 2
+
+        def panels(*rings: tuple[float, float, float, float]) -> Callable[[Any, Any], None]:
+            return lambda m, pen: [pen.poly("kapi", m.rect(*r)) for r in rings] and None
+
+        ways: dict[str, tuple[Callable[[Any, Any], None], int]] = {
+            "nothing": (lambda m, pen: None, 0),
+            "a line": (lambda m, pen: pen.line("kapi", (x0, 4.30), (x1, 4.30)), 0),
+            "two panels in the wall": (panels((x0, 4.27, half + 0.02, 4.30), (half - 0.02, 4.30, x1, 4.33)), 0),
+            "two panels in the shaft": (panels((x0 - 0.05, 4.18, half, 4.21), (half - 0.05, 4.21, x1, 4.24)), 0),
+            "a leaf standing open": (lambda m, pen: pen.line("kapi", (x0, y1), (x0, y1 + x1 - x0)), 1),
+            "a leaf with its swing": (lambda m, pen: m.door(pen, m.LIFT_DOOR, "a", +1), 1),
+        }
+        for how, (draw, leaf) in ways.items():
+            with self.subTest(how):
+                own = self.lift(draw)
+                self.assertEqual((own["kapi_kanadi"].amount, own["kapisi"].amount), (leaf, 0.8))
+                self.assertEqual("sürgülü sayıldı" in own["kapi_kanadi"].note, how == "nothing", "what nobody drew is told as taken")
+                self.assertGreater(own["onu_genisligi"].amount, 1.5)
 
 
 class OtherBuildings(Case):
@@ -243,7 +305,7 @@ class OtherBuildings(Case):
         pen.flush()
         return pen
 
-    def passage(self) -> Any:
+    def passage(self, washroom: str = "WC") -> Any:
         """Six shops 5 m deep on both sides of a passage 3 m wide and 29.50 m long, one storey 3.30 m high."""
         m = self.known
         rect, e, wide, deep = m.rect, m.E, 30.0, 13.0
@@ -268,7 +330,7 @@ class OtherBuildings(Case):
             if n < 2:
                 walls += [(x1 - 1.6, 11.0, x1 - 1.5, deep - e), (x1 - 1.5, 11.0, x1, 11.1)]
                 doors.append(((x1 - 1.6, 11.5, x1 - 1.5, 12.3), "a", +1))
-                rooms += [("WC", [(x1 - 1.5, 11.1, x1, deep - e)], (x1 - 0.75, 11.9)), (f"DÜKKÂN {n + 4}", [(x0, 8.2, x1, deep - e)], (x0 + 3.5, 10))]
+                rooms += [(washroom, [(x1 - 1.5, 11.1, x1, deep - e)], (x1 - 0.75, 11.9)), (f"DÜKKÂN {n + 4}", [(x0, 8.2, x1, deep - e)], (x0 + 3.5, 10))]
             else:
                 walls += [(x0 + 1.8, 8.2, x0 + 1.9, deep - e), (x0, 10.2, x0 + 1.8, 10.3)]
                 doors.append(((x0 + 0.4, 8.1, x0 + 1.3, 8.2), "a", +1))
@@ -321,6 +383,8 @@ class OtherBuildings(Case):
             ("PAİY 44/3", "bekçi odasının penceresi", 0, 0),
             ("PAİY 47/1-a", "pasajın iç yüksekliği", 3.15, 3.50),
             ("PAİY 47/1-a", "pasajın uzunluğu", 29.50, 30.00),
+            ("PAİY 48/1", "engelli tuvaleti", 0, 2),
+            ("Otopark 4/1-ı", "engelli otopark yeri", 0, 1),
             ("Otopark 8/1", "otopark yeri sayısı", 0, 7),
         ]
         self.assertEqual(broken(result), faults(own))
@@ -328,6 +392,14 @@ class OtherBuildings(Case):
         looked = {("PAİY", "4/1"), ("PAİY", "42/1"), ("PAİY", "32/9"), ("PAİY", "30/11"), ("BYKHY", "47/1")}
         self.assertEqual((self.told(result, REVIEW), self.told(result, LACKING)), (looked, set()))
         self.assertLessEqual({("PAİY", "29/1"), ("PAİY", "29/3"), ("PAİY", "32/1"), ("PAİY", "30/1"), ("BYKHY", "32/8")}, self.told(result, OUTSIDE))
+
+    def test_a_public_building_s_washrooms_for_the_disabled(self) -> None:
+        result = self.audited(self.passage("ENGELLİ WC"))
+        self.assertNotIn(("PAİY", "48/1"), self.told(result, BROKEN))
+        kept = {f.clause: f.kept for f in result.of(KEPT)}
+        self.assertIn("2 (en az 2)", kept["paiy", "48-1"])
+        self.assertIn("1,50 m (en az 1,50 m)", kept["erisilebilirlik", "8.6"], "a wheelchair turns in it")
+        self.assertIn(("PAİY", "39/1"), self.told(result, BROKEN), "its door is told once, by the regulation")
 
     def test_the_municipality_lets_a_washroom_s_door_be_narrower(self) -> None:
         result = self.audited(self.passage(), "sivas")

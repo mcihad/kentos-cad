@@ -19,11 +19,11 @@ _STOREY, _FLAT = 3.0, 110.0
 _USES: dict[str, tuple[str, ...]] = {
     "konut": ("konut",),
     "dükkânlı konut": ("konut", "ticaret"),
-    "ticaret": ("ticaret",),
+    "ticaret": ("ticaret", "umumi"),
     "umumi bina": ("umumi",),
 }
 #: The uses few rules speak of: a rule is tried on them where it names one, by the last of their kinds.
-_RARE: dict[str, tuple[str, ...]] = {"sanayi": ("sanayi",), "küçük sanayi": ("kucuk_sanayi",), "akaryakıt istasyonu": ("akaryakit",), "konut dışı kentsel çalışma": ("kentsel_calisma",), "pasaj": ("ticaret", "pasaj")}
+_RARE: dict[str, tuple[str, ...]] = {"sanayi": ("sanayi",), "küçük sanayi": ("kucuk_sanayi",), "akaryakıt istasyonu": ("umumi", "akaryakit"), "konut dışı kentsel çalışma": ("kentsel_calisma",), "pasaj": ("ticaret", "umumi", "pasaj"), "genel otopark": ("umumi", "genel_otopark")}
 #: What a building of any use may be or not, as most of them are.
 _MOSTLY = {"ayrik": True, "kose": False, "cikmali": True, "yagmurlama": False}
 
@@ -127,6 +127,12 @@ def outdoes(tight: dict[str, Any], loose: dict[str, Any]) -> bool:
         own is None or other is not None and (other >= own if a["op"] == AT_LEAST_OP else other <= own)
         for own, other in zip(_asked(loose, named), _asked(tight, named), strict=True)
     )
+
+
+def tighter(tight: dict[str, Any], loose: dict[str, Any]) -> bool:
+    """Whether a rule asks for something else than another where both hold: a limit written twice is a repeat."""
+    named = _named(tight, loose)
+    return any(own is not None and other != own for own, other in zip(_asked(loose, named), _asked(tight, named), strict=True))
 
 
 def _covers(wide: Iterable[str], narrow: Iterable[str]) -> bool:

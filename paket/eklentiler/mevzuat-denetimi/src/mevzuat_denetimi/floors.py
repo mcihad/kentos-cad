@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 from .geometry import (
     Point,
@@ -20,6 +21,7 @@ from .geometry import (
     inside,
     middle,
     narrowest,
+    to_first,
     to_ring,
 )
 from .project import AT_LEAST, AT_MOST, Item, Part, Project, Shape, Value
@@ -40,6 +42,9 @@ LIVED = {"yatak odası", "oturma odası", "mutfak", "oda", ""}
 #: The flat of the one who looks after the building: a common part of it, no unit of its own.
 KEEPER, KEEPERS = "kapıcı dairesi", "Kapıcı dairesi"
 _KEEPER = re.compile(r"\bkapici|\bapartman gorevli|\bgorevli (?:daire|konut)")
+#: The washroom one can use in a wheelchair, known by its name.
+ACCESSIBLE = "engelli tuvaleti"
+_ACCESSIBLE = re.compile(r"\bengelli|\bozurlu|\berisilebilir|\beng\b")
 #: What a door leads out of a room to is no way out of it.
 CLOSETS = {"tuvalet", "banyo", "depo", "kiler", "hava bacası", "ışıklık", "asansör"}
 OPEN = "bitişik mahalle arasında duvar yok; alan çizimde yazılandan alındı"
@@ -76,6 +81,11 @@ class Room:
         """Whether it is a room of a flat."""
         return self.home is not None and self.home.kind == "daire"
 
+    @property
+    def accessible(self) -> bool:
+        """Whether it is a washroom one can use in a wheelchair."""
+        return self.kind == "tuvalet" and bool(_ACCESSIBLE.search(fold(self.name)))
+
 
 @dataclass(eq=False)
 class Home:
@@ -109,6 +119,8 @@ class Opening:
     clear: float | None
     ring: list[Point]
     sides: tuple[int | None, int | None] = (None, None)
+    #: Whether a leaf turns in it; none does in a gap and in a sliding door.
+    swings: bool = False
 
 
 def _ring(points: list[dict[str, float]]) -> list[Point]:
@@ -118,7 +130,7 @@ def _ring(points: list[dict[str, float]]) -> list[Point]:
 def _opening(uid: str, data: dict, clear: float | None) -> Opening:
     a, b, c, d = _ring(data["place"])
     form = "passage" if PASSAGE in data.get("style", "") or data.get("form") not in ("door", "window") else data["form"]
-    return Opening(uid, form, data["width"], clear, [a, b, d, c])
+    return Opening(uid, form, data["width"], clear, [a, b, d, c], swings=form == "door" and data.get("operation", "swing") == "swing")
 
 
 def _sides(opening: Opening, rooms: list[Room]) -> tuple[int | None, int | None]:
@@ -148,6 +160,8 @@ class Floor:
         self.outline: list[Point] = []
         #: The flats and the shops.
         self.homes: list[Home] = []
+        #: The stairs' flights.
+        self.flights: list[Flight] = []
         self.storey = part.storey or part.title
 
     def id(self, letter: str) -> str:
@@ -189,6 +203,7 @@ class Floor:
 
     def write(self) -> None:
         """The storey's things with their measures, once it is known whose each room is."""
+        self.flights = _flights(self.treads)
         self._write_rooms()
         self._write_doors()
         self._write_stairs()
@@ -230,7 +245,7 @@ class Floor:
 
     def _through_passages(self) -> None:
         """A piece without a name is a part of the named room it opens to without a door: the hall's arm, the stair's
-        landing. Two named rooms stay two."""
+        landing. Two named rooms stay two, and what a lift opens to is no part of its shaft."""
         while True:
             best = None
             for opening in self.openings:
@@ -238,6 +253,8 @@ class Floor:
                     continue
                 a, b = _sides(opening, self.rooms)
                 if a is None or b is None or a == b or self.rooms[a].kind and self.rooms[b].kind:
+                    continue
+                if "asansör" in (self.rooms[a].kind, self.rooms[b].kind):
                     continue
                 if not self.rooms[a].kind and not self.rooms[b].kind:
                     continue
@@ -335,7 +352,7 @@ class Floor:
             if across:
                 shapes.append(Shape("line", list(across), of=("mahal_dar_kenar",)))
             words = {k: v for k, v in (("ad", room.name), ("mahal_no", room.number)) if v}
-            whose = {"unit": room.unit, "home": room.home.whole.key if room.home and room.lived else "", "side": KEEPER if room.home and room.home.whole.keeper else ""}
+            whose = {"unit": room.unit, "home": room.home.whole.key if room.home and room.lived else "", "side": KEEPER if room.home and room.home.whole.keeper else ACCESSIBLE if room.accessible else ""}
             self.add("M", "mahal", room.name or "Adsız mahal", role=room.kind or "adsız", values=values, shapes=shapes, uids=room.uids, words=words, **whose)
             for name, kind, area_ in room.more:
                 own = {"mahal_alani": Value(area_, note=OPEN), "mahal_penceresi": Value(round(room.windows, 3))}
@@ -362,13 +379,15 @@ class Floor:
         doors = [(o, *(self.rooms[s] if s is not None else None for s in o.sides)) for o in self.openings if o.form == "door"]
         outer = [o for o, a, b in doors if (a is None) != (b is None)]
         for opening, a, b in doors:
+            if any(r is not None and r.kind == "asansör" for r in (a, b)):
+                # A lift's door is measured with the lift.
+                continue
             role, label, unit = self._door_role(a, b)
             if outer == [opening] and not self.common and storey_key(self.storey) == "z":
                 # A house's only way out is its entrance, whatever room it leads into.
                 role, label = "bina girişi", "Bina giriş kapısı"
-            least = opening.clear if opening.clear is not None else opening.width - FRAME
-            value = Value(round(opening.width, 3), AT_MOST, "çizilen açıklık; net genişlik kasa ve kanat payı kadar daha azdır", round(min(least, opening.width - 0.08), 3))
-            self.add("K", "kapı", label, role=role, unit=unit, values={"kapi_genisligi": value}, shapes=[Shape("area", opening.ring)], uids=[opening.uid])
+            side = ACCESSIBLE if role == "tuvalet kapısı" and any(r is not None and r.accessible for r in (a, b)) else ""
+            self.add("K", "kapı", label, role=role, side=side, unit=unit, values={"kapi_genisligi": _clear(opening)}, shapes=[Shape("area", opening.ring)], uids=[opening.uid])
 
     def _door_role(self, a: Room | None, b: Room | None) -> tuple[str, str, str]:
         if a is None or b is None:
@@ -402,16 +421,15 @@ class Floor:
         return "tuvalet kapısı" if room.kind == "tuvalet" else "iç kapı", f"{room.name or 'Mahal'} kapısı", room.unit
 
     # ---- stairs
+    @property
+    def treads(self) -> list[Thing]:
+        """The lines that may be steps: a stair's layer, else what is drawn in the stairs' rooms."""
+        own = [t for t in self.things if t.kind == "line" and layer_role(t.layer) == "stair"]
+        return own or [t for t in self.things if t.kind == "line" and any(r.kind == "merdiven" and r.has(centre(t.box)) for r in self.rooms)]
+
     def _write_stairs(self) -> None:
-        treads = [t for t in self.things if t.kind == "line" and layer_role(t.layer) == "stair"]
-        rooms = [r for r in self.rooms if r.kind == "merdiven"]
-        if not treads:
-            treads = [t for t in self.things if t.kind == "line" and any(r.has(centre(t.box)) for r in rooms)]
-        flights = _flights(treads)
-        if not flights:
-            return
         groups: dict[int, list[Flight]] = defaultdict(list)
-        for flight in flights:
+        for flight in self.flights:
             home = next((i for i, r in enumerate(self.rooms) if r.has(flight.middle)), -1)
             groups[home].append(flight)
         for home, run in groups.items():
@@ -420,6 +438,7 @@ class Floor:
                 "merdiven_kol_genisligi": Value(round(min(f.width for f in run), 3)),
                 "basamak_genisligi": Value(round(min(f.tread for f in run), 3)),
                 "kol_basamak_sayisi": Value(max(f.lines for f in run)),
+                "basamak_farki": _uneven(run),
             }
             words = [w for t in self.things for w in t.words if room is None or room.has(centre(t.box))]
             riser = _riser(words)
@@ -445,7 +464,7 @@ class Floor:
         box = box_of(p for f in run for p in f.ring)
         assert box is not None
         up = run[0].up
-        rings = [ring for room in self.rooms for ring in room.rings] + [o.ring for o in self.openings if o.form == "passage"]
+        rings = self._open
         ways = [centre(b) for o in self.openings if o.form != "window" and home in o.sides and (b := box_of(o.ring))]
         found: dict[str, list[float]] = defaultdict(list)
         for sign, line in ((-1.0, box[up]), (1.0, box[up + 2])):
@@ -460,20 +479,57 @@ class Floor:
                         found[measure].append(depth)
         return {measure: Value(round(min(depths), 3)) for measure, depths in found.items()}
 
+    @property
+    def _open(self) -> list[list[Point]]:
+        """Where nothing stands in the way: the rooms and the gaps between them."""
+        return [ring for room in self.rooms for ring in room.rings] + [o.ring for o in self.openings if o.form == "passage"]
+
     # ---- lifts, light shafts, vents
     def _write_shafts(self) -> None:
         for room in self.rooms:
             shapes = [Shape("area", ring) for ring in room.rings]
             if room.kind == "asansör":
-                note = "çizilen kuyunun ölçüsü; kabin bundan küçüktür"
-                values = {"asansor_dar_kenar": Value(round(room.narrow, 3), AT_MOST, note), "asansor_alani": Value(round(room.net, 3), AT_MOST, note)}
-                self.add("A", "asansör", room.name, role="asansör", values=values, shapes=shapes, uids=room.uids)
+                values = {n: Value(round(v, 3), AT_MOST, "çizilen kuyunun ölçüsü; kabin bundan küçüktür") for n, v in (("asansor_dar_kenar", room.narrow), ("asansor_alani", room.net), ("asansor_uzun_kenar", room.net / max(room.narrow, 0.1)))}
+                door, before = self._lift_door(room)
+                shapes = [replace(s, of=tuple(values)) for s in shapes] + door
+                self.add("A", "asansör", room.name, role="asansör", values=values | before, shapes=shapes, uids=room.uids)
             elif room.kind == "ışıklık":
                 values = {"isiklik_dar_kenar": Value(round(room.narrow, 3)), "isiklik_alani": Value(round(room.net, 3))}
                 self.add("I", "ışıklık", room.name, role="ışıklık", values=values, shapes=shapes, uids=room.uids)
             elif room.kind == "hava bacası":
                 values = {"hava_bacasi_dar_kenar": Value(round(room.narrow, 3)), "hava_bacasi_alani": Value(round(room.net, 3))}
                 self.add("H", "hava bacası", room.name, role="hava bacası", values=values, shapes=shapes, uids=room.uids)
+
+    def _lift_door(self, room: Room) -> tuple[list[Shape], dict[str, Value]]:
+        """A lift's door, drawn with its leaf or as a gap in the wall, and how far it is from there to the wall opposite
+        or to the stair's first step."""
+        index = self.rooms.index(room)
+        doors = [o for o in self.openings if o.form != "window" and index in o.sides and o.sides[0] != o.sides[1]]
+        if not doors:
+            return [], {}
+        door = max(doors, key=lambda o: o.width)
+        note = "kapı kanatlı çizilmiş: dışa açılır" if door.swings else "" if door.form == "door" else "planda kapının kanadı çizilmemiş: sürgülü sayıldı"
+        values = {"asansor_kapisi": _clear(door, parts=not door.swings), "asansor_kapi_kanadi": Value(int(door.swings), note=note)}
+        shapes = [Shape("area", door.ring, of=("asansor_kapisi", "asansor_kapi_kanadi"))]
+        a, b, c, d = door.ring
+        thick = distance(a, b)
+        if thick < 1e-6:
+            return shapes, values
+        # Out of the shaft: the opening's ring goes across the wall from its first corner to its second.
+        out = -1 if door.sides[0] == index else 1
+        way = ((b[0] - a[0]) / thick * out, (b[1] - a[1]) / thick * out)
+        left, right = (b, c) if out > 0 else (a, d)
+        ways = []
+        for share in (0.2, 0.5, 0.8):
+            face = (left[0] + (right[0] - left[0]) * share, left[1] + (right[1] - left[1]) * share)
+            at = (face[0] + 0.01 * way[0], face[1] + 0.01 * way[1])
+            free = 0.01 + min(free_way(at, way, self._open), to_first(at, way, [f.ring for f in self.flights]))
+            ways.append((free, face, (face[0] + free * way[0], face[1] + free * way[1])))
+        free, face, end = min(ways)
+        if free > 0.3:
+            values["asansor_onu_genisligi"] = Value(round(free, 3))
+            shapes.append(Shape("line", [face, end], of=("asansor_onu_genisligi",)))
+        return shapes, values
 
     # ---- projections
     def _write_projections(self) -> None:
@@ -516,6 +572,13 @@ class Floor:
         return {"cikma_alti_yuksekligi": Value(high, note=f"{ground:+.2f} kotundaki tabii zeminden çıkma döşemesinin altına")}
 
 
+def _clear(door: Opening, parts: bool = False) -> Value:
+    """A door's width: its drawn opening is more than what stays free between its frame and its open leaf. Where it
+    slides a panel may stay in the opening; a lift's go clear of it (``parts``)."""
+    least = door.width - FRAME if parts or door.clear is None else door.clear
+    return Value(round(door.width, 3), AT_MOST, "çizilen açıklık; net genişlik kasa ve kanat payı kadar daha azdır", round(min(least, door.width - 0.08), 3))
+
+
 def _length(room: Room) -> Value:
     """How long a passage is: its area by its width. Where it widens on the way that is the most it can be."""
     box = box_of(p for ring in room.rings for p in ring)
@@ -535,6 +598,14 @@ class Flight:
     uids: list[str]
     #: Which way it is climbed: 1 up the sheet, 0 across it.
     up: int
+    #: The least and the most from line to line of the whole run it is a piece of.
+    steps: tuple[float, float]
+
+
+def _uneven(flights: list[Flight]) -> Value:
+    """How much a stair's widest tread is wider than its narrowest, in centimetres; half of one is the drawing's own."""
+    differ = max(f.steps[1] for f in flights) - min(f.steps[0] for f in flights)
+    return Value(round(100 * differ, 1) if differ > 0.005 else 0.0)
 
 
 def _flights(lines: list[Thing]) -> list[Flight]:
@@ -552,6 +623,7 @@ def _flights(lines: list[Thing]) -> list[Flight]:
     out = []
     for (lies, *_), run in rows.items():
         run.sort(key=lambda r: r[0])
+        gaps = [b[0] - a[0] for a, b in pairwise(run)]
         start = 0
         for i in range(1, len(run) + 1):
             step = run[i][0] - run[i - 1][0] if i < len(run) else 0.0
@@ -566,8 +638,17 @@ def _flights(lines: list[Thing]) -> list[Flight]:
             box = box_of(p for _, t, _ in piece for p in t.points)
             assert box is not None
             ring = [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
-            out.append(Flight(min(r[2] for r in piece), tread, len(piece), ring, centre(box), [t.uid for _, t, _ in piece], int(lies == "h")))
+            out.append(Flight(min(r[2] for r in piece), tread, len(piece), ring, centre(box), [t.uid for _, t, _ in piece], int(lies == "h"), _steps(gaps, i - len(piece), i - 1)))
     return out
+
+
+def _steps(gaps: list[float], first: int, last: int) -> tuple[float, float]:
+    """The least and the most of the steps from ``first`` to ``last``, with the ones that go on from them unevenly."""
+    while first > 0 and 0.15 <= gaps[first - 1] <= 0.45:
+        first -= 1
+    while last < len(gaps) and 0.15 <= gaps[last] <= 0.45:
+        last += 1
+    return min(gaps[first:last]), max(gaps[first:last])
 
 
 _RISER = re.compile(r"(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?)", re.IGNORECASE)

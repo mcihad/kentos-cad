@@ -12,7 +12,7 @@ from .building import merge, unseen
 from .coded import Found, check, place
 from .floors import Floor, Home, Room
 from .project import AT_LEAST, Project, Shape, Value
-from .rules import KEPT, LACKING, OUTSIDE, names_of
+from .rules import KEPT, LACKING, OUTSIDE, other_use
 from .vocabulary import fold, opening
 
 #: Parking regulation, Ek-1 row 1: from this gross area up (m²) a dwelling has so many places; the row's words.
@@ -42,7 +42,7 @@ def add_needs(project: Project, floors: list[Floor]) -> None:
     homes = [(h, n) for h, n in every if not h.keeper]
     if not homes:
         return
-    if names_of(project).get("umumi"):
+    if other_use(project):
         project.notes.append("Yapıda konut ve dükkân dışında bir kullanım var: gereken otopark ve sığınak, yönetmeliklerin o kullanım için verdiği satırdan elle bulunur.")
         return
     if any(h.item is None or not h.item.values.keys() & {"daire_brut_alani", "dukkan_brut_alani"} for h, _ in homes):

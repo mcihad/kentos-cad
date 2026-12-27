@@ -15,7 +15,7 @@ from typing import Any
 from . import __version__
 from .audit import METHODS, Count, Job, Paper
 from .auditor import Verdict
-from .documents import KINDS, Document
+from .documents import Document
 from .geometry import box_of
 from .marks import Mark, Picture, marks_of, pictures
 from .project import MEASURES, Project
@@ -110,7 +110,7 @@ class Finding:
     @property
     def article(self) -> str:
         """“PAİY madde 23 (1) b”, “İmar durumu: TAKS”."""
-        return f"{self.document} {self.ref}" if self.ref.startswith("madde") else f"{self.document}: {self.ref}"
+        return _article(self.document, self.ref)
 
     @property
     def measured(self) -> list[tuple[str, ...]]:
@@ -272,13 +272,13 @@ def make(
         say("Genel görünüm işaretleniyor")
         for i, shot in enumerate(pictures(doc, project, _overview(everything), whole=True, side=1900), start=1):
             result.overview.append(_write(folder, f"genel-{i}.png", shot))
-    result.papers = [Left(stage_of(p.topic).id, _article(p.document, p.clause.ref), p.document.called(p.clause), p.clause.plain, p.why) for p in papers]
+    result.papers = _left(papers, whole=scope.id == WHOLE.id)
     result.facts = dict(project.facts)
     if scope.topics & _MEASURED:
         result.measures = _measures(project, scope.topics)
         result.notes = list(project.notes)
     used = {v.document.id for v in count.verdicts} | {p.document.id for p in papers}
-    result.documents = [{"label": d.label, "name": d.name, "kind": KINDS.get(d.kind, ""), "source": d.source, "date": d.date, "since": d.since, "note": d.note} for d in documents if d.id in used]
+    result.documents = [{"label": d.label, "name": d.name, "kind": d.sort, "source": d.source, "date": d.date, "since": d.since, "note": d.note} | ({"form": "evet"} if d.repeats else {}) for d in documents if d.id in used]
     result.method, result.model = METHODS[method], model
     result.cost = {"asked": count.asked, "learned": count.learned, "calls": count.calls, "input": count.tokens[0], "cached": count.tokens[1], "output": count.tokens[2], "seconds": round(count.seconds, 1), "stopped": count.stopped}
     result.save(folder)
@@ -290,8 +290,43 @@ def _rank(topic_id: str, state: int) -> tuple[int, int, int]:
     return next(n for n, s in enumerate(STAGES) if s.id == stage.id), state, order(topic_id)
 
 
-def _article(document: Document, ref: str) -> str:
-    return f"{document.label} {ref}" if ref.startswith("madde") else f"{document.label}: {ref}"
+def _article(label: str, ref: str) -> str:
+    return f"{label} {ref}" if ref.startswith(("madde", "soru", "bölüm")) else f"{label}: {ref}"
+
+
+def _left(papers: list[Paper], whole: bool) -> list[Left]:
+    """The clauses a person looks at. A control form's questions stand one by one in the audit of their own stage; among
+    everything else they are told by its parts, those that are looked at in one place together."""
+    out: list[Left] = []
+    groups: dict[tuple[str, str, str], tuple[Left, list[str]]] = {}
+    for p in papers:
+        own = Left(stage_of(p.topic).id, _article(p.document.label, p.clause.ref), p.document.called(p.clause), p.clause.plain, p.why)
+        if not (whole and p.document.repeats):
+            out.append(own)
+            continue
+        key = (p.document.id, own.title, p.why)
+        if key not in groups:
+            groups[key] = (own, [])
+            own.text = ""
+            out.append(own)
+        left, numbers = groups[key]
+        numbers.append(p.clause.article)
+        left.article = _article(p.document.label, f"{p.clause.word} {numbered(numbers)}")
+        left.text += ("\n" if left.text else "") + f"{p.clause.article} {p.clause.opening}"
+    return out
+
+
+def numbered(numbers: list[str]) -> str:
+    """A form's question numbers, those in a row together: “8.3, 8.4, 8.8–8.14”."""
+    runs: list[list[str]] = []
+    for number in numbers:
+        head, _, last = number.rpartition(".")
+        before, _, end = runs[-1][-1].rpartition(".") if runs else ("", "", "")
+        if runs and head == before and int(last) == int(end) + 1:
+            runs[-1].append(number)
+        else:
+            runs.append([number])
+    return ", ".join(r[0] if len(r) == 1 else f"{r[0]}{'–' if len(r) > 2 else ', '}{r[-1]}" for r in runs)
 
 
 def _write(folder: Path, name: str, shot: Picture) -> Shot:
@@ -310,7 +345,7 @@ def _finding(project: Project, v: Verdict, topic_id: str, today: str) -> Finding
         topic=topic(topic_id).title,
         text=v.document.text(v.clause),
         clause=(v.document.id, v.clause.id),
-        kind=KINDS.get(v.document.kind, ""),
+        kind=v.document.sort,
         quotes=v.quotes,
         reason=v.reason,
         advice=v.advice,
@@ -403,7 +438,7 @@ _DECIDING = frozenset({"kat_adedi", "toplam_kat", "bina_yuksekligi", "yapi_yukse
 #: What one subject's limits are worked out from besides.
 _BESIDE = {
     "çatı": ("cati_egimi", "mahya_yuksekligi"),
-    "erişilebilirlik": ("engelli_erisimi",),
+    "erişilebilirlik": ("engelli_erisimi", "asansorsuz_kat_sayisi", "engelli_tuvaleti_sayisi", "otopark_sayisi", "engelli_otopark"),
     "otopark": ("parsel_alani", "parsel_cephesi", "otopark_sayisi", "gereken_otopark", "gereken_otopark_ust", "on_bahce_otopark", "arka_bahce_otopark", "engelli_otopark", "sarjli_otopark", "kapali_otopark_sayisi", "kapali_otopark_alani"),
     "sığınak": ("siginak_alani", "siginak_kisi_sayisi", "gereken_siginak_alani", "gereken_siginak_ust", "kapali_otopark_alani"),
 }

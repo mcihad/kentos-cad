@@ -251,7 +251,7 @@
      ],
      "op": "en az",
      "limit": 2,
-     "when": "umumi and toplam_kat > 1",
+     "when": "umumi and not ticaret and toplam_kat > 1",
      "advice": "İkinci bir merdiven yerleştirin; iki merdiven birbirinin seçeneği olmalı, yan yana durmamalı.",
      "quote": "aksi belirtilmedikçe, en az 2 çıkış tesis edilmesi ve çıkışların korunmuş olması gerekir"
     }

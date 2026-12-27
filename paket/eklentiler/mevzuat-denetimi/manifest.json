@@ -433,7 +433,7 @@
       {
         "id": "denetle-erisim",
         "title": "Erişilebilirlik denetimi",
-        "description": "Engelli erişimi: rampa, kapı, asansör ve dolaşım: mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
+        "description": "Engellinin kullanacağı rampa, kapı, koridor, merdiven, asansör, tuvalet ve otopark yeri (Erişilebilirlik Kontrol Formu): mevzuata göre denetler, aykırı yerleri maddesi ve ölçüsüyle gösterir.",
         "panel": "denetim",
         "inputs": [
           "kullanim",

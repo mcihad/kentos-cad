@@ -1,0 +1,1394 @@
+{
+ "about": "Erişilebilirlik Kontrol Formu'nun soruları: mimari projeden ölçülebilenlerin metinden okunup elle doğrulanmış koşulları; çizimden okunamayanlarda neye bakılacağı.",
+ "clauses": {
+  "1.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "planlardaki kotlara ve kesite bakılır"
+  },
+  "1.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yalnız idare rampa yapılamayacağını belirlediyse aranır"
+  },
+  "1.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  },
+  "1.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "engelli yerinin girişe uzaklığına vaziyet planında bakılır",
+   "when": "umumi"
+  },
+  "1.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır",
+   "when": "umumi"
+  },
+  "1.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.8": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.9": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.10": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.11": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.12": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "projedeki malzeme ve uygulama notlarına bakılır"
+  },
+  "1.13": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "1.14": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "engelli_otopark"
+   ],
+   "conditions": [
+    {
+     "title": "Engelli otopark yeri",
+     "measure": "engelli_otopark",
+     "op": "en az",
+     "limit": "max(1, floor(otopark_sayisi / 20))",
+     "when": "umumi",
+     "advice": "Girişe ve asansöre en yakın yerlerden her 20’de birini engellilere ayırın.",
+     "quote": "engelli otopark sayısı toplam otopark sayısının 20'de 1’i kadar"
+    },
+    {
+     "title": "Engelli otopark yeri, kalan yerler için",
+     "measure": "engelli_otopark",
+     "op": "en az",
+     "limit": "ceil(otopark_sayisi / 20)",
+     "when": "umumi and known(otopark_sayisi, 0) > 20 and engelli_otopark >= floor(otopark_sayisi / 20)",
+     "doubt": "20’nin katından artan yerler için de bir yer istenip istenmediğini idareye sorun",
+     "quote": "engelli otopark sayısı toplam otopark sayısının 20'de 1’i kadar"
+    }
+   ]
+  },
+  "1.15": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "otopark_genisligi",
+    "transfer_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Engelli otopark yerinin genişliği",
+     "measure": "otopark_genisligi",
+     "roles": [
+      "engelli yeri"
+     ],
+     "op": "en az",
+     "limit": 2.5,
+     "absent": "Çizimde engelli otopark yeri yok",
+     "advice": "Engelli yerini en az 2,50 m genişliğinde çizin.",
+     "quote": "en az 250’şer cm genişliğinde"
+    },
+    {
+     "title": "Tek başına duran engelli yerinin genişliği",
+     "measure": "otopark_genisligi",
+     "roles": [
+      "engelli yeri"
+     ],
+     "op": "en az",
+     "limit": 4.0,
+     "when": "known(transfer_genisligi, -1) < 0 and otopark_genisligi >= 2.499",
+     "absent": "Çizimde engelli otopark yeri yok",
+     "doubt": "yerin yanında en az 1,50 m genişliğinde bir transfer alanı ayrıldıysa toplamı 4,00 m’yi bulur",
+     "advice": "Engelli yerini transfer alanıyla birlikte en az 4,00 m genişliğinde çizin.",
+     "quote": "tek başına konumlandırıldığında en az 400 cm genişliğinde"
+    },
+    {
+     "title": "İki engelli yerinin arasındaki transfer alanı",
+     "measure": "transfer_genisligi",
+     "op": "en az",
+     "limit": 1.5,
+     "absent": "Yan yana iki engelli otopark yeri yok",
+     "advice": "İki engelli yerinin arasında en az 1,50 m transfer alanı bırakın.",
+     "quote": "aradaki transfer alanı en az 150 cm genişliğinde"
+    }
+   ]
+  },
+  "1.16": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "peyzaj ve vaziyet planına bakılır"
+  },
+  "2": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "2.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "planlardaki kotlara ve kesite bakılır"
+  },
+  "2.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yalnız idare rampa yapılamayacağını belirlediyse aranır"
+  },
+  "2.3": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Bina giriş kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "bina girişi"
+     ],
+     "op": "en az",
+     "limit": 1.5,
+     "advice": "Bina giriş kapısını net 1,50 m yapın; çift kanatlıysa bir kanat en az 1,00 m olmalı.",
+     "quote": "bina giriş kapılarında en az 1.50 m, kapıların çift kanatlı olması halinde bir kanat en az 1.00 m"
+    }
+   ]
+  },
+  "2.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  },
+  "2.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "cephe ve doğrama çizimine bakılır"
+  },
+  "2.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "giriş kapısının önündeki alana ve kapının açıldığı yöne planda bakılır"
+  },
+  "2.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "projedeki malzeme ve uygulama notlarına bakılır"
+  },
+  "2.8": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansor_girise_uzaklik"
+   ],
+   "conditions": [
+    {
+     "title": "Asansörün bina girişine uzaklığı",
+     "measure": "asansor_girise_uzaklik",
+     "roles": [
+      "asansör"
+     ],
+     "op": "en çok",
+     "limit": 30.0,
+     "absent": "Yapıda asansör yok",
+     "doubt": "form bu uzaklığı “tercihen” ister; aşılmasının gerekçesine bakın",
+     "advice": "Asansörü girişe yaklaştırın.",
+     "quote": "bina girişinden tercihen en fazla 30 metre mesafede"
+    }
+   ]
+  },
+  "2.9": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansor_yolunda_basamak"
+   ],
+   "conditions": [
+    {
+     "title": "Asansöre giden yoldaki basamak",
+     "measure": "asansor_yolunda_basamak",
+     "roles": [
+      "asansör"
+     ],
+     "op": "en çok",
+     "limit": 0,
+     "absent": "Yapıda asansör yok",
+     "doubt": "yolun yanında rampa ya da platform varsa aykırı değildir",
+     "quote": "engelsiz erişim sağlanmış mıdır"
+    }
+   ]
+  },
+  "2.10": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  },
+  "2.11": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "danışma bankosu varsa ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "2.12": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "planlardaki kotlara ve kesite bakılır"
+  },
+  "2.13": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yalnız idare rampa yapılamayacağını belirlediyse aranır"
+  },
+  "2.14": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "cephe ve doğrama çizimine bakılır"
+  },
+  "2.15": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "mahal_dar_kenar"
+   ],
+   "with": [
+    "2"
+   ],
+   "conditions": [
+    {
+     "title": "Giriş katında ortak hol ve koridorun genişliği",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "kat holü",
+      "bina girişi",
+      "pasaj"
+     ],
+     "op": "en az",
+     "limit": 1.2,
+     "when": "zemin_katta",
+     "absent": "Planlarda ortak hol ya da koridor yok",
+     "needed": "bagimsiz_bolum_sayisi > 1 and known(kat_adedi, 2) > 1",
+     "advice": "Koridoru en dar yerinde en az 1,20 m genişletin.",
+     "quote": "Koridorların net (temiz) genişliği en az 120 cm"
+    },
+    {
+     "title": "Giriş katında iş yerindeki koridorun genişliği",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "hol"
+     ],
+     "op": "en az",
+     "limit": 1.2,
+     "when": "not konut and zemin_katta",
+     "absent": "Planlarda hol ya da koridor yok",
+     "advice": "Koridoru en dar yerinde en az 1,20 m genişletin.",
+     "quote": "Koridorların net (temiz) genişliği en az 120 cm"
+    }
+   ]
+  },
+  "2.16": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "with": [
+    "2"
+   ],
+   "conditions": [
+    {
+     "title": "Giriş katında bağımsız bölüm kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "daire girişi"
+     ],
+     "op": "en az",
+     "limit": 1.0,
+     "when": "zemin_katta",
+     "absent": "Ayrı bir bağımsız bölüm kapısı yok",
+     "needed": "bagimsiz_bolum_sayisi > 1",
+     "advice": "Bağımsız bölümlerin giriş kapılarını net 1,00 m yapın.",
+     "quote": "bağımsız bölüm kapılarında en az 1.00 m"
+    },
+    {
+     "title": "Giriş katında ortak mahal kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "ortak alan kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "when": "zemin_katta",
+     "absent": "Ortak yerlerde kapı yok",
+     "advice": "Ortak yerlerin kapılarını net 0,90 m yapın.",
+     "quote": "diğer mahallerin kapılarında en az 0.90 m"
+    },
+    {
+     "title": "Giriş katında iş yerindeki mahal kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "iç kapı",
+      "tuvalet kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "when": "not konut and zemin_katta",
+     "absent": "İş yerlerinde iç kapı yok",
+     "advice": "Mahal kapılarını net 0,90 m yapın.",
+     "quote": "diğer mahallerin kapılarında en az 0.90 m"
+    }
+   ]
+  },
+  "2.17": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "projedeki malzeme ve uygulama notlarına bakılır"
+  },
+  "3": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "3.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "planlardaki kotlara ve kesite bakılır"
+  },
+  "3.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yalnız idare rampa yapılamayacağını belirlediyse aranır"
+  },
+  "3.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "cephe ve doğrama çizimine bakılır"
+  },
+  "3.4": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "mahal_dar_kenar",
+    "mahal_ic_yuksekligi"
+   ],
+   "with": [
+    "3"
+   ],
+   "conditions": [
+    {
+     "title": "Öbür katlarda ortak hol ve koridorun genişliği",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "kat holü",
+      "bina girişi",
+      "pasaj"
+     ],
+     "op": "en az",
+     "limit": 1.2,
+     "when": "not zemin_katta",
+     "absent": "Planlarda ortak hol ya da koridor yok",
+     "needed": "bagimsiz_bolum_sayisi > 1 and known(kat_adedi, 2) > 1",
+     "advice": "Koridoru en dar yerinde en az 1,20 m genişletin.",
+     "quote": "Koridorların net (temiz) genişliği en az 120 cm"
+    },
+    {
+     "title": "Öbür katlarda iş yerindeki koridorun genişliği",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "hol"
+     ],
+     "op": "en az",
+     "limit": 1.2,
+     "when": "not konut and not zemin_katta",
+     "absent": "Planlarda hol ya da koridor yok",
+     "advice": "Koridoru en dar yerinde en az 1,20 m genişletin.",
+     "quote": "Koridorların net (temiz) genişliği en az 120 cm"
+    },
+    {
+     "title": "Ortak hol ve koridorun baş açıklığı",
+     "measure": "mahal_ic_yuksekligi",
+     "roles": [
+      "kat holü",
+      "bina girişi",
+      "pasaj"
+     ],
+     "op": "en az",
+     "limit": 2.2,
+     "absent": "Planlarda ortak hol ya da koridor yok",
+     "needed": "bagimsiz_bolum_sayisi > 1 and known(kat_adedi, 2) > 1",
+     "advice": "Koridorda sarkan kirişi ya da asma tavanı yükseltin; altında en az 2,20 m kalsın.",
+     "quote": "baş açıklığı 220 cm"
+    }
+   ]
+  },
+  "3.5": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "with": [
+    "3"
+   ],
+   "conditions": [
+    {
+     "title": "Öbür katlarda bağımsız bölüm kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "daire girişi"
+     ],
+     "op": "en az",
+     "limit": 1.0,
+     "when": "not zemin_katta",
+     "absent": "Ayrı bir bağımsız bölüm kapısı yok",
+     "needed": "bagimsiz_bolum_sayisi > 1",
+     "advice": "Bağımsız bölümlerin giriş kapılarını net 1,00 m yapın.",
+     "quote": "bağımsız bölüm kapılarında en az 1.00 m"
+    },
+    {
+     "title": "Öbür katlarda ortak mahal kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "ortak alan kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "when": "not zemin_katta",
+     "absent": "Ortak yerlerde kapı yok",
+     "advice": "Ortak yerlerin kapılarını net 0,90 m yapın.",
+     "quote": "diğer mahallerin kapılarında en az 0.90 m"
+    },
+    {
+     "title": "Öbür katlarda iş yerindeki mahal kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "iç kapı",
+      "tuvalet kapısı"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "when": "not konut and not zemin_katta",
+     "absent": "İş yerlerinde iç kapı yok",
+     "advice": "Mahal kapılarını net 0,90 m yapın.",
+     "quote": "diğer mahallerin kapılarında en az 0.90 m"
+    }
+   ]
+  },
+  "3.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "projedeki malzeme ve uygulama notlarına bakılır"
+  },
+  "4": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "4.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "projedeki malzeme ve uygulama notlarına bakılır",
+   "when": "rampali"
+  },
+  "4.2": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "rampa_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Giriş rampasının genişliği",
+     "measure": "rampa_genisligi",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en az",
+     "limit": 1.0,
+     "absent": "Çizimde giriş rampası yok",
+     "advice": "Rampayı iki kenarının arasında en az 1,00 m genişliğinde yapın.",
+     "quote": "Rampa genişliği en az net (temiz) 100 cm"
+    }
+   ]
+  },
+  "4.3": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "rampa_uzunlugu"
+   ],
+   "conditions": [
+    {
+     "title": "Giriş rampasının kesintisiz uzunluğu",
+     "measure": "rampa_uzunlugu",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en çok",
+     "limit": 9.0,
+     "absent": "Çizimde giriş rampası yok",
+     "doubt": "her 9 m’de en az 1,50 × 1,50 m düz bir dinlenme alanı varsa aykırı değildir",
+     "advice": "Rampayı her 9 m’de 1,50 × 1,50 m düz bir dinlenme alanıyla bölün.",
+     "quote": "Rampa 9 m'den uzun ise her 9 m’de bir"
+    }
+   ]
+  },
+  "4.4": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "rampa_egimi"
+   ],
+   "conditions": [
+    {
+     "title": "Giriş rampasının yüksekliğine göre eğimi",
+     "measure": "rampa_egimi",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en çok",
+     "limit": "100 / 12 if rampa_yuksekligi < 16 else 100 / 14 if rampa_yuksekligi < 51 else 100 / 16 if rampa_yuksekligi <= 100 else 5",
+     "when": "known(rampa_yuksekligi, -1) >= 0",
+     "absent": "Çizimde giriş rampası yok",
+     "advice": "Rampayı uzatarak eğimini düşürün.",
+     "quote": "aşılan yüksekliğe (h) göre rampa eğimi uygun mudur"
+    },
+    {
+     "title": "Giriş rampasının eğimi",
+     "measure": "rampa_egimi",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en çok",
+     "limit": "100 / 12",
+     "when": "known(rampa_yuksekligi, -1) < 0",
+     "absent": "Çizimde giriş rampası yok",
+     "advice": "Rampayı uzatarak eğimini düşürün.",
+     "quote": "aşılan yüksekliğe (h) göre rampa eğimi uygun mudur"
+    },
+    {
+     "title": "Yüksekliği bilinmeyen giriş rampasının eğimi",
+     "measure": "rampa_egimi",
+     "roles": [
+      "giriş rampası"
+     ],
+     "op": "en çok",
+     "limit": 5,
+     "when": "known(rampa_yuksekligi, -1) < 0 and rampa_egimi <= 100 / 12",
+     "absent": "Çizimde giriş rampası yok",
+     "doubt": "yükselme 15 cm’ye kadarsa %8, 50 cm’ye kadarsa %7, 100 cm’ye kadarsa %6 olabilir; rampanın yüksekliğine bakın",
+     "advice": "Rampanın yükselmesine göre eğimini düşürün.",
+     "quote": "aşılan yüksekliğe (h) göre rampa eğimi uygun mudur"
+    }
+   ]
+  },
+  "4.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "rampanın başındaki, sonundaki ve dönüşündeki alana planda bakılır",
+   "when": "rampali"
+  },
+  "4.6": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "4.6.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "4.6.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "4.6.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "4.6.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "4.6.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "4.6.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "4.6.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "rampali",
+   "with": [
+    "4.6"
+   ]
+  },
+  "5": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "5.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kaldırım rampası varsa ayrıntısına bakılır",
+   "with": [
+    "5"
+   ]
+  },
+  "5.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kaldırım rampası varsa ayrıntısına bakılır",
+   "with": [
+    "5"
+   ]
+  },
+  "5.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kaldırım rampası varsa ayrıntısına bakılır",
+   "with": [
+    "5"
+   ]
+  },
+  "5.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kaldırım rampası varsa ayrıntısına bakılır",
+   "with": [
+    "5"
+   ]
+  },
+  "5.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kaldırım rampası varsa ayrıntısına bakılır",
+   "with": [
+    "5"
+   ]
+  },
+  "6": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "6.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "projedeki malzeme ve uygulama notlarına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.2": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "basamak_genisligi"
+   ],
+   "paper": {
+    "when": "known(toplam_kat, 2) > 1",
+    "why": "açık alandaki basamakların ölçüsüne peyzaj planında bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Basamak genişliği",
+     "measure": "basamak_genisligi",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en az",
+     "limit": 0.27,
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1",
+     "advice": "Basamakları en az 27 cm yapın; merdiven evi buna göre uzar.",
+     "quote": "iç mekanda en az 27 cm"
+    }
+   ]
+  },
+  "6.3": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "kol_basamak_sayisi"
+   ],
+   "conditions": [
+    {
+     "title": "Sahanlıksız çıkılan basamak sayısı",
+     "measure": "kol_basamak_sayisi",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en çok",
+     "limit": 12,
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1",
+     "advice": "Kolu bir ara sahanlıkla bölün.",
+     "quote": "En fazla 12 basamakta bir sahanlık"
+    }
+   ]
+  },
+  "6.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.5": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "basamak_yuksekligi"
+   ],
+   "paper": {
+    "when": "known(toplam_kat, 2) > 1",
+    "why": "açık alandaki basamakların ölçüsüne peyzaj planında bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Basamak yüksekliği",
+     "measure": "basamak_yuksekligi",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en çok",
+     "limit": "0.18 if asansorlu else 0.16",
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1",
+     "advice": "Basamak sayısını artırarak rıhtı düşürün.",
+     "quote": "iç mekanda en fazla 16 cm [engelli için ayrıca düzenleme olduğu durumda (rampa, asansör) basamak yüksekliği 18 cm'e kadar çıkabilir]"
+    }
+   ]
+  },
+  "6.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "merdivenin ayrıntı çizimine bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "merdivenin ayrıntı çizimine bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.8": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "basamak_farki"
+   ],
+   "paper": {
+    "when": "known(toplam_kat, 2) > 1",
+    "why": "basamak yüksekliklerinin eşitliğine kesitte bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Basamak genişliklerinin farkı",
+     "measure": "basamak_farki",
+     "roles": [
+      "ortak merdiven"
+     ],
+     "op": "en çok",
+     "limit": 0,
+     "absent": "Yapıda ortak merdiven yok",
+     "needed": "toplam_kat > 1 and bagimsiz_bolum_sayisi > 1",
+     "advice": "Bütün basamakları aynı genişlikte çizin.",
+     "quote": "tüm basamaklar aynı genişlikte (derinlikte)"
+    }
+   ]
+  },
+  "6.9": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.10": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.11": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.12": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.13": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "6.14": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "korkuluk ve küpeşte ayrıntısına bakılır",
+   "when": "known(toplam_kat, 2) > 1"
+  },
+  "7": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "7.1": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansor_girise_uzaklik"
+   ],
+   "with": [
+    "7"
+   ],
+   "conditions": [
+    {
+     "title": "Asansörün bina girişine uzaklığı",
+     "measure": "asansor_girise_uzaklik",
+     "roles": [
+      "asansör"
+     ],
+     "op": "en çok",
+     "limit": 30.0,
+     "when": "not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)",
+     "absent": "Yapıda asansör yok",
+     "doubt": "form bu uzaklığı “tercihen” ister; aşılmasının gerekçesine bakın",
+     "advice": "Asansörü girişe yaklaştırın.",
+     "quote": "bina girişinden tercihen en fazla 30 metre mesafede"
+    }
+   ]
+  },
+  "7.2": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansorsuz_kat_sayisi",
+    "asansorsuz_bodrum_sayisi"
+   ],
+   "with": [
+    "7"
+   ],
+   "conditions": [
+    {
+     "title": "Asansörün durmadığı kat",
+     "measure": "asansorsuz_kat_sayisi",
+     "op": "en çok",
+     "limit": 0,
+     "when": "not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)",
+     "absent": "Yapıda asansör yok",
+     "advice": "Asansörü bütün katlara ulaştırın ve her katın planında çizin.",
+     "quote": "her kata erişim sağlanmakta mıdır"
+    },
+    {
+     "title": "Asansörün inmediği bodrum",
+     "measure": "asansorsuz_bodrum_sayisi",
+     "op": "en çok",
+     "limit": 0,
+     "when": "not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)",
+     "absent": "Yapıda asansör yok",
+     "doubt": "bodrumda bağımsız bölüm, ortak alan ya da eklenti yoksa asansör aranmaz",
+     "advice": "Asansörü bodruma indirin.",
+     "quote": "her kata erişim sağlanmakta mıdır"
+    }
+   ]
+  },
+  "7.3": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansor_kapisi"
+   ],
+   "with": [
+    "7"
+   ],
+   "conditions": [
+    {
+     "title": "Asansör kapısının genişliği",
+     "measure": "asansor_kapisi",
+     "roles": [
+      "asansör"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "when": "not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)",
+     "absent": "Yapıda asansör yok",
+     "scope": "yarı",
+     "advice": "Asansörün kapısını net 0,90 m yapın.",
+     "quote": "kapılarının genişliği en az net (temiz) 90 cm"
+    }
+   ]
+  },
+  "7.4": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansor_dar_kenar",
+    "asansor_uzun_kenar"
+   ],
+   "with": [
+    "7"
+   ],
+   "conditions": [
+    {
+     "title": "Asansör kabininin ölçüleri",
+     "tests": [
+      {
+       "measure": "asansor_dar_kenar",
+       "op": "en az",
+       "limit": 1.2
+      },
+      {
+       "measure": "asansor_uzun_kenar",
+       "op": "en az",
+       "limit": 1.5
+      }
+     ],
+     "roles": [
+      "asansör"
+     ],
+     "when": "not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)",
+     "absent": "Yapıda asansör yok",
+     "scope": "yarı",
+     "advice": "Kuyuyu, kabini 1,20 × 1,50 m olacak biçimde büyütün.",
+     "quote": "kabin ebatları en az net (temiz) 120 cm x 150 cm"
+    }
+   ]
+  },
+  "7.5": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "asansor_onu_genisligi"
+   ],
+   "with": [
+    "7"
+   ],
+   "conditions": [
+    {
+     "title": "Asansör önündeki sahanlık",
+     "measure": "asansor_onu_genisligi",
+     "roles": [
+      "asansör"
+     ],
+     "op": "en az",
+     "limit": "1.50 if known(asansor_kapi_kanadi, 0) else 1.20",
+     "when": "not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)",
+     "absent": "Yapıda asansör yok",
+     "scope": "yarı",
+     "advice": "Asansörün önünü açın.",
+     "quote": "asansör kapısı sürgülü ise en az 1.20 m, asansör kapısı dışa açılan kapı ise en az 1.50 m"
+    }
+   ]
+  },
+  "7.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.8": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.9": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.10": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.11": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.12": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.13": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.14": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "7.15": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "asansör projesine ve kabin ayrıntısına bakılır",
+   "when": "known(asansorlu, 1) and not (konut and kat_adedi <= 4) and not (umumi and kat_adedi <= 1)"
+  },
+  "8": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "8.1": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "engelli_tuvaleti_sayisi"
+   ],
+   "with": [
+    "8"
+   ],
+   "paper": {
+    "when": "umumi",
+    "why": "engelli tuvaletlerinin sayısı ve büyüklüğü yapının kapasitesinden hesaplanır"
+   },
+   "conditions": [
+    {
+     "title": "Engelli tuvaleti",
+     "measure": "engelli_tuvaleti_sayisi",
+     "op": "en az",
+     "limit": 2,
+     "when": "umumi",
+     "advice": "Kadınlar ve erkekler için birer engelli tuvaleti ayırın; planda adını yazın.",
+     "quote": "Binada en az bir kadın, bir erkek olmak üzere erişilebilir tuvalet"
+    }
+   ]
+  },
+  "8.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin bulunduğu kata ve yoluna planda bakılır",
+   "when": "umumi"
+  },
+  "8.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır",
+   "when": "umumi"
+  },
+  "8.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır",
+   "when": "umumi"
+  },
+  "8.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kapının açıldığı yöne planda bakılır",
+   "when": "umumi"
+  },
+  "8.6": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "mahal_dar_kenar"
+   ],
+   "paper": {
+    "when": "known(engelli_tuvaleti_sayisi, 0) > 0 and umumi",
+    "why": "klozet, lavabo ve donatılardan kalan alana yerleşim planında bakılır"
+   },
+   "conditions": [
+    {
+     "title": "Engelli tuvaletinde dönüş alanı",
+     "measure": "mahal_dar_kenar",
+     "roles": [
+      "engelli tuvaleti"
+     ],
+     "op": "en az",
+     "limit": 1.5,
+     "when": "umumi",
+     "absent": "Planlarda engelli tuvaleti yok",
+     "advice": "Tuvaleti, içinde 1,50 m çapında boş bir daire kalacak biçimde büyütün.",
+     "quote": "150 cm çapında manevra alanı"
+    }
+   ]
+  },
+  "8.7": {
+   "topic": "erişilebilirlik",
+   "measures": [
+    "kapi_genisligi"
+   ],
+   "conditions": [
+    {
+     "title": "Engelli tuvaletinin kapısı",
+     "measure": "kapi_genisligi",
+     "roles": [
+      "engelli tuvaleti"
+     ],
+     "op": "en az",
+     "limit": 0.9,
+     "when": "umumi",
+     "absent": "Planlarda engelli tuvaleti yok",
+     "advice": "Kapıyı net 0,90 m yapın.",
+     "quote": "en az net (temiz) genişliği 90 cm"
+    }
+   ]
+  },
+  "8.8": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.9": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.10": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.11": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.12": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.13": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.14": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.15": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.16": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.17": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.18": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "tuvaletin donatı yerleşimine ve ayrıntısına bakılır",
+   "when": "umumi"
+  },
+  "8.19": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yalnız sorunun başında sayılan yapılarda aranır",
+   "when": "umumi"
+  },
+  "9.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.8": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "9.9": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "yönlendirme ve işaret projesine bakılır"
+  },
+  "10.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "10.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "10.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "10.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "10.5": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "10.6": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "10.7": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "elektrik ve yangın algılama projesine bakılır"
+  },
+  "11": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "11.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "cephe ve doğrama çizimine bakılır"
+  },
+  "11.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kapı çizelgesine ve doğrama ayrıntısına bakılır"
+  },
+  "11.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kapı çizelgesine ve doğrama ayrıntısına bakılır"
+  },
+  "11.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "kapı çizelgesine ve doğrama ayrıntısına bakılır"
+  },
+  "12": {
+   "topic": "erişilebilirlik",
+   "how": "ilgisiz",
+   "why": "formun bu bölümünün kime sorulduğu"
+  },
+  "12.1": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  },
+  "12.2": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  },
+  "12.3": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  },
+  "12.4": {
+   "topic": "erişilebilirlik",
+   "how": "belge",
+   "why": "hissedilebilir yüzeylerin planına bakılır",
+   "when": "umumi"
+  }
+ }
+}

@@ -8,6 +8,8 @@
   paketle başka bilgisayara taşır.
 - Parselin genişliği, derinliği ve alanı, su basman, saçak ve çıkma yüksekliği, kapıcı dairesi, bekçi odası, kontrol
   kulübesi, dükkân ve pasaj da denetlenir. Sınırı hesapla bulunan hükümde hesabın kendisi yazar.
+- Erişilebilirlik, ruhsat projesinde doldurulan kontrol formunun 128 sorusuyla denetlenir: 24'ü çizimden ölçülür, öbürleri
+  nereye bakılacağıyla listelenir. Başka yönetmeliğin de istediği ölçü bir kez, o maddeyle yazılır.
 - Hükümleri KentOS'ta seçilen yapay zekâ ajanı yorumlar; hazır kurallar ajansız da çalışır.
 - Eklediğiniz belgenin ölçülü hükümlerinden kural önerilir; **Öneriler** sayfasında onayladığınız hüküm artık yapay zekâya
   sorulmadan denetlenir. Belgenin yeni metni gelince değişmeyen hükümlerin onayı kalır.

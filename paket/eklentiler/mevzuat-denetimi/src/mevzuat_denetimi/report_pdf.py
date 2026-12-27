@@ -147,7 +147,7 @@ class _Page:
         for n, (id, title, words) in enumerate(stages, start=1):
             out += self.stage(id, f"{n}. {title}" if len(stages) > 1 else "Bulgular", words)
         if r.papers:
-            out += [*self.opening("Belgesinden bakılacak hükümler", 200), self.text(report.PAPERS, size=8.5, color=SOFT), self.table(report.papers_table(r))]
+            out += [*self.opening("Belgesinden bakılacak hükümler", 200), self.text(report.papers_note(r), size=8.5, color=SOFT), self.table(report.papers_table(r))]
         if r.measures:
             out += [*self.opening("Çizimden okunanlar"), self.table(report.measured_table(r))]
         out += [self.text(f"• {note}", size=8.5, color=SOFT, before=3, after=2) for note in r.notes]
@@ -187,9 +187,11 @@ class _Page:
         if not mine:
             return []
         broken, doubt, lacking, kept = ([f for f in mine if f.state == state] for state in (BROKEN, REVIEW, LACKING, KEPT))
-        out = self.opening(title, 260 if broken or doubt else 120)
+        notes = report.stage_notes(self.result, id)
+        # What stands under the title and the first rows of its first table go with it.
+        out = self.opening(title, 260 if broken or doubt else 150 + 30 * len(notes))
         out.append(self.text(f"{words}.", size=8.8, color=SOFT))
-        out += [self.text(note, size=8.8, color="#92400E", after=5) for note in report.stage_notes(self.result, id)]
+        out += [self.text(note, size=8.8, color="#92400E", after=5) for note in notes]
         for finding in broken:
             out += self.finding(finding)
         if doubt:

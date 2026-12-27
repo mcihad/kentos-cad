@@ -50,10 +50,11 @@ Hedef: proje imar durumundan başlayarak aşama aşama denetlenir; her belediye 
   Asistan sohbeti; süre ve token ölçülür. Araçların istenince açılması, bağlamın istenmesi ve bağlantı denemesi vardır
   (9523); ilk istek `qwen3` sayımıyla 6.710 token'dır. Gerçek Ollama ile yalnız işlemcide `qwen3:0.6b` denendi; vLLM ve
   LM Studio gerçek sunucuyla denenmedi.
-- [ ] `MEV-03` Erişilebilirlik: İzleme ve Denetleme Yönetmeliği'nin (RG 20.7.2013/28713) formları belge ve kural olur
-  (TS 9111'in metni beklenir, `BIM-22`).
-- [ ] `MEV-04` 1.1.2028'de yürürlüğe girecek Bina Yangın Yönetmeliği (RG 27.11.2026/33443) kendi belgesi ve kurallarıyla
-  gelir; projenin tarihine göre eskisi ya da yenisi uygulanır.
+- [ ] `MEV-03` Erişilebilirlik: kontrol formu denetlenir (9522 §28); çizimden ölçülebilecek kalanlar: girişin önündeki
+  manevra alanı (soru 2.6), engelli yerinin girişe uzaklığı (1.4), tuvalet kapısının açılış yönü (8.5).
+- [ ] `MEV-04` (sıradaki iş) 1.1.2028'de yürürlüğe girecek Bina Yangın Yönetmeliği (RG 27.11.2026/33443) kendi belgesi ve
+  kurallarıyla gelir; ruhsat başvuru tarihine göre eskisi ya da yenisi uygulanır. Ölçüler ve tasarım
+  [okuma notundadır](docs/research/2026-12-27-bina-yangin-yonetmeligi.md); kod yazılmadı.
 - [ ] `MEV-06` Çizimden okuma: dubleks daire, döşemesi çizilmemiş kesit, kotu yazılmamış mahya, çatı planı (PAİY 40/5,
   40/12, 42/2), konut dışı kullanımların otopark sayısı.
 - [ ] `MEV-08` `cad.arch.audit`'in mevzuat kuralları eklentiye geçer; aynı hüküm iki yerde durmaz (`BIM-13` burada biter).

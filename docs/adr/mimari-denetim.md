@@ -112,13 +112,28 @@ günceller, kendi yönetmeliğine uyarlar. Çekirdek yalnız genel yetenek verir
   0,50 × (5 − 4)) × 2 = 13,60 m”. Yalnız alınan değer yazılır: planın kendi ölçüsü varsa o. Kurumun yazdığı formül de
   böyle anlatılır. Parselin ölçüsü bütün parselde gösterilir; dik resmin yazısı, sayfada küçüldüğü kadar büyütülür, en
   çok altı yer işaretli resminki panelin küçük resminde de okunur. (9522)
+- **§28 Erişilebilirlik, kontrol formunun sorularıyla denetlenir.** Belge, Yapı Denetimi Uygulama Yönetmeliği'nin Ek-3
+  Form-1'idir: ruhsat projesinde doldurulan form odur ve TS 9111'in ölçülerini kendisi yazar. (İzleme ve Denetleme
+  Yönetmeliği'nin formu yalnız var olan umumi binalar içindir, alınmadı.) 128 sorunun 24'ü çizimden ölçülür: giriş, hol
+  ve kapılar, giriş rampası, merdiven, asansörün kapısı, kabini, önü ve yolu, engelli tuvaleti ve otopark yeri. Öbürleri
+  nereye bakılacağıyla listelenir. İki kata ve 200 m²'ye kadar olan müstakil yapıda sorulmaz (4708 s. K. 1). (9522)
+  - Form yönetmeliği yineler: aynı ölçüyü en az onun kadar isteyen madde varsa bulgu o maddeyle, iki sorusu aynı şeyi
+    soruyorsa ilkiyle bir kez yazılır. Aşama tek başına denetlenince hepsi formun sorusuyla söylenir.
+  - “Umumi bina” PAİY 4/1-jjjj'dedir: iş hanı, büro, pasaj, çarşı, okul, otel… umumidir; konutu olan yapı değildir.
+    Rampada %15 ve yolda 6,50 m (Otopark 5/1-h) yalnız umumi otoparkındır; umumi binanın kendi otoparkına uygulanmaz.
+  - Giriş rampasının sınırı yüksekliğinden bulunur (PAİY 30/12); yüksekliği, uzunluğu ile yazılı eğiminin çarpımıdır.
+    9 m'den uzun rampada arada sahanlık olur, yüksekliği bilinmez: her yükseklikte dik olan aykırıdır, öbürü incelenir.
+  - Asansörün kapısı ve önü asansöründür, kapılar arasında sayılmaz. Panelleri çizilen kapı sürgülüdür, önünde 1,20 m
+    yeter; kanatlı kapı 1,50 m ister. Hiçbiri çizilmemişse sürgülü sayılır ve bu yazılır. Birden çok asansörde her
+    katta yarısı, en az biri yeter. (8048)
 
 Kanıt: `samples/mevzuat_ornek.py` üç yapı çizer ve her birinin bilinen aykırılıklarını yazar; tam denetim hepsini bulur,
-başka aykırılık bulmaz. Dört katlısında 18 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan
+başka aykırılık bulmaz. Dört katlısında 19 ölçü ve 7 dijital proje kuralı; 9 katlısında yangın, otopark ve sığınaktan
 sekiz ölçü daha; bodrumlusunda (kapalı otopark, sığınak, iki rampa) ilkinin iç ölçüleri ve sekiz ölçü. Kurum Sivas olunca
 ilkinin yan bahçesi yalnız belediyenin maddesiyle söylenir, arka bahçesi de kalır (6,60 m; istenen h/2 = 6,75 m).
 Sınama iki yapı daha çizer: köşe başında kapıcı daireli ve kulübeli ev, pasajlı tek katlı dükkânlar. İkisinde de bilinen
-aykırılıklar bulunur, başkası bulunmaz; Sivas'ta dükkânın 0,80 m'lik tuvalet kapısı aykırı değildir (39/1). Tam
+aykırılıklar bulunur, başkası bulunmaz; Sivas'ta dükkânın 0,80 m'lik tuvalet kapısı aykırı değildir (39/1). Pasajda iki
+engelli tuvaleti ve bir engelli yeri aranır. Asansör kapısı altı ayrı biçimde çizilip okunur. Tam
 denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5 sn'ye indi.
 
 | İş | MCP | Asistan | Python | Eklenti |
@@ -130,16 +145,19 @@ denetim (resimler ve PDF dahil) i5-13500'de, yayın derlemesinde 11,1 sn'den 5,5
 
 Yeni ölçü ve hükümler aynı denetim komutlarından geçer: kanalların durumu değişmez, kurum onları kendi kuralında da kullanır.
 
-Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 41 (20), Sivas 42 (25), BYKHY 20 (22), Otopark 12 (8), Sığınak
-3 (5). İkisinde de son eklenenler 6/2–4, 39/6, 41/2, 42/1, 42/3, 44/1–4 ve 47/1; PAİY'de su basman (4/1-yyy), Sivas'ta
-dükkânın tuvaleti (29/9-a).
+Hazır kural (yanında belgesinden bakılan) sayısı: PAİY 44 (20), Sivas 45 (24), BYKHY 20 (22), Otopark 12 (8), Sığınak
+3 (5), Erişilebilirlik Formu 24 (109). İki imar yönetmeliğinde son eklenenler 34/8, 34/9 ve 48/1; asansörün kapısı ve önü
+34/2'de, giriş rampasının yüksekliğine göre eğimi 30/12'dedir.
 
 Kaynaklar: PAİY (RG 3.7.2017/30113, son değişiklik RG 24.12.2026/33470), BYKHY (RG 19.12.2007/26735, son değişiklik
 RG 1.7.2025/32943), [Otopark Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.24408.pdf) ve
 [Ek-1'i](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.24408-Ek.docx) (RG 22.2.2018/30340, son değişiklik
 RG 27.12.2025/33120), [Sığınak Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.4883.pdf)
 (RG 25.8.1988/19910, son değişiklik RG 7.11.2025/33070), Dijital Proje Yönetmeliği ve ekleri (RG 5.8.2026/33331), Sivas
-Belediyesi İmar Yönetmeliği (RG 10.11.2022/32009, değişiklik RG 16.5.2026/33255).
+Belediyesi İmar Yönetmeliği (RG 10.11.2022/32009, değişiklik RG 16.5.2026/33255),
+[Yapı Denetimi Uygulama Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11951&MevzuatTur=7&MevzuatTertip=5)
+Ek-3 Form-1 (RG 5.2.2008/26778, form RG 30.5.2019/30789, son değişiklik RG 12.6.2025/32924),
+[4708 sayılı Kanun](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.4708.htm) 1. madde.
 
 ## Yapı yönetmeliği
 

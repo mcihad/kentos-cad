@@ -516,10 +516,11 @@ fn in_column(c: &ColumnFields, p: V, tol: f64) -> bool {
 }
 
 /// The KentOS type an opening read is made with: a door as wide as Kapı 80 or 90 (the nearer), İki kanatlı kapı 140
-/// with two leaves; a window Pencere 120; a bare opening Boşluk 100.
+/// with two leaves, Sürme kapı 160 when it slides; a window Pencere 120; a bare opening Boşluk 100.
 fn type_of(o: &read::Opening) -> OpeningTypeDef {
     let width = o.to - o.from;
     let id = match o.form {
+        read::Form::Door if o.slides => "kentos-surme-kapi-160",
         read::Form::Door if o.leaves == 2 => "kentos-iki-kanatli-kapi-140",
         read::Form::Door if width < 0.85 => "kentos-kapi-80",
         read::Form::Door => "kentos-kapi-90",
@@ -780,7 +781,8 @@ fn check(doc: &Document, input: &ArchRecognize) -> Result<Work, Stop> {
     for (k, o) in read.openings.iter().enumerate() {
         let (host, wall) = &work.walls[o.wall];
         let kind = type_of(o);
-        // A door's swing says its leaves, hinge, side and angle; a window and a bare opening keep their type's.
+        // A door's swing says its leaves, hinge, side and angle, its panels how many slide; a window and a bare opening
+        // keep their type's.
         let door = o.form == read::Form::Door;
         let n = NewOpening {
             host: host.to_string(),

@@ -181,6 +181,7 @@ fn a_door_s_swing_makes_its_gap_a_door_hinged_where_the_arc_turns() {
             hand: End::Start,
             side: Side::Left,
             swing: None,
+            slides: false,
         }]
     );
     assert!(r.used.contains(&leaf) && r.used.contains(&swing));
@@ -294,14 +295,43 @@ fn a_door_without_its_swing_is_known_by_its_panels_or_its_open_leaf() {
     room(&mut d, &gap, &[], &gap, &[]);
     d.line((1.0, -0.02), (1.47, -0.02), Role::Door);
     d.line((1.43, 0.02), (1.9, 0.02), Role::Door);
-    let r = recognize(&d.lines, &Options::default());
-    assert_eq!(r.openings[0].form, Form::Door);
-    // A leaf standing open at its jamb, its arc not drawn.
+    let kind = |d: &Draw| {
+        let r = recognize(&d.lines, &Options::default());
+        let o = r.openings[0];
+        (o.form, o.slides, o.leaves)
+    };
+    assert_eq!(kind(&d), (Form::Door, true, 2));
+    // The same with each panel's outline, and one panel over the whole gap.
+    let mut d = Draw::new();
+    room(&mut d, &gap, &[], &gap, &[]);
+    for (x0, x1, y0, y1) in [(1.0, 1.47, -0.04, 0.0), (1.43, 1.9, 0.0, 0.04)] {
+        for y in [y0, y1] {
+            d.line((x0, y), (x1, y), Role::Door);
+        }
+        for x in [x0, x1] {
+            d.line((x, y0), (x, y1), Role::Door);
+        }
+    }
+    assert_eq!(kind(&d), (Form::Door, true, 2));
+    let mut d = Draw::new();
+    room(&mut d, &gap, &[], &gap, &[]);
+    d.line((1.0, -0.02), (1.9, -0.02), Role::Door);
+    d.line((1.0, 0.02), (1.9, 0.02), Role::Door);
+    assert_eq!(kind(&d), (Form::Door, true, 1));
+    // A folding door's panels, aslant between the wall's faces: a door, not one that slides.
+    let mut d = Draw::new();
+    room(&mut d, &gap, &[], &gap, &[]);
+    for k in 0..4 {
+        let (x, up) = (1.0 + 0.225 * f64::from(k), k % 2 == 0);
+        let (y0, y1) = if up { (-0.08, 0.08) } else { (0.08, -0.08) };
+        d.line((x, y0), (x + 0.225, y1), Role::Door);
+    }
+    assert_eq!(kind(&d), (Form::Door, false, 1));
+    // A leaf standing open at its jamb, its arc not drawn: it swings.
     let mut d = Draw::new();
     room(&mut d, &gap, &[], &gap, &[]);
     d.line((1.0, 0.1), (1.0, 1.0), Role::Door);
-    let r = recognize(&d.lines, &Options::default());
-    assert_eq!(r.openings[0].form, Form::Door);
+    assert_eq!(kind(&d), (Form::Door, false, 1));
 }
 
 #[test]
@@ -548,6 +578,7 @@ fn a_door_s_swing_over_a_wall_s_running_faces_opens_it_from_its_frames() {
             hand: End::Start,
             side: Side::Left,
             swing: None,
+            slides: false,
         }]
     );
     assert!(r.used.contains(&swing));

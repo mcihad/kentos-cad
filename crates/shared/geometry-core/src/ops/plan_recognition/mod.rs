@@ -12,8 +12,9 @@
 //!   of one band along its line are a piece; a band whose pieces are together no longer than it is wide is no wall
 //!   (the two jambs of a narrow opening, a column drawn as lines).
 //! - **What breaks a band.** Between two pieces of one band, in this order: a face running on is a joint; a door's
-//!   swing (an arc about a jamb as wide as the gap, or two about both as wide as half of it) or a window's lines
-//!   along it is that opening; a column, or another wall crossing or meeting it there, is a joint; a gap no wider
+//!   swing (an arc about a jamb as wide as the gap, or two about both as wide as half of it), its panels along the
+//!   wall (it slides) or a window's lines along it is that opening; a column, or another wall crossing or meeting it
+//!   there, is a joint; a gap no wider
 //!   than `max_opening` with nothing in it is a bare opening, a narrower one than 0.3 m a slip of the pen (the wall
 //!   runs on); a wider one ends the wall. A joint's wall runs through. Where the faces run on, a window's lines between
 //!   them (two at least, overlapping) or a door's swing about a point of the wall, its leaf closing along it, is an
@@ -162,7 +163,7 @@ pub struct Opening {
     pub from: f64,
     pub to: f64,
     pub form: Form,
-    /// A door's leaves: two when it swings from both jambs.
+    /// A door's leaves: two when it swings from both jambs, as many as its panels when it slides.
     pub leaves: u8,
     /// A door's hinge jamb.
     pub hand: End,
@@ -170,6 +171,8 @@ pub struct Opening {
     pub side: Side,
     /// A door's swing in degrees, when its arc's is not 90°.
     pub swing: Option<f64>,
+    /// Whether it is a door that slides: its panels lie along the wall, no arc and no open leaf drawn.
+    pub slides: bool,
 }
 
 /// The plan read: its walls in the order of their first line, their openings by wall and along it, and the sources
@@ -545,6 +548,7 @@ struct Found {
     hand: End,
     side: Side,
     swing: Option<f64>,
+    slides: bool,
 }
 
 /// A wall before it meets the others: its class, faces, extent along its frame, first line and openings.
@@ -663,6 +667,7 @@ impl Plan<'_> {
                 hand: End::Start,
                 side: Side::Left,
                 swing: None,
+                slides: false,
             });
         }
         Gap::End
@@ -732,15 +737,18 @@ impl Plan<'_> {
             found.push((k, start, a.r / span, side));
         }
         if found.is_empty() {
-            return self.leaf(f, (lo, hi), (t0, t1)).then_some(Found {
-                t0,
-                t1,
-                form: Form::Door,
-                leaves: 1,
-                hand: End::Start,
-                side: Side::Left,
-                swing: None,
-            });
+            return self
+                .leaf(f, (lo, hi), (t0, t1))
+                .map(|(leaves, slides)| Found {
+                    t0,
+                    t1,
+                    form: Form::Door,
+                    leaves,
+                    hand: End::Start,
+                    side: Side::Left,
+                    swing: None,
+                    slides,
+                });
         }
         // A leaf of two is about half the gap.
         let starts: Vec<&(usize, bool, f64, Side)> =
@@ -777,14 +785,16 @@ impl Plan<'_> {
             hand,
             side,
             swing: ((sweep - 90.0).abs() > 1.0).then(|| round_half_up(sweep)),
+            slides: false,
         })
     }
 
-    /// Whether a door without a swing is drawn in the gap: its panels lie along the wall over at least half of it (a
-    /// sliding or a folding door), or its open leaf, about as long as the gap, stands at a jamb. The leaf of the door
-    /// beside a passage does neither.
-    fn leaf(&self, f: &Frame, (lo, hi): (f64, f64), (t0, t1): (f64, f64)) -> bool {
+    /// A door without a swing drawn in the gap: its leaves, and whether they slide. Its panels lie along the wall over at
+    /// least half of it (a folding door's cover it too, aslant), or its open leaf, about as long as the gap, stands at a
+    /// jamb. The leaf of the door beside a passage does neither.
+    fn leaf(&self, f: &Frame, (lo, hi): (f64, f64), (t0, t1): (f64, f64)) -> Option<(u8, bool)> {
         let span = t1 - t0;
+        let parallel = sin(self.o.angle * PI / 180.0);
         let near = (lo - HINGE, hi + HINGE);
         let at_jamb = |p: Vec2| {
             let (t, rho) = (f.t(p), f.rho(p));
@@ -796,25 +806,46 @@ impl Plan<'_> {
             // A leaf standing just outside the jamb is another door's, in the wall that ends there.
             let tol = self.o.tol;
             let inside = (t0 - tol, t1 + tol, lo - span, hi + span);
-            if (0.7 * span..=1.15 * span).contains(&long)
+            // Shut, or a panel that slides: along the wall.
+            let along = long > tol && (dot(sub(s.b, s.a), f.n) / long).abs() <= parallel;
+            if !along
+                && (0.7 * span..=1.15 * span).contains(&long)
                 && (at_jamb(s.a) || at_jamb(s.b))
                 && clip(f, s.a, s.b, inside).is_some()
             {
-                return true;
+                return Some((1, false));
             }
             if let Some((a, b)) = clip(f, s.a, s.b, (t0, t1, near.0, near.1)) {
                 let (ta, tb) = (f.t(s.a), f.t(s.b));
                 let (a, b) = (ta + (tb - ta) * a, ta + (tb - ta) * b);
-                panels.push((minimum(a, b), maximum(a, b)));
+                panels.push((minimum(a, b), maximum(a, b), along));
             }
         }
         panels.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
-        let (mut covered, mut reached) = (0.0, t0);
-        for (a, b) in panels {
-            covered += maximum(b - maximum(a, reached), 0.0);
-            reached = maximum(reached, b);
+        // Whether they cover half the gap: all of them, or the ones along the wall alone.
+        let half = |straight: bool| {
+            let (mut covered, mut reached) = (0.0, t0);
+            for &(a, b, _) in panels.iter().filter(|p| p.2 || !straight) {
+                covered += maximum(b - maximum(a, reached), 0.0);
+                reached = maximum(reached, b);
+            }
+            covered >= 0.5 * span
+        };
+        if !half(false) {
+            return None;
         }
-        covered >= 0.5 * span
+        if !half(true) {
+            return Some((1, false));
+        }
+        // A panel's two faces lie over each other; the next panel begins where the one before is more than half past.
+        let (mut leaves, mut middle) = (0_u8, t0);
+        for &(a, b, _) in panels.iter().filter(|p| p.2 && p.1 - p.0 > 0.15 * span) {
+            if leaves == 0 || a >= middle {
+                leaves = leaves.saturating_add(1);
+                middle = (a + b) / 2.0;
+            }
+        }
+        Some((leaves.clamp(1, 4), true))
     }
 
     /// The openings drawn over a wall whose faces run on (a door's or a window's block masking them with a wipeout),
@@ -873,6 +904,7 @@ impl Plan<'_> {
                     hand: End::Start,
                     side: Side::Left,
                     swing: None,
+                    slides: false,
                 });
             }
         }
@@ -930,6 +962,7 @@ impl Plan<'_> {
                     Side::Right
                 },
                 swing: ((sweep - 90.0).abs() > 1.0).then(|| round_half_up(sweep)),
+                slides: false,
             });
         }
         d.openings.sort_by(|x, y| x.t0.total_cmp(&y.t0));
@@ -963,6 +996,7 @@ impl Plan<'_> {
             hand: End::Start,
             side: Side::Left,
             swing: None,
+            slides: false,
         })
     }
 }
@@ -1067,6 +1101,7 @@ pub fn recognize(lines: &Lines, o: &Options) -> Recognized {
                 hand: found.hand,
                 side: found.side,
                 swing: found.swing,
+                slides: found.slides,
             });
         }
     }

@@ -147,6 +147,8 @@ class Approved(unittest.TestCase):
         self.assertIn("en az 5,00 m", found["1", 0])
         two.checks["2"]["how"] = "ilgisiz"
         self.assertEqual(approving.against(two), {}, "a clause left out speaks against nothing")
+        again = document(text, {"1": {"rules": [dict(SIDE)]}, "2": {"rules": [rule("cekme_mesafesi", 3.0, roles=["yan"], title="Komşuya uzaklık")]}})
+        self.assertEqual(approving.against(again), {}, "a limit written twice is a repeat")
 
     def test_the_documents_of_the_extension_do_not_contradict_themselves(self) -> None:
         for shipped in load_all(SHIPPED):

@@ -22,6 +22,9 @@ SHORT, LONG = (1.8, 4.0), (4.0, 7.0)
 ONE_CAR = 2.40 * 4.90
 #: How far apart two places of one row may stand.
 ROW = 0.35
+#: What lies between two places of the disabled is their transfer strip while no car's own place (5/1-h-8) would fit
+#: there; farther apart each stands alone.
+TRANSFER = 2.40
 
 PLAIN, DISABLED, ELECTRIC = "otopark yeri", "engelli yeri", "elektrikli araç yeri"
 _LABELS = {PLAIN: "Otopark yeri", DISABLED: "Engelli otopark yeri", ELECTRIC: "Elektrikli araç yeri"}
@@ -51,10 +54,15 @@ class Place:
 
     def beside(self, other: Place) -> bool:
         """Whether the two stand side by side in one row."""
+        between = self.between(other)
+        return between is not None and abs(between) < ROW
+
+    def between(self, other: Place) -> float | None:
+        """How much of the way across a row lies between two places of it; none where they stand in no row."""
         a, b = max(edges(self.ring), key=lambda e: distance(*e))
         u = ((b[0] - a[0]) / distance(a, b), (b[1] - a[1]) / distance(a, b))
         step = (other.at[0] - self.at[0], other.at[1] - self.at[1])
-        return abs(along(step, u)) < 0.5 * self.long and abs(abs(along(step, (-u[1], u[0]))) - (self.wide + other.wide) / 2) < ROW
+        return abs(along(step, (-u[1], u[0]))) - (self.wide + other.wide) / 2 if abs(along(step, u)) < 0.5 * self.long else None
 
 
 def read_places(copy: Any, project: Project, sites: list[Site], floors: list[Floor], serial: dict[str, int]) -> None:
@@ -183,6 +191,10 @@ def _write(project: Project, number: int, place: Place, part: int, storey: str, 
     shapes = [Shape("area", place.ring)]
     if place.sized:
         values = {"otopark_genisligi": Value(round(place.wide, 3)), "otopark_uzunlugu": Value(round(place.long, 3))}
+        # Of two for the disabled side by side, one has the other's transfer strip.
+        others = [g for o in row if o is not place and o.role == DISABLED and o.sized and (g := place.between(o)) is not None and -ROW < g < TRANSFER]
+        if place.role == DISABLED and others:
+            values["transfer_genisligi"] = Value(round(max(0.0, min(others)), 3))
     streets = [g.shapes[1].points for g in gardens or [] if g.role == "ön"]
     solid = site.building if site else []
     if place.sized and any(place.beside(o) for o in row if o is not place) and (way := _in_front(place, row, [r for r in around if len(r) > 2], streets, solid)):
@@ -254,9 +266,10 @@ def _count(project: Project, count: Counter[str], loose: bool, roofed: float, sh
             if n != drawn:
                 project.notes.append(f"{opening(f'{of} otopark'.strip())} yeri çizimde {n} yazılı, çizilen {drawn}: ikisi birbirini tutmuyor.")
     values = {"otopark_sayisi": total}
-    if found:
+    none = not total.amount and not total.bound
+    if found or none:
         values |= {"engelli_otopark": Value(count[DISABLED]), "sarjli_otopark": Value(count[ELECTRIC])}
-    if site is not None and (found or not total.amount and not total.bound):
+    if site is not None and (found or none):
         values |= {"on_bahce_otopark": Value(count["ön"]), "arka_bahce_otopark": Value(count["arka"])}
     if count["kapalı"] or roofed:
         values |= {"kapali_otopark_sayisi": Value(count["kapalı"], AT_LEAST if loose else ""), "kapali_otopark_alani": Value(round(roofed, 2))}

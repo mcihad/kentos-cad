@@ -10,7 +10,7 @@ from typing import Any
 
 from .expression import Unknown, work_out
 from .project import AT_LEAST, AT_MOST, MEASURES, Item, Project, Value
-from .vocabulary import fold, listed, number, within
+from .vocabulary import fold, listed, number, storey_key, within
 
 AT_LEAST_OP, AT_MOST_OP, BETWEEN, PRESENT = "en az", "en çok", "arasında", "var"
 #: How near to a limit still keeps it: a millimetre, what a drawing's own coordinates are good for.
@@ -33,6 +33,7 @@ class Condition:
     tests: list[Test]
     roles: list[str] = field(default_factory=list)
     #: “her”: each item keeps it. “daire”: each flat has at least one that keeps all the tests. “bina”: the building has.
+    #: “yarı”: on each storey half of them keep all the tests, and one at the least.
     scope: str = "her"
     when: str = ""
     #: The plan's own value that goes before this limit, by its name among the project's facts.
@@ -98,11 +99,13 @@ class Outcome:
 
 
 def metres(value: float, unit: str) -> str:
-    """A measure as Turkish writes it: “2,60 m”, “1.248,40 m²”, “%33,3”, “0,385”, “4”."""
+    """A measure as Turkish writes it: “2,60 m”, “1.248,40 m²”, “%33,3”, “%6,25”, “0,385”, “4”."""
     if unit == "adet" and float(value).is_integer():
         return f"{int(value)}"
     if unit == "%":
-        return _written(value, unit, 0 if abs(value - round(value)) < 0.05 else 1)
+        # A ramp's slope is asked to a hundredth (100/16), a roof's is not.
+        fine = abs(value) < 10 and abs(value * 10 - round(value * 10)) > 0.05
+        return _written(value, unit, 2 if fine else 0 if abs(value - round(value)) < 0.05 else 1)
     places = 1 if unit == "cm" else 3 if unit != "m²" and abs(value * 100 - round(value * 100)) > 0.05 else 2
     return _written(value, unit, places)
 
@@ -112,17 +115,21 @@ def _written(value: float, unit: str, places: int) -> str:
     return f"%{figure}" if unit == "%" else f"{figure} {unit}".strip()
 
 
+#: The units of what can be there or not: how many, how large, how much apart.
+_NONE = ("adet", "m²", "cm")
+
+
 def told_as(measure: str, value: float) -> str:
-    """A measured value in words; a count or an area of nothing is “yok”."""
+    """A measured value in words; a count, an area or a difference of nothing is “yok”."""
     unit = MEASURES[measure].unit
-    return "yok" if not value and unit in ("adet", "m²") else metres(value, unit)
+    return "yok" if not value and unit in _NONE else metres(value, unit)
 
 
 def wanted(test: Test, limit: float, high: float | None = None) -> str:
     unit = MEASURES[test.measure].unit if test.measure in MEASURES else ""
     if test.op == PRESENT:
         return "bulunmalı"
-    if test.op == AT_MOST_OP and unit == "adet" and not limit:
+    if test.op == AT_MOST_OP and unit in _NONE and not limit:
         return "olmamalı"
     if test.op == BETWEEN and high is not None:
         return f"{metres(limit, unit)} – {metres(high, unit)}"
@@ -165,6 +172,24 @@ PLAN_NAMES = {
 
 #: The uses that are no dwelling though they name one: “konut dışı kentsel çalışma alanı”.
 _NO_HOME = re.compile(r"\b(?:konut|mesken)\s*(?:disi|harici)\w*")
+_HOMES = re.compile(r"\b(?:konut|mesken|lojman|apartman|villa)")
+_SHOPS = re.compile(r"\b(?:ticar|dukkan|magaza|market|ofis|buro|is ?hani|is ?merkez|carsi|pasaj|avm\b|alisveris|lokanta|restoran|kafe)")
+#: What the zoning regulation calls a public building (4/1-jjjj) besides a building of shops and offices alone; one that
+#: people live in as well is kept for no public.
+_PUBLIC = re.compile(
+    r"\b(?:umumi|resmi|kamu\b|belediye|adliye|ibadet|cami\b|camii|mescit|cemevi|kilise|\w*okul|kres|egitim|universite|fakulte|saglik|hastane|poliklinik|huzurevi|"
+    r"sinema|tiyatro|opera|muze|kutuphane|konferans|kultur|gazino|dugun|eglence|m?otel|pansiyon|yurt|yurdu|spor\b|(?:genel|umumi|bolge|katli) otopark|akaryakit|dinlenme|terminal|otogar|istasyon)"
+)
+
+
+#: A building that is a car park for everyone, what the parking regulation calls “umumi otopark”: not the one a public
+#: building has for itself.
+_CAR_PARK = re.compile(r"\b(?:genel|umumi|bolge|katli) otopark")
+
+
+def other_use(project: Project) -> bool:
+    """Whether the building is for something besides homes, shops and offices, by what is written of it."""
+    return bool(_PUBLIC.search(fold(project.facts.get("Kullanım", ""))))
 
 
 def names_of(project: Project) -> dict[str, Any]:
@@ -174,17 +199,22 @@ def names_of(project: Project) -> dict[str, Any]:
     use = fold(project.facts.get("Kullanım", ""))
     rooms = {i.role for i in project.of("mahal")}
     if use or rooms:
-        shops = any(w in use for w in ("ticar", "dukkan", "ofis", "buro")) or "dükkân" in rooms
-        homes = any(w in _NO_HOME.sub(" ", use) for w in ("konut", "mesken")) or not use and "yatak odası" in rooms
+        shops = bool(_SHOPS.search(use)) or "dükkân" in rooms
+        homes = bool(_HOMES.search(_NO_HOME.sub(" ", use))) or not use and "yatak odası" in rooms
         out["konut"], out["ticaret"] = homes, shops
-        out["umumi"] = any(w in use for w in ("okul", "egitim", "saglik", "hastane", "otel", "umumi", "resmi", "yurt", "avm"))
+        out["umumi"] = not homes and (shops or bool(_PUBLIC.search(use)))
         small = "kucuk sanayi" in use
         out["kucuk_sanayi"], out["sanayi"] = small, "sanayi" in use and not small
         out["akaryakit"], out["kentsel_calisma"] = "akaryakit" in use, "kentsel calisma" in use
+        out["genel_otopark"] = bool(_CAR_PARK.search(use))
         out["pasaj"] = "pasaj" in use or "pasaj" in rooms
     out |= project.flags
     if "asansor_sayisi" in out:
         out["asansorlu"] = out["asansor_sayisi"] > 0
+    ramps = any(i.role == "giriş rampası" for i in project.of("rampa"))
+    if ramps or project.of("bahçe"):
+        # The site plan would show one.
+        out["rampali"] = ramps
     # Without a word of it there is none: the stricter limits hold.
     out["yagmurlama"] = fold(project.facts.get("Yağmurlama sistemi", "")).startswith(("var", "evet"))
     for name, fact in PLAN_NAMES.items():
@@ -264,13 +294,16 @@ ASKED = {
     "kucuk_sanayi": "Yapının kullanımı",
     "akaryakit": "Yapının kullanımı",
     "kentsel_calisma": "Yapının kullanımı",
+    "genel_otopark": "Yapının kullanımı",
     "pasaj": "Yapının kullanımı",
     "kose": "Parselin baktığı yollar",
     "cikmali": "Kat planlarındaki çıkmalar",
     "asansorlu": "Asansör",
+    "rampali": "Giriş rampası",
     "ayrik": "Yapı nizamı",
     "bitisik": "Yapı nizamı",
     "yagmurlama": "Yağmurlama sistemi",
+    "zemin_katta": "Kat",
 } | {
     name: f"İmar durumunda {within(fact)}" for name, fact in PLAN_NAMES.items()
 }
@@ -286,6 +319,8 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
     try:
         if not items and condition.absent and not _unmeasured(project, condition, kinds) and not (condition.needed and work_out(condition.needed, kinds)):
             return [Outcome(OUTSIDE, condition, note=condition.absent)]
+        if condition.scope == "yarı" and items:
+            return _half(condition, items, names, kinds, own) or [Outcome(OUTSIDE, condition)]
         if condition.scope != "her" or not items:
             limits = _limits(condition, names, kinds, own)
             if limits is None:
@@ -294,16 +329,14 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
                 return _per_flat(project, condition, limits, kinds)
             if items:
                 return _best(condition, items, limits)
-            what = within(MEASURES[first.measure].title) if first.measure in MEASURES else first.measure
-            who = f" ({', '.join(condition.roles)})" if condition.roles else ""
-            return [Outcome(LACKING, condition, test=first, limit=limits[0][0], high=limits[0][1], note=f"{what}{who}", by_plan=own is not None)]
+            return [Outcome(LACKING, condition, test=first, limit=limits[0][0], high=limits[0][1], note=_missing(condition, first), by_plan=own is not None)]
     except Unknown as unknown:
         return [_unknown(condition, str(unknown))]
     out: list[Outcome] = []
     unread: dict[str, None] = {}
     for item in items:
         try:
-            mine = {n: v.amount for n, v in item.values.items()}
+            mine = _own_names(item)
             limits = _limits(condition, names | mine, kinds | mine, own)
         except Unknown as unknown:
             unread[str(unknown)] = None
@@ -314,6 +347,17 @@ def check(project: Project, condition: Condition) -> list[Outcome]:
                 continue
             out.append(_outcome(condition, item, test, value, limit, high, own is not None))
     return out or [_unknown(condition, name) for name in unread] or [Outcome(OUTSIDE, condition)]
+
+
+def _own_names(item: Item) -> dict[str, Any]:
+    """What a limit may hang on of the thing itself: its other measures, and whether it is on the ground floor."""
+    return {n: v.amount for n, v in item.values.items()} | {"zemin_katta": storey_key(item.storey) == "z"}
+
+
+def _missing(condition: Condition, test: Test) -> str:
+    """What the drawing lacks to judge the rule by: “asansör kapısı genişliği”, “kapı genişliği (daire girişi)”."""
+    what = within(MEASURES[test.measure].title) if test.measure in MEASURES else test.measure
+    return what + (f" ({', '.join(condition.roles)})" if condition.roles else "")
 
 
 #: Which drawing shows a kind of thing, by what else is read from it: a section, the site plan, a floor plan.
@@ -331,7 +375,7 @@ def _unmeasured(project: Project, condition: Condition, names: dict[str, Any]) -
 
     def bound(item: Item) -> bool:
         try:
-            return not condition.when or bool(work_out(condition.when, names | {n: v.amount for n, v in item.values.items()}))
+            return not condition.when or bool(work_out(condition.when, names | _own_names(item)))
         except Unknown:
             return True
 
@@ -375,6 +419,30 @@ def _per_flat(project: Project, condition: Condition, limits: list[tuple[float, 
                 out.append(Outcome(REVIEW, condition, who, condition.tests[0], limit=limits[0][0], note=f"{listed(condition.roles)} adıyla bir mahal bulunamadı"))
             continue
         out += _best(condition, own, limits)
+    return out
+
+
+def _half(condition: Condition, items: list[Item], names: dict[str, Any], kinds: dict[str, Any], own: float | None) -> list[Outcome]:
+    """On each storey half of the things, one at the least, keep every test: the ones that come nearest are judged, and
+    what the others keep is shown as well. What is not drawn of one that has to keep it is told as missing."""
+    storeys: dict[tuple[int, str], list[Item]] = defaultdict(list)
+    for item in items:
+        storeys[item.part, item.storey].append(item)
+    out: list[Outcome] = []
+    for mine in storeys.values():
+        judged = []
+        for item in mine:
+            limits = _limits(condition, names | _own_names(item), kinds | _own_names(item), own)
+            results = []
+            for test, (limit, high) in zip(condition.tests, limits or [], strict=False):
+                value = item.values.get(test.measure)
+                lacking = Outcome(LACKING, condition, test=test, limit=limit, high=high, note=_missing(condition, test))
+                results.append(lacking if value is None else _outcome(condition, item, test, value, limit, high, own is not None))
+            if results:
+                judged.append(results)
+        judged.sort(key=lambda results: sum(r.state != KEPT for r in results))
+        asked = max(1, len(mine) // 2)
+        out += [r for n, results in enumerate(judged) if n < asked or all(r.state == KEPT for r in results) for r in results]
     return out
 
 

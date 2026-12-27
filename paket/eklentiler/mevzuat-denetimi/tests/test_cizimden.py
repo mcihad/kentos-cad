@@ -8,7 +8,8 @@ from itertools import count
 from types import SimpleNamespace
 
 from mevzuat_denetimi.building import Site, read_site
-from mevzuat_denetimi.geometry import Point, box_of
+from mevzuat_denetimi.floors import Opening, Room, _clear, _flights, _uneven
+from mevzuat_denetimi.geometry import Point, box_of, crossed
 from mevzuat_denetimi.needs import add_needs, persons
 from mevzuat_denetimi.parking import DISABLED, ELECTRIC, read_places
 from mevzuat_denetimi.project import AT_LEAST, Item, Part, Project, Value
@@ -282,6 +283,16 @@ class Parcel(unittest.TestCase):
         self.assertEqual([i.role for i in project.of("otopark")][:2], [DISABLED, ELECTRIC])
         self.assertEqual(self.counted(project, "otopark_sayisi", "engelli_otopark", "sarjli_otopark"), [4, 1, 1])
 
+    def test_what_lies_between_two_places_for_the_disabled(self) -> None:
+        def strips(*xs: float, words: str = "ENGELLİ") -> list[float | None]:
+            things = [t for x in xs for t in (rect("OTOPARK", x, 24, x + 2.5, 29), text(words, x + 0.7, 26))]
+            return [v.amount if (v := i.values.get("transfer_genisligi")) else None for i in self.places(*things).of("otopark")]
+
+        self.assertEqual(strips(4.0, 8.0), [1.5, 1.5], "the strip is of both")
+        self.assertEqual((strips(4.0, 6.5), strips(4.0, 7.7, 11.5)), ([0.0, 0.0], [1.2, 1.2, 1.3]), "the narrowest beside it")
+        # A place alone, or one a car's width from the next, has no strip of its own; other places have none at all.
+        self.assertEqual((strips(4.0), strips(4.0, 9.0), strips(4.0, 8.0, words="MİSAFİR")), ([None], [None, None], [None, None]))
+
     def test_what_a_place_beside_the_house_leaves_of_its_garden(self) -> None:
         # The side garden is 4 m wide: a place along the house leaves 1,50 m of it.
         project = self.places(rect("OTOPARK", 16, 8, 18.5, 13))
@@ -299,9 +310,10 @@ class Parcel(unittest.TestCase):
         self.assertFalse(self.places(*rings, notes=("AÇIK OTOPARK (4 ARAÇ)", "GEREKEN OTOPARK: 9")).notes)
         self.assertIn("5 yazılı, çizilen 4", self.places(*rings, notes=("OTOPARK: 5",)).notes[0])
         self.assertIn("2 yazılı, çizilen 0", self.places(*rings, notes=("KAPALI OTOPARK 2 ARAÇ",)).notes[0])
-        # Nothing drawn: what is written is all there is.
+        # Nothing drawn: what is written is all there is, and whom those places are kept for nobody knows.
         project = self.places(notes=("AÇIK OTOPARK (4 ARAÇ)", "KAPALI OTOPARK 6 ARAÇ"))
-        self.assertEqual(self.counted(project, "otopark_sayisi"), [10])
+        self.assertEqual((self.counted(project, "otopark_sayisi"), "engelli_otopark" in project.sizes()), ([10], False))
+        self.assertEqual(self.counted(self.places(), "otopark_sayisi", "engelli_otopark"), [0, 0])
 
     def ramps(self, *things: Thing) -> Project:
         project, site = self.site(*things)
@@ -327,6 +339,19 @@ class Parcel(unittest.TestCase):
         own = {i.label: (i.values["rampa_egimi"].amount, i.values["rampa_genisligi"].amount) for i in project.of("rampa")}
         self.assertEqual(own, {"Otopark rampası": (18.0, 3.0), "Giriş rampası": (8.3, 1.2)})
         self.assertEqual(self.counted(project, "engelli_erisimi"), [1])
+
+    def test_how_far_a_ramp_goes_up(self) -> None:
+        def up(ramp: Thing, words: str = "GİRİŞ RAMPASI %8") -> tuple[float | None, float | None]:
+            x, y = ramp.points[0]
+            (item,) = self.ramps(ramp, text(words, x + 0.2, y + 0.6)).of("rampa")
+            long, high = (item.values.get(n) for n in ("rampa_uzunlugu", "rampa_yuksekligi"))
+            return long and long.amount, high and high.amount
+
+        self.assertEqual(up(rect("RAMPA", 16, 0.5, 17.2, 6.5)), (6.0, 48.0))
+        self.assertEqual(up(rect("RAMPA", 16, 0.5, 17.2, 6.5), "GİRİŞ RAMPASI"), (6.0, None), "its slope is not written")
+        self.assertEqual(up(rect("RAMPA", 16, 0.5, 17.2, 11.5)), (11.0, None), "somewhere in it lies a landing")
+        turned = thing("polygon", "RAMPA", [(16, 0.5), (19, 0.5), (19, 1.7), (17.2, 1.7), (17.2, 4.5), (16, 4.5)])
+        self.assertEqual(up(turned), (None, None), "it turns")
 
     def test_a_note_about_ramps_is_none(self) -> None:
         project = self.ramps(text("Rampa eğimi en fazla %8 olacaktır.", 18, 20), text("RAMPA DETAYI", 18, 22))
@@ -385,6 +410,40 @@ class Needs(unittest.TestCase):
         project = self.project(*mixed, storeys=3, insaat_alani=1600.0)
         self.assertNotIn("gereken_siginak_alani", project.sizes())
         self.assertIn("1500 m²", project.notes[0])
+
+
+class Ways(unittest.TestCase):
+    """What a person on foot and one in a wheelchair meet: a stair's steps, a step across a way, a washroom."""
+
+    def flight(self, *steps: float) -> list[Thing]:
+        ys = [0.0]
+        for step in steps:
+            ys.append(ys[-1] + step)
+        return [line("MERDIVEN", 0, y, 1.2, y) for y in ys]
+
+    def test_how_unlike_a_stair_s_treads_are(self) -> None:
+        for steps, differ in (([0.28] * 8, 0.0), ([0.28] * 6 + [0.284, 0.28], 0.0), ([0.28] * 6 + [0.30, 0.28], 2.0), ([0.28] * 4 + [0.35], 7.0)):
+            with self.subTest(steps):
+                self.assertEqual(_uneven(_flights(self.flight(*steps))).amount, differ)
+        # The landing between two flights is no step of either.
+        self.assertEqual(_uneven(_flights(self.flight(*[0.28] * 5, 1.2, *[0.28] * 5))).amount, 0.0)
+
+    def test_the_steps_across_a_way(self) -> None:
+        steps = [((x, 0.0), (x, 1.4)) for x in (4.0, 4.3)]
+        met = crossed([(0.0, 0.7), (6.0, 0.7), (6.0, 5.0)], [*steps, ((9.0, 0.0), (9.0, 2.0)), ((5.0, 3.0), (7.0, 3.0))])
+        self.assertEqual([(round(far, 2), at) for far, at in sorted(met)], [(4.0, (4.0, 0.7)), (4.3, (4.3, 0.7)), (8.3, (6.0, 3.0))])
+
+    def test_how_much_of_a_door_stays_free(self) -> None:
+        # Half of a sliding door of two panels stays shut; a lift's go into the walls beside it.
+        door = Opening("n1", "door", 1.6, 0.75, [(0, 0), (0, 0.1), (1.6, 0.1), (1.6, 0)])
+        self.assertEqual([(v.amount, v.least) for v in (_clear(door), _clear(door, parts=True))], [(1.6, 0.75), (1.6, 1.45)])
+        gap = Opening("n1", "passage", 0.9, None, door.ring)
+        self.assertEqual((_clear(gap).amount, _clear(gap).least), (0.9, 0.75))
+
+    def test_a_washroom_for_the_disabled_by_its_name(self) -> None:
+        for name, for_them in (("ENGELLİ WC", True), ("ENG. WC", True), ("ÖZÜRLÜ TUVALETİ", True), ("ERİŞİLEBİLİR TUVALET", True), ("BAY WC", False), ("WC", False), ("ENGELLİ OTOPARKI", False)):
+            with self.subTest(name):
+                self.assertEqual(Room([[(0, 0), (2, 0), (2, 2), (0, 2)]], 4.0, 2.0, [], name, room_kind(name)).accessible, for_them)
 
 
 class Read(unittest.TestCase):

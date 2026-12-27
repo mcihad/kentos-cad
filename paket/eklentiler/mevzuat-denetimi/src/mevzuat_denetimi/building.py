@@ -327,7 +327,7 @@ def add_totals(project: Project, ground: list[Point] | None = None) -> None:
         merge(project, {"kat_adedi": Value(above, note=note), "toplam_kat": Value(sum(len(p.storeys) for _, p in plans), note=note)})
         lifts = {n: [i for i in project.of("asansör") if i.part == n] for n, _ in plans}
         most = max(lifts, key=lambda n: len(lifts[n]))
-        shapes = [replace(s, of=("asansor_sayisi",)) for i in lifts[most] for s in i.shapes]
+        shapes = [replace(s, of=("asansor_sayisi",)) for i in lifts[most] for s in i.shapes if not s.of or "asansor_alani" in s.of]
         merge(project, {"asansor_sayisi": Value(len(lifts[most]))}, shapes, most if shapes else NOWHERE)
     known = project.sizes()
     if "parsel_alani" not in known and (whole := written(project, "Parsel alanı")):

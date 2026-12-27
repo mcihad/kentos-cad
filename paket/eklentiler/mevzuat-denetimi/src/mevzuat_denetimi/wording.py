@@ -21,6 +21,7 @@ FLAGS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "kucuk_sanayi": ("küçük sanayi yapısı", "küçük sanayi yapısı olmayan yapı", ("kucuk sanayi",)),
     "akaryakit": ("akaryakıt istasyonu", "akaryakıt istasyonu olmayan yapı", ("akaryakit", "benzin istasyon")),
     "kentsel_calisma": ("konut dışı kentsel çalışma yapısı", "konut dışı kentsel çalışma yapısı olmayan yapı", ("konut disi kentsel calisma", "kentsel calisma")),
+    "genel_otopark": ("genel otopark", "genel otopark olmayan yapı", ("genel otopark", "umumi otopark", "bolge otopark")),
     "pasaj": ("pasajı olan yapı", "pasajı olmayan yapı", ("pasaj",)),
     "kose": ("köşe başı parsel", "köşe başı olmayan parsel", ("kose basi", "kose parsel", "kosede", "kose")),
     "cikmali": ("çıkması olan yapı", "çıkması olmayan yapı", ("cikma", "balkon")),
@@ -155,7 +156,7 @@ def rule_words(raw: dict[str, Any]) -> str:
     for test in raw.get("tests", [raw]):
         said.append(f"{within(MEASURES[test['measure']].title)}{_of(raw)} {limit_words(test)}")
     words = "; ".join(said)
-    if one := {"daire": "her dairede en az biri", "bina": "binada en az biri"}.get(raw.get("scope", "")):
+    if one := {"daire": "her dairede en az biri", "bina": "binada en az biri", "yarı": "her katta en az yarısı"}.get(raw.get("scope", "")):
         words += f"; {one}"
     if when := raw.get("when"):
         words += f"; yalnız {only_words(when)}"

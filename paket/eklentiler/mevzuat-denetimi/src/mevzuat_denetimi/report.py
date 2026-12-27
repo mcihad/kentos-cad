@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from .coded import MARK
 from .result import STATES, Finding, Result, Row, kept_words
 from .rules import BROKEN, KEPT, LACKING, OUTSIDE, REVIEW
+from .stages import WHOLE
 from .vocabulary import listed, opening, shortened, within
 
 NOTICE = (
@@ -21,6 +22,12 @@ HEADING = "Mimari proje mevzuat ön denetimi"
 #: A cell a person ticks by hand.
 TICK = "☐"
 PAPERS = "Bu hükümler çizime bakılarak yanıtlanmaz. İlgili belgeyi ya da projeyi inceleyerek işaretleyin."
+#: How a control form is told, whose name goes in.
+FORM = (
+    "{} yönetmeliklerin istediği ölçülerin çoğunu yeniden sorar: aynı ölçüyü en az o kadar sıkı isteyen bir hüküm varsa "
+    "ölçü yalnız o hükümde yazılır."
+)
+FORM_PARTS = "{} burada bölüm bölüm yazıldı; sorularının tek tek listesi, konunun kendi denetiminin raporunda çıkar."
 RESULTS = {BROKEN: "Aykırı", REVIEW: "İncelenmeli"}
 #: A state's colour in the report, as red, green, blue.
 COLORS = {BROKEN: "C81820", REVIEW: "B06400", LACKING: "5B6472", KEPT: "2C7A3F", OUTSIDE: "8A919C"}
@@ -327,6 +334,12 @@ def lacking_table(findings: list[Finding]) -> Table:
     return Table(["Hüküm", "Konu", "Çizimde eksik olan"], rows, [0.22, 0.24, 0.54], [LACKING] * len(rows))
 
 
+def papers_note(result: Result) -> str:
+    """What stands before the list of papers."""
+    forms = [d["label"] for d in result.documents if d.get("form")]
+    return " ".join([PAPERS, *(FORM_PARTS.format(name) for name in forms if result.scope == WHOLE.id)])
+
+
 def papers_table(result: Result) -> Table:
     """The list a person ticks: the clause in a few words, why the drawing does not answer it, and an empty box."""
     rows = [[p.article, p.title, shortened(p.text, 230), p.why, TICK] for p in result.papers]
@@ -360,6 +373,7 @@ def method_words(result: Result) -> list[str]:
         "Aynı konuyu birden çok belge düzenliyorsa önce plan ve plan notları, sonra belediyenin yönetmeliği, sonra Planlı "
         "Alanlar İmar Yönetmeliği uygulanır ve yalnız uygulanan hüküm yazılır. Yangın, otopark, sığınak ve dijital "
         "proje yönetmelikleri bunlarla değişmez.",
+        *(FORM.format(d["label"]) for d in result.documents if d.get("form")),
     ]
     return out
 

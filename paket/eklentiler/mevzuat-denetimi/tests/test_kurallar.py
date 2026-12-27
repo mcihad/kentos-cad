@@ -8,7 +8,7 @@ from unittest import mock
 
 import mevzuat_denetimi
 from mevzuat_denetimi import layer_names, marks, report, stages
-from mevzuat_denetimi.audit import by_rules, jobs_of, precede
+from mevzuat_denetimi.audit import Paper, by_rules, jobs_of, left_out, precede
 from mevzuat_denetimi.auditor import Verdict
 from mevzuat_denetimi.documents import RULES, Clause, Document, load_all, parse
 from mevzuat_denetimi.expression import Unknown, Wrong, names_in, names_read, reckoned, work_out
@@ -16,8 +16,8 @@ from mevzuat_denetimi.geometry import area, free_way, inside, narrowest
 from mevzuat_denetimi.layer_names import better, fault
 from mevzuat_denetimi.limits import limits_in, same
 from mevzuat_denetimi.project import AT_LEAST, AT_MOST, MEASURES, Item, Layer, Part, Project, Shape, Value
-from mevzuat_denetimi.result import Finding, Row, _measures
-from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, check, matches, measured, metres, settle, told_as
+from mevzuat_denetimi.result import Finding, Row, _left, _measures, numbered
+from mevzuat_denetimi.rules import ASKED, AT_LEAST_OP, AT_MOST_OP, BETWEEN, BROKEN, KEPT, LACKING, OUTSIDE, PRESENT, REVIEW, Condition, check, kinds_of, matches, measured, metres, settle, told_as
 from mevzuat_denetimi.section import counted
 from mevzuat_denetimi.vocabulary import number, room_kind, storeys_of, title_kind
 
@@ -32,6 +32,10 @@ def room(name: str, role: str, unit: str, width: float, space: float) -> Item:
 
 def garden(side: str, metres_: float, bound: str = "") -> Item:
     return Item(side, "bahçe", f"{side} bahçe", role=side, part=0, values={"cekme_mesafesi": Value(metres_, bound)})
+
+
+def lift(number_: int, storey: str = "Zemin kat", **sizes: float) -> Item:
+    return Item(f"A{number_}-{storey}", "asansör", f"Asansör {number_}", role="asansör", storey=storey, values={f"asansor_{n}": Value(v) for n, v in sizes.items()})
 
 
 class Expressions(unittest.TestCase):
@@ -202,6 +206,43 @@ class Rules(unittest.TestCase):
         found = check(Project(items=flat + small), Condition.of({"title": "Yatak odası", **bedroom}))
         self.assertEqual({o.item.unit for o in found if o.state == BROKEN and o.item}, {"Daire 2"})
 
+    def test_half_of_the_lifts_on_a_storey_are_enough(self) -> None:
+        sizes = [{"measure": "asansor_dar_kenar", "op": AT_LEAST_OP, "limit": 1.2}, {"measure": "asansor_kapisi", "op": AT_LEAST_OP, "limit": 0.9}]
+        rule = {"tests": sizes, "scope": "yarı"}
+
+        def lifts(*wide: float, storey: str = "Zemin kat") -> list[Item]:
+            return [lift(n, storey, dar_kenar=w, kapisi=0.9) for n, w in enumerate(wide, start=1)]
+
+        for wide, state in (((1.1,), BROKEN), ((1.2,), KEPT), ((1.1, 1.3), KEPT), ((1.0, 1.1, 1.3), KEPT), ((1.0, 1.1, 1.1, 1.3), BROKEN), ((1.0, 1.3, 1.1, 1.3), KEPT)):
+            with self.subTest(wide):
+                self.assertEqual(self.state(Project(items=lifts(*wide)), **rule), state)
+        # Every storey by itself; what the ones that need not keep it lack is not told.
+        found = check(Project(items=[*lifts(1.3, 1.1), *lifts(1.0, 1.1, storey="1. kat")]), Condition.of({"title": "Kabin", **rule}))
+        self.assertEqual({o.item.label if o.item else "" for o in found if o.item and o.item.storey == "Zemin kat"}, {"Asansör 1"})
+        self.assertEqual({o.item.storey for o in found if o.state == BROKEN and o.item}, {"1. kat"})
+        # A door nobody drew is told as missing, of the lift that comes nearest.
+        self.assertEqual(self.state(Project(items=[lift(1, dar_kenar=1.3)]), **rule), LACKING)
+        self.assertEqual(self.state(Project(items=[lift(1, dar_kenar=1.3), *lifts(1.0, 1.3)[1:]]), **rule), KEPT)
+
+    def test_a_rule_of_the_ground_floor_s_doors_alone(self) -> None:
+        doors = [Item(f"K{n}", "kapı", "Kapı", role="iç kapı", storey=storey, values={"kapi_genisligi": Value(0.8)}) for n, storey in enumerate(("Zemin kat", "1. kat", "Bodrum kat"))]
+        for when, asked in (("zemin_katta", ["Zemin kat"]), ("not zemin_katta", ["1. kat", "Bodrum kat"])):
+            found = check(Project(items=doors), Condition.of({"title": "Kapı", "measure": "kapi_genisligi", "op": AT_LEAST_OP, "limit": 0.9, "when": when}))
+            self.assertEqual([o.item.storey for o in found if o.item], asked)
+
+    def test_what_kind_of_building_it_is(self) -> None:
+        # Zoning regulation 4/1-jjjj: offices and shops are public buildings, one with homes in it is none.
+        kinds = {
+            "umumi": ("İş hanı", "Büro", "Pasaj", "Çarşı (ticaret)", "AVM", "İlkokul", "Otel", "Cami", "Öğrenci yurdu", "Kapalı spor salonu", "Akaryakıt istasyonu", "Katlı otopark"),
+            "": ("Konut", "Konut ve ticaret", "Apartman", "Kamu lojmanı", "Konut ve sağlık tesisi", "Küçük sanayi", "Konut dışı kentsel çalışma"),
+        }
+        for kind, uses in kinds.items():
+            for use in uses:
+                with self.subTest(use):
+                    names = kinds_of(Project(facts={"Kullanım": use}))
+                    self.assertEqual(names["umumi"], kind == "umumi")
+                    self.assertEqual(names["genel_otopark"], use == "Katlı otopark", "a public building's own car park is none")
+
     def test_an_exception_no_drawing_shows_leaves_a_breach_open(self) -> None:
         # Whatever the rule holds for: each room, one of a flat's, one of the building's.
         small = [room("Yatak odası", "yatak odası", "Daire 1", 2.4, 8.4)]
@@ -240,7 +281,7 @@ class Rules(unittest.TestCase):
 
     def test_numbers_are_written_the_turkish_way(self) -> None:
         self.assertEqual((metres(1234.5, "m²"), metres(2.6, "m")), ("1.234,50 m²", "2,60 m"))
-        self.assertEqual((metres(8.3, "%"), metres(40.0, "%")), ("%8,3", "%40"))
+        self.assertEqual([metres(v, "%") for v in (8.3, 40.0, 100 / 16, 100 / 12, 33.333)], ["%8,3", "%40", "%6,25", "%8,33", "%33,3"])
         self.assertEqual([told_as(n, 0.0) for n in ("otopark_sayisi", "siginak_alani", "cekme_mesafesi")], ["yok", "yok", "0,00 m"])
 
     def test_what_is_not_there_has_no_measure(self) -> None:
@@ -388,6 +429,63 @@ class Shipped(unittest.TestCase):
         self.assertEqual(found, [(KEPT, 1), (REVIEW, 1)])
         self.assertIn("doğrulayın", low.outcomes[0].note)
 
+    #: What a control form asks of the side garden, and of a door twice.
+    def form(self, project: Project, limit: float, *, clause: str = "1.1", doubt: str = "") -> Verdict:
+        document = self.asked_again
+        found = document.clause(clause)
+        assert found is not None
+        document.checks[clause] = {"topic": "bahçe", "conditions": [{"title": "Yan bahçe", "measure": "cekme_mesafesi", "roles": ["yan"], "op": AT_LEAST_OP, "limit": limit} | ({"doubt": doubt} if doubt else {})]}
+        made = by_rules(project, document, found)
+        assert made is not None
+        return made
+
+    def setUp(self) -> None:
+        clauses = parse("BAHÇE KONTROL FORMU\n1.1- Yan bahçe yeterli midir?\n1.2- Yan bahçe engelsiz midir?\n1.3- Bahçe yolu engelsiz midir?\n1.5- Notu var mıdır?\n", "form")
+        for clause in clauses:
+            clause.word = "soru"
+        self.asked_again = Document("form", "Kontrol Formu", "Form", repeats=True, when="known(kat_adedi, 3) > 2", unless="iki katlı ev", clauses=clauses)
+
+    def test_a_control_form_gives_way_to_what_asks_as_much(self) -> None:
+        project = Project(items=[garden("yan", 2.6)])
+        for limit, asked, left in ((3.0, 3.0, (OUTSIDE, 0)), (3.5, 3.0, (OUTSIDE, 0)), (2.8, 3.0, (BROKEN, 1))):
+            with self.subTest(limit=limit, asked=asked):
+                low = self.form(project, asked)
+                self.assertEqual(self.judged(project, self.limit(project, "yonetmelik", limit), low)[1], left)
+        self.assertEqual(self.judged(project, self.limit(project, "yonetmelik", 3.0), low := self.form(project, 3.0))[0], (BROKEN, 1))
+        self.assertEqual(low.reason, "Aynı ölçüyü Ek, madde 1 istiyor; orada denetlendi.")
+        # Where the regulation has a doubt and the form has none, the form's breach is not lost.
+        unsure = self.limit(project, "yonetmelik", 3.0)
+        unsure.outcomes[0].state = unsure.state = REVIEW
+        self.assertEqual(self.judged(project, unsure, self.form(project, 3.0)), [(REVIEW, 1), (BROKEN, 1)])
+
+    def test_two_questions_of_a_form_tell_a_fault_once(self) -> None:
+        project = Project(items=[garden("yan", 2.6)])
+        first, second = self.form(project, 3.0), self.form(project, 3.0, clause="1.2")
+        self.assertEqual(self.judged(project, first, second), [(BROKEN, 1), (OUTSIDE, 0)])
+        self.assertEqual(second.reason, "Aynı ölçüyü Form, soru 1.1 istiyor; orada denetlendi.")
+        tighter = self.form(project, 3.5, clause="1.2")
+        self.assertEqual(self.judged(project, self.form(project, 3.0), tighter), [(BROKEN, 1), (BROKEN, 1)], "it asks for more")
+
+    def test_a_form_is_asked_of_the_buildings_it_is_for(self) -> None:
+        self.asked_again.checks |= {c: {"topic": "bahçe", "how": "belge", "why": "yerinde bakılır"} for c in ("1.1", "1.2")}
+        def told(**sizes: float) -> tuple[int, list[str]]:
+            project = Project(items=[Item("P1", "proje", "Proje", values={n: Value(v) for n, v in sizes.items()})])
+            return len(jobs_of(project, [self.asked_again], stages.WHOLE, "kural")[1]), left_out(project, [self.asked_again], stages.WHOLE)
+
+        self.assertEqual((told(kat_adedi=4), told()), ((2, []), (2, [])), "where nobody knows, it is asked")
+        self.assertEqual(told(kat_adedi=2), (0, ["Form aranmadı: iki katlı ev."]))
+
+    def test_the_papers_of_a_form_are_told_by_its_parts(self) -> None:
+        self.assertEqual([c.ref for c in self.asked_again.clauses], ["soru 1.1", "soru 1.2", "soru 1.3", "soru 1.5"])
+        papers = [Paper(self.asked_again, c, "bahçe", "yerinde bakılır" if c.id != "1.3" else "kesite bakılır") for c in self.asked_again.clauses]
+        self.assertEqual([(p.article, p.title) for p in _left(papers, whole=False)][0], ("Form soru 1.1", "Bahçe"))
+        whole = _left(papers, whole=True)
+        self.assertEqual([(p.article, p.why) for p in whole], [("Form soru 1.1, 1.2, 1.5", "yerinde bakılır"), ("Form soru 1.3", "kesite bakılır")])
+        self.assertEqual(whole[0].text.split("\n")[1], "1.2 Yan bahçe engelsiz midir?")
+        first = {word: Clause("form", "1", text="Depo, kömürlük vb. yerlerde; eşik yok mudur?", word=word).opening for word in ("madde", "soru")}
+        self.assertEqual(first, {"madde": "Depo, kömürlük vb. yerlerde", "soru": "Depo, kömürlük vb. yerlerde; eşik yok mudur?"})
+        self.assertEqual(numbered(["8.3", "8.4", "8.8", "8.9", "8.10", "9.1", "4.6.1", "4.6.2", "4.6.3"]), "8.3, 8.4, 8.8–8.10, 9.1, 4.6.1–4.6.3")
+
     def test_no_municipality_goes_before_another_regulation(self) -> None:
         project = Project(items=[garden("yan", 2.6)])
         national = self.limit(project, "yonetmelik", 3.0)
@@ -457,6 +555,87 @@ class Reckoned(unittest.TestCase):
         offices = {"konut_sayisi": 0, "kapici_dairesi_sayisi": 0, "bekci_odasi_sayisi": 0}
         self.assertEqual(self.judged("44-1", facts={"Kullanım": "İşyeri ve büro (ticaret)"}, insaat_alani=2400.0, **offices), [(BROKEN, 1)])
         self.assertEqual(self.judged("44-1", facts={"Kullanım": "Ticaret"}, insaat_alani=1900.0, **offices), [])
+
+    def test_how_steep_a_ramp_may_be(self) -> None:
+        def ramp(high: float | None, slope: float) -> list[tuple[str, float | None]]:
+            values = {"rampa_egimi": Value(slope), "rampa_genisligi": Value(1.2)} | ({} if high is None else {"rampa_yuksekligi": Value(high)})
+            return self.judged("30-12", Item("R1", "rampa", "Giriş rampası", role="giriş rampası", values=values))
+
+        for high, slope, asked in ((15.0, 8.3, (KEPT, 8.333)), (16.0, 8.3, (BROKEN, 7.143)), (50.0, 7.1, (KEPT, 7.143)), (60.0, 10.0, (BROKEN, 6.25)), (100.0, 6.2, (KEPT, 6.25)), (120.0, 6.2, (BROKEN, 5.0))):
+            with self.subTest(high=high, slope=slope):
+                self.assertEqual(ramp(high, slope), [asked])
+        # How high it goes is not known: too steep for any height, else a person looks.
+        self.assertEqual((ramp(None, 10.0), ramp(None, 5.0)), ([(BROKEN, 8.333)], [(KEPT, 8.333), (KEPT, 5.0)]))
+        self.assertEqual(ramp(None, 7.0), [(KEPT, 8.333), (REVIEW, 5.0)])
+
+    #: A lift that is right for a building of up to nine storeys.
+    LIFT = {"dar_kenar": 1.2, "uzun_kenar": 1.5, "alani": 1.8, "kapisi": 0.9, "kapi_kanadi": 0, "onu_genisligi": 1.3}
+
+    def test_a_lift_s_cabin_its_door_and_what_is_before_it(self) -> None:
+        for document in ("paiy", "sivas"):
+            with self.subTest(document):
+                def faults(*lifts: Item, storeys: int = 5, clause: str = "34-2", of: str = document) -> list[float | None]:
+                    found = self.judged(clause, *lifts, document=of, asansor_sayisi=len(lifts), kat_adedi=storeys)
+                    return [limit for state, limit in found if state == BROKEN]
+
+                self.assertEqual(faults(lift(1, **self.LIFT)), [])
+                self.assertEqual(faults(lift(1, **self.LIFT | {"kapisi": 0.8})), [0.9])
+                self.assertEqual(faults(lift(1, **self.LIFT | {"onu_genisligi": 1.1})), [1.2])
+                self.assertEqual(faults(lift(1, **self.LIFT | {"kapi_kanadi": 1})), [1.5], "a door that opens outwards needs more")
+                self.assertEqual(faults(lift(1, **self.LIFT), lift(2, **self.LIFT | {"kapisi": 0.8})), [], "one of two is enough")
+                self.assertEqual(faults(lift(1, **self.LIFT), storeys=10, clause="34-5"), [2.52, 1.1], "of ten storeys and more one takes a stretcher")
+
+    def test_a_lift_stops_at_every_storey(self) -> None:
+        def stops(document: str, use: str = "Konut", storeys: int = 5, flats: int = 8, lifts: int = 1) -> list[tuple[str, float | None]]:
+            return self.judged("34-8", document=document, facts={"Kullanım": use}, asansor_sayisi=lifts, kat_adedi=storeys, bagimsiz_bolum_sayisi=flats, asansorsuz_kat_sayisi=1, asansorsuz_bodrum_sayisi=1)
+
+        self.assertEqual((stops("paiy"), stops("sivas")), ([(BROKEN, 0), (BROKEN, 0)], [(BROKEN, 0), (REVIEW, 0)]))
+        self.assertEqual((stops("paiy", storeys=3), stops("paiy", flats=1)), ([], []), "a lift nobody has to build")
+        self.assertEqual(stops("paiy", "Büro", storeys=2), [(BROKEN, 0), (BROKEN, 0)])
+
+    def test_the_way_to_the_lift_has_no_step(self) -> None:
+        for steps, asked in ((0, [(KEPT, 0)]), (3, [(REVIEW, 0)])):
+            self.assertEqual(self.judged("34-9", lift(1, yolunda_basamak=steps)), asked)
+
+    def test_a_public_building_has_two_washrooms_for_the_disabled(self) -> None:
+        for use, there, asked in (("Büro", 0, [(BROKEN, 2)]), ("Büro", 1, [(BROKEN, 2)]), ("Büro", 2, [(KEPT, 2)]), ("Konut", 0, [])):
+            with self.subTest(use, there=there):
+                for clause, document in (("48-1", "paiy"), ("48-1", "sivas"), ("8.1", "erisilebilirlik")):
+                    self.assertEqual(self.judged(clause, self.HALL, document=document, facts={"Kullanım": use}, engelli_tuvaleti_sayisi=there), asked)
+
+    def test_the_accessibility_form_s_own_questions(self) -> None:
+        def asked(clause: str, *things: Item, use: str = "Konut", **sizes: float) -> list[tuple[str, float | None]]:
+            return self.judged(clause, *things, document="erisilebilirlik", facts={"Kullanım": use}, **sizes)
+
+        def place(wide: float, between: float | None = None) -> Item:
+            return Item("O1", "otopark", "Engelli otopark yeri", role="engelli yeri", values={"otopark_genisligi": Value(wide)} | ({} if between is None else {"transfer_genisligi": Value(between)}))
+
+        self.assertEqual([asked("1.15", place(*p)) for p in ((4.0,), (3.5,), (2.4,), (2.5, 1.5), (2.5, 1.2))], [[(KEPT, 2.5), (KEPT, 4.0)], [(KEPT, 2.5), (REVIEW, 4.0)], [(BROKEN, 2.5)], [(KEPT, 2.5), (KEPT, 1.5)], [(KEPT, 2.5), (BROKEN, 1.5)]])
+        self.assertEqual([asked("1.14", use="Büro", otopark_sayisi=n, engelli_otopark=m) for n, m in ((8, 0), (8, 1), (20, 1), (30, 1), (30, 2))], [[(BROKEN, 1)], [(KEPT, 1)], [(KEPT, 1)], [(KEPT, 1), (REVIEW, 2)], [(KEPT, 1), (KEPT, 2)]])
+        stair = Item("S1", "merdiven", "Merdiven", role="ortak merdiven", values={"kol_basamak_sayisi": Value(13), "basamak_farki": Value(2.0)})
+        self.assertEqual((asked("6.3", stair), asked("6.8", stair)), ([(BROKEN, 12)], [(BROKEN, 0)]))
+        # A house of four storeys needs no lift, one of shops needs one from the second: the part is asked of no other.
+        for use, storeys, state in (("Konut", 4, []), ("Konut", 5, [(BROKEN, 0.9)]), ("Büro", 1, []), ("Büro", 2, [(BROKEN, 0.9)])):
+            with self.subTest(use, storeys=storeys):
+                self.assertEqual(asked("7.3", lift(1, kapisi=0.8), use=use, kat_adedi=storeys, asansor_sayisi=1), state)
+        self.assertEqual(asked("2.8", lift(1, girise_uzaklik=34.0)), [(REVIEW, 30.0)], "“tercihen”")
+
+    def test_a_small_house_is_asked_for_no_accessibility_form(self) -> None:
+        form = Shipped.DOCUMENTS["erisilebilirlik"]
+        for sizes, papers in (({"kat_adedi": 2, "insaat_alani": 190.0}, False), ({"kat_adedi": 2, "insaat_alani": 260.0}, True), ({"kat_adedi": 2, "taban_alani": 90.0}, False), ({"kat_adedi": 3, "insaat_alani": 190.0}, True), ({}, True)):
+            project = Project(items=[Item("P1", "proje", "Proje", values={n: Value(v) for n, v in sizes.items()})])
+            with self.subTest(sizes):
+                self.assertEqual((bool(jobs_of(project, [form], stages.WHOLE, "kural")[1]), bool(left_out(project, [form], stages.WHOLE))), (papers, not papers))
+
+    def test_every_question_of_the_form_has_its_answer(self) -> None:
+        form = Shipped.DOCUMENTS["erisilebilirlik"]
+        questions = [c for c in form.clauses if "." in c.id and c.id != "4.6"]
+        self.assertEqual((len(questions), {c.ref.split()[0] for c in questions}), (128, {"soru"}))
+        for clause in questions:
+            known = form.checks[clause.id]
+            self.assertEqual(known["topic"], "erişilebilirlik")
+            self.assertTrue(known.get("conditions") or known["how"] == "belge" and known["why"], clause.id)
+        self.assertEqual({form.checks[c.id]["how"] for c in form.clauses if c not in questions}, {"ilgisiz"}, "what stands over a part asks nothing itself")
 
     def test_a_shop_s_washrooms(self) -> None:
         def shop(area_: float, wcs: int) -> Item:

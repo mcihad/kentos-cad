@@ -12,7 +12,7 @@ from .documents import Clause, Document
 from .files import write_json
 from .project import MEASURES
 from .rules import BETWEEN, PRESENT
-from .tried import holds_somewhere, outdoes
+from .tried import holds_somewhere, outdoes, tighter
 from .vocabulary import fold, opening
 from .wording import formula, parts, role, rule_words
 
@@ -113,7 +113,8 @@ def keep(document: Document) -> None:
 
 def against(document: Document) -> dict[tuple[str, int], str]:
     """The rules that leave another clause's rule nothing to say, and the ones so left, each with the other in words. A
-    regulation seldom writes a limit that never binds: one of the two was misread."""
+    regulation seldom writes a limit that never binds: one of the two was misread. The same limit written twice is no
+    fault."""
     by_measure: dict[str, list[tuple[Clause, int, dict[str, Any]]]] = {}
     for clause in document.clauses:
         known = document.checks.get(clause.id, {})
@@ -123,7 +124,7 @@ def against(document: Document) -> dict[tuple[str, int], str]:
     for mine in by_measure.values():
         for one, n, tight in mine:
             for other, m, loose in mine:
-                if one is not other and outdoes(tight, loose) and not outdoes(loose, tight):
+                if one is not other and outdoes(tight, loose) and not outdoes(loose, tight) and tighter(tight, loose):
                     out.setdefault((one.id, n), f"{other.ref}: {rule_words(loose)}")
                     out.setdefault((other.id, m), f"{one.ref}: {rule_words(tight)}")
     return out
