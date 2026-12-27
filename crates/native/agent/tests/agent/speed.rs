@@ -170,7 +170,7 @@ fn each_provider_reads_the_effort_in_its_own_words() {
             Some("medium"),
         ),
         (ProviderKind::Qwen, "qwen4-max", "/reasoning_effort", None),
-        (ProviderKind::Ollama, "qwen3", "/reasoning_effort", None),
+        (ProviderKind::LmStudio, "qwen3", "/reasoning_effort", None),
     ] {
         let mock = Mock::start(vec![Reply::stream(super::chat::text_answer("Tamam."))]);
         let mut agent = profile(kind, model, format!("{}/v1", mock.base));

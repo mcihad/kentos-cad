@@ -1,5 +1,5 @@
 //! The Chat Completions family against a provider on this computer: a real DeepSeek stream replayed (recorded 13
-//! November 2026 from `deepseek-flash`, no key in it), the quirk profiles of GLM, Kimi, Mistral, Ollama and LM Studio,
+//! November 2026 from `deepseek-flash`, no key in it), the quirk profiles of GLM, Kimi, Mistral and LM Studio,
 //! OpenRouter's errors, and a conversation that moves from DeepSeek to Anthropic.
 
 use std::time::Duration;
@@ -333,25 +333,15 @@ fn glm_streams_its_calls_and_local_servers_take_no_tool_choice() {
         (json!(true), json!("auto"))
     );
     assert!(glm.get("stream_options").is_none());
-    let (ollama, r) = first_body(
-        ProviderKind::Ollama,
-        "llama4",
-        Conversation::default(),
-        None,
-    );
-    assert!(
-        ollama.get("tool_choice").is_none(),
-        "Ollama has no tool_choice"
-    );
-    assert_eq!(ollama["stream_options"], json!({"include_usage": true}));
-    assert!(r.header("authorization").is_none(), "no key, no header");
-    let (lmstudio, _) = first_body(
+    let (lmstudio, r) = first_body(
         ProviderKind::LmStudio,
         "qwen3-coder",
         Conversation::default(),
         None,
     );
-    assert!(lmstudio.get("tool_choice").is_none() && lmstudio.get("stream_options").is_none());
+    assert!(lmstudio.get("tool_choice").is_none());
+    assert_eq!(lmstudio["stream_options"], json!({"include_usage": true}));
+    assert!(r.header("authorization").is_none(), "no key, no header");
     let (openrouter, r) = first_body(
         ProviderKind::OpenRouter,
         "anthropic/claude-opus-5-5",
@@ -515,7 +505,11 @@ fn cancelling_mid_stream_stops_the_turn() {
         false,
     );
     let mock = Mock::start(vec![Reply::hang(pieces)]);
-    let a = profile(ProviderKind::Ollama, "llama4", format!("{}/v1", mock.base));
+    let a = profile(
+        ProviderKind::LmStudio,
+        "qwen3-coder",
+        format!("{}/v1", mock.base),
+    );
     cancel_after_first_text(start_turn(
         &a,
         None,

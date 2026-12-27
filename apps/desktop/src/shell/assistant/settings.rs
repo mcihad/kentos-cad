@@ -15,7 +15,7 @@ use iced::widget::{Column, column, container, row};
 use iced::{Center, Element, Fill, Task};
 use kentos_agent::profiles::{AgentProfile, Effort, KeySource, ProfileField, PythonRuns};
 use kentos_agent::providers::ProviderKind;
-use kentos_agent::{read_tokens, spending_words, tokens_words};
+use kentos_agent::{Failure, ToolSpec, read_tokens, spending_words, tokens_words};
 use kentos_ui::widget::{Banner, Choice, Dialog, Form, InputField, Select, Suggest, Suggestion};
 use kentos_ui::{label, style};
 
@@ -54,7 +54,7 @@ pub enum AgentsEdit {
     /// Modelleri getir: the provider's list of models, with the key given.
     FetchModels,
     Models(Result<Vec<String>, String>),
-    /// Bağlantıyı dene: the cheapest call that proves the key works.
+    /// Bağlantıyı dene: the cheapest call that proves the key works; on one's own server the chat's first request.
     Check,
     Checked(Result<String, String>),
     Save,
@@ -244,6 +244,9 @@ impl App {
     }
 
     fn agents_change(&mut self, edit: AgentsEdit) -> Task<Message> {
+        let whole = matches!(edit, AgentsEdit::Check)
+            .then(|| self.agents_whole_request())
+            .flatten();
         let store = &self.assistant.store;
         let agents = &mut self.assistant.agents;
         match edit {
@@ -364,9 +367,18 @@ impl App {
                         }
                         e.checking = true;
                         e.checked = None;
-                        return Task::perform(kentos_agent::check(&profile, key), |r| {
+                        let said = |r: Result<String, Failure>| {
                             msg(AgentsEdit::Checked(r.map_err(|f| f.to_string())))
-                        });
+                        };
+                        return match whole {
+                            Some((system, tools)) => {
+                                let wanted = "drawing.summary";
+                                let trial =
+                                    kentos_agent::try_out(&profile, key, system, tools, wanted);
+                                Task::perform(trial, said)
+                            }
+                            None => Task::perform(kentos_agent::check(&profile, key), said),
+                        };
                     }
                     AgentsEdit::Models(r) => {
                         e.fetching = false;
@@ -384,6 +396,15 @@ impl App {
             }
         }
         Task::none()
+    }
+
+    /// Bağlantıyı dene for an agent on one's own server: the chat's whole first request, a call of one tool asked for
+    /// (docs/adr/yapay-zeka-mcp.md, 9523 §4). It costs nothing there, and tells the one who sets the server up that its
+    /// context is too short or its model calls no tools. None for a provider's: only its key is tried.
+    fn agents_whole_request(&mut self) -> Option<(String, Vec<ToolSpec>)> {
+        let profile = self.assistant.agents.editor.as_ref()?.profile();
+        let own = profile.on_own_network() && !profile.model.trim().is_empty();
+        own.then(|| (super::instructions(), super::tool_specs(self)))
     }
 
     /// Kaydet: the agent written to its file, its key where the form says; the default moved when it is asked.

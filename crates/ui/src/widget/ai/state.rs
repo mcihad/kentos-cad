@@ -285,6 +285,8 @@ pub struct MessageData {
     pub questions: Vec<Question>,
     pub sources: Vec<Source>,
     pub usage: Option<Usage>,
+    /// How long the answer is under way, by the host's clock ([`Conversation::waited`]).
+    pub waited: Option<Duration>,
     pub vote: Option<Vote>,
     /// Failure details kept separately so an interrupted response stays visible.
     pub failure: Option<String>,
@@ -303,6 +305,7 @@ impl MessageData {
             questions: Vec::new(),
             sources: Vec::new(),
             usage: None,
+            waited: None,
             vote: None,
             failure: None,
         }
@@ -530,6 +533,16 @@ impl Conversation {
         thought.elapsed = elapsed;
         message.resume(Phase::Thinking);
         self.revision = self.revision.wrapping_add(1);
+        true
+    }
+
+    /// How long the answer is under way, told by the host's clock: a model may be at work for minutes with nothing to
+    /// show for it (a long prompt read, a call its server gives only whole).
+    pub fn waited(&mut self, id: u64, elapsed: Duration) -> bool {
+        let Some(message) = self.active(id) else {
+            return false;
+        };
+        message.waited = Some(elapsed);
         true
     }
 

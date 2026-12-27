@@ -164,7 +164,8 @@ impl AgentProfile {
             | ProviderKind::Kimi
             | ProviderKind::Glm
             | ProviderKind::Mistral
-            | ProviderKind::OpenRouter => true,
+            | ProviderKind::OpenRouter
+            | ProviderKind::Ollama => true,
             _ => false,
         }
     }

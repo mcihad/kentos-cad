@@ -13,7 +13,7 @@ Tarih: 13 Kasım 2026. Konu: KentOS CAD masaüstü uygulamasına gelecek sohbet 
 
 ## Özet
 
-- **Dört tel biçimi yeter:** Anthropic Messages (Anthropic), OpenAI Responses (OpenAI, xAI), OpenAI Chat Completions (DeepSeek, Kimi, Z.ai GLM, Mistral, Qwen, OpenRouter, Ollama, LM Studio) ve Gemini yerel `generateContent` (Gemini).
+- **Dört tel biçimi yeter** (27 Aralık 2026'da Ollama'nın kendi sohbeti beşincisi oldu, §13): Anthropic Messages (Anthropic), OpenAI Responses (OpenAI, xAI), OpenAI Chat Completions (DeepSeek, Kimi, Z.ai GLM, Mistral, Qwen, OpenRouter, Ollama, LM Studio) ve Gemini yerel `generateContent` (Gemini).
 - **OpenAI için Chat Completions artık yetmiyor:** GPT-5.4'ten beri Chat Completions, `reasoning_effort` `none` değilken araç çağrısını desteklemiyor; `gpt-6-astra` ve `gpt-6.1-sol` araç çağrısı için Responses istiyor [O1][O2][O3]. xAI de Chat Completions'ı “legacy” yaptı [X1][X2].
 - **Gemini için yerel protokol:** OpenAI uyumlu uç hâlâ “beta” [G8]; düşünce imzalarının o uçta hangi alanda taşındığı güncel resmî sayfada yazmıyor, topluluk 400 ve kararsızlık bildiriyor [T1][T3][T4]. Yerel `generateContent` imza kurallarını açıkça belgeliyor [G6].
 - **En büyük ortak tuzak, düşünce/akıl yürütme artıklarının geçmişe geri gönderilmesi:** Anthropic `thinking` blokları + `signature`, Gemini `thoughtSignature`, OpenAI/xAI şifreli `reasoning` öğeleri, DeepSeek/Kimi/GLM/Qwen `reasoning_content`, Mistral `thinking` parçaları, OpenRouter `reasoning_details`. Anthropic değiştirilmiş bloğu, Gemini ve DeepSeek eksik gönderimi 400 ile reddeder [A4][G6][D4]; diğerlerinde kayıp sessizdir (kalite düşer).
@@ -260,15 +260,41 @@ Sonuç: OpenAI için **Responses, `store: false`**.
 
 **Araç.** OpenAI biçimi; yanıtta `tool_calls`, `finish_reason: "tool_calls"`, `arguments` JSON metni; akışta `delta.tool_calls` parçalı. “Native” destekli modeller (uygulamada çekiç rozeti) daha iyi; “default” destekte LM Studio kendi sistem istemini ekler, `tool` mesajlarını `user`'a çevirir, çıktıyı ayrıştıramazsa çağrı `message.content`'e düz metin olarak düşer. `tool_choice` ve paralel çağrı belgede geçmiyor [L8].
 
+### 13. Kurumun kendi sunucusu: bağlamın boyu ve araç çağrısı (27 Aralık 2026)
+
+**Açılan bağlam.** Ollama `GET /api/ps` → `models[].context_length` [L10]. LM Studio `GET /api/v1/models` →
+`models[].loaded_instances[].config.context_length` [L11]. vLLM `GET /v1/models` → `data[].max_model_len` [L13].
+llama.cpp sunucusu `GET /v1/models` → `data[].meta.n_ctx`; sığmayan isteği `exceed_context_size_error` (“request (N
+tokens) exceeds the available context size (M tokens)”) ile geri çevirir [L14].
+
+**Ollama'nın kendi sohbeti** (`POST /api/chat`) [L15]. Uyumlu adreste bağlam verilemez; sunucu eski iletileri baştan
+atar, tek başına sığmayan istemin de ortasını keser ve kalanı bağlamın yarısı + 2 belirteç olarak sayar. Kendi
+sohbetinde `options.num_ctx` bağlamı söyler, `truncate: false` ile sığmayan istek 400 alır (“the prompt is longer than
+the context length currently available to the model…”), `shift: false` ile üretim bağlamın sonunda durur
+(`done_reason: "length"`). Yanıt satır satır JSON'dur (`application/x-ndjson`): `message.thinking`, `message.content`,
+bütün gelen `message.tool_calls` (girdisi nesne), sonda `prompt_eval_count` ve `eval_count`. Boş `messages` modeli
+yalnız açar. Aynı model başka `num_ctx` ile istenince yeniden yüklenir. `tool_choice` yoktur. `think` `false` ya da
+`low`, `medium`, `high` alır; `false` her modelde geçer (kapatılamayan en kısasını düşünür), düzey düşünmeyen modelde
+400 alır (“does not support thinking”). Gerçek sunucuyla denendi (0.40.26).
+
+**Araç çağrısı.** vLLM `--enable-auto-tool-choice` ve modele uygun `--tool-call-parser` ister (Qwen2.5 `hermes`,
+Qwen3-Coder `qwen3_xml`); yoksa `tool_choice: "auto"` 400 alır [L13]. Ayrıştırıcı modelin işaretini tanımazsa çağrı
+(`<tool_call>…</tool_call>`) ve düşünce (`<think>…</think>`) `content`'te kalır. Ollama tanıdığı modelin çağrısını
+kapanana kadar tutar, sonra bütün gönderir; okuyamazsa akışı `{"error": "failed to parse JSON: …"}` ile, henüz bir şey
+göndermediyse 500 ile bitirir; model çağrıyı kapatmadan durursa çağrıyı atar, yanıt boş biter [L15].
+
+**Sayım.** LM Studio 0.3.18'den beri `stream_options.include_usage`'ı tanır [L12].
+
 ## Soyutlama önerisi
 
-### Dört protokol uyarlayıcısı
+### Beş protokol uyarlayıcısı
 
 | Uyarlayıcı | Sağlayıcılar | Gerekçe |
 |---|---|---|
 | `anthropic_messages` | Anthropic | Yerel; düşünme imzaları, `tool_result` blok kuralları ve adlandırılmış SSE başka hiçbir biçime birebir oturmuyor [A4][A7][A10]. |
 | `openai_responses` | OpenAI, xAI | OpenAI amiral modelleri araç için Responses istiyor [O1][O3]; xAI'de Chat Completions eski ve akıl yürütme döndürmüyor [X2]. `store: false` + `include: ["reasoning.encrypted_content"]`; dönen `reasoning` öğeleri aynen geri gönderilir [O2][X6]. |
-| `openai_chat` | DeepSeek, Kimi, Z.ai GLM, Mistral, Qwen, OpenRouter, Ollama, LM Studio | Hepsinin birincil, belgeli yolu Chat Completions. Farklar bir **sağlayıcı profili** tablosuyla yönetilir (aşağıda). |
+| `openai_chat` | DeepSeek, Kimi, Z.ai GLM, Mistral, Qwen, OpenRouter, LM Studio | Hepsinin birincil, belgeli yolu Chat Completions. Farklar bir **sağlayıcı profili** tablosuyla yönetilir (aşağıda). |
+| `ollama_native` | Ollama | `/api/chat`; bağlam yalnız burada istenir, sığmayan istek yalnız burada geri çevrilir (§13) [L15]. |
 | `gemini_native` | Gemini | `streamGenerateContent?alt=sse`. İmza kuralları açık [G6]; uyumlu uç beta ve imza alanı belgesiz [G8][T1]. Google `generateContent`'i “legacy ama tam destekli” sayıyor; Interactions API ikinci aşamada eklenebilir (argüman akışı `step.delta` ile parçalı, imzalar ayrı `thought` adımlarında) [G1][G2][G7]. |
 
 Ek notlar:
@@ -288,7 +314,7 @@ Her sağlayıcı için kodda sabit bir profil:
 | `reasoning_echo` | `thinking_blocks` (Anthropic), `reasoning_items` (OpenAI/xAI), `thought_signature` (Gemini), `reasoning_content` (DeepSeek/Kimi/GLM/Qwen), `content_chunks` (Mistral), `reasoning_details` (OpenRouter) |
 | `tool_call_id_rule` | olduğu gibi; Mistral: 9 alfasayısal (topluluk) [T5][T6] |
 | `tool_msg_needs_name` | Kimi, Mistral: `name` alanı da gönderilir [K7][M4] |
-| `stream_usage` | `stream_options.include_usage` gerekir (OpenAI CC, Kimi, Qwen, Ollama) [O8][K8][Q1][L1] |
+| `stream_usage` | `stream_options.include_usage` gerekir (OpenAI CC, Kimi, Qwen, Ollama, LM Studio) [O8][K8][Q1][L1][L12] |
 | `extra_fields` | SDK'ların `extra_body`'si düz HTTP'de gövdenin üst düzey alanıdır: DeepSeek `"thinking": {…}` [D3], Qwen `"enable_thinking"` [Q4], GLM `"tool_stream": true` [Z7]. İstisna: Gemini uyumlu ucun REST örneği gövdeye gerçekten `"extra_body": {"google": {…}}` yazıyor [G8] |
 | `list_models` | uç + sayfalama + yetenek alanları (aşağıda) |
 
@@ -359,7 +385,7 @@ Kaynaklar: [A5][O6][O7][D3][Z7][M5][R2][G3].
 ### Yerel sunucular
 
 - Yalnız `http://localhost` / `127.0.0.1` için düz HTTP'ye izin verilmeli; anahtar alanı isteğe bağlı (LM Studio varsayılan kimliksiz [L9], Ollama anahtarı yok sayar [L1]).
-- Ollama'da `tool_choice` gönderilmemeli [L1]; bağlam varsayılanı küçükse (4k) kullanıcı `OLLAMA_CONTEXT_LENGTH` için uyarılmalı [L5].
+- Ollama'da `tool_choice` gönderilmemeli [L1]; bağlam varsayılanı küçüktür (4k) [L5]: kendi sohbetinde istekle verilir (§13).
 - LM Studio'da “default” araç desteğinde bozuk çağrı `content`'e düşer [L8]; içerikte araç çağrısına benzeyen JSON görülürse kullanıcıya “bu model araç kullanımını yerel olarak desteklemiyor” denmeli.
 
 ### Gizlilik bilgisi (ayarlar ekranı için)
@@ -577,6 +603,12 @@ Bütün sayfalar 13 Kasım 2026'da okundu. Tarih gösteren sayfaların tarihi pa
 - [L7] LM Studio OpenAI Compatibility — https://lmstudio.ai/docs/developer/openai-compat
 - [L8] LM Studio Tool Use — https://lmstudio.ai/docs/developer/openai-compat/tools
 - [L9] LM Studio Authentication — https://lmstudio.ai/docs/developer/core/authentication
+- [L10] Ollama List running models — https://docs.ollama.com/api/ps
+- [L11] LM Studio List your models — https://lmstudio.ai/docs/developer/rest/list
+- [L12] LM Studio 0.3.18 — https://lmstudio.ai/blog/lmstudio-v0.3.18
+- [L13] vLLM Tool Calling — https://docs.vllm.ai/en/latest/features/tool_calling.html; `ModelCard`, `vllm/entrypoints/serve/engine/protocol.py`
+- [L14] llama.cpp sunucusu — `tools/server/server-context.cpp`
+- [L15] Ollama Generate a chat message — https://docs.ollama.com/api/chat; `server/routes.go`, `server/prompt.go`, `llm/llama_server.go`, `server/sched.go`
 
 **Topluluk (resmî değil, sayfalar açılmadı; arama sonucu özetinden)**
 - [T1] Gemini 3 Pro Preview, OpenAI uyumluluğu ve thought_signature — https://discuss.ai.google.dev/t/openai-api-compatibility-broken-due-to-thought-signature-on-gemini-3-pro-preview/109823

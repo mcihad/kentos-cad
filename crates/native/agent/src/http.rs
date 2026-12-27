@@ -193,12 +193,13 @@ pub(crate) async fn stream(
         .body(request.body);
     let builder = prepare(builder, &request.headers, &request.secrets)?;
     let mut response = send(builder, endpoint, who, key).await?;
-    let json_answer = response
+    let kind = response
         .headers()
         .get(CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
-        .is_some_and(|v| v.starts_with("application/json"));
-    if json_answer {
+        .unwrap_or_default()
+        .to_owned();
+    if kind.starts_with("application/json") {
         // A whole JSON answer to a streamed request: an error said with a success status, or a server that does not
         // stream.
         let body = read_all(response, 64 * 1024).await;
@@ -216,7 +217,11 @@ pub(crate) async fn stream(
             ),
         });
     }
-    let mut parser = SseParser::default();
+    let mut parser = if kind.starts_with("application/x-ndjson") {
+        SseParser::json_lines()
+    } else {
+        SseParser::default()
+    };
     let mut pieces = Vec::new();
     loop {
         let chunk = response
@@ -264,17 +269,18 @@ pub(crate) async fn get_json(
     })
 }
 
-/// Sends a request and gives back only whether it was taken (a connection check).
+/// Sends a request and gives back only whether it was taken (a connection check, a model opened) within `wait`.
 pub(crate) async fn probe(
     endpoint: &Endpoint,
     request: Request,
     who: &str,
     key: Option<&str>,
+    wait: Duration,
 ) -> Result<(), Failure> {
     let builder = client(endpoint.near)?
         .post(&request.url)
         .header(CONTENT_TYPE, "application/json")
-        .timeout(Duration::from_secs(60))
+        .timeout(wait)
         .body(request.body);
     let builder = prepare(builder, &request.headers, &request.secrets)?;
     send(builder, endpoint, who, key).await.map(drop)

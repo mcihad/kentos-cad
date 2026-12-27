@@ -2,7 +2,7 @@
 
 Her alanın kararı tek dosyadadır. Maddenin sonundaki numara, kodun da andığı eski ADR numarasıdır: `(0341 §3)`. Bir
 numaranın hangi dosyada olduğunu aşağıdaki dizinden bulun, sonra dosyada numarayı arayın. Yeni karar ilgili dosyaya madde
-olarak yazılır; numarası 9522'den sürer.
+olarak yazılır; numarası 9523'ten sürer.
 
 ## Dosyalar
 
@@ -559,5 +559,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9520 | [yapay-zeka-mcp](yapay-zeka-mcp.md) |
 | 9521 | [yapay-zeka-mcp](yapay-zeka-mcp.md) |
 | 9522 | [mimari-denetim](mimari-denetim.md) |
+| 9523 | [yapay-zeka-mcp](yapay-zeka-mcp.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

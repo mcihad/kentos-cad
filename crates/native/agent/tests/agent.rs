@@ -24,6 +24,10 @@ mod chat;
 mod gemini;
 #[path = "agent/models.rs"]
 mod models;
+#[path = "agent/ollama.rs"]
+mod ollama;
+#[path = "agent/own_server.rs"]
+mod own_server;
 #[path = "agent/profiles.rs"]
 mod profiles;
 #[path = "agent/responses.rs"]

@@ -69,6 +69,20 @@ impl Json {
         }
     }
 
+    pub(crate) fn as_str(&self) -> Option<&str> {
+        match self {
+            Json::String(s) => Some(s),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn as_u64(&self) -> Option<u64> {
+        match self {
+            Json::Number(n) => n.as_u64(),
+            _ => None,
+        }
+    }
+
     /// An array's items; none for anything else.
     pub(crate) fn items(&self) -> &[Json] {
         match self {

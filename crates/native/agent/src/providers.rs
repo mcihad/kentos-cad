@@ -38,7 +38,7 @@ pub enum ProviderKind {
     OpenAiCompatible,
 }
 
-/// The format a provider is spoken to in (the research note's four adapters).
+/// The format a provider is spoken to in (the research note's adapters).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Wire {
     /// `POST /v1/messages`, named server-sent events.
@@ -49,6 +49,8 @@ pub enum Wire {
     ChatCompletions,
     /// `POST /v1beta/models/{model}:streamGenerateContent?alt=sse`, thought signatures echoed back.
     GeminiNative,
+    /// Ollama's `POST /api/chat`, lines of JSON: the app says how long a context the model is opened with.
+    OllamaNative,
 }
 
 /// What the settings window shows and pre-fills for a provider.
@@ -337,9 +339,9 @@ impl ProviderKind {
             ProviderKind::Ollama => Preset {
                 kind: self,
                 name: "Ollama (yerel)",
-                base_url: Some("http://localhost:11434/v1"),
+                base_url: Some("http://localhost:11434"),
                 china_base_url: None,
-                wire: Wire::ChatCompletions,
+                wire: Wire::OllamaNative,
                 flagship_model: None,
                 low_cost_model: None,
                 models: &[],
@@ -350,9 +352,8 @@ impl ProviderKind {
                 privacy: "Model bu bilgisayarda çalışır; istekler yazdığınız adresin dışına çıkmaz.",
                 privacy_url: None,
                 note: Some(
-                    "Kurumun ağındaki bir sunucu için adresini yazın (örneğin http://10.0.0.5:11434/v1). Varsayılan \
-                     bağlam küçük olabilir (4 bin belirteç); araç tanımları sığmazsa Ollama'yı OLLAMA_CONTEXT_LENGTH \
-                     ile daha büyük bağlamla başlatın.",
+                    "Araç kullanabilen bir model seçin; KentOS modeli en az 16.384 token bağlamla kendisi açar. \
+                     Kurumun ağındaki bir sunucu için adresini yazın (örneğin http://10.0.0.5:11434).",
                 ),
             },
             ProviderKind::LmStudio => Preset {
@@ -371,8 +372,8 @@ impl ProviderKind {
                 privacy: "Model bu bilgisayarda çalışır; istekler yazdığınız adresin dışına çıkmaz.",
                 privacy_url: None,
                 note: Some(
-                    "Araç kullanımını yerel olarak destekleyen bir model seçin; desteklemeyen modelde araç çağrısı düz \
-                     metin olarak gelir ve çalışmaz.",
+                    "Araç kullanımını destekleyen bir model seçin ve yüklerken bağlam uzunluğunu (Context Length) en az \
+                     16384 yapın. Bağlantıyı dene, ikisini de denetler.",
                 ),
             },
             ProviderKind::OpenAiCompatible => Preset {
@@ -392,7 +393,8 @@ impl ProviderKind {
                 privacy_url: None,
                 note: Some(
                     "Sunucunun /v1 ile biten adresini yazın (örneğin http://localhost:8000/v1; kurumun ağındaki bir \
-                     sunucu için http://10.0.0.5:8000/v1).",
+                     sunucu için http://10.0.0.5:8000/v1). Bağlamı en az 16384 olsun; vLLM araç çağrısı için \
+                     --enable-auto-tool-choice ve --tool-call-parser ister. Ollama'yı listeden seçin.",
                 ),
             },
         }
@@ -430,6 +432,17 @@ mod tests {
             );
             assert!(!p.privacy.is_empty());
         }
+        // The context the notes ask of one's own server is the one an answer is refused under; an Ollama's is asked by
+        // the app, not typed.
+        let least = crate::context::LEAST;
+        for (kind, said) in [
+            (ProviderKind::Ollama, crate::failure::grouped(least)),
+            (ProviderKind::LmStudio, least.to_string()),
+            (ProviderKind::OpenAiCompatible, least.to_string()),
+        ] {
+            assert!(kind.preset().note.is_some_and(|n| n.contains(&said)));
+        }
+        assert_eq!(ProviderKind::Ollama.preset().wire, Wire::OllamaNative);
         assert_eq!(ProviderKind::ALL.len(), 13);
         assert_eq!(
             ProviderKind::Anthropic.preset().wire,

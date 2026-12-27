@@ -6,6 +6,7 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use iced::futures::StreamExt as _;
 use kentos_agent::{AgentProfile, KeySource, ProviderKind, PythonRuns};
@@ -33,9 +34,12 @@ impl Provider {
         let bodies = Arc::new(Mutex::new(Vec::new()));
         let kept = Arc::clone(&bodies);
         std::thread::spawn(move || {
-            for (n, stream) in listener.incoming().enumerate() {
+            let mut asked = 0;
+            for stream in listener.incoming() {
                 let Ok(mut stream) = stream else { break };
                 let mut reader = BufReader::new(stream.try_clone().expect("the stream"));
+                let mut request = String::new();
+                let _ = reader.read_line(&mut request);
                 let mut length = 0;
                 loop {
                     let mut line = String::new();
@@ -48,10 +52,19 @@ impl Provider {
                         length = value.trim().parse().unwrap_or(0);
                     }
                 }
+                // What the server says of itself (its models, their context): this one says nothing.
+                if request.starts_with("GET ") {
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 404 Yok\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    );
+                    continue;
+                }
                 let mut body = vec![0; length];
                 let _ = reader.read_exact(&mut body);
                 let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
-                let (status, text) = answer(n, &body);
+                let (status, text) = answer(asked, &body);
+                asked += 1;
                 kept.lock()
                     .unwrap_or_else(PoisonError::into_inner)
                     .push(body);
@@ -907,4 +920,26 @@ fn the_agent_runs_an_extensions_audit_rule_and_applies_its_fix() {
     assert_eq!(app.ext_audit_report(0)["status"], "done");
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A model says nothing while its server reads a long request or holds a call back until it is whole: the panel's time
+/// goes on all the same, and stops with the turn.
+#[test]
+fn the_time_of_a_turn_goes_on_while_the_model_says_nothing() {
+    let provider = Provider::start(|_, _: &Value| says("Tamam."));
+    let mut app = chatting(&provider);
+    let waited = |app: &App, id: u64| app.assistant.chat.message(id).and_then(|m| m.waited);
+    let _ = app.update(msg(Event::Second));
+    let (message, task) = send(&mut app, "Merhaba");
+    assert_eq!(waited(&app, message), None);
+    let _ = app.update(msg(Event::Second));
+    let first = waited(&app, message).expect("its time");
+    std::thread::sleep(Duration::from_millis(5));
+    let _ = app.update(msg(Event::Second));
+    assert!(waited(&app, message).is_some_and(|now| now > first));
+    drive(&mut app, task);
+    assert!(app.assistant_turn().is_none());
+    let last = waited(&app, message);
+    let _ = app.update(msg(Event::Second));
+    assert_eq!(waited(&app, message), last);
 }

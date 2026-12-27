@@ -81,3 +81,57 @@ listesi 26 KB'dir, 5,5 KB'si `scene.draw`'ındır.
 | Ajana sorma (`ctx.ai`) | yok: MCP istemcisi zaten ajandır | yok: kendisi ajandır | yok: betiğin çalıştıranı kullanıcıdır, istek denetlenmez | var, `ai.agent` izniyle |
 | Çizimin kopyası | yok: ajan `plan` ile dener | yok: aynı | var, `Document.copy` | var, okuma izniyle |
 | Ölçülmüş olgular | var, `cad.arch.audit` | var | var, `Document.audit_facts` | var, okuma izniyle |
+
+## Kurumun kendi sunucusundaki küçük model (9523, 27 Aralık 2026)
+
+- **§1 Araçlar istenince açılır.** Sohbet yirmi sekiz aracın on sekiziyle başlar; eklenti yazmanın on aracı
+  (`AUTHORING`) yerine tek araç, `extension.write` sunulur. Çağrılınca nasıl yazılacağını söyler ve on araç aynı turun
+  sonraki isteğinden başlayarak gelir; yeni sohbete kadar kalır. Az sohbetin istediği tanım ve talimat ilk isteğe
+  yazılmaz: sınama ilk isteğin boyunu sınırlar (`the_first_request_stays_small`). (9523)
+- **§2 Bağlam istenir, kesilen istek söylenir.** Kurulduğu gibi çalışan sunucu modeli isteğimizden kısa bağlamla
+  açabilir (Ollama: 24 GB'tan az ekran belleğinde 4.096 belirteç) ve sığmayanı sessizce atar; model o zaman
+  talimatını ve araçlarını görmeden yanıtlar.
+  - **Ollama** kendi arabirimiyle konuşulur (`/api/chat`; uyumlu adresinde bağlam verilemez). Her istek bağlamını
+    söyler (`num_ctx`) ve sığmazsa kesilmeyip geri çevrilmesini ister (`truncate`, `shift` kapalı). İstenen 16.384'tür;
+    sohbet ona sığmayınca ya da modelin düşünmesi yanıta yer bırakmayınca 32.768. Sunucu başka uzunluk için modeli
+    yeniden açtığından, açık modelinkinden (`/api/ps`) ve sunucunun kendiliğinden açtığından kısası istenmez. Kullanıcı
+    adresi yazar ve modeli seçer, başka ayar yapmaz.
+  - **Öbür sunucularda** modelin açıldığı bağlam yanıttan sonra sorulur (LM Studio `/api/v1/models`, vLLM
+    `max_model_len`, llama.cpp `meta.n_ctx`); söylemiyorsa saydığı belirteç isteğin boyuyla karşılaştırılır. Kesilen
+    isteğin yanıtı kullanılmaz: ne yapılacağı sunucunun kendi ayarıyla yazılır (en az 16.384). Uzun isteği hatayla geri
+    çeviren sunucunun sözü de aynı iletiye çevrilir.
+  - Eklentinin sorusu aynı yoldan gider (`contextCut`). (9523)
+  - Düşünme uzunluğu (9520 §5) Ollama'da da seçilir: Hızlı düşünmeyi kapatır (`think: false`; kapatılamayan modelde en
+    kısasıdır), Dengeli ve Derin düzeyin adıyla gider. Yavaş sunucuda sürenin çoğu düşünmedir. (9523)
+- **§3 Yazıyla gelen çağrı ve düşünce.** Modelinin işaretini tanımayan sunucu düşünceyi (`<think>`) ve araç çağrısını
+  (`<tool_call>`, JSON ya da `<function=…>` biçiminde) yanıtın yazısında bırakır. Kendi sunucusundaki ajanda bunlar
+  ayrılır: düşünce düşünce yerinde görünür, sunulan bir aracın çağrısı çağrı sayılır, başka her şey yazı kalır. JSON
+  olmayan girdi masaüstüne gitmez, modele ne yazdığı gösterilerek geri verilir; üst üste üç kez olursa tur biter.
+  Ollama çağrıyı kendisi okur ve okuyamadığını göstermez: bozuk çağrıda yanıtı hatayla, kapanmamış çağrıda boş bitirir.
+  İkisinde de aynı istek yeniden sorulur, o da en çok üç kez. Eklentinin sorusunda bundan sonra araçlar yazıyla sorulur
+  (9521 §4). (9523)
+- **§4 Bağlantıyı dene.** Kendi sunucusundaki ajanda deneme, sohbetin gerçek ilk isteğini gönderir ve bir araç
+  çağırmasını ister: kapalı sunucu, kısa bağlam ve araç çağıramayan model kurulumda görülür, işin ortasında değil.
+  Orada istek ücretsizdir; sağlayıcının ajanında eskisi gibi yalnız anahtar denenir. (9523)
+- **§5 Geçen süre.** Yavaş sunucu isteği okurken ve modelin çağrısını tutarken dakikalarca bir şey göndermez. Panelde
+  süre bu sırada da sayar (“Düşünüyor · 2 dk 5 sn”): çalışan modelle donmuş program karışmaz. (9523)
+
+| İş | MCP | Asistan | Python | Eklenti |
+|---|---|---|---|---|
+| Araçların istenince açılması | yok: listeyi istemci taşır, kompakt yüzeyi 8056 §2'dedir | var, `extension.write` | yok: betik araç listesi taşımaz | yok: eklenti kendi araçlarını sunar |
+| Bağlamın istenmesi, kısalığının söylenmesi | yok: modeli istemci çalıştırır | var | yok: ajana sormaz | var, `contextCut` |
+| Yazıyla gelen çağrı | yok: aynı | var | yok: aynı | var; ayrıca `Agent.ask`'in kendi okuması (9521 §4) |
+
+Ölçüm (Ollama 0.40.26, `qwen3:0.6b`, işlemcide, 27 Aralık 2026): 9.143 belirteçlik istek uyumlu davranışta 4.096'lık
+bağlamda 2.050 belirteç olarak okundu ve hatasız yanıtlandı; `truncate` kapalıyken 400 ile geri çevrildi; `num_ctx`
+16.384 ile bütünü okundu ve istenen araç çağrıldı. Sohbetin ilk isteği 36 KB'tan 24,5 KB'a (19 araç) indi. Düşünmesi
+kapalı yanıt 0,4 sn, açık yanıt 2,9 sn sürdü. Programın ilk isteği beş kez gönderilince ikisi boş döndü, üçü aracı
+çağırdı: boş yanıtın yeniden sorulması bu yüzdendir. Pencerede “Bağlantıyı dene” 18 sn sürdü. Kurumun ekran kartlı
+sunucusu, daha büyük Qwen, vLLM ve LM Studio denenmedi (TODOS `MEV-02`).
+
+Kaynaklar: [Ollama, bağlam uzunluğu](https://docs.ollama.com/context-length),
+[sohbet](https://docs.ollama.com/api/chat) ve [çalışan modeller](https://docs.ollama.com/api/ps);
+[LM Studio, model listesi](https://lmstudio.ai/docs/developer/rest/list) ve
+[0.3.18 notları](https://lmstudio.ai/blog/lmstudio-v0.3.18) (`include_usage`);
+[vLLM, araç çağırma](https://docs.vllm.ai/en/latest/features/tool_calling.html) ve kaynağındaki `ModelCard`;
+llama.cpp sunucusunun kaynağı (`exceed_context_size_error`, `n_ctx`).

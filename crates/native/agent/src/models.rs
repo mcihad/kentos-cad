@@ -1,22 +1,25 @@
 //! A provider's models and a check of an agent's connection (docs/adr/8056 §4; the research note's “Model listesi”):
 //! the provider's own list where it has one (Anthropic and Gemini page through theirs, OpenRouter's is cut to the
-//! models that use tools), else the preset's suggestions (GLM, Qwen). The check is the cheapest call that proves the key:
+//! models that use tools, Ollama's is the models installed), else the preset's suggestions (GLM, Qwen). The check is the cheapest call that proves the key:
 //! the list where there is one, else a streamed request for a few tokens. Both run on the agent's runtime and can be
-//! awaited on any executor; dropping the future stops the call.
+//! awaited on any executor; dropping the future stops the call. An agent on one's own server is tried whole
+//! ([`try_out`]): the app's real first request, which costs nothing there.
 
 use std::future::Future;
+use std::time::{Duration, Instant};
 
 use reqwest::Url;
 use serde_json::Value;
 
+use crate::context::{self, Context};
 use crate::conversation::Conversation;
-use crate::failure::{Failure, scrub};
+use crate::failure::{Failure, grouped, scrub};
 use crate::http;
 use crate::profiles::AgentProfile;
 use crate::providers::{ProviderKind, Wire};
 use crate::runtime;
-use crate::tools::ToolNames;
-use crate::wire::{self, Call, anthropic};
+use crate::tools::{ToolNames, ToolSpec};
+use crate::wire::{self, Call, anthropic, ollama};
 
 /// The models `profile`'s provider offers (their ids, as the agent's model takes them).
 pub fn list_models(
@@ -48,6 +51,69 @@ pub fn check(
             ..f
         })
     })
+}
+
+/// Tries an agent on one's own server as the app will use it: its first request, `system` and `tools`, asking it to call
+/// `tool`. A server that is off, a context too short for the request and a model that calls no tools are found here, not
+/// in the middle of a work; what to tell the user when it works. The first try waits for the model to be loaded.
+pub fn try_out(
+    profile: &AgentProfile,
+    key: Option<String>,
+    system: String,
+    tools: Vec<ToolSpec>,
+    tool: &'static str,
+) -> impl Future<Output = Result<String, Failure>> + Send + 'static {
+    let profile = profile.clone();
+    let key = key.map(|k| k.trim().to_owned()).filter(|k| !k.is_empty());
+    runtime::run(async move {
+        let r = try_work(&profile, key.as_deref(), system, &tools, tool).await;
+        r.map_err(|f| Failure {
+            message: scrub(&f.message, key.as_deref()),
+            ..f
+        })
+    })
+}
+
+async fn try_work(
+    profile: &AgentProfile,
+    key: Option<&str>,
+    system: String,
+    tools: &[ToolSpec],
+    tool: &str,
+) -> Result<String, Failure> {
+    let endpoint = http::endpoint(profile)?;
+    let names = std::sync::Arc::new(ToolNames::new(tools.iter().map(|t| t.name.as_str())));
+    let mut conversation = Conversation::new(system);
+    conversation.push_user(format!(
+        "Bu bir bağlantı denemesidir: yalnız {} aracını çağır, başka bir şey yapma.",
+        names.wire(tool)
+    ));
+    let call = Call {
+        profile,
+        preset: profile.preset(),
+        base: &endpoint.base,
+        key,
+        conversation: &conversation,
+        tools,
+        names: &names,
+        context: None,
+    };
+    let began = Instant::now();
+    let mut opened = Context::default();
+    let reply = context::hear(&endpoint, &call, &mut opened, &mut |_| {}).await?;
+    let seconds = began.elapsed().as_secs_f64().ceil();
+    let length = opened
+        .length
+        .map_or(String::new(), |n| format!(", bağlamı {} token", grouped(n)));
+    if !reply.message.tool_calls().any(|c| c.name == tool) {
+        return Err(Failure::bad_request(format!(
+            "Bağlantı çalışıyor, ancak model istenen aracı çağırmadı ({seconds:.0} sn{length}): Asistan çizimi araçlarla okur \
+             ve yazar. Araç çağırabilen bir model seçin."
+        )));
+    }
+    Ok(format!(
+        "Bağlantı çalışıyor: model istenen aracı çağırdı ({seconds:.0} sn{length})."
+    ))
 }
 
 async fn try_connection(profile: &AgentProfile, key: Option<&str>) -> Result<String, Failure> {
@@ -85,6 +151,7 @@ async fn try_connection(profile: &AgentProfile, key: Option<&str>) -> Result<Str
         conversation: &conversation,
         tools: &[],
         names: &names,
+        context: None,
     };
     let mut request = wire::request(&call);
     // A few tokens are enough to prove the key.
@@ -94,7 +161,14 @@ async fn try_connection(profile: &AgentProfile, key: Option<&str>) -> Result<Str
         map.insert("max_tokens".into(), Value::from(16));
         request.body = body.to_string();
     }
-    http::probe(&endpoint, request, preset.name, key).await?;
+    http::probe(
+        &endpoint,
+        request,
+        preset.name,
+        key,
+        Duration::from_secs(60),
+    )
+    .await?;
     Ok(format!(
         "Bağlantı çalışıyor: {} anahtarı kabul etti.",
         preset.name
@@ -111,10 +185,9 @@ async fn models(profile: &AgentProfile, key: Option<&str>) -> Result<Vec<String>
     }
     let endpoint = http::endpoint(profile)?;
     let who = preset.name;
+    let wrong = |url: &str| Failure::bad_request(format!("“{url}” bir sunucu adresi değil."));
     let url = |path: &str| {
-        Url::parse(&format!("{}/{path}", endpoint.base)).map_err(|_| {
-            Failure::bad_request(format!("“{}” bir sunucu adresi değil.", endpoint.base))
-        })
+        Url::parse(&format!("{}/{path}", endpoint.base)).map_err(|_| wrong(&endpoint.base))
     };
     let mut out: Vec<String> = Vec::new();
     match preset.wire {
@@ -168,6 +241,16 @@ async fn models(profile: &AgentProfile, key: Option<&str>) -> Result<Vec<String>
                     break;
                 }
             }
+        }
+        Wire::OllamaNative => {
+            let root = ollama::root(&endpoint.base);
+            let u = Url::parse(&format!("{root}/api/tags")).map_err(|_| wrong(&endpoint.base))?;
+            let secrets: Vec<_> = key
+                .map(|k| ("authorization", format!("Bearer {k}")))
+                .into_iter()
+                .collect();
+            let page = http::get_json(&endpoint, u, &[], &secrets, who, key).await?;
+            out.extend(ids(&page["models"], "name"));
         }
         Wire::OpenAiResponses | Wire::ChatCompletions => {
             let mut u = url("models")?;

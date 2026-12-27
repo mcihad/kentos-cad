@@ -1,6 +1,6 @@
 //! A provider on this computer for the tests: a listener on 127.0.0.1:0 that answers each request in turn with a
-//! scripted reply (a whole body, a stream sent piece by piece, a stream held open until the client goes) and records
-//! what it was sent. Nothing leaves the computer.
+//! scripted reply (a whole body, a stream sent piece by piece, a stream held open until the client goes), or with what
+//! the test makes of it, and records what it was sent. Nothing leaves the computer.
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -93,21 +93,28 @@ pub struct Mock {
 impl Mock {
     /// Answers the requests in turn with `replies`; any request after them gets a 500.
     pub fn start(replies: Vec<Reply>) -> Mock {
+        let mut replies = replies.into_iter();
+        Mock::answering(move |_| {
+            replies.next().unwrap_or_else(|| {
+                Reply::json(500, &[], serde_json::json!({"error": "beklenmeyen istek"}))
+            })
+        })
+    }
+
+    /// Answers each request with what `answer` makes of it.
+    pub fn answering(mut answer: impl FnMut(&Recorded) -> Reply + Send + 'static) -> Mock {
         let listener = TcpListener::bind("127.0.0.1:0").expect("a port on this computer");
         let base = format!("http://{}", listener.local_addr().expect("its address"));
         let requests = Arc::new(Mutex::new(Vec::new()));
         let seen = Arc::clone(&requests);
         std::thread::spawn(move || {
-            let mut replies = replies.into_iter();
             for stream in listener.incoming() {
                 let Ok(mut stream) = stream else { continue };
                 let Some(request) = read_request(&mut stream) else {
                     continue;
                 };
+                let reply = answer(&request);
                 seen.lock().unwrap().push(request);
-                let reply = replies.next().unwrap_or_else(|| {
-                    Reply::json(500, &[], serde_json::json!({"error": "beklenmeyen istek"}))
-                });
                 write_reply(&mut stream, reply);
             }
         });

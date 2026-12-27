@@ -5,6 +5,9 @@
 //! only and no sampling parameter is sent (the research note's traps 1, 2, 23, 26, 32). The calls of an answer reach the
 //! desktop only once the answer is whole, in the model's order; nothing is run for an answer that broke off.
 //!
+//! The tools may change while a turn goes ([`Turn::offer`]): a call that opens more of them has them from the next
+//! request on. An input that is not JSON is told the model, not the desktop, a few times ([`MOST_BROKEN`]).
+//!
 //! [`Event::Finished`] hands back the whole conversation, the providers' records included, for the next turn. After a
 //! failure [`Turn::conversation`] gives it as far as it got, at its last whole step (never a call without its result),
 //! so a retry does not lose the tool rounds already run on the drawing.
@@ -17,16 +20,20 @@ use std::time::Duration;
 use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 
+use crate::context::{self, Context};
 use crate::conversation::{Conversation, Message, ToolCall, ToolResult};
 use crate::failure::{Failure, FailureKind, scrub};
 use crate::http;
 use crate::profiles::AgentProfile;
 use crate::runtime;
 use crate::tools::{ToolNames, ToolSpec};
-use crate::wire::{self, Call, Live, Stop};
+use crate::wire::{Call, Live, Stop};
 
 /// The tool rounds a turn may take; a model still calling tools after them is stopped and told why.
 pub const MAX_TOOL_ROUNDS: usize = 60;
+
+/// The answers in a row whose calls were all broken before a turn is given up: the model cannot write the input.
+pub(crate) const MOST_BROKEN: usize = 3;
 
 /// The tokens spent before a turn starts, in its conversation and on the day, that it counts on from (docs/adr/8056
 /// §9): a model that calls tools again after its answer crossed one of its agent's limits is stopped there, its calls
@@ -71,12 +78,18 @@ pub enum Event {
     },
 }
 
-type Answer = (String, Result<Value, String>);
+/// What the desktop tells a turn while it waits.
+enum Told {
+    /// A tool call's result, by the call's id.
+    Answer(String, Result<Value, String>),
+    /// The tools offered from the next request on.
+    Tools(Vec<ToolSpec>),
+}
 
 /// A turn under way: its events, the way to answer its tool calls and to stop it. Dropping it stops the turn.
 pub struct Turn {
     pub events: mpsc::UnboundedReceiver<Event>,
-    answers: mpsc::UnboundedSender<Answer>,
+    told: mpsc::UnboundedSender<Told>,
     stop: watch::Sender<bool>,
     progress: Arc<Mutex<Conversation>>,
 }
@@ -92,7 +105,13 @@ impl fmt::Debug for Turn {
 impl Turn {
     /// The result of the tool call `id`: what the tool gave, or why it failed (the model reads either).
     pub fn answer(&self, id: &str, result: Result<Value, String>) {
-        let _ = self.answers.send((id.to_owned(), result));
+        let _ = self.told.send(Told::Answer(id.to_owned(), result));
+    }
+
+    /// The tools offered from the next request on, in place of those the turn began with: told before the answer of the
+    /// call that opened them.
+    pub fn offer(&self, tools: Vec<ToolSpec>) {
+        let _ = self.told.send(Told::Tools(tools));
     }
 
     /// The turn's events, for a task that waits on them apart from the turn (kept to answer and stop it); a second
@@ -154,7 +173,7 @@ pub fn start_turn_counting(
     spent: Spent,
 ) -> Turn {
     let (events_tx, events) = mpsc::unbounded_channel();
-    let (answers_tx, answers) = mpsc::unbounded_channel();
+    let (told_tx, told) = mpsc::unbounded_channel();
     let (stop_tx, stop) = watch::channel(false);
     let progress = Arc::new(Mutex::new(conversation.clone()));
     let job = Job {
@@ -162,7 +181,7 @@ pub fn start_turn_counting(
         key: key.map(|k| k.trim().to_owned()).filter(|k| !k.is_empty()),
         tools,
         events: events_tx.clone(),
-        answers,
+        told,
         stop,
         progress: Arc::clone(&progress),
         spent,
@@ -181,7 +200,7 @@ pub fn start_turn_counting(
     }
     Turn {
         events,
-        answers: answers_tx,
+        told: told_tx,
         stop: stop_tx,
         progress,
     }
@@ -193,7 +212,7 @@ struct Job {
     key: Option<String>,
     tools: Vec<ToolSpec>,
     events: mpsc::UnboundedSender<Event>,
-    answers: mpsc::UnboundedReceiver<Answer>,
+    told: mpsc::UnboundedReceiver<Told>,
     stop: watch::Receiver<bool>,
     progress: Arc<Mutex<Conversation>>,
     spent: Spent,
@@ -236,14 +255,16 @@ impl Job {
             ));
         }
         self.keep(&conversation);
-        let names = Arc::new(ToolNames::new(
-            self.tools
-                .iter()
-                .map(|t| t.name.as_str())
-                .chain(conversation.tool_names()),
-        ));
         let mut round = 0;
+        let mut broken = 0;
+        let mut context = Context::default();
         loop {
+            let names = Arc::new(ToolNames::new(
+                self.tools
+                    .iter()
+                    .map(|t| t.name.as_str())
+                    .chain(conversation.tool_names()),
+            ));
             let call = Call {
                 profile: &self.profile,
                 preset,
@@ -252,9 +273,8 @@ impl Job {
                 conversation: &conversation,
                 tools: &self.tools,
                 names: &names,
+                context: None,
             };
-            let request = wire::request(&call);
-            let decoder = wire::decoder(&call);
             let events = self.events.clone();
             let app_names = Arc::clone(&names);
             let mut live = move |l: Live| {
@@ -267,11 +287,10 @@ impl Job {
                     },
                 });
             };
-            let key = self.key.as_deref();
             let reply = tokio::select! {
                 biased;
                 () = stopped(&mut self.stop) => return Err(Failure::cancelled()),
-                reply = http::stream(&endpoint, request, decoder, who, key, &mut live) => reply?,
+                reply = context::hear(&endpoint, &call, &mut context, &mut live) => reply?,
             };
             if let Some(t) = reply.usage {
                 let _ = self.events.send(Event::Usage {
@@ -293,6 +312,7 @@ impl Job {
                 )));
             }
             let calls: Vec<ToolCall> = reply.message.tool_calls().cloned().collect();
+            let unread = reply.broken;
             conversation.messages.push(reply.message);
             if calls.is_empty() {
                 self.keep(&conversation);
@@ -322,14 +342,28 @@ impl Job {
                      kaldığı yerden sürdürür; işi daha küçük adımlara da bölebilirsiniz."
                 )));
             }
-            for c in &calls {
+            broken = if !unread.is_empty() && unread.len() == calls.len() {
+                broken + 1
+            } else {
+                0
+            };
+            if broken == MOST_BROKEN {
+                self.refuse(
+                    &mut conversation,
+                    &calls,
+                    "Girdi geçerli JSON değildi; araç çalıştırılmadı.",
+                );
+                return Err(Failure::unread_calls(who));
+            }
+            let read = |c: &&ToolCall| unread.iter().all(|(id, _)| *id != c.id);
+            for c in calls.iter().filter(read) {
                 let _ = self.events.send(Event::ToolCall {
                     id: c.id.clone(),
                     name: c.name.clone(),
                     input: c.input.clone(),
                 });
             }
-            let (results, stopped) = self.collect(&calls).await;
+            let (results, stopped) = self.collect(&calls, &unread).await;
             conversation.messages.push(Message::tool_results(results));
             self.keep(&conversation);
             if stopped {
@@ -350,9 +384,17 @@ impl Job {
     }
 
     /// Waits for every call's answer, in any order; the turn stopped, the calls not answered are told they did not
-    /// run. The results in the calls' order, and whether the turn stopped.
-    async fn collect(&mut self, calls: &[ToolCall]) -> (Vec<ToolResult>, bool) {
-        let mut got: HashMap<String, Result<Value, String>> = HashMap::new();
+    /// run. A call whose input was not JSON (`unread`, with what was written) is answered here. The results in the calls'
+    /// order, and whether the turn stopped.
+    async fn collect(
+        &mut self,
+        calls: &[ToolCall],
+        unread: &[(String, String)],
+    ) -> (Vec<ToolResult>, bool) {
+        let mut got: HashMap<String, Result<Value, String>> = unread
+            .iter()
+            .map(|(id, wrote)| (id.clone(), Err(not_json(wrote))))
+            .collect();
         let mut stop = false;
         while got.len() < calls.len() {
             tokio::select! {
@@ -361,8 +403,9 @@ impl Job {
                     stop = true;
                     break;
                 }
-                answer = self.answers.recv() => match answer {
-                    Some((id, result)) => {
+                told = self.told.recv() => match told {
+                    Some(Told::Tools(tools)) => self.tools = tools,
+                    Some(Told::Answer(id, result)) => {
                         if calls.iter().any(|c| c.id == id) {
                             got.entry(id).or_insert(result);
                         }
@@ -385,6 +428,15 @@ impl Job {
             .collect();
         (results, stop)
     }
+}
+
+/// What a model is told of an input that is not JSON: the beginning of what it wrote, and what to do.
+fn not_json(wrote: &str) -> String {
+    let start: String = wrote.chars().take(300).collect();
+    format!(
+        "Girdi geçerli JSON değil, araç çalıştırılmadı. Yazdığın: {start}\nAynı aracı, girdisi tam ve geçerli bir JSON \
+         nesnesi olacak biçimde yeniden çağır."
+    )
 }
 
 /// Ends when the turn is stopped or dropped.

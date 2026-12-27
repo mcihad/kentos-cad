@@ -431,6 +431,7 @@ impl Decoder for Reader {
             message: Message::from_provider(parts, Echo::new(self.kind, &self.model, items)),
             stop,
             usage: self.counted.then_some(self.tokens),
+            broken: Vec::new(),
         })
     }
 }

@@ -131,6 +131,8 @@ fn an_agent_set_not_to_run_python_is_not_offered_the_tools() {
     let provider = Provider::start(|_, _: &Value| says("Tamam."));
     let mut app = chatting(&provider);
     let root = with_workshop(&mut app, "sunulan");
+    // The agent writes an extension in this chat.
+    app.assistant.authoring = true;
     let offered = |provider: &Provider, n: usize| -> Vec<String> {
         provider.bodies()[n]["tools"]
             .as_array()

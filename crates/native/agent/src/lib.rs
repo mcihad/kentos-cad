@@ -10,7 +10,7 @@
 //!   kept to go back to it verbatim.
 //! - [`tools`]: a tool as the app offers it ([`ToolSpec`]); names and schemas are mapped per provider inside.
 //! - [`run`]: [`start_turn`] and its [`Turn`]: the events of a turn, the answers to its tool calls, cancelling.
-//! - [`models`]: [`list_models`] and [`check`] (the settings window's “Bağlantıyı dene”).
+//! - [`models`]: [`list_models`], [`check`] and [`try_out`] (the settings window's “Bağlantıyı dene”).
 //!
 //! Every call runs on the crate's own tokio runtime (two threads named `kentos-ajan`) and is awaited through channels,
 //! so any executor can wait on it. A key never shows in `Debug`, in an error or in a log.
@@ -21,6 +21,7 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
+mod context;
 pub mod conversation;
 pub mod failure;
 mod http;
@@ -39,7 +40,7 @@ pub use conversation::{
     Conversation, Echo, Message, Part, Reasoning, ResultImage, Role, ToolCall, ToolResult,
 };
 pub use failure::{Failure, FailureKind};
-pub use models::{check, list_models};
+pub use models::{check, list_models, try_out};
 pub use profiles::{AgentProfile, Effort, KeySource, ProfileField, ProfileStore, PythonRuns};
 pub use providers::{Preset, ProviderKind, Wire};
 pub use run::{Event, MAX_TOOL_ROUNDS, Spent, Turn, start_turn, start_turn_counting};

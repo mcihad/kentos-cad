@@ -31,6 +31,12 @@ impl App {
             } else {
                 Subscription::none()
             },
+            // The time of Asistan's turn in its panel (assistant/mod.rs).
+            if self.assistant_turn().is_some() {
+                Subscription::run(crate::assistant::ticks)
+            } else {
+                Subscription::none()
+            },
             // Veri çıkarımı's preview of a large drawing running on its own thread (docs/adr/1131 §3).
             if self
                 .cad

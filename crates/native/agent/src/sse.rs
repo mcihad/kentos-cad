@@ -2,7 +2,7 @@
 //! Named events (`event:` + `data:`, Anthropic) and data-only lines (the others), several `data:` lines joined by a line
 //! break, comment lines starting with `:` skipped (`: keep-alive`, `: OPENROUTER PROCESSING`), lines ended by `\n`,
 //! `\r\n` or `\r`, chunks cut anywhere (in a line, in a character). `[DONE]` is a data like any other: the wire's
-//! decoder knows it.
+//! decoder knows it. A stream of JSON lines (Ollama's own) is read by the same parser, each line an event's data.
 
 /// One event: its name (empty when the stream names none) and its data.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -19,9 +19,18 @@ pub(crate) struct SseParser {
     event: String,
     data: String,
     has_data: bool,
+    /// Every line is an event's data as it stands (`application/x-ndjson`).
+    json_lines: bool,
 }
 
 impl SseParser {
+    pub(crate) fn json_lines() -> SseParser {
+        SseParser {
+            json_lines: true,
+            ..SseParser::default()
+        }
+    }
+
     /// The events `bytes` completes.
     pub(crate) fn push(&mut self, bytes: &[u8]) -> Vec<SseEvent> {
         self.pending.extend_from_slice(bytes);
@@ -76,6 +85,13 @@ impl SseParser {
             return;
         }
         let text = String::from_utf8_lossy(line);
+        if self.json_lines {
+            out.push(SseEvent {
+                event: String::new(),
+                data: text.into_owned(),
+            });
+            return;
+        }
         let (field, value) = match text.split_once(':') {
             Some((field, value)) => (field, value.strip_prefix(' ').unwrap_or(value)),
             None => (text.as_ref(), ""),
@@ -143,6 +159,16 @@ mod tests {
             all(&[b"event: ping\n\nevent: e\ndata: last"]),
             vec![ev("e", "last")]
         );
+    }
+
+    #[test]
+    fn lines_of_json_are_events_each() {
+        let mut p = SseParser::json_lines();
+        let mut out = p.push("{\"a\":\"ç".as_bytes());
+        out.extend(p.push("izim\"}\n{\"b\":".as_bytes()));
+        out.extend(p.push(b"2}"));
+        out.extend(p.finish());
+        assert_eq!(out, vec![ev("", "{\"a\":\"çizim\"}"), ev("", "{\"b\":2}")]);
     }
 
     #[test]

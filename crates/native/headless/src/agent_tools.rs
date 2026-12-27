@@ -445,14 +445,29 @@ fn descriptor(command: &str) -> Option<&'static CommandDescriptor> {
     catalog().iter().find(|c| c.id == command)
 }
 
-/// The tools `host` offers: [`tools`] without the door of a part none of whose commands it runs (a module's program,
-/// docs/adr/8056 §1). The desktop's assistant offers these (§4): a door that could only answer `not_offered` costs the
-/// model tokens and a wrong turn.
 /// The tools that run Python the agent wrote, on this computer with the user's rights (docs/adr/8057 §104): its
 /// extension tried on a synthetic drawing, and its changes loaded over the extension the user installed (they run at
 /// the next call). Reading, verifying and planning run none.
 pub const PYTHON_RUNS: [&str; 2] = ["extension.workshop.trial", "extension.workshop.reload"];
 
+/// The tools an agent writes an extension with. A host whose every request carries its tools offers them once they are
+/// wanted (the desktop's assistant, docs/adr/yapay-zeka-mcp.md, 9523 §1).
+pub const AUTHORING: [&str; 10] = [
+    "extension.sdk",
+    "extension.blueprint",
+    "extension.workshop.write",
+    "extension.workshop.read",
+    "extension.workshop.review",
+    "extension.workshop.reload",
+    "extension.workshop.preview",
+    "extension.workshop.trial",
+    "extension.report",
+    "extension.verify",
+];
+
+/// The tools `host` offers: [`tools`] without the door of a part none of whose commands it runs (a module's program,
+/// docs/adr/8056 §1). The desktop's assistant offers these (§4): a door that could only answer `not_offered` costs the
+/// model tokens and a wrong turn.
 pub fn offered_tools(host: &dyn Host) -> Vec<Tool> {
     let workshop = host.workshop().is_some();
     let python = host.python_refusal().is_none();

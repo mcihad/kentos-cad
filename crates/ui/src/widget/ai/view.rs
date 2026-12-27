@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use std::time::Duration;
 
 use iced::advanced::text::{LineHeight, Wrapping};
 use iced::keyboard::{Key, key::Named};
@@ -552,6 +553,19 @@ impl<'a, Message: Clone + 'a> From<AiThinking<'a, Message>> for Element<'a, Mess
     }
 }
 
+/// A phase in words; while the model is at work, with how long it has been: “Düşünüyor · 2 dk 5 sn”.
+fn under_way(phase: Phase, waited: Option<Duration>) -> String {
+    let seconds = waited.map_or(0, |d| d.as_secs());
+    // A quick answer needs no clock.
+    if !phase.active() || seconds < 5 {
+        return phase.label().to_owned();
+    }
+    match seconds / 60 {
+        0 => format!("{} · {seconds} sn", phase.label()),
+        minutes => format!("{} · {minutes} dk {} sn", phase.label(), seconds % 60),
+    }
+}
+
 /// What an approval's row asks while its call's details are open above it.
 pub const APPROVAL_QUESTION: &str = "Bu adım çalıştırılsın mı?";
 
@@ -788,7 +802,7 @@ impl<'a, Message: Clone + 'a> AiMessage<'a, Message> {
                     .font(typography::ui_strong())
                     .size(typography::body() + 1.0),
                 space::horizontal(),
-                text(phase.label())
+                text(under_way(phase, data.waited))
                     .size(typography::caption())
                     .style(move |theme: &Theme| text::Style {
                         color: Some(status_color(phase, &Tokens::of(theme)))
@@ -1180,4 +1194,27 @@ fn dotted(n: u64) -> String {
         out.push(c);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_model_at_work_says_how_long_it_has_been() {
+        let after = |s| Some(Duration::from_secs(s));
+        assert_eq!(under_way(Phase::Thinking, None), "Düşünüyor");
+        assert_eq!(under_way(Phase::Thinking, after(4)), "Düşünüyor");
+        assert_eq!(under_way(Phase::Thinking, after(45)), "Düşünüyor · 45 sn");
+        assert_eq!(
+            under_way(Phase::Answering, after(125)),
+            "Yanıt yazılıyor · 2 dk 5 sn"
+        );
+        // The user's turn, and an answer that is over, are not counted.
+        assert_eq!(under_way(Phase::Waiting, after(45)), Phase::Waiting.label());
+        assert_eq!(
+            under_way(Phase::Complete, after(45)),
+            Phase::Complete.label()
+        );
+    }
 }

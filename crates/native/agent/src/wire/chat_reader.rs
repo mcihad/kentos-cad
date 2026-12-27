@@ -3,7 +3,8 @@
 //! it (Kimi); `content` and `reasoning_content` come as `null` between pieces; Mistral's content may be chunks with its
 //! thinking; a call's `id` and name come with its first fragment, its arguments in fragments by `index` (or whole, an
 //! object even, from Mistral); an error inside the stream is a top-level `error` or `finish_reason: "error"`. The
-//! assistant's message is put back together as the provider would send it again (the echo).
+//! assistant's message is put back together as the provider would send it again (the echo). What one's own server left
+//! in the text of its model's thinking and calls is told from it ([`super::sieve`]).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -11,13 +12,14 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::chat::{Quirks, call_json, nine, quirks};
+use super::sieve::{Offered, Piece, Sieve};
 use super::{Decoder, Live, Reply, Stop, Tokens, count, fresh_call_id, parse_input};
 use crate::conversation::{Echo, Message, Part, Reasoning, ToolCall};
 use crate::failure::Failure;
 use crate::json::{Json, Obj};
 use crate::providers::ProviderKind;
 use crate::sse::SseEvent;
-use crate::tools::ToolNames;
+use crate::tools::{ToolNames, ToolSpec};
 
 /// A call as its fragments come.
 #[derive(Default)]
@@ -40,6 +42,8 @@ pub(crate) struct Reader {
     finish_reason: Option<String>,
     usage: Option<Tokens>,
     done: bool,
+    /// Where the server may leave its model's marks in the text.
+    sieve: Option<Sieve>,
 }
 
 impl Reader {
@@ -48,13 +52,19 @@ impl Reader {
         model: String,
         names: Arc<ToolNames>,
         who: &'static str,
+        tools: &[ToolSpec],
     ) -> Reader {
+        let q = quirks(kind);
+        let sieve = q
+            .marks_in_text
+            .then(|| Sieve::new(Offered::new(tools, &names)));
         Reader {
             kind,
             model,
             names,
             who,
-            q: quirks(kind),
+            q,
+            sieve,
             text: String::new(),
             reasoning: String::new(),
             details: Vec::new(),
@@ -66,9 +76,47 @@ impl Reader {
     }
 
     fn take_text(&mut self, piece: &str, live: &mut Vec<Live>) {
+        let Some(sieve) = &mut self.sieve else {
+            self.say(piece, live);
+            return;
+        };
+        let mut out = Vec::new();
+        sieve.take(piece, &mut out);
+        self.sorted(out, live);
+    }
+
+    fn say(&mut self, piece: &str, live: &mut Vec<Live>) {
         if !piece.is_empty() {
             self.text.push_str(piece);
             live.push(Live::Text(piece.to_owned()));
+        }
+    }
+
+    /// What the sieve told apart, each where it goes: a call written in words comes after the server's own.
+    fn sorted(&mut self, pieces: Vec<Piece>, live: &mut Vec<Live>) {
+        for piece in pieces {
+            match piece {
+                Piece::Text(text) => self.say(&text, live),
+                Piece::Thinking(text) => self.take_reasoning(&text, live),
+                Piece::Call(name, input) => {
+                    let at = self.calls.keys().next_back().map_or(0, |last| last + 1);
+                    let call = Partial {
+                        name,
+                        arguments: input.to_string(),
+                        ..Partial::default()
+                    };
+                    self.calls.insert(at, call);
+                }
+            }
+        }
+    }
+
+    /// The text is over: what the sieve held back is told apart.
+    fn text_over(&mut self, live: &mut Vec<Live>) {
+        if let Some(sieve) = &mut self.sieve {
+            let mut out = Vec::new();
+            sieve.end(&mut out);
+            self.sorted(out, live);
         }
     }
 
@@ -138,6 +186,7 @@ impl Decoder for Reader {
         let data = event.data.trim();
         if data == "[DONE]" {
             self.done = true;
+            self.text_over(live);
             return Ok(());
         }
         let Ok(v) = serde_json::from_str::<Value>(data) else {
@@ -235,6 +284,7 @@ impl Decoder for Reader {
                 ));
             }
             self.finish_reason = Some(reason.to_owned());
+            self.text_over(live);
         }
         Ok(())
     }
@@ -273,10 +323,14 @@ impl Decoder for Reader {
             parts.push(Part::Text(self.text.clone()));
         }
         let mut wire_calls = Vec::new();
+        let mut broken = Vec::new();
         let mut seen = std::collections::HashSet::new();
         for call in self.calls.into_values() {
-            let input =
-                parse_input(&call.arguments).ok_or_else(|| Failure::broken_call(self.who))?;
+            let read = parse_input(&call.arguments);
+            // Cut by the output budget, the same call would be cut again.
+            if read.is_none() && stop == Stop::Length {
+                return Err(Failure::broken_call(self.who));
+            }
             let id = if call.id.is_empty() || !seen.insert(call.id.clone()) {
                 if self.q.nine_char_ids {
                     nine(&fresh_call_id())
@@ -286,11 +340,16 @@ impl Decoder for Reader {
             } else {
                 call.id
             };
-            let arguments = if call.arguments.trim().is_empty() {
+            // An input that is not JSON goes back as an empty one: a server refuses a conversation that holds it.
+            let arguments = if read.is_none() {
+                broken.push((id.clone(), call.arguments));
+                "{}".to_owned()
+            } else if call.arguments.trim().is_empty() {
                 "{}".to_owned()
             } else {
                 call.arguments
             };
+            let input = read.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
             wire_calls.push(call_json(&id, &call.name, &arguments));
             parts.push(Part::ToolCall(ToolCall {
                 id,
@@ -345,6 +404,7 @@ impl Decoder for Reader {
             message: Message::from_provider(parts, Echo::new(self.kind, &self.model, vec![echo])),
             stop,
             usage: self.usage,
+            broken,
         })
     }
 }

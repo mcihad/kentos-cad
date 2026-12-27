@@ -86,6 +86,7 @@ fn kind_id(kind: FailureKind) -> &'static str {
         FailureKind::Stream => "stream",
         FailureKind::Cancelled => "cancelled",
         FailureKind::Budget => "budget",
+        FailureKind::Context => "contextCut",
     }
 }
 

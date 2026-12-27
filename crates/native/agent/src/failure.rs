@@ -9,6 +9,10 @@ use std::time::Duration;
 use reqwest::header::HeaderMap;
 use serde_json::Value;
 
+use crate::context::LEAST;
+use crate::providers::ProviderKind;
+use crate::run::MOST_BROKEN;
+
 /// What kind of failure it is, for what the desktop offers next.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FailureKind {
@@ -26,6 +30,8 @@ pub enum FailureKind {
     Stream,
     /// The user stopped it.
     Cancelled,
+    /// The request does not go into the model's context: a new conversation, a model or a server with a longer one.
+    Context,
     /// The tokens the user allowed the conversation or the day are spent (docs/adr/8056 §6): a new conversation, a
     /// higher limit or tomorrow.
     Budget,
@@ -37,6 +43,8 @@ pub struct Failure {
     pub kind: FailureKind,
     pub message: String,
     pub retry_after: Option<Duration>,
+    /// The server could not read the call its model wrote: sent again, the same request may well be answered.
+    pub(crate) unread_call: bool,
 }
 
 impl fmt::Display for Failure {
@@ -53,6 +61,7 @@ impl Failure {
             kind,
             message: message.into(),
             retry_after: None,
+            unread_call: false,
         }
     }
 
@@ -82,13 +91,20 @@ impl Failure {
 
     /// The provider reported an error inside its answer (an `error` event, `response.failed`, an `error` field).
     pub(crate) fn in_stream(who: &str, what: &str, key: Option<&str>) -> Failure {
-        Failure::new(
-            FailureKind::Stream,
-            format!(
-                "{who} yanıt verirken hata bildirdi: {}. Yeniden deneyin.",
-                clip(&scrub(what, key))
-            ),
-        )
+        if says_context(what) {
+            return Failure::context_full();
+        }
+        let said = clip(&scrub(what, key));
+        let unread_call = says_unread_call(what);
+        let message = if unread_call {
+            format!("{who} modelin yazdığı araç çağrısını okuyamadı: {said}. Yeniden deneyin.")
+        } else {
+            format!("{who} yanıt verirken hata bildirdi: {said}. Yeniden deneyin.")
+        };
+        Failure {
+            unread_call,
+            ..Failure::new(FailureKind::Stream, message)
+        }
     }
 
     /// A tool call whose input is not JSON.
@@ -99,10 +115,62 @@ impl Failure {
         )
     }
 
+    /// A model that wrote [`MOST_BROKEN`] times in a row what cannot be read: its calls, or nothing.
+    pub(crate) fn unread_calls(who: &str) -> Failure {
+        Failure::bad_request(format!(
+            "{who}: model arka arkaya {MOST_BROKEN} kez okunabilen bir yanıt ya da araç çağrısı yazamadı. Yeniden \
+             deneyin; sürerse araç kullanmada daha güçlü bir model seçin."
+        ))
+    }
+
     /// The conversation no longer fits the model.
     pub(crate) fn context_full() -> Failure {
-        Failure::bad_request(
+        Failure::new(
+            FailureKind::Context,
             "Konuşma modelin bağlam penceresini aştı. Yeni bir sohbet başlatın ya da daha büyük bağlamlı bir model seçin.",
+        )
+    }
+
+    /// One's own server opened the model with a context (`length`, where it says it) too short for the app's first
+    /// request: how to open it with a longer one.
+    pub(crate) fn context_short(kind: ProviderKind, who: &str, length: Option<u64>) -> Failure {
+        let opened = length.map_or(String::new(), |n| format!("{} token; ", grouped(n)));
+        Failure::new(
+            FailureKind::Context,
+            format!(
+                "{who} isteğin tamamını okumadı: modelin bağlamı kısa ({opened}KentOS'a en az {} gerekir). {}",
+                grouped(LEAST),
+                longer_context(kind)
+            ),
+        )
+    }
+
+    /// The conversation filled the context one's own server opened the model with.
+    pub(crate) fn own_context_full(kind: ProviderKind, who: &str, length: Option<u64>) -> Failure {
+        let opened = length.map_or(String::new(), |n| format!(" ({} token)", grouped(n)));
+        Failure::new(
+            FailureKind::Context,
+            format!(
+                "{who} konuşmanın tamamını okumadı: modelin bağlamı{opened} doldu. Yeni bir sohbet başlatın ya da \
+                 iletinizi kısaltın.{}",
+                if kind == ProviderKind::Ollama {
+                    String::new()
+                } else {
+                    format!(" Bağlamı büyütmek için: {}", longer_context(kind))
+                }
+            ),
+        )
+    }
+
+    /// The answer filled the context after some of it was read; the next one has a longer one.
+    pub(crate) fn answer_too_long(who: &str, length: u64) -> Failure {
+        Failure::new(
+            FailureKind::Context,
+            format!(
+                "{who} yanıtını bitiremedi: modelin bağlamı ({} token) doldu. Yeniden deneyin; KentOS modeli bu kez \
+                 daha uzun bağlamla açar.",
+                grouped(length)
+            ),
         )
     }
 
@@ -166,6 +234,94 @@ impl Failure {
     }
 }
 
+/// A count as it is read: “16.384”.
+pub(crate) fn grouped(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, d) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push('.');
+        }
+        out.push(d);
+    }
+    out
+}
+
+/// How a server is started with a longer context, in the user's words.
+fn longer_context(kind: ProviderKind) -> String {
+    match kind {
+        // The app asks for the length itself: only the model may have less.
+        ProviderKind::Ollama => "Bağlamı daha uzun bir model seçin.".to_owned(),
+        ProviderKind::LmStudio => {
+            format!(
+                "LM Studio'da modeli yüklerken bağlam uzunluğunu (Context Length) {LEAST} yapın."
+            )
+        }
+        _ => format!(
+            "Sunucuyu daha uzun bağlamla başlatın (vLLM: --max-model-len {LEAST}, llama.cpp: -c {LEAST}); Ollama'yı \
+             sağlayıcı listesinden seçin, KentOS bağlamı ondan kendisi ister."
+        ),
+    }
+}
+
+/// Whether a server's words say the request does not go into its model's context: each says it its own way
+/// (`context_length_exceeded`, “maximum context length is …”, “exceeds the available context size”, “longer than the
+/// context length currently available”, “prompt is too long”).
+fn says_context(said: &str) -> bool {
+    let said = said.to_ascii_lowercase();
+    let limit = ["length", "size", "window"]
+        .iter()
+        .any(|w| said.contains(w));
+    let over = [
+        "exceed",
+        "maximum",
+        "larger",
+        "longer than",
+        "too long",
+        "not enough",
+        "overflow",
+    ]
+    .iter()
+    .any(|w| said.contains(w));
+    (said.contains("context") && limit && over) || said.contains("prompt is too long")
+}
+
+/// Whether a server's words say its model calls no tools: Ollama's “… does not support tools”, vLLM's “"auto" tool
+/// choice requires --enable-auto-tool-choice …”.
+fn says_no_tools(said: &str) -> bool {
+    let said = said.to_ascii_lowercase();
+    said.contains("does not support tools") || said.contains("tool choice requires")
+}
+
+/// Whether a server's words say it could not read the call its model wrote. Ollama reads the calls of the models it
+/// knows, each its own way, and ends the answer with what went wrong: “failed to parse JSON: …”, “empty function name”,
+/// “XML syntax error …”, “expected 'call:' prefix”, “mismatched arg_key and arg_value counts”; llama.cpp and LM Studio
+/// say it too.
+fn says_unread_call(said: &str) -> bool {
+    let said = said.to_ascii_lowercase();
+    [
+        " call",
+        "call:",
+        "tool",
+        "function",
+        "argument",
+        "arg_key",
+        "parameter",
+        "json",
+        "xml",
+        "invalid character",
+        "invalid format",
+        "unterminated",
+    ]
+    .iter()
+    .any(|w| said.contains(w))
+}
+
+/// Whether a server's words say its model does not think, asked how long it should (Ollama).
+fn says_no_thinking(said: &str) -> bool {
+    said.contains("does not support thinking")
+}
+
 /// An error answer's status, headers and body as a failure. The body is read for the provider's code and message:
 /// `{"error":{"type"|"code"|"status","message"}}` (most), `{"type":"error","error":{…}}` (Anthropic), `{"error":"…"}`
 /// (Ollama), a top-level `message`/`detail` (Mistral).
@@ -192,6 +348,26 @@ pub(crate) fn from_answer(
     let overloaded = OVERLOADED.iter().any(|m| codes.contains(m));
     let refused_key = REFUSED_KEY.iter().any(|m| codes.contains(m));
     let wait = retry_after(headers);
+    let whole = format!("{codes} {}", said.message.as_deref().unwrap_or_default());
+    if matches!(status, 400 | 413 | 422 | 500) && says_context(&whole) {
+        return Failure::context_full();
+    }
+    if status == 400 && says_no_tools(&whole) {
+        return Failure::bad_request(format!(
+            "{who}: seçilen model araç çağıramıyor; Asistan çizimi araçlarla okur ve yazar. Araç çağırabilen bir model \
+             seçin; vLLM sunucusu --enable-auto-tool-choice ve --tool-call-parser ile başlatılır."
+        ));
+    }
+    // Nothing of the answer was sent before the server read its call.
+    if status == 500 && says_unread_call(&whole) {
+        let what = said.message.as_deref().unwrap_or(codes.as_str());
+        return Failure::in_stream(who, what, key);
+    }
+    if status == 400 && says_no_thinking(&whole) {
+        return Failure::bad_request(format!(
+            "{who}: seçilen model düşünme uzunluğu almıyor. Ajanın Düşünme ayarını “Kendi ayarı” ya da “Hızlı” yapın."
+        ));
+    }
     let (kind, message) = match status {
         _ if status == 401 || (refused_key && status != 403) => (
             FailureKind::Auth,
@@ -220,7 +396,8 @@ pub(crate) fn from_answer(
         _ if overloaded || status == 529 || status >= 500 || status == 408 => (
             FailureKind::Overloaded,
             format!(
-                "{who} şu an yoğun ya da geçici bir sunucu hatası verdi ({status}); biraz sonra yeniden deneyin."
+                "{who} şu an yoğun ya da geçici bir sunucu hatası verdi ({status}); biraz sonra yeniden deneyin.{}",
+                words(" Sunucunun iletisi: ")
             ),
         ),
         429 => (
@@ -257,6 +434,7 @@ pub(crate) fn from_answer(
         kind,
         message,
         retry_after: if quota { None } else { wait },
+        unread_call: false,
     }
 }
 

@@ -46,9 +46,10 @@ Hedef: proje imar durumundan başlayarak aşama aşama denetlenir; her belediye 
 
 - [ ] `MEV-01` Gerçek projelerle kabul (sahibin işi): KentOS'ta çizilmemiş en az üç ruhsat projesinin denetimi,
   inceleyenin kendi listesiyle karşılaştırılır; kaçan ve yanlış bulgular sayılır, her biri sınama olur.
-- [ ] `MEV-02` Kurum sunucusundaki küçük modelle kabul: plan notunu ayırma, denetim ve Asistan sohbeti; süre ve belirteç
-  ölçülür. Asistan'ın isteği bugün ~36 KB'tır (28 aracın tanımı); 24 GB'tan az ekran belleği olan yerel sunucu 4.096
-  belirteçlik bağlamla açılır ve isteği keser: araçlar küçük modele kısa sunulur, bağlam yetmezse söylenir.
+- [ ] `MEV-02` Kurum sunucusundaki küçük modelle kabul (Qwen 3.8, ekran kartlı sunucu): plan notunu ayırma, denetim ve
+  Asistan sohbeti; süre ve token ölçülür. Araçların istenince açılması, bağlamın istenmesi ve bağlantı denemesi vardır
+  (9523); ilk istek `qwen3` sayımıyla 6.710 token'dır. Gerçek Ollama ile yalnız işlemcide `qwen3:0.6b` denendi; vLLM ve
+  LM Studio gerçek sunucuyla denenmedi.
 - [ ] `MEV-03` Erişilebilirlik: İzleme ve Denetleme Yönetmeliği'nin (RG 20.7.2013/28713) formları belge ve kural olur
   (TS 9111'in metni beklenir, `BIM-22`).
 - [ ] `MEV-04` 1.1.2028'de yürürlüğe girecek Bina Yangın Yönetmeliği (RG 27.11.2026/33443) kendi belgesi ve kurallarıyla

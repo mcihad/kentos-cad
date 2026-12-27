@@ -1,5 +1,5 @@
 //! The Chat Completions family (docs/adr/8056 §4; the research note's §3, §5–7, §9–12 and “Sağlayıcı profili”):
-//! DeepSeek, Kimi, GLM, Mistral, Qwen, OpenRouter, Ollama, LM Studio and any compatible server, `POST
+//! DeepSeek, Kimi, GLM, Mistral, Qwen, OpenRouter, LM Studio and any compatible server, `POST
 //! {base}/chat/completions` with a bearer key when there is one, data-only server-sent events ended by `[DONE]`. What
 //! each does its own way is a [`Quirks`] profile: how usage is asked for, whether `tool_choice` is taken, GLM's
 //! `tool_stream`, which reasoning goes back (`reasoning_content`, OpenRouter's `reasoning_details`, Mistral's thinking
@@ -16,9 +16,10 @@ pub(crate) use super::chat_reader::Reader;
 /// What one provider of the family does its own way.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Quirks {
-    /// `stream_options.include_usage`, without which no usage comes (compatible servers, DeepSeek, Kimi, Qwen, Ollama).
+    /// `stream_options.include_usage`, without which no usage comes (compatible servers, DeepSeek, Kimi, Qwen, LM
+    /// Studio).
     pub stream_usage: bool,
-    /// `tool_choice: "auto"` is sent (Ollama takes no `tool_choice`, LM Studio does not say it does).
+    /// `tool_choice: "auto"` is sent (LM Studio does not say it takes one).
     pub tool_choice: bool,
     /// `tool_stream: true`: GLM streams a call's arguments only when asked.
     pub tool_stream: bool,
@@ -37,6 +38,8 @@ pub(crate) struct Quirks {
     pub max_tokens: Option<u64>,
     /// `prompt_cache_key` finds the conversation's prompt cache (Mistral; the others cache by themselves).
     pub cache_key: bool,
+    /// One's own server: it may leave its model's thinking and calls in the text ([`super::sieve`]).
+    pub marks_in_text: bool,
 }
 
 pub(crate) fn quirks(kind: ProviderKind) -> Quirks {
@@ -78,17 +81,16 @@ pub(crate) fn quirks(kind: ProviderKind) -> Quirks {
             reasoning_details: true,
             ..base
         },
-        ProviderKind::Ollama => Quirks {
+        // LM Studio counts a stream's tokens when asked since 0.3.18.
+        ProviderKind::LmStudio => Quirks {
             stream_usage: true,
             tool_choice: false,
-            ..base
-        },
-        ProviderKind::LmStudio => Quirks {
-            tool_choice: false,
+            marks_in_text: true,
             ..base
         },
         _ => Quirks {
             stream_usage: true,
+            marks_in_text: true,
             ..base
         },
     }
