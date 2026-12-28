@@ -1,14 +1,16 @@
 //! How objects are picked with the pointer and the command line, one set of rules for the pointer without a command
 //! and for every step that asks for objects (docs/adr/9506):
 //!
-//! - a click on an object picks it; a click on empty space is a box's first corner and the next click its second;
-//! - a press on empty space dragged past 4 px draws a lasso; Boşluk turns it from what it touches to what it holds to
-//!   what its path crosses;
-//! - Shift held as the picking ends takes the objects out of the set;
+//! - without a command a click selects the object alone, Shift adds it or takes it out, and a click on empty space lets
+//!   the selection go: nothing follows the pointer once the button is up;
+//! - a command's step collects: every pick is added, Shift takes out, and a click on empty space is a box's first
+//!   corner and the next click its second;
+//! - a press on empty space dragged past 4 px draws a box, which ends where the button comes up;
 //! - typed letters start a box, a fence or a polygon, bring the last object, the previous selection or every object,
 //!   turn to taking out and back, and give the last pick back;
-//! - which of the two gestures draw a region, and whether a pick joins the set or takes its place, are settings
-//!   (`drafting.pickDrag`, `drafting.pickAdd`).
+//! - picks without a command can be made to add too (`drafting.pickAdd`), and a region can be drawn by two clicks
+//!   everywhere or by a lasso, which Boşluk turns from what it touches to what it holds to what its path crosses
+//!   (`drafting.pickDrag`).
 //!
 //! [`Picker`] knows the gestures only. Whoever owns it says what a click means and what the set is; [`Set`] is the
 //! set of a command's step, with its answers and its undo.
@@ -68,11 +70,12 @@ enum Drawn {
     /// A box asked for by its letter: its first corner is next.
     Corner(Reach),
     /// The box from its first corner to the pointer; `reach` when a letter chose it, else its direction does.
-    /// `screen` is where the view last showed the corner.
+    /// `screen` is where the view last showed the corner; `held` is one drawn by dragging, which ends with the button.
     Box {
         from: Vec2,
         screen: [f64; 2],
         reach: Option<Reach>,
+        held: bool,
     },
     /// A lasso, drawn with the button down.
     Lasso { path: Vec<Vec2>, reach: Reach },
@@ -144,11 +147,6 @@ impl Picker {
         self.press.is_some() || self.drawn.is_some()
     }
 
-    /// Whether a lasso is being drawn (the button is down).
-    pub fn lasso(&self) -> bool {
-        matches!(self.drawn, Some(Drawn::Lasso { .. }))
-    }
-
     /// Forgets the gesture.
     pub fn reset(&mut self) {
         *self = Self::default();
@@ -158,7 +156,10 @@ impl Picker {
     pub fn release(&mut self) {
         self.press = None;
         self.down = None;
-        if self.lasso() {
+        if matches!(
+            self.drawn,
+            Some(Drawn::Lasso { .. } | Drawn::Box { held: true, .. })
+        ) {
             self.drawn = None;
         }
     }
@@ -181,6 +182,7 @@ impl Picker {
                     from: p.raw,
                     screen: p.screen,
                     reach: Some(*reach),
+                    held: false,
                 });
                 self.down = Some(p.screen);
                 Picked::Nothing
@@ -238,24 +240,24 @@ impl Picker {
         let from = press.world;
         let screen = press.screen;
         self.press = None;
-        self.drawn = Some(if cx.draft.pick_drag == PickDrag::Clicks {
-            // Two clicks only: the drag's start is the first corner, its end is not the second.
-            self.down = None;
-            Drawn::Box {
+        // By two clicks only, the drag's start is the first corner and its end is not the second.
+        let held = cx.draft.pick_drag != PickDrag::Clicks;
+        self.down = held.then_some(screen);
+        self.drawn = Some(match cx.draft.pick_drag {
+            PickDrag::Window | PickDrag::Clicks => Drawn::Box {
                 from,
                 screen,
                 reach: None,
-            }
-        } else {
-            self.down = Some(screen);
-            Drawn::Lasso {
+                held,
+            },
+            PickDrag::Lasso | PickDrag::Both => Drawn::Lasso {
                 path: vec![from, p.raw],
                 reach: if dx < 0.0 {
                     Reach::Crossing
                 } else {
                     Reach::Window
                 },
-            }
+            },
         });
     }
 
@@ -273,12 +275,18 @@ impl Picker {
                 self.drawn = None;
                 picked
             }
-            // A typed box drawn with the button down ends where it comes up.
-            Some(Drawn::Box { from, reach, .. }) => {
+            // A box drawn with the button down ends where it comes up.
+            Some(Drawn::Box {
+                from, reach, held, ..
+            }) => {
                 let far = down.is_some_and(|d| {
                     hypot(p.screen[0] - d[0], p.screen[1] - d[1]) > DRAG_THRESHOLD
                 });
                 if !far {
+                    // Brought back to where it began, a dragged one is given up; it never stays open.
+                    if *held {
+                        self.drawn = None;
+                    }
                     return Picked::Nothing;
                 }
                 let region = box_region(*from, p.raw, *reach, cx);
@@ -300,6 +308,7 @@ impl Picker {
             from: at,
             screen: cx.view.to_screen(at),
             reach: None,
+            held: false,
         });
         true
     }
@@ -404,6 +413,7 @@ impl Picker {
                             from,
                             screen: cx.view.to_screen(from),
                             reach,
+                            held: false,
                         });
                         Said::Taken
                     }
@@ -513,6 +523,13 @@ impl Picker {
         Some(match self.drawn.as_ref()? {
             Drawn::Corner(_) => new("ilk köşeyi belirtin"),
             Drawn::Group => new("grubun adını yazın"),
+            Drawn::Box { held: true, .. } => {
+                new(if self.select_box().is_some_and(|b| b.crossing()) {
+                    "kesen pencere: dokunduğu nesneler"
+                } else {
+                    "pencere: içinde kalanlar"
+                })
+            }
             Drawn::Box { reach: None, .. } => new("karşı köşeyi belirtin")
                 .option("Çit", "F")
                 .option("Pencere çokgeni", "WP")
@@ -547,6 +564,7 @@ impl Picker {
                 from,
                 screen,
                 reach,
+                ..
             }),
             Some((to, world)),
         ) = (&self.drawn, self.at)
@@ -688,21 +706,19 @@ fn lasso_region(path: &[Vec2], reach: Reach, cx: &Context<'_>) -> Picked {
     }
 }
 
-/// What a pick found joins the selection, leaves it, or takes its place (`drafting.pickAdd` off). `removing`: the step
-/// takes out. Whether the selection changed.
-pub fn join(found: Vec<Slot>, shift: bool, removing: bool, cx: &mut Context<'_>) -> bool {
+/// What a pick without a command does with what it found: it takes the selection's place, and nothing found lets the
+/// selection go; Shift adds, and takes out the one object clicked that is selected already. With `drafting.pickAdd` it
+/// joins the selection and Shift takes out. Whether the selection changed.
+pub fn join(found: Vec<Slot>, shift: bool, cx: &mut Context<'_>) -> bool {
     let before = cx.selection.version();
     let add = cx.draft.pick_add;
-    // Without adding, Shift adds, and takes out the one object clicked that is selected already.
     let own = found.iter().all(|s| cx.selection.contains(*s));
-    if removing || (shift && (add || (found.len() == 1 && own))) {
+    if shift && (add || (found.len() == 1 && own)) {
         cx.selection.remove(&found);
-    } else if add || shift {
-        if !own {
-            cx.selection.add(found);
-        }
-    } else {
+    } else if !add && !shift {
         cx.selection.set(found);
+    } else if !own {
+        cx.selection.add(found);
     }
     cx.selection.version() != before
 }
@@ -739,29 +755,34 @@ impl Set {
         clicked(&candidates, true, cx)
     }
 
-    /// What a pick found joins the set, leaves it, or takes its place (`drafting.pickAdd` off), and is counted.
+    /// What a pick found joins the set, or with Shift leaves it, and is counted. Where Shift adds without a command
+    /// (`drafting.pickAdd` off) it adds here too when nothing it found is in the set: the hand does not lose a pick.
     pub fn take(&mut self, found: Vec<Slot>, shift: bool, cx: &mut Context<'_>) {
-        let had: Vec<Slot> = cx.selection.ids().to_vec();
         let n = found.len();
         if n == 0 {
             cx.say(Level::Info, "0 bulundu.");
             return;
         }
+        let had: Vec<Slot> = cx.selection.ids().to_vec();
+        let before = cx.selection.version();
         let known = found.iter().filter(|s| cx.selection.contains(**s)).count();
-        let changed = join(found, shift, self.removing, cx);
+        let out = self.removing || (shift && (cx.draft.pick_add || known > 0));
+        if out {
+            cx.selection.remove(&found);
+        } else if known < n {
+            cx.selection.add(found);
+        }
+        if cx.selection.version() != before {
+            self.before.push(had);
+        }
         let total = cx.selection.len();
-        let words = if total < had.len() && known > 0 && (shift || self.removing) {
+        let words = if out {
             format!("{n} bulundu, {known} çıkarıldı")
-        } else if self.removing || (shift && cx.draft.pick_add) {
-            format!("{n} bulundu, 0 çıkarıldı")
         } else if known > 0 {
             format!("{n} bulundu ({known} zaten seçili)")
         } else {
             format!("{n} bulundu")
         };
-        if changed {
-            self.before.push(had);
-        }
         cx.say(Level::Info, format!("{words}, toplam {total}."));
     }
 

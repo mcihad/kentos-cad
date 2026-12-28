@@ -132,32 +132,35 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Seçim yarıçapı",
                 "Tıklamanın bir çizgiyi yakalaması için gereken yakınlık.",
             ),
-        // How objects are selected (docs/adr/9506).
+        // How objects are selected (docs/adr/9506). A click selects alone and only a drag draws a region: with every
+        // click adding and a window opened by a click on nothing, selecting looked as if it never ended (the owner,
+        // 28 December 2026).
         boolean("drafting.pickFirst", true)
             .hosts(&[Desktop])
             .text(
                 "Önce seçim, sonra komut",
                 "Komut, başlamadan önce seçilmiş nesnelerle çalışır; kapalıyken seçimi bırakır ve nesneleri kendi sorar.",
             ),
-        boolean("drafting.pickAdd", true)
+        boolean("drafting.pickAdd", false)
             .hosts(&[Desktop])
             .text(
                 "Seçime ekle",
-                "Her tıklama ve pencere seçime eklenir, Shift çıkarır; kapalıyken son seçilen öncekinin yerini alır, Shift ekler.",
+                "Açıkken her tıklama ve pencere seçime eklenir, Shift çıkarır. Kapalıyken yeni seçilen öncekinin yerini alır, Shift ekler ya da çıkarır, boş yere tıklamak seçimi bırakır. Komut nesne sorarken seçilenler her zaman toplanır.",
             ),
         choice(
             "drafting.pickDrag",
-            "both",
+            "window",
             &[
-                ("both", "Tıklama ve sürükleme"),
-                ("clicks", "Yalnız tıklama"),
-                ("lasso", "Yalnız sürükleme"),
+                ("window", "Sürükleyerek"),
+                ("clicks", "İki tıkla"),
+                ("lasso", "Kementle"),
+                ("both", "İki tıkla ve kementle"),
             ],
         )
         .hosts(&[Desktop])
         .text(
             "Bölge seçimi",
-            "Boş yere tıklamak iki tıklı pencereyi başlatır, basılı sürüklemek kement çizer.",
+            "Sürükleyerek ve iki tıkla pencere, kementle serbest bir bölge çizilir. Soldan sağa çizilen içinde kalanları, sağdan sola çizilen dokunduğu nesneleri de seçer. “Sürükleyerek” seçiliyken de komut nesne sorarken boş yere iki tık pencere çizer.",
         ),
         boolean("drafting.groupSelection", true)
             .hosts(&[Desktop])

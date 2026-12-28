@@ -10,7 +10,7 @@
   "draft": { "snap": false, "grid": false, "ortho": false, "polar": false, "tracking": false },
   "clickTolerance": 0.1,
   "steps": [
-    { "box": [[-2, 9], [27, -7]], "note": "Soldan sağa pencere: daire, çoklu çizgi ve nokta; kilitli çizgi pencerede değil.", "expect": { "selected": [2, 3, 4] } },
+    { "drag": [[-2, 9], [27, -7]], "note": "Soldan sağa pencere: daire, çoklu çizgi ve nokta; kilitli çizgi pencerede değil.", "expect": { "selected": [2, 3, 4] } },
     { "run": "tool.alignDistribute", "expect": { "tool": "alignDistribute", "prompt": "Hizala ve dağıt: başvuru nesnesine ya da noktaya tıklayın; Enter seçimin sınırına göre hizalar [Sola (S): açık / Ortala (O) / Sağa (A) / Üste (Ü) / Ortaya (R) / Alta (T) / Yatay dağıt (Y) / Dikey dağıt (D)]" } },
     { "move": [-20, 10], "note": "Binanın üst kenarı: başvuru onun kutusu." },
     { "shot": "hizala-onizleme", "note": "Sola hizala: izler binanın batı kenarında, başvuru çizgisi" },

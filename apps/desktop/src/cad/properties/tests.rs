@@ -12,7 +12,7 @@ use kentos_domain::Slot;
 
 use super::{Choice, DimensionOp, Editor, Event, Field, Part, Row, Spot, Summary, web_number};
 use crate::app::{App, Message};
-use crate::selecting::tests::{click, objects};
+use crate::selecting::tests::{click, objects, shift_click};
 
 const E: f64 = 487000.0;
 const N: f64 = 4420000.0;

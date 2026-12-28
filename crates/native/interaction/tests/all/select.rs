@@ -17,7 +17,7 @@ use crate::common;
 
 use common::{Bench, E, N, rel};
 use kentos_commands::Entity;
-use kentos_interaction::{Level, SnapKind, Spatial, Vec2};
+use kentos_interaction::{Level, PickDrag, SnapKind, Spatial, Vec2};
 
 const OBJECTS: &str = include_str!("../../../../../fixtures/interaction/v1/objects.kcad");
 
@@ -27,27 +27,31 @@ fn objects() -> Bench {
 
 #[test]
 fn capture_loss_drops_modify_selection_drag_but_preserves_the_selected_sources() {
-    let mut b = objects();
-    b.start("move");
-    b.click(-16.0, -12.0);
-    assert_eq!(b.selected(), [1]);
-    let from = Bench::pointer(-26.0, -14.0);
-    let to = Bench::pointer(-6.0, 16.0);
-    b.run(|s, cx| s.pointer_down(&from, cx));
-    b.run(|s, cx| s.pointer_move(&to, cx));
-    let drawn = |b: &Bench| {
-        b.session
-            .preview(&Default::default())
-            .is_some_and(|p| !p.areas.is_empty())
-    };
-    assert!(drawn(&b), "a lasso");
-    let before = b.doc.to_snapshot_v2();
-    b.run(|s, cx| s.pointer_cancel(cx));
-    assert!(!drawn(&b));
-    b.run(|s, cx| s.pointer_up(&to, cx));
-    assert_eq!(b.selected(), [1]);
-    assert_eq!(b.session.tool_id(), "move");
-    assert_eq!(b.doc.to_snapshot_v2(), before);
+    for (way, what) in [(PickDrag::Window, "a window"), (PickDrag::Both, "a lasso")] {
+        let mut b = objects();
+        b.draft.pick_drag = way;
+        b.start("move");
+        b.click(-16.0, -12.0);
+        assert_eq!(b.selected(), [1]);
+        let from = Bench::pointer(-26.0, -14.0);
+        let to = Bench::pointer(-6.0, 16.0);
+        b.run(|s, cx| s.pointer_down(&from, cx));
+        b.run(|s, cx| s.pointer_move(&to, cx));
+        let drawn = |b: &Bench| {
+            b.session.select_box().is_some()
+                || b.session
+                    .preview(&Default::default())
+                    .is_some_and(|p| !p.areas.is_empty())
+        };
+        assert!(drawn(&b), "{what}");
+        let before = b.doc.to_snapshot_v2();
+        b.run(|s, cx| s.pointer_cancel(cx));
+        assert!(!drawn(&b), "{what}");
+        b.run(|s, cx| s.pointer_up(&to, cx));
+        assert_eq!(b.selected(), [1]);
+        assert_eq!(b.session.tool_id(), "move");
+        assert_eq!(b.doc.to_snapshot_v2(), before);
+    }
 }
 
 #[test]
@@ -57,7 +61,7 @@ fn leaving_a_drawing_drops_a_selection_box_and_ignores_its_late_release() {
     let to = Bench::pointer(-6.0, 16.0);
     b.run(|s, cx| s.pointer_down(&from, cx));
     b.run(|s, cx| s.pointer_move(&to, cx));
-    assert!(b.session.picking_region(), "a lasso");
+    assert!(b.session.picking_region(), "a window");
     let revision = b.doc.revision();
     b.session.leave_document();
     assert!(!b.session.picking_region());
@@ -95,11 +99,47 @@ fn leaving_a_drawing_drops_a_grip_preview_without_applying_it() {
     assert!(b.doc.undo().is_none());
 }
 
+/// The owner, 28 December 2026: with every click adding, and a click on nothing opening a window that follows the
+/// pointer, selecting looked as if it never ended.
 #[test]
-fn a_click_adds_and_shift_takes_away() {
+fn a_click_selects_alone_shift_adds_or_takes_away_and_a_click_on_nothing_lets_go() {
     let mut b = objects();
     b.click(-16.0, -12.3);
     assert_eq!(b.selected(), [1], "within the 5 px pick aperture of line 1");
+    b.click(4.0, 6.2);
+    assert_eq!(b.selected(), [2], "the next one takes its place");
+    b.shift = true;
+    b.click(12.0, 7.2);
+    assert_eq!(b.selected(), [2, 3], "Shift adds");
+    b.click(4.0, 6.2);
+    assert_eq!(b.selected(), [3], "and takes away what is selected");
+    b.click(26.0, 18.0);
+    assert_eq!(
+        b.selected(),
+        [3],
+        "a click on nothing with it changes nothing"
+    );
+    b.shift = false;
+    b.click(26.0, 18.0);
+    assert!(
+        b.selected().is_empty(),
+        "without it the selection is let go"
+    );
+    b.move_to(-6.0, 16.0);
+    assert!(
+        !b.session.picking_region(),
+        "and nothing follows the pointer"
+    );
+    assert_eq!(b.session.select_box(), None);
+    assert!(!b.run(|s, cx| s.cancel(cx)), "Esc has nothing to drop");
+}
+
+#[test]
+fn with_adding_on_a_click_adds_and_shift_takes_away() {
+    let mut b = objects();
+    b.draft.pick_add = true;
+    b.draft.pick_drag = PickDrag::Both;
+    b.click(-16.0, -12.3);
     b.click(4.0, 6.2);
     assert_eq!(b.selected(), [1, 2], "a click adds to the selection");
     b.shift = true;
@@ -114,20 +154,65 @@ fn a_click_adds_and_shift_takes_away() {
     assert!(b.run(|s, cx| s.cancel(cx)), "Esc drops the window first");
     assert!(!b.session.picking_region());
     assert_eq!(b.selected(), [1]);
+    b.window([13.0, 12.0], [5.0, 8.5]);
+    assert_eq!(b.selected(), [1, 2, 3], "a window adds too");
+    b.window([5.0, 8.5], [13.0, 12.0]);
+    assert_eq!(
+        b.selected(),
+        [1, 2, 3],
+        "with nothing in it nothing changes"
+    );
+    b.shift = true;
+    b.window([13.0, 12.0], [5.0, 8.5]);
+    assert_eq!(b.selected(), [1], "with Shift it takes away");
 }
 
+/// A step that asks for objects collects them until Enter, however picks without a command behave.
 #[test]
-fn without_adding_the_last_click_replaces_and_shift_adds() {
-    let mut b = objects();
-    b.draft.pick_add = false;
-    b.click(-16.0, -12.3);
-    b.click(4.0, 6.2);
-    assert_eq!(b.selected(), [2], "the last one picked alone");
-    b.shift = true;
-    b.click(12.0, 7.2);
-    assert_eq!(b.selected(), [2, 3], "Shift adds");
-    b.click(4.0, 6.2);
-    assert_eq!(b.selected(), [3], "and takes away");
+fn a_commands_step_collects_whatever_a_click_does_without_a_command() {
+    for add in [false, true] {
+        let mut b = objects();
+        b.draft.pick_add = add;
+        b.start("move");
+        b.click(-16.0, -12.3);
+        b.click(4.0, 6.2);
+        assert_eq!(b.selected(), [1, 2], "each click is added");
+        b.shift = true;
+        b.click(4.0, 6.2);
+        assert_eq!(b.selected(), [1], "Shift takes away");
+        assert_eq!(b.last_text(), Some("1 bulundu, 1 çıkarıldı, toplam 1."));
+        b.click(12.0, 7.2);
+        if add {
+            assert_eq!(b.selected(), [1], "Shift never adds");
+            assert_eq!(b.last_text(), Some("1 bulundu, 0 çıkarıldı, toplam 1."));
+        } else {
+            assert_eq!(
+                b.selected(),
+                [1, 3],
+                "a hand used to Shift adding loses no pick"
+            );
+            assert_eq!(b.last_text(), Some("1 bulundu, toplam 2."));
+        }
+        b.shift = false;
+        let had = b.selected();
+        b.click(26.0, 18.0);
+        assert_eq!(
+            b.selected(),
+            had,
+            "a click on nothing keeps what is collected"
+        );
+        assert_eq!(
+            b.session.prompt().step,
+            "karşı köşeyi belirtin",
+            "it is a window's first corner"
+        );
+        b.click(30.0, 14.0);
+        assert_eq!(b.selected(), had, "nothing is inside");
+        b.window([-26.0, 2.0], [-10.0, 16.0]);
+        assert_eq!(b.selected(), [had, vec![4]].concat(), "a window is added");
+        assert!(b.undo_step(), "Geri gives the last pick back");
+        assert!(!b.selected().contains(&4));
+    }
 }
 
 #[test]
@@ -146,36 +231,54 @@ fn an_unfilled_outline_is_picked_by_its_lines_and_a_window_starts_inside_it() {
     assert_eq!(b.selection.hover(), None, "nothing is painted inside it");
     b.click(1.0, 1.0);
     assert!(b.selected().is_empty());
-    assert!(b.session.picking_region(), "a window starts there");
-    b.run(|s, cx| s.cancel(cx));
+    b.drag([1.0, 1.0], [-3.5, -3.5]);
+    assert_eq!(b.selected(), [square.0], "a window starts there");
+    b.click(1.0, 1.0);
+    assert!(b.selected().is_empty());
     b.click(3.0, 1.0);
     assert_eq!(b.selected(), [square.0], "its edge takes it");
 }
 
 #[test]
-fn a_window_takes_what_is_inside_and_leftwards_what_it_touches() {
+fn a_dragged_window_takes_what_is_inside_and_leftwards_what_it_touches() {
     let mut b = objects();
-    b.window([-26.0, -14.0], [-6.0, 16.0]);
+    b.drag([-26.0, -14.0], [-6.0, 16.0]);
     assert_eq!(
         b.selected(),
         [1, 4],
         "a window: wholly inside, in document order"
     );
-    b.window([13.0, 12.0], [5.0, 8.5]);
-    assert_eq!(
-        b.selected(),
-        [1, 4, 2, 3],
-        "a crossing adds what it touches"
-    );
-    b.window([5.0, 8.5], [13.0, 12.0]);
-    assert_eq!(
-        b.selected(),
-        [1, 4, 2, 3],
-        "the same box as a window holds nothing: the selection stays"
-    );
+    assert!(!b.session.picking_region(), "the release ends it");
+    b.drag([13.0, 12.0], [5.0, 8.5]);
+    assert_eq!(b.selected(), [2, 3], "a crossing: what it touches, alone");
     b.shift = true;
-    b.window([-26.0, -14.0], [-6.0, 16.0]);
-    assert_eq!(b.selected(), [2, 3], "with Shift a window takes away");
+    b.drag([-26.0, -14.0], [-6.0, 16.0]);
+    assert_eq!(b.selected(), [2, 3, 1, 4], "with Shift a window adds");
+    b.shift = false;
+    b.drag([5.0, 8.5], [13.0, 12.0]);
+    assert!(
+        b.selected().is_empty(),
+        "the crossing's box as a window holds nothing: the selection is let go"
+    );
+}
+
+#[test]
+fn a_window_being_dragged_says_what_it_takes_and_never_stays_open() {
+    let mut b = objects();
+    b.click(-16.0, -12.3);
+    let corner = Bench::pointer(5.0, 8.5);
+    b.run(|s, cx| s.pointer_down(&corner, cx));
+    b.move_to(13.0, 12.0);
+    assert_eq!(b.session.prompt().step, "pencere: içinde kalanlar");
+    assert!(b.session.select_box().is_some_and(|s| !s.crossing()));
+    b.move_to(1.0, 5.5);
+    assert_eq!(b.session.prompt().step, "kesen pencere: dokunduğu nesneler");
+    assert!(b.session.select_box().is_some_and(|s| s.crossing()));
+    // Brought back to where it began: neither a window nor a click.
+    b.move_to(5.0, 8.5);
+    b.run(|s, cx| s.pointer_up(&corner, cx));
+    assert!(!b.session.picking_region());
+    assert_eq!(b.selected(), [1]);
 }
 
 /// The path is a triangle with line 1 in it and the closed area 4 crossed by its long side.
@@ -183,6 +286,7 @@ fn a_window_takes_what_is_inside_and_leftwards_what_it_touches() {
 fn dragging_draws_a_lasso_and_space_turns_its_reach() {
     let lasso = |spaces: usize| {
         let mut b = objects();
+        b.draft.pick_drag = PickDrag::Lasso;
         let down = Bench::pointer(-26.0, -14.0);
         b.run(|s, cx| s.pointer_down(&down, cx));
         for at in [[-15.0, -14.0], [-4.0, -14.0], [-15.0, -3.5], [-26.0, 7.0]] {
@@ -208,9 +312,13 @@ fn dragging_draws_a_lasso_and_space_turns_its_reach() {
 }
 
 #[test]
-fn the_settings_turn_the_lasso_or_the_window_off() {
-    let mut b = objects();
-    b.draft.pick_drag = kentos_interaction::PickDrag::Clicks;
+fn the_settings_say_which_gesture_draws_a_region() {
+    let with = |way: PickDrag| {
+        let mut b = objects();
+        b.draft.pick_drag = way;
+        b
+    };
+    let mut b = with(PickDrag::Clicks);
     b.drag([-26.0, -14.0], [-6.0, 16.0]);
     assert!(
         b.session.picking_region(),
@@ -218,12 +326,22 @@ fn the_settings_turn_the_lasso_or_the_window_off() {
     );
     b.click(-6.0, 16.0);
     assert_eq!(b.selected(), [1, 4]);
-    let mut b = objects();
-    b.draft.pick_drag = kentos_interaction::PickDrag::Lasso;
+    let mut b = with(PickDrag::Lasso);
     b.click(-16.0, -12.3);
     b.click(26.0, 18.0);
     assert!(!b.session.picking_region(), "no window by clicks");
-    assert_eq!(b.selected(), [1]);
+    assert!(b.selected().is_empty(), "the click lets the selection go");
+    // Both: the two gestures draw different things.
+    let mut b = with(PickDrag::Both);
+    b.window([-26.0, -14.0], [-6.0, 16.0]);
+    assert_eq!(b.selected(), [1, 4], "two clicks a window");
+    b.drag([-26.0, -14.0], [-6.0, 16.0]);
+    assert!(
+        b.selected().is_empty(),
+        "a drag a lasso: a straight stroke holds nothing"
+    );
+    assert_eq!(PickDrag::from_key("both"), PickDrag::Both);
+    assert_eq!(PickDrag::from_key("yarının yolu"), PickDrag::default());
 }
 
 #[test]
@@ -245,9 +363,7 @@ fn hidden_layers_are_never_picked_locked_ones_are() {
         b.selected().is_empty(),
         "the hidden line is not there to click"
     );
-    b.run(|s, cx| s.cancel(cx));
-    b.click(-6.0, -6.0);
-    b.click(6.0, -2.0);
+    b.drag([-6.0, -6.0], [6.0, -2.0]);
     assert!(b.selected().is_empty(), "nor to box");
 }
 
@@ -267,7 +383,9 @@ fn the_pointer_hovers_what_a_click_would_pick() {
 fn erase_with_a_selection_deletes_it_in_one_step_and_leaves() {
     let mut b = objects();
     b.click(-16.0, -12.3);
+    b.shift = true;
     b.click(4.0, 6.2);
+    b.shift = false;
     let uids: Vec<_> = [1, 2]
         .map(|s| b.doc.uid(kentos_domain::Slot(s)).expect("an object"))
         .to_vec();
@@ -291,7 +409,9 @@ fn erase_with_a_selection_deletes_it_in_one_step_and_leaves() {
 fn erase_keeps_locked_objects_and_says_so() {
     let mut b = objects();
     b.click(10.0, -16.2);
+    b.shift = true;
     b.click(12.0, 7.2);
+    b.shift = false;
     let before = b.log.len();
     b.start("erase");
     assert_eq!(

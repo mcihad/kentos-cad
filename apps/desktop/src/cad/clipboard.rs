@@ -144,6 +144,7 @@ mod tests {
     use crate::app::{App, Message};
     use crate::document::Document;
     use crate::keys::KeyPress;
+    use crate::selecting::tests::shift_click;
     use crate::viewport::Event;
 
     /// The selection traces' drawing (fixtures/interaction/v1/objects.kcad).
@@ -238,7 +239,7 @@ mod tests {
         assert_eq!((count(&app), selected(&app)), (9, vec![9]));
 
         // Ctrl+X: the locked line stays, selected; one step brings the other back.
-        click(&mut app, 10.0, -16.0);
+        shift_click(&mut app, 10.0, -16.0);
         assert_eq!(selected(&app), [9, 6]);
         chord(&mut app, Modifiers::CTRL, "x", Code::KeyX);
         assert_eq!((count(&app), selected(&app)), (8, vec![6]));
@@ -318,7 +319,7 @@ mod tests {
         assert_eq!(app.viewport.camera, before, "nothing selected: off");
         assert!(!app.available("view.zoomSelection"));
         click(&mut app, -18.0, 4.0);
-        click(&mut app, -16.0, -12.0);
+        shift_click(&mut app, -16.0, -12.0);
         assert!(app.available("view.zoomSelection"));
         chord(
             &mut app,

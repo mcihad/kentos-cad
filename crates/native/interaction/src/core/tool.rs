@@ -238,12 +238,15 @@ pub enum Cursor {
 /// What draws a region to select with (`drafting.pickDrag`, docs/adr/9506).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PickDrag {
+    /// A box by dragging. Two clicks draw one too where a command asks for objects; without a command a click on
+    /// empty space draws nothing.
+    #[default]
+    Window,
     /// A box by two clicks; a drag only gives its first corner.
     Clicks,
     /// A lasso by dragging; a click on empty space draws nothing.
     Lasso,
-    /// Both.
-    #[default]
+    /// A box by two clicks, a lasso by dragging.
     Both,
 }
 
@@ -253,7 +256,8 @@ impl PickDrag {
         match key {
             "clicks" => Self::Clicks,
             "lasso" => Self::Lasso,
-            _ => Self::Both,
+            "both" => Self::Both,
+            _ => Self::Window,
         }
     }
 }
@@ -290,10 +294,10 @@ pub struct Draft {
     pub snap_scale: [f64; 2],
     /// How near a click must be to an object to pick it (`drafting.pickAperture`), logical pixels.
     pub pick_aperture: f64,
-    /// What draws a region to select with: two clicks, a drag or both (`drafting.pickDrag`, docs/adr/9506).
+    /// What draws a region to select with (`drafting.pickDrag`, docs/adr/9506).
     pub pick_drag: PickDrag,
-    /// A pick joins the selection and Shift takes out; off, it takes the selection's place and Shift adds
-    /// (`drafting.pickAdd`).
+    /// Without a command a pick joins the selection and Shift takes out; off, it takes the selection's place and
+    /// Shift adds (`drafting.pickAdd`). A command's step collects either way.
     pub pick_add: bool,
     /// A command takes the objects selected before it starts (`drafting.pickFirst`); off, it drops them and asks.
     pub pick_first: bool,
@@ -337,8 +341,8 @@ impl Default for Draft {
             snap_self: true,
             snap_scale: [0.0, 0.0],
             pick_aperture: 5.0,
-            pick_drag: PickDrag::Both,
-            pick_add: true,
+            pick_drag: PickDrag::Window,
+            pick_add: false,
             pick_first: true,
             tracking: true,
             color: None,

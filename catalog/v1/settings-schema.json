@@ -167,7 +167,7 @@
     {
       "key": "drafting.pickAdd",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "scope": "user",
       "hosts": [
         "desktop"
@@ -175,26 +175,30 @@
       "version": 1,
       "group": "drafting",
       "title": "Seçime ekle",
-      "description": "Her tıklama ve pencere seçime eklenir, Shift çıkarır; kapalıyken son seçilen öncekinin yerini alır, Shift ekler.",
+      "description": "Açıkken her tıklama ve pencere seçime eklenir, Shift çıkarır. Kapalıyken yeni seçilen öncekinin yerini alır, Shift ekler ya da çıkarır, boş yere tıklamak seçimi bırakır. Komut nesne sorarken seçilenler her zaman toplanır.",
       "sensitive": false,
       "apply": "live"
     },
     {
       "key": "drafting.pickDrag",
       "type": "enum",
-      "default": "both",
+      "default": "window",
       "choices": [
         {
-          "value": "both",
-          "label": "Tıklama ve sürükleme"
+          "value": "window",
+          "label": "Sürükleyerek"
         },
         {
           "value": "clicks",
-          "label": "Yalnız tıklama"
+          "label": "İki tıkla"
         },
         {
           "value": "lasso",
-          "label": "Yalnız sürükleme"
+          "label": "Kementle"
+        },
+        {
+          "value": "both",
+          "label": "İki tıkla ve kementle"
         }
       ],
       "scope": "user",
@@ -204,7 +208,7 @@
       "version": 1,
       "group": "drafting",
       "title": "Bölge seçimi",
-      "description": "Boş yere tıklamak iki tıklı pencereyi başlatır, basılı sürüklemek kement çizer.",
+      "description": "Sürükleyerek ve iki tıkla pencere, kementle serbest bir bölge çizilir. Soldan sağa çizilen içinde kalanları, sağdan sola çizilen dokunduğu nesneleri de seçer. “Sürükleyerek” seçiliyken de komut nesne sorarken boş yere iki tık pencere çizer.",
       "sensitive": false,
       "apply": "live"
     },

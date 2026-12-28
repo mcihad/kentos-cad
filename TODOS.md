@@ -21,7 +21,8 @@ görünüm bildiği gibidir ([9504](docs/adr/arayuz.md)). Kabul: ezbere bilinen 
 taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltme yapmadan biter.
 
 - [ ] `UX-01` Seçimin kabulü ([9506](docs/adr/kenet-secim-gorunum.md)): sahip, ezbere bildiği seçme ve silme sırasını
-  gerçek ofis çiziminde dener.
+  gerçek ofis çiziminde dener. İlk denemede her tıklamanın eklenmesini ve boş tıkla açılan pencereyi istemedi;
+  varsayılan 28 Aralık 2026'da değişti, yenisi denenecek.
 - [ ] `UX-05` Komutların soru sırasında kalanlar (gerisi ADR 9505): çizim araçları tek nesneyle biter ve Enter yeniler;
   çoklu çizgi ve dikdörtgende yarım genişlik ve genişlik; Buda'da Project; Esnet'te birden çok pencere; Köşe yuvarla ve
   Pah'ta Polyline ile açılı pah; yakınlaştırmada düz sayı (çizimin sınırına göre) ve `nXP`.

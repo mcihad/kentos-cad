@@ -723,8 +723,9 @@ Bir IFC dosyasının görüntüleyicisi ([ADR 8073](docs/adr/mimari-3b-ifc.md), 
 | Orta tuşla sürükleme | Kaydır (her araçta). Orta tuşa çift tıklama: tümünü göster. |
 | Tekerlek | İmleç etrafında yakınlaştır ya da uzaklaştır |
 | Shift (çizimde) | Ortoyu geçici olarak tersine çevirir |
-| Tık, boş yere iki tık, basılı sürükleme (seçimde) | Nesneyi seçime ekler; pencere (soldan sağa içindekiler, sağdan sola dokunduğu da); kement (Boşluk pencere, çit, kesen) |
-| Shift ile (seçimde) | Aynısı seçimden çıkarır |
+| Tık, boş yere tık, basılı sürükleme (komut yokken) | Nesneyi öncekinin yerine seçer; seçimi bırakır; pencere çizer (soldan sağa içindekiler, sağdan sola dokunduğu da) |
+| Shift ile (komut yokken) | Seçime ekler; seçili nesneye tıklamak onu çıkarır |
+| Tık, boş yere iki tık ya da basılı sürükleme (komut nesne sorarken) | Nesneyi seçilenlere ekler; pencere çizer. Shift çıkarır, Enter bitirir |
 | Tutamaç sürükleme | Seçili nesnenin köşesini taşır. Tıklayıp bırakmak tutamacı sıcak yapar; sonraki tıklama yerleştirir, Enter ve Boşluk işi değiştirir (esnet, taşı, döndür, ölçekle, aynala), Esc vazgeçer. |
 | Kenar ortası tutamacını sürükleme | Düz kenara yeni köşe ekler, yay kenarını sürüklenen noktadan geçecek biçimde büker. |
 | Değiştirme araçlarında sayı | Aşamaya göre açı (Döndür), faktör (Ölçekle), mesafe (Ötele), yarıçap (Köşe yuvarla), "satır,sütun" ve "dY,dX" (Dizi) |

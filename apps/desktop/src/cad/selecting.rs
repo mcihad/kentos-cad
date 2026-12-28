@@ -295,6 +295,13 @@ pub(crate) mod tests {
         let _ = app.update(Message::Viewport(Event::Released(p)));
     }
 
+    /// A click with Shift held: it adds to what is selected, or takes out.
+    pub(crate) fn shift_click(app: &mut App, de: f32, dn: f32) {
+        let _ = app.update(Message::Modifiers(iced::keyboard::Modifiers::SHIFT));
+        click(app, de, dn);
+        let _ = app.update(Message::Modifiers(iced::keyboard::Modifiers::empty()));
+    }
+
     fn selected(app: &App) -> Vec<u32> {
         app.selection.ids().iter().map(|s| s.0).collect()
     }

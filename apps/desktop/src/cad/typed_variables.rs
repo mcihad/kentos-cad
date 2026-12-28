@@ -19,7 +19,9 @@ enum Stands {
     Number(&'static str),
     /// The running object snaps' bits.
     Snaps,
-    /// How a region is drawn: 0 two clicks, 1 dragging, 2 both.
+    /// Whether picks without a command add: 1 and 2 they do, 0 and 3 the last one takes the others' place.
+    PickAdd,
+    /// How a region is drawn: 0 a window by two clicks, 1 a lasso by dragging, 2 both, 3 a window by dragging.
     PickDrag,
     /// The drawing's line type scale.
     LineTypeScale,
@@ -59,11 +61,15 @@ const VARIABLES: &[(&str, Stands, &str)] = &[
         Stands::Switch("drafting.pickFirst"),
         "Önce seçim, sonra komut",
     ),
-    ("PICKADD", Stands::Switch("drafting.pickAdd"), "Seçime ekle"),
+    (
+        "PICKADD",
+        Stands::PickAdd,
+        "Seçime ekle: 0 yeni seçilen öncekinin yerini alır, 1 eklenir",
+    ),
     (
         "PICKDRAG",
         Stands::PickDrag,
-        "Bölge seçimi: 0 tıklama, 1 sürükleme, 2 ikisi",
+        "Bölge seçimi: 0 iki tıkla pencere, 1 kement, 2 ikisi, 3 sürükleyerek pencere",
     ),
     (
         "PICKBOX",
@@ -115,9 +121,10 @@ const SNAPS: [(u32, &str); 13] = [
     (4096, "snap.extension"),
     (8192, "snap.parallel"),
 ];
+const PICK_ADD_KEY: &str = "drafting.pickAdd";
 /// `PICKDRAG`'s setting and its values, in its numbers' order.
 const PICK_DRAG_KEY: &str = "drafting.pickDrag";
-const PICK_DRAG: [&str; 3] = ["clicks", "lasso", "both"];
+const PICK_DRAG: [&str; 4] = ["clicks", "lasso", "both", "window"];
 /// `OSMODE`'s bit that keeps the snaps but turns them off (F3).
 const SNAPS_OFF: u32 = 16384;
 
@@ -206,10 +213,11 @@ impl App {
         match stands {
             Stands::Switch(key) => switch(self.settings.bool(key)),
             Stands::Number(key) => self.settings.number(key).to_string(),
+            Stands::PickAdd => switch(self.settings.bool(PICK_ADD_KEY)),
             Stands::PickDrag => PICK_DRAG
                 .iter()
                 .position(|v| *v == self.settings.text(PICK_DRAG_KEY))
-                .unwrap_or(2)
+                .unwrap_or(PICK_DRAG.len() - 1)
                 .to_string(),
             Stands::Snaps => {
                 let bits: u32 = SNAPS
@@ -286,6 +294,13 @@ impl App {
         match stands {
             Stands::Switch(key) => self.choose_values(&[(key, Value::Bool(number != 0.0))])?,
             Stands::Number(key) => self.choose_values(&[(key, Value::from(number))])?,
+            Stands::PickAdd => {
+                let add = [1.0, 2.0].contains(&number);
+                if !add && ![0.0, 3.0].contains(&number) {
+                    return Err("0, 1, 2 ya da 3 olmalı.".into());
+                }
+                self.choose_values(&[(PICK_ADD_KEY, Value::Bool(add))])?;
+            }
             Stands::PickDrag => {
                 let Some(way) = PICK_DRAG
                     .iter()
@@ -293,7 +308,7 @@ impl App {
                     .find(|(i, _)| *i as f64 == number)
                     .map(|(_, way)| *way)
                 else {
-                    return Err("0, 1 ya da 2 olmalı.".into());
+                    return Err("0, 1, 2 ya da 3 olmalı.".into());
                 };
                 self.choose_values(&[(PICK_DRAG_KEY, Value::from(way))])?;
             }
@@ -413,11 +428,21 @@ mod tests {
         assert!(!app.settings.bool("snap.endpoint"));
         let _ = app.run_typed("OSMODE 16387");
         assert!(!app.settings.bool("drafting.snap"));
-        let _ = app.run_typed("PICKDRAG 1");
-        assert_eq!(app.settings.text("drafting.pickDrag"), "lasso");
-        let _ = app.run_typed("PICKDRAG 3");
-        assert_eq!(app.settings.text("drafting.pickDrag"), "lasso");
-        let _ = app.run_typed("PICKADD 0");
+        for (typed, way) in ["clicks", "lasso", "both", "window"].iter().enumerate() {
+            let _ = app.run_typed(&format!("PICKDRAG {typed}"));
+            assert_eq!(app.settings.text("drafting.pickDrag"), *way);
+        }
+        let _ = app.run_typed("PICKDRAG 4");
+        assert_eq!(app.settings.text("drafting.pickDrag"), "window");
+        for (typed, add) in [(2, true), (3, false), (1, true), (0, false)] {
+            let _ = app.run_typed(&format!("PICKADD {typed}"));
+            assert_eq!(
+                app.settings.bool("drafting.pickAdd"),
+                add,
+                "PICKADD {typed}"
+            );
+        }
+        let _ = app.run_typed("PICKADD 7");
         assert!(!app.settings.bool("drafting.pickAdd"));
         // A refused value leaves the setting.
         let _ = app.run_typed("POLYSIDES 2");

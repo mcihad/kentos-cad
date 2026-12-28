@@ -168,8 +168,8 @@ fn an_object_on_a_locked_layer_is_named_not_edited() {
 fn several_objects_what_they_share_and_their_totals() {
     let mut app = objects();
     click(&mut app, -18.0, 4.0);
-    click(&mut app, -16.0, -12.25);
-    click(&mut app, 10.0, -16.25);
+    shift_click(&mut app, -16.0, -12.25);
+    shift_click(&mut app, 10.0, -16.25);
     let doc = app.document.as_ref().expect("open");
     let panel = app.properties_panel(doc);
     assert_eq!(panel.meta.as_deref(), Some("3 nesne"));

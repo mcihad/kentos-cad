@@ -30,7 +30,7 @@
     { "key": "Enter", "note": "Satırlar 6 m arayla iki kopya.", "expect": { "tool": "select", "entities": 9, "log": "success", "newest": { "kind": "line", "points": [[-24, 0], [-8, 0]] } } },
     { "key": "Ctrl+Z", "expect": { "entities": 7 } },
     { "run": "edit.previousSelection", "expect": { "selected": [1] } },
-    { "click": [10, -16], "note": "Kilitli 6. çizgi de seçilir.", "expect": { "selected": [1, 6] } },
+    { "click": [10, -16], "shift": true, "note": "Kilitli 6. çizgi de seçilir.", "expect": { "selected": [1, 6] } },
     { "run": "tool.array" },
     { "text": "2,3" },
     { "key": "Enter" },

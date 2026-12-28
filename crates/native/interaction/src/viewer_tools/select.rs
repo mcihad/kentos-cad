@@ -1,14 +1,16 @@
 //! Seç: what the pointer does while no command runs (docs/adr/0029, 9506),
 //! by the rules of [`crate::picking`]:
 //!
-//! - a click picks the most specific object under it within the pick
-//!   aperture (`drafting.pickAperture`) and adds it to the selection; with
-//!   Shift it takes it out;
-//! - a click on nothing is a box's first corner, the next click its second:
-//!   left to right a window (objects wholly inside), right to left a crossing
-//!   (objects it touches); a press on nothing dragged past 4 px draws a lasso.
-//!   What they hold joins the selection, with Shift it leaves it. Esc drops
+//! - a click selects the most specific object under it within the pick
+//!   aperture (`drafting.pickAperture`) in place of what was selected; Shift
+//!   adds it, or takes it out when it is selected; a click on nothing lets
+//!   the selection go (Shift keeps it);
+//! - a press on nothing dragged past 4 px draws a box: left to right a window
+//!   (objects wholly inside), right to left a crossing (objects it touches);
+//!   what it holds becomes the selection, with Shift it joins it. Esc drops
 //!   the box, then clears the selection;
+//! - the settings can make every pick add and draw regions by two clicks or a
+//!   lasso (`drafting.pickAdd`, `drafting.pickDrag`);
 //! - with no button down, the object under the pointer is hovered;
 //! - a press on a grip of a selected object moves that grip (docs/adr/0068):
 //!   dragged, it goes where the button comes up; clicked, it is hot and the
@@ -50,7 +52,7 @@ mod tag;
 use crate::log::Level;
 use crate::points;
 use crate::prompt::Prompt;
-use crate::tool::{Context, Pointer, Preview, Stroke, Tag, Tone};
+use crate::tool::{Context, PickDrag, Pointer, Preview, Stroke, Tag, Tone};
 
 /// How near a grip the pointer must be to take it, logical pixels.
 const GRIP_REACH: f64 = 6.0;
@@ -302,25 +304,34 @@ impl Select {
         self.picked(picked, p.shift, p.ctrl, cx);
     }
 
-    /// What a gesture or a typed point ended: a click selects the object under it or starts a box, a region's
-    /// objects join the selection or leave it.
+    /// What a gesture or a typed point ended: a click selects the object under it, on nothing it lets the selection go
+    /// or starts a box, and a region selects its objects ([`picking::join`]).
     fn picked(&mut self, picked: Picked, shift: bool, ctrl: bool, cx: &mut Context<'_>) {
         match picked {
-            Picked::Nothing | Picked::Empty => {}
+            Picked::Nothing => {}
+            Picked::Empty => {
+                picking::join(Vec::new(), shift, cx);
+            }
             Picked::Group(found) => {
-                picking::join(found, shift, false, cx);
+                picking::join(found, shift, cx);
             }
             Picked::Region(region) => {
                 let found = crate::selectable::query(cx, region);
-                picking::join(found, shift, false, cx);
+                picking::join(found, shift, cx);
             }
             Picked::Click(at) => {
                 // Every object the click could mean, the most specific first (docs/adr/0187 §1):
                 // the first is selected; among several, Sıradakini seç's chip opens.
                 let candidates = crate::selectable::candidates(cx, at);
                 let Some(&first) = candidates.first() else {
-                    if self.picker.open(at, cx) {
+                    // An object that may not be selected lies there: the reason is said, the selection stays.
+                    if crate::selectable::on_any(cx, at) {
+                        return;
+                    }
+                    if cx.draft.pick_drag != PickDrag::Window && self.picker.open(at, cx) {
                         cx.selection.set_hover(None);
+                    } else {
+                        picking::join(Vec::new(), shift, cx);
                     }
                     return;
                 };
@@ -330,7 +341,7 @@ impl Select {
                     return;
                 }
                 let hit = picking::clicked(&candidates, shift, cx).unwrap_or(first);
-                if picking::join(vec![hit], shift, false, cx) && cx.selection.contains(hit) {
+                if picking::join(vec![hit], shift, cx) && cx.selection.contains(hit) {
                     cx.selection.start_cycle(at, candidates);
                 }
             }

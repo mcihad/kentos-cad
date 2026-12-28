@@ -79,13 +79,22 @@ gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılı
 - 20 000 nesneyi aşan seçimin vurgusu geometri deposundaki kutulardan çizilir; 25 000'i aşınca Öznitelikler yalnız sayıyı ve
   türleri gösterir. (1027)
 - Büyük seçimde Öznitelikler değişen ortak değerleri düzenler, kilitlileri atlar ve sayar. (0286)
-- Tıklama ve pencere seçime ekler, Shift çıkarır. Boş yere tıklamak iki tıklı pencerenin ilk köşesidir: soldan sağa
-  içindekiler, sağdan sola dokunduğu da. Basılı sürüklemek kement çizer; Boşluk pencere, çit ve kesen arasında gezer.
-  Esc önce çizilen bölgeyi, sonra seçimi bırakır. Süzgecin ya da Otomatik seçim'in reddettiği nesneye tıklamak pencere
-  başlatmaz, nedeni söylenir. (9506)
-- Davranışı üç ayar yönetir: `drafting.pickFirst` (önce seçim, sonra komut), `drafting.pickAdd` (seçime ekle) ve
-  `drafting.pickDrag` (`both`, `clicks`, `lasso`). Varsayılanlar PICKFIRST 1, PICKADD 2 ve PICKDRAG 2'nin karşılığıdır.
+- Komut yokken tıklanan nesne öncekinin yerini alır, Shift ekler ya da çıkarır, boş yere tıklamak seçimi bırakır.
+  Basılı sürüklemek pencere çizer: soldan sağa içindekiler, sağdan sola dokunduğu da; düğme bırakılınca biter, imleci
+  izleyen açık bir pencere kalmaz. (9506; sahip, 28 Aralık 2026)
+- Komut nesne sorarken her seçim eklenir, Shift çıkarır; boş yere tıklamak iki tıklı pencerenin ilk köşesidir ve
+  toplananı bozmaz. Shift'in eklemeye alışmış eli seçim kaybetmez: seçilenlerin hiçbiri kümede değilse Shift de ekler.
   (9506)
+- Esc önce çizilen bölgeyi, sonra seçimi bırakır. Süzgecin ya da Otomatik seçim'in reddettiği nesneye tıklamak seçimi
+  değiştirmez, nedeni söylenir. (9506)
+- Davranışı üç ayar yönetir: `drafting.pickFirst` (önce seçim, sonra komut), `drafting.pickAdd` (komut yokken de seçime
+  ekle) ve `drafting.pickDrag` (`window` sürükleyerek pencere, `clicks` iki tıkla pencere, `lasso` kement, `both` iki
+  tıkla pencere ve kement; kementte Boşluk pencere, çit ve kesen arasında gezer). (9506)
+- Varsayılan, üreticininkinden bilerek ayrılır: orada her tıklama ekler (PICKADD 2) ve boş yere tıklamak imleci izleyen
+  bir pencere açar (PICKDRAG 2). 26 Aralık'ta böyle başladı; sahip ilk denemesinde seçimin hiç bitmediğini, düğme basılı
+  kalmış gibi sürdüğünü gördü. O düzene alışkın olan `PICKADD 2` ve `PICKDRAG 2` yazar ya da Ayarlar › Kenetleme'den
+  seçer; komut içindeki sıra zaten bildiği gibidir. `PICKDRAG 3` KentOS'un değeridir: sürükleyerek pencere. (9506; sahip,
+  28 Aralık 2026)
 - Nesne isteyen her soru aynı kuralla toplar ve yazılanı alır: W, C, F, WP, CP, L (son), P (önceki), ALL, R (çıkar),
   A (ekle), U (geri), G (adı yazılan grup, 9508); Türkçe adları da geçer. Her seçimden sonra “N bulundu, toplam M.” denir, Enter bitirir.
   (9506)

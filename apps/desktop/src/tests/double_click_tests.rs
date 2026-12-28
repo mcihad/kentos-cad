@@ -5,7 +5,7 @@ use kentos_commands::DocumentSnapshotV1;
 
 use crate::app::{App, Message, Panel};
 use crate::document::Document;
-use crate::selecting::tests::{at, click};
+use crate::selecting::tests::{at, click, shift_click};
 use crate::viewport::Event;
 
 /// A trace drawing open in an area of 800 × 600 at 0.125 m per pixel around (`de`, `dn`).
@@ -105,11 +105,11 @@ fn quick_clicks_apart_or_with_shift_open_nothing() {
     click(&mut app, -14.0, -12.0);
     click(&mut app, -18.0, -12.0);
     assert!(!app.docks.is_shown(Panel::Properties));
-    let _ = app.update(Message::Modifiers(iced::keyboard::Modifiers::SHIFT));
-    double_click(&mut app, -18.0, -12.0);
-    let _ = app.update(Message::Modifiers(iced::keyboard::Modifiers::empty()));
-    assert!(!app.docks.is_shown(Panel::Properties));
+    shift_click(&mut app, -18.0, -12.0);
     assert!(selected(&app).is_empty(), "Shift took it out");
+    shift_click(&mut app, -18.0, -12.0);
+    assert_eq!(selected(&app), [1], "and brought it back");
+    assert!(!app.docks.is_shown(Panel::Properties));
 }
 
 /// A right click while a grip is hot opens the grip's menu: its other modes, the base point, copying, the reference, undo
